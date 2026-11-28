@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
@@ -543,6 +542,46 @@
     </div>
   </div>
 
+  <!-- Firebase Module (gabmusic-13ef1) -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
+    import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
+      authDomain: "gabmusic-13ef1.firebaseapp.com",
+      databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
+      projectId: "gabmusic-13ef1",
+      storageBucket: "gabmusic-13ef1.firebasestorage.app",
+      messagingSenderId: "325768199482",
+      appId: "1:325768199482:web:96fafa50484c324276a403",
+      measurementId: "G-XB7212M67K"
+    };
+
+    const fbApp = initializeApp(firebaseConfig);
+    const db = getDatabase(fbApp);
+    const storage = getStorage(fbApp);
+
+    window.uploadMediaFile = async function(folder, file) {
+      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
+      const fileRef = sRef(storage, `gabmusic/${folder}/${safeName}`);
+      await uploadBytes(fileRef, file);
+      return await getDownloadURL(fileRef);
+    };
+
+    window.saveGabMusicCloud = function(stateObj) {
+      const cleanState = { ...stateObj, creatorUnlocked: false };
+      return set(ref(db, "gabmusic"), cleanState);
+    };
+
+    window.syncGabMusicCloud = function(onCloudData) {
+      onValue(ref(db, "gabmusic"), (snap) => {
+        if (snap.exists()) onCloudData(snap.val());
+      });
+    };
+  </script>
+
   <script>
     const SVG_PROFILE_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
@@ -617,8 +656,13 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
-        console.error('Erreur sauvegarde :', err);
-        showToast('Stockage local plein : exportez en JSON ou utilisez des fichiers légers.');
+        console.warn('Stockage local saturé, sauvegarde cloud utilisée.');
+      }
+      if (typeof window.saveGabMusicCloud === 'function') {
+        window.saveGabMusicCloud(appState).catch((err) => {
+          console.error('Erreur sauvegarde Firebase :', err);
+          showToast('Erreur Firebase : vérifiez les règles Realtime Database / Storage');
+        });
       }
       renderPlatform();
     }
@@ -630,7 +674,7 @@
       txt.textContent = msg;
       bar.classList.remove('hidden');
       clearTimeout(toastTimerId);
-      toastTimerId = setTimeout(() => bar.classList.add('hidden'), 3200);
+      toastTimerId = setTimeout(() => bar.classList.add('hidden'), 3400);
     }
 
     function dismissToast() {
@@ -655,6 +699,14 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
+    }
+
+    async function uploadOrReadFile(folder, file) {
+      if (!file) return null;
+      if (typeof window.uploadMediaFile === 'function') {
+        return await window.uploadMediaFile(folder, file);
+      }
+      return await readUploadedFile(file);
     }
 
     function openTab(tabName) {
@@ -853,6 +905,8 @@
         const link = document.createElement('a');
         link.href = song.audioData;
         link.download = song.audioName || `${song.title}.mp3`;
+        link.target = '_blank';
+        link.rel = 'noopener noreferrer';
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -921,53 +975,60 @@
       const coverFile = document.getElementById('subCoverFile').files[0];
       if (!artist || !title || !category || !whatsapp || !audioFile || !coverFile) return;
 
-      const [audioData, coverData] = await Promise.all([
-        readUploadedFile(audioFile),
-        readUploadedFile(coverFile)
-      ]);
+      showToast('Envoi des fichiers vers Firebase...');
 
-      const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-      appState.submissions.unshift({
-        id: subId,
-        artist,
-        title,
-        category,
-        whatsapp,
-        audioName: audioFile.name,
-        coverName: coverFile.name,
-        audioData,
-        coverData,
-        amount: 1000,
-        status: 'pending'
-      });
+      try {
+        const [audioData, coverData] = await Promise.all([
+          uploadOrReadFile('audio', audioFile),
+          uploadOrReadFile('covers', coverFile)
+        ]);
 
-      ensureArtistEntry(artist, whatsapp);
-      localStorage.setItem('gm_active_artist_v3', artist);
+        const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
+        appState.submissions.unshift({
+          id: subId,
+          artist,
+          title,
+          category,
+          whatsapp,
+          audioName: audioFile.name,
+          coverName: coverFile.name,
+          audioData,
+          coverData,
+          amount: 1000,
+          status: 'pending'
+        });
 
-      appState.notifications.unshift({
-        id: 'ntf_' + Date.now(),
-        target: 'artist',
-        artist,
-        text: `Soumission "${title}" enregistrée (1 000 FCFA Libertis) — en attente de validation.`
-      });
+        ensureArtistEntry(artist, whatsapp);
+        localStorage.setItem('gm_active_artist_v3', artist);
 
-      const waUrl = buildWhatsAppLink([
-        'Bonjour GabMusic (Paiement Libertis — 1 000 FCFA),',
-        `Artiste : ${artist}`,
-        `Titre : ${title}`,
-        `Catégorie : ${category}`,
-        `Numéro : ${whatsapp}`,
-        `Audio : ${audioFile.name}`,
-        `Pochette : ${coverFile.name}`,
-        'Montant : 1 000 FCFA'
-      ].join('\n'));
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
+        appState.notifications.unshift({
+          id: 'ntf_' + Date.now(),
+          target: 'artist',
+          artist,
+          text: `Soumission "${title}" enregistrée (1 000 FCFA Libertis) — en attente de validation.`
+        });
 
-      document.getElementById('artistSubmitForm').reset();
-      document.getElementById('subArtistInput').value = artist;
-      document.getElementById('subWhatsappInput').value = whatsapp;
-      persistPlatformState();
-      showToast('Soumission envoyée — en attente de validation');
+        const waUrl = buildWhatsAppLink([
+          'Bonjour GabMusic (Paiement Libertis — 1 000 FCFA),',
+          `Artiste : ${artist}`,
+          `Titre : ${title}`,
+          `Catégorie : ${category}`,
+          `Numéro : ${whatsapp}`,
+          `Audio : ${audioFile.name}`,
+          `Pochette : ${coverFile.name}`,
+          'Montant : 1 000 FCFA'
+        ].join('\n'));
+        window.open(waUrl, '_blank', 'noopener,noreferrer');
+
+        document.getElementById('artistSubmitForm').reset();
+        document.getElementById('subArtistInput').value = artist;
+        document.getElementById('subWhatsappInput').value = whatsapp;
+        persistPlatformState();
+        showToast('Soumission envoyée — en attente de validation');
+      } catch (err) {
+        console.error(err);
+        showToast('Erreur lors de l’envoi vers Firebase Storage');
+      }
     }
 
     function approveSubmissionItem(subId) {
@@ -1027,30 +1088,37 @@
       const coverFile = document.getElementById('dirCoverFile').files[0];
       if (!artist || !title || !category || !audioFile || !coverFile) return;
 
-      const [audioData, coverData] = await Promise.all([
-        readUploadedFile(audioFile),
-        readUploadedFile(coverFile)
-      ]);
+      showToast('Publication vers Firebase en cours...');
 
-      appState.songs.unshift({
-        id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        title,
-        artist,
-        category,
-        whatsapp: appState.ownerWhatsapp,
-        audioName: audioFile.name,
-        audioData,
-        coverData,
-        views: 0,
-        downloads: 0,
-        platformEarned: 0,
-        artistEarned: 0,
-        isOwnerDirect: true
-      });
+      try {
+        const [audioData, coverData] = await Promise.all([
+          uploadOrReadFile('audio', audioFile),
+          uploadOrReadFile('covers', coverFile)
+        ]);
 
-      document.getElementById('creatorDirectForm').reset();
-      persistPlatformState();
-      showToast('Son publié (100% Plateforme)');
+        appState.songs.unshift({
+          id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
+          title,
+          artist,
+          category,
+          whatsapp: appState.ownerWhatsapp,
+          audioName: audioFile.name,
+          audioData,
+          coverData,
+          views: 0,
+          downloads: 0,
+          platformEarned: 0,
+          artistEarned: 0,
+          isOwnerDirect: true
+        });
+
+        document.getElementById('creatorDirectForm').reset();
+        persistPlatformState();
+        showToast('Son publié (100% Plateforme)');
+      } catch (err) {
+        console.error(err);
+        showToast('Erreur lors de l’envoi vers Firebase Storage');
+      }
     }
 
     function deleteSongItem(songId) {
@@ -1115,11 +1183,16 @@
     async function handleBrandAvatarChange(e) {
       const file = e.target.files[0];
       if (!file) return;
-      const dataUrl = await readUploadedFile(file);
-      if (dataUrl) {
-        appState.appAvatar = dataUrl;
-        persistPlatformState();
-        showToast('Photo de profil mise à jour');
+      try {
+        const dataUrl = await uploadOrReadFile('avatars', file);
+        if (dataUrl) {
+          appState.appAvatar = dataUrl;
+          persistPlatformState();
+          showToast('Photo de profil mise à jour');
+        }
+      } catch (err) {
+        console.error(err);
+        showToast('Erreur lors de l’envoi de l’image');
       }
     }
 
@@ -1513,10 +1586,37 @@
       renderBottomStats();
     }
 
+    function startFirebaseRealtimeSync() {
+      if (typeof window.syncGabMusicCloud !== 'function') return;
+      window.syncGabMusicCloud((cloudData) => {
+        const fresh = createCleanState();
+        appState = {
+          ...fresh,
+          ...cloudData,
+          creatorUnlocked: appState.creatorUnlocked,
+          categories: Array.isArray(cloudData.categories) && cloudData.categories.length
+            ? cloudData.categories
+            : [...DEFAULT_CATEGORIES],
+          songs: Array.isArray(cloudData.songs) ? cloudData.songs : [],
+          submissions: Array.isArray(cloudData.submissions) ? cloudData.submissions : [],
+          artists: Array.isArray(cloudData.artists) ? cloudData.artists : [],
+          subscriptions: cloudData.subscriptions && typeof cloudData.subscriptions === 'object'
+            ? cloudData.subscriptions
+            : {},
+          notifications: Array.isArray(cloudData.notifications) ? cloudData.notifications : []
+        };
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
+        } catch (_) {}
+        renderPlatform();
+      });
+    }
+
     window.addEventListener('DOMContentLoaded', () => {
       appState.totalVisits = Number(appState.totalVisits || 0) + 1;
       try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
       renderPlatform();
+      startFirebaseRealtimeSync();
 
       const sharedId = new URLSearchParams(window.location.search).get('song');
       if (sharedId && appState.songs.some(s => s.id === sharedId)) {
