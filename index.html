@@ -1,4 +1,4 @@
-je<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -10,7 +10,7 @@ je<!DOCTYPE html>
   --vert:#009e49;--jaune:#fcd116;--bleu:#3a75c4;--rouge:#e5484d;--bdr:#283648;
 }
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:96px;line-height:1.45}
+body{font-family:system-ui,-apple-system,sans-serif;background:var(--bg);color:var(--txt);padding-bottom:98px;line-height:1.45}
 header{position:sticky;top:0;z-index:20;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 14px;background:rgba(17,24,34,.95);border-bottom:1px solid var(--bdr)}
 .brand{display:flex;align-items:center;gap:8px;font-weight:900;font-size:17px;user-select:none}
 .b241{background:var(--jaune);color:#0b0f14;font-size:11px;padding:2px 7px;border-radius:999px;font-weight:900}
@@ -23,18 +23,33 @@ button:active{transform:scale(.98)}
 .btn-r{background:var(--rouge);color:#fff}
 .btn-g{background:var(--card2);color:var(--txt);border:1px solid var(--bdr)}
 .btn-sm{padding:6px 10px;font-size:12px;border-radius:7px}
-.wrap{max-width:900px;margin:0 auto;padding:14px}
+.wrap{max-width:940px;margin:0 auto;padding:14px}
 .rules{background:var(--card);border:1px solid var(--bdr);border-left:4px solid var(--vert);border-radius:12px;padding:12px;margin-bottom:14px;font-size:12px;color:#cbd5e1}
 .rules strong{color:#fff}
+
 .owner-panel{display:none;background:#111b27;border:1px solid var(--jaune);border-radius:14px;padding:14px;margin-bottom:16px}
 .owner-panel.active{display:block}
-.owner-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+.owner-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:12px}
 .owner-badge{background:rgba(252,209,22,.16);color:var(--jaune);border:1px solid rgba(252,209,22,.4);padding:3px 9px;border-radius:999px;font-size:11px;font-weight:800}
-.owner-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-bottom:12px}
+.owner-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:8px;margin-bottom:14px}
 .stat-box{background:var(--card);border:1px solid var(--bdr);border-radius:10px;padding:10px;font-size:12px}
 .stat-val{font-size:15px;font-weight:900;color:var(--jaune);margin-top:2px}
-.owner-list{display:flex;flex-direction:column;gap:8px}
-.owner-item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border:1px solid var(--bdr);border-radius:9px;padding:8px 10px;font-size:12px}
+
+.bars-box{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px;margin-bottom:14px;display:flex;flex-direction:column;gap:10px}
+.bar-row{font-size:12px}
+.bar-top{display:flex;justify-content:space-between;margin-bottom:4px;font-weight:700}
+.bar-track{height:10px;background:var(--bg);border-radius:999px;overflow:hidden;border:1px solid var(--bdr)}
+.bar-fill{height:100%;border-radius:999px;transition:width .25s ease}
+.fill-v{background:var(--vert)}
+.fill-j{background:var(--jaune)}
+.fill-b{background:var(--bleu)}
+
+.owner-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:12px;margin-bottom:14px}
+.sub-card{background:var(--card);border:1px solid var(--bdr);border-radius:12px;padding:12px}
+.sub-title{font-size:13px;font-weight:800;margin-bottom:8px;color:var(--jaune)}
+.owner-list{display:flex;flex-direction:column;gap:7px;max-height:220px;overflow-y:auto}
+.owner-item{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:var(--bg);border:1px solid var(--bdr);border-radius:9px;padding:8px 10px;font-size:12px}
+
 .cats{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:14px}
 .cat{flex:0 0 auto;background:var(--card);color:var(--mut);border:1px solid var(--bdr);border-radius:999px;padding:7px 14px;font-size:13px}
 .cat.on{background:var(--jaune);color:#0b0f14;border-color:var(--jaune)}
@@ -76,20 +91,21 @@ button:active{transform:scale(.98)}
 
 <main class="wrap">
   <div class="rules">
-    <strong>Libertis exclusif :</strong> <strong>065724456</strong> (plusieurs transactions autorisées avec le même numéro) •
+    <strong>Libertis exclusif :</strong> <strong>065724456</strong> (plusieurs transactions possibles avec le même numéro) •
     <strong>Publication :</strong> 1 000 FCFA •
     <strong>Téléchargement :</strong> 100 FCFA (50 FCFA artiste / 50 FCFA GabMusic ; 100 % GabMusic sur posts propriétaire) •
     <strong>Retrait minimum :</strong> 10 000 FCFA.
   </div>
 
-  <!-- Espace propriétaire caché aux artistes -->
+  <!-- Tableau de bord propriétaire complet (invisible pour les artistes) -->
   <section class="owner-panel" id="ownerPanel">
     <div class="owner-head">
       <div>
-        <span class="owner-badge">ESPACE PROPRIÉTAIRE PRIVÉ</span>
-        <strong style="margin-left:6px">Gestion GabMusic</strong>
+        <span class="owner-badge">TABLEAU PROPRIÉTAIRE 241</span>
+        <strong style="margin-left:6px">Contrôle complet GabMusic</strong>
       </div>
       <div class="hbtns">
+        <button type="button" class="btn-r btn-sm" onclick="reinitialiserStats()">Réinitialiser stats</button>
         <button type="button" class="btn-r btn-sm" onclick="viderCatalogue()">Tout effacer</button>
         <button type="button" class="btn-g btn-sm" onclick="quitterProprietaire()">Fermer</button>
       </div>
@@ -101,16 +117,67 @@ button:active{transform:scale(.98)}
         <div class="stat-val" id="statSons">0</div>
       </div>
       <div class="stat-box">
-        <div>Numéro Libertis</div>
-        <div class="stat-val">065724456</div>
+        <div>Gains GabMusic</div>
+        <div class="stat-val" id="statGabMusic">0 FCFA</div>
       </div>
       <div class="stat-box">
-        <div>Retrait minimum</div>
-        <div class="stat-val">10 000 FCFA</div>
+        <div>Parts Artistes</div>
+        <div class="stat-val" id="statArtistes">0 FCFA</div>
+      </div>
+      <div class="stat-box">
+        <div>Artistes abonnés / actifs</div>
+        <div class="stat-val" id="statAbonnes">0</div>
       </div>
     </div>
 
-    <div class="owner-list" id="ownerList"></div>
+    <!-- Barres de suivi des transactions et du seuil de retrait -->
+    <div class="bars-box">
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Volume total des transactions (publications + téléchargements)</span>
+          <span id="txtVolume">0 FCFA</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-v" id="barVolume" style="width:0%"></div></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Progression vers le retrait minimum (10 000 FCFA)</span>
+          <span id="txtSeuil">0 / 10 000 FCFA</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-j" id="barSeuil" style="width:0%"></div></div>
+      </div>
+
+      <div class="bar-row">
+        <div class="bar-top">
+          <span>Répartition gains GabMusic vs Parts Artistes</span>
+          <span id="txtSplit">0 / 0 FCFA</span>
+        </div>
+        <div class="bar-track"><div class="bar-fill fill-b" id="barSplit" style="width:0%"></div></div>
+      </div>
+    </div>
+
+    <div class="owner-grid">
+      <div class="sub-card">
+        <div class="sub-title">Artistes abonnés / ayant publié</div>
+        <div class="owner-list" id="ownerArtistes"></div>
+      </div>
+
+      <div class="sub-card">
+        <div class="sub-title">Répartition par catégorie</div>
+        <div class="owner-list" id="ownerCats"></div>
+      </div>
+    </div>
+
+    <div class="sub-card" style="margin-bottom:12px">
+      <div class="sub-title">Historique des transactions (Libertis 065724456)</div>
+      <div class="owner-list" id="ownerTx"></div>
+    </div>
+
+    <div class="sub-card">
+      <div class="sub-title">Catalogue des sons (Suppression / Contrôle)</div>
+      <div class="owner-list" id="ownerList"></div>
+    </div>
   </section>
 
   <div class="cats" id="cats">
@@ -128,7 +195,7 @@ button:active{transform:scale(.98)}
 <div class="modal" id="modalPublier">
   <div class="box">
     <div class="mhead">
-      <strong>Publier / Partager un son (1 000 FCFA)</strong>
+      <strong>Publier un son (1 000 FCFA)</strong>
       <button type="button" class="btn-g btn-sm" onclick="fermerModal('modalPublier')">X</button>
     </div>
     <form id="formPublier" onsubmit="ajouterSon(event)">
@@ -161,7 +228,7 @@ button:active{transform:scale(.98)}
         <label for="fImg">Pochette (optionnel)</label>
         <input type="file" id="fImg" accept="image/*">
       </div>
-      <button type="submit" class="btn-v" style="width:100%">Publier et partager le son</button>
+      <button type="submit" class="btn-v" style="width:100%">Publier et confirmer sur WhatsApp</button>
     </form>
   </div>
 </div>
@@ -182,7 +249,7 @@ button:active{transform:scale(.98)}
         <label for="montantRetrait">Montant à retirer (FCFA, min. 10 000) *</label>
         <input type="number" id="montantRetrait" min="10000" step="100" required placeholder="10000">
       </div>
-      <button type="submit" class="btn-j" style="width:100%">Valider la demande de retrait</button>
+      <button type="submit" class="btn-j" style="width:100%">Envoyer la demande sur WhatsApp</button>
     </form>
   </div>
 </div>
@@ -217,13 +284,22 @@ button:active{transform:scale(.98)}
 <script>
 var CODE_PROPRIETAIRE = "GAB241";
 var LIBERTIS = "065724456";
+var WHATSAPP_GABON = "241" + LIBERTIS.replace(/^0/, "");
 var FRAIS_PUB = 1000;
 var FRAIS_DL = 100;
 var RETRAIT_MIN = 10000;
+var CATEGORIES = ["Afro", "Urbain", "Gospel", "Traditionnel"];
+
+var STORAGE_KEY = "gabmusic_241_state_v1";
 
 var estProprietaire = false;
 var clicsLogo = 0;
 var sons = [];
+var gainsGabMusic = 0;
+var gainsArtistes = 0;
+var volumeTransactions = 0;
+var artistesAbonnes = {};
+var transactions = [];
 var catActuelle = "Tous";
 var enCoursId = null;
 var audioEl = document.getElementById("lecteur");
@@ -238,6 +314,60 @@ var pochetteDefaut = "data:image/svg+xml;utf8," + encodeURIComponent(
   '</svg>'
 );
 
+function sauvegarderEtat(){
+  try{
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({
+      gainsGabMusic: gainsGabMusic,
+      gainsArtistes: gainsArtistes,
+      volumeTransactions: volumeTransactions,
+      artistesAbonnes: artistesAbonnes,
+      transactions: transactions
+    }));
+  }catch(err){}
+}
+
+function chargerEtat(){
+  try{
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (!raw) return;
+    var d = JSON.parse(raw);
+    gainsGabMusic = Number(d.gainsGabMusic) || 0;
+    gainsArtistes = Number(d.gainsArtistes) || 0;
+    volumeTransactions = Number(d.volumeTransactions) || 0;
+    artistesAbonnes = d.artistesAbonnes && typeof d.artistesAbonnes === "object" ? d.artistesAbonnes : {};
+    transactions = Array.isArray(d.transactions) ? d.transactions : [];
+  }catch(err){}
+}
+
+function enregistrerArtiste(nom, tel, estOwnerPost, montantPaye){
+  var cle = nom.toLowerCase();
+  if (!artistesAbonnes[cle]){
+    artistesAbonnes[cle] = {
+      nom: nom,
+      tel: tel,
+      type: estOwnerPost ? "Propriétaire" : "Artiste abonné",
+      sonsPublies: 0,
+      totalVerse: 0
+    };
+  }
+  artistesAbonnes[cle].sonsPublies += 1;
+  artistesAbonnes[cle].totalVerse += montantPaye;
+  if (tel) artistesAbonnes[cle].tel = tel;
+}
+
+function enregistrerTransaction(typeLabel, montant, detail, tel){
+  volumeTransactions += montant;
+  transactions.unshift({
+    id: Date.now() + "_" + Math.random().toString(36).slice(2, 6),
+    type: typeLabel,
+    montant: montant,
+    detail: detail,
+    tel: tel || LIBERTIS,
+    date: new Date().toLocaleTimeString("fr-FR", {hour:"2-digit", minute:"2-digit"})
+  });
+  if (transactions.length > 40) transactions.pop();
+}
+
 function notifier(txt){
   var t = document.getElementById("toast");
   t.textContent = txt;
@@ -246,11 +376,15 @@ function notifier(txt){
   window._toastTimer = setTimeout(function(){ t.classList.remove("show"); }, 3200);
 }
 
+function ouvrirWhatsApp(message){
+  var url = "https://wa.me/" + WHATSAPP_GABON + "?text=" + encodeURIComponent(message);
+  window.open(url, "_blank", "noopener");
+}
+
 function ouvrirModal(){ document.getElementById("modalPublier").classList.add("open"); }
 function ouvrirRetrait(){ document.getElementById("modalRetrait").classList.add("open"); }
 function fermerModal(id){ document.getElementById(id).classList.remove("open"); }
 
-// Accès discret : 5 appuis sur le logo "GabMusic 241" ou ?owner=CODE dans l'URL
 document.getElementById("brandLogo").addEventListener("click", function(){
   clicsLogo++;
   clearTimeout(window._logoTimer);
@@ -274,7 +408,7 @@ function verifierCodeProprietaire(e){
     fermerModal("modalProprietaire");
     document.getElementById("ownerPanel").classList.add("active");
     rendreEspaceProprietaire();
-    notifier("Espace propriétaire ouvert");
+    notifier("Tableau propriétaire ouvert");
   } else {
     notifier("Code incorrect");
   }
@@ -303,196 +437,29 @@ function viderCatalogue(){
   notifier("Liste vidée");
 }
 
+function reinitialiserStats(){
+  if (!estProprietaire) return;
+  if (!confirm("Réinitialiser les barres de transactions, gains et artistes abonnés ?")) return;
+  gainsGabMusic = 0;
+  gainsArtistes = 0;
+  volumeTransactions = 0;
+  artistesAbonnes = {};
+  transactions = [];
+  sauvegarderEtat();
+  rendreEspaceProprietaire();
+  notifier("Statistiques réinitialisées");
+}
+
 function rendreEspaceProprietaire(){
+  var listeArtistes = Object.keys(artistesAbonnes).map(function(k){ return artistesAbonnes[k]; });
   document.getElementById("statSons").textContent = String(sons.length);
-  var box = document.getElementById("ownerList");
-  if (!estProprietaire){
-    box.innerHTML = "";
-    return;
-  }
-  if (!sons.length){
-    box.innerHTML = '<div class="owner-item"><span style="color:var(--mut)">Aucun son dans la liste pour le moment.</span></div>';
-    return;
-  }
-  box.innerHTML = sons.map(function(s){
-    var typePost = s.estPostProprietaire ? "Propriétaire (100% GabMusic)" : "Artiste (50/50)";
-    return '<div class="owner-item">' +
-      '<div><strong>' + s.titre + '</strong> — ' + s.artiste + ' <span style="color:var(--jaune)">(' + s.cat + ' • ' + typePost + ' • Libertis ' + s.tel + ')</span></div>' +
-      '<button type="button" class="btn-r btn-sm" onclick="supprimerSon(' + s.id + ')">Supprimer</button>' +
-      '</div>';
-  }).join("");
-}
+  document.getElementById("statGabMusic").textContent = gainsGabMusic + " FCFA";
+  document.getElementById("statArtistes").textContent = gainsArtistes + " FCFA";
+  document.getElementById("statAbonnes").textContent = String(listeArtistes.length);
 
-function filtrer(cat, btn){
-  catActuelle = cat;
-  var btns = document.querySelectorAll(".cat");
-  for (var i = 0; i < btns.length; i++) btns[i].classList.remove("on");
-  if (btn) btn.classList.add("on");
-  afficher();
-}
+  var pctSeuil = Math.min(100, Math.round((gainsGabMusic / RETRAIT_MIN) * 100));
+  var pctVol = Math.min(100, Math.round((volumeTransactions / RETRAIT_MIN) * 100));
+  var totalSplit = gainsGabMusic + gainsArtistes;
+  var pctGab = totalSplit > 0 ? Math.round((gainsGabMusic / totalSplit) * 100) : 0;
 
-function ajouterSon(e){
-  e.preventDefault();
-  var titre = document.getElementById("titre").value.trim();
-  var artiste = document.getElementById("artiste").value.trim();
-  var cat = document.getElementById("catSon").value;
-  var tel = document.getElementById("telLibertis").value.trim();
-  var audioFile = document.getElementById("fAudio").files[0];
-  var imgFile = document.getElementById("fImg").files[0];
-
-  if (!titre || !artiste || !tel || !audioFile){
-    notifier("Remplis tous les champs obligatoires et choisis un son.");
-    return;
-  }
-
-  var nouveauSon = {
-    id: Date.now(),
-    titre: titre,
-    artiste: artiste,
-    cat: cat,
-    tel: tel,
-    urlAudio: URL.createObjectURL(audioFile),
-    urlImg: imgFile ? URL.createObjectURL(imgFile) : pochetteDefaut,
-    estPostProprietaire: estProprietaire,
-    fraisPublication: estProprietaire ? 0 : FRAIS_PUB
-  };
-
-  sons.unshift(nouveauSon);
-
-  document.getElementById("formPublier").reset();
-  fermerModal("modalPublier");
-  catActuelle = "Tous";
-  var btns = document.querySelectorAll(".cat");
-  for (var i = 0; i < btns.length; i++){
-    btns[i].classList.toggle("on", btns[i].textContent === "Tous");
-  }
-  afficher();
-  rendreEspaceProprietaire();
-  if (estProprietaire){
-    notifier('"' + titre + '" publié en mode Propriétaire (100% GabMusic)');
-  } else {
-    notifier('"' + titre + '" publié (' + FRAIS_PUB + ' FCFA • Libertis ' + LIBERTIS + ')');
-  }
-}
-
-function afficher(){
-  var zone = document.getElementById("liste");
-  var filtreListe = sons.filter(function(s){
-    return catActuelle === "Tous" || s.cat === catActuelle;
-  });
-
-  if (!filtreListe.length){
-    zone.innerHTML = '<div class="empty"><strong>Aucun son publié pour le moment</strong><br><br>Appuie sur <b>+ Publier</b> pour ajouter un morceau sur GabMusic.</div>';
-    return;
-  }
-
-  zone.innerHTML = '<div class="grid">' + filtreListe.map(function(s){
-    var labelPartage = s.estPostProprietaire ? "100% GabMusic" : "50/50";
-    return '<article class="card">' +
-      '<img src="' + s.urlImg + '" alt="Pochette">' +
-      '<div class="cbody">' +
-      '<div class="ctitle">' + s.titre + '</div>' +
-      '<div class="cart">' + s.artiste + '</div>' +
-      '<div class="cmeta">' + s.cat + ' • ' + FRAIS_DL + ' FCFA (' + labelPartage + ')</div>' +
-      '<div class="cbtns">' +
-      '<button type="button" class="btn-v btn-sm" onclick="jouer(' + s.id + ')">Écouter</button>' +
-      '<button type="button" class="btn-j btn-sm" onclick="telecharger(' + s.id + ')">Télécharger</button>' +
-      '<button type="button" class="btn-b btn-sm" onclick="partager(' + s.id + ')">Partager</button>' +
-      '</div></div></article>';
-  }).join("") + '</div>';
-}
-
-function trouver(id){
-  return sons.find(function(s){ return s.id === id; }) || null;
-}
-
-function jouer(id){
-  var s = trouver(id);
-  if (!s) return;
-  if (enCoursId === id && !audioEl.paused){
-    audioEl.pause();
-    notifier("Lecture en pause");
-    return;
-  }
-  enCoursId = id;
-  audioEl.src = s.urlAudio;
-  document.getElementById("pTitre").textContent = s.titre;
-  document.getElementById("pSub").textContent = s.artiste + " • " + s.cat;
-  audioEl.play().then(function(){
-    notifier("Lecture : " + s.titre);
-  }).catch(function(){
-    notifier("Appuie encore sur Écouter pour lancer l'audio.");
-  });
-}
-
-function togglePlay(){
-  if (!audioEl.src){
-    notifier("Choisis d'abord un son.");
-    return;
-  }
-  if (audioEl.paused) audioEl.play().catch(function(){});
-  else audioEl.pause();
-}
-
-function telecharger(id){
-  var s = trouver(id);
-  if (!s) return;
-  var partGabMusic = s.estPostProprietaire ? FRAIS_DL : 50;
-  var partArtiste = s.estPostProprietaire ? 0 : 50;
-
-  var ok = confirm(
-    "Télécharger '" + s.titre + "' : " + FRAIS_DL + " FCFA (" +
-    partArtiste + " FCFA artiste / " + partGabMusic + " FCFA GabMusic).\n" +
-    "Paiement exclusif Libertis : " + LIBERTIS + ".\nConfirmer ?"
-  );
-  if (!ok) return;
-  var a = document.createElement("a");
-  a.href = s.urlAudio;
-  a.download = s.titre + ".mp3";
-  document.body.appendChild(a);
-  a.click();
-  a.remove();
-  notifier("Téléchargement lancé (" + FRAIS_DL + " FCFA)");
-}
-
-function partager(id){
-  var s = trouver(id);
-  if (!s) return;
-  var texte = s.titre + " — " + s.artiste + " sur GabMusic (241) : " + location.href;
-  if (navigator.share){
-    navigator.share({ title: s.titre, text: texte, url: location.href }).catch(function(){});
-  } else if (navigator.clipboard && navigator.clipboard.writeText){
-    navigator.clipboard.writeText(texte);
-    notifier("Lien de partage copié !");
-  } else {
-    notifier(texte);
-  }
-}
-
-function demanderRetrait(e){
-  e.preventDefault();
-  var num = document.getElementById("numRetrait").value.trim();
-  var montant = Number(document.getElementById("montantRetrait").value);
-  if (isNaN(montant) || montant < RETRAIT_MIN){
-    notifier("Le retrait minimum est de " + RETRAIT_MIN + " FCFA.");
-    return;
-  }
-  e.target.reset();
-  fermerModal("modalRetrait");
-  notifier("Demande de " + montant + " FCFA enregistrée (Libertis " + num + ")");
-}
-
-// Ouverture directe via ?owner=CODE_PROPRIETAIRE si souhaité
-(function(){
-  var params = new URLSearchParams(location.search);
-  if (params.get("owner") === CODE_PROPRIETAIRE){
-    estProprietaire = true;
-    document.getElementById("ownerPanel").classList.add("active");
-  }
-  afficher();
-  rendreEspaceProprietaire();
-})();
-</script>
-</body>
-</html>
-
+  document.getElementById("txtVol
