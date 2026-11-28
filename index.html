@@ -1,3 +1,4 @@
+```html
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
@@ -750,6 +751,7 @@
     const STORAGE_KEY = 'GAB_MUSIC_STATE_V2';
     const DEFAULT_CREATOR_CODE = '1990';
     const MIN_WITHDRAWAL_FCFA = 10000;
+    const DEFAULT_CATEGORIES = ['Afrobeat', 'Rap', 'R&B', 'Gospel', 'Urbain'];
     const DEFAULT_BRAND_IMG = 'data:image/svg+xml;utf8,' + encodeURIComponent(
       `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
         <defs>
@@ -782,7 +784,7 @@
         ownerLibertisPhone: '',
         creatorCode: DEFAULT_CREATOR_CODE,
         firebaseUrl: '',
-        categories: [],
+        categories: [...DEFAULT_CATEGORIES],
         selectedCategory: 'Tout',
         artists: [],
         songs: [],
@@ -822,7 +824,9 @@
           ...base,
           ...parsed,
           creatorCode: parsed.creatorCode ? String(parsed.creatorCode) : DEFAULT_CREATOR_CODE,
-          categories: Array.isArray(parsed.categories) ? parsed.categories : [],
+          categories: Array.isArray(parsed.categories) && parsed.categories.length
+            ? parsed.categories
+            : [...DEFAULT_CATEGORIES],
           artists: Array.isArray(parsed.artists) ? parsed.artists : [],
           songs: Array.isArray(parsed.songs) ? parsed.songs : [],
           archives: Array.isArray(parsed.archives) ? parsed.archives : [],
@@ -1080,9 +1084,10 @@
 
       const artistCatSelect = document.getElementById('artistSongCategory');
       const ownerCatSelect = document.getElementById('ownerSongCategory');
-      const optionsHtml = appState.categories.length
-        ? appState.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('')
-        : `<option value="">-- Ajoutez une catégorie --</option>`;
+      const availableCategories = appState.categories.length ? appState.categories : DEFAULT_CATEGORIES;
+      const optionsHtml = availableCategories
+        .map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`)
+        .join('');
       if (artistCatSelect) artistCatSelect.innerHTML = optionsHtml;
       if (ownerCatSelect) ownerCatSelect.innerHTML = optionsHtml;
 
@@ -2045,198 +2050,63 @@
 
       drawOwnerCanvasChart();
       updateOwnerSvgChart();
-    } function drawOwnerCanvasChart() {
-  const canvas = document.getElementById("ownerActivityCanvas");
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(240, rect.width || 480);
-  const h = Math.max(160, rect.height || 210);
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
+    }
 
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
+    function drawOwnerCanvasChart() {
+      const canvas = document.getElementById('ownerActivityCanvas');
+      if (!canvas) return;
+      const rect = canvas.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(240, rect.width);
+      const h = Math.max(160, rect.height);
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
 
-  const series = (appState.stats && appState.stats.dailySeries) || [];
-  if (!series.length) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px sans-serif";
-    ctx.fillText("Aucune donnée disponible.", 16, h / 2);
-    return;
-  }
+      const ctx = canvas.getContext('2d');
+      ctx.scale(dpr, dpr);
+      ctx.clearRect(0, 0, w, h);
 
-  const padL = 36;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
-  const plotW = Math.max(40, w - padL - padR);
-  const plotH = Math.max(40, h - padT - padB);
+      const series = appState.stats.dailySeries || [];
+      if (!series.length) return;
 
-  const maxVal = Math.max(
-    5,
-    ...series.map((d) => Math.max(d.listens || 0, d.downloads || 0))
-  );
+      const padL = 36;
+      const padR = 16;
+      const padT = 18;
+      const padB = 28;
+      const plotW = Math.max(40, w - padL - padR);
+      const plotH = Math.max(40, h - padT - padB);
 
-  ctx.strokeStyle = "#2a2647";
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + (plotH * i) / 4;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(padL + plotW, y);
-    ctx.stroke();
-  }
+      const maxVal = Math.max(
+        5,
+        ...series.map(d => Math.max(d.listens || 0, d.downloads || 0))
+      );
 
-  const stepX = series.length > 1 ? plotW / (series.length - 1) : plotW / 2;
+      ctx.strokeStyle = '#2a2647';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const y = padT + (plotH * i) / 4;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+      }
 
-  ctx.strokeStyle = "#f22d6e";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    const y = padT + plotH - ((pt.listens || 0) / maxVal) * plotH;
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
+      const stepX = series.length > 1 ? plotW / (series.length - 1) : plotW / 2;
 
-  ctx.strokeStyle = "#00d4aa";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    const y = padT + plotH - ((pt.downloads || 0) / maxVal) * plotH;
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
+      ctx.strokeStyle = '#22d3ee';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      series.forEach((pt, idx) => {
+        const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+        const y = padT + plotH - ((pt.listens || 0) / maxVal) * plotH;
+        if (idx === 0) ctx.moveTo(x, y);
+        else ctx.lineTo(x, y);
+      });
+      ctx.stroke();
 
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "11px sans-serif";
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    ctx.fillText(String(pt.label || "").slice(0, 6), x - 10, h - 10);
-  });
-}
-
-function drawOwnerCanvasChart() {
-  const canvas = document.getElementById("ownerActivityCanvas");
-  if (!canvas) return;
-  const rect = canvas.getBoundingClientRect();
-  const dpr = window.devicePixelRatio || 1;
-  const w = Math.max(240, rect.width || 480);
-  const h = Math.max(160, rect.height || 210);
-  canvas.width = Math.floor(w * dpr);
-  canvas.height = Math.floor(h * dpr);
-
-  const ctx = canvas.getContext("2d");
-  ctx.scale(dpr, dpr);
-  ctx.clearRect(0, 0, w, h);
-
-  const series = (appState.stats && appState.stats.dailySeries) || [];
-  if (!series.length) {
-    ctx.fillStyle = "#94a3b8";
-    ctx.font = "12px sans-serif";
-    ctx.fillText("Aucune donnée disponible.", 16, h / 2);
-    return;
-  }
-
-  const padL = 36;
-  const padR = 16;
-  const padT = 18;
-  const padB = 28;
-  const plotW = Math.max(40, w - padL - padR);
-  const plotH = Math.max(40, h - padT - padB);
-
-  const maxVal = Math.max(
-    5,
-    ...series.map((d) => Math.max(d.listens || 0, d.downloads || 0))
-  );
-
-  ctx.strokeStyle = "#2a2647";
-  ctx.lineWidth = 1;
-  for (let i = 0; i <= 4; i++) {
-    const y = padT + (plotH * i) / 4;
-    ctx.beginPath();
-    ctx.moveTo(padL, y);
-    ctx.lineTo(padL + plotW, y);
-    ctx.stroke();
-  }
-
-  const stepX = series.length > 1 ? plotW / (series.length - 1) : plotW / 2;
-
-  ctx.strokeStyle = "#f22d6e";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    const y = padT + plotH - ((pt.listens || 0) / maxVal) * plotH;
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  ctx.strokeStyle = "#00d4aa";
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    const y = padT + plotH - ((pt.downloads || 0) / maxVal) * plotH;
-    if (idx === 0) ctx.moveTo(x, y);
-    else ctx.lineTo(x, y);
-  });
-  ctx.stroke();
-
-  ctx.fillStyle = "#94a3b8";
-  ctx.font = "11px sans-serif";
-  series.forEach((pt, idx) => {
-    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
-    ctx.fillText(String(pt.label || "").slice(0, 6), x - 10, h - 10);
-  });
-}
-
-function updateOwnerSvgChart() {
-  const svg = document.getElementById("ownerRevenueSvg");
-  if (!svg) return;
-  const stats = appState.stats || {};
-  const gabTotal = Math.max(0, Number(stats.gabRevenue || 0));
-  const artTotal = Math.max(0, Number(stats.artistRevenue || 0));
-  const total = gabTotal + artTotal;
-
-  if (!total) {
-    svg.innerHTML = `<text x="160" y="108" text-anchor="middle" fill="#94a3b8" font-size="13">Aucun revenu enregistré</text>`;
-    return;
-  }
-
-  const ratio = gabTotal / total;
-  const angle = ratio * Math.PI * 2;
-  const cx = 100;
-  const cy = 105;
-  const r = 68;
-  const x1 = cx + r * Math.cos(-Math.PI / 2);
-  const y1 = cy + r * Math.sin(-Math.PI / 2);
-  const x2 = cx + r * Math.cos(-Math.PI / 2 + angle);
-  const y2 = cy + r * Math.sin(-Math.PI / 2 + angle);
-  const largeArc = angle > Math.PI ? 1 : 0;
-
-  svg.innerHTML = `
-    <circle cx="${cx}" cy="${cy}" r="${r}" fill="#00d4aa" />
-    <path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="#7c5cff" />
-    <rect x="190" y="70" width="12" height="12" rx="3" fill="#7c5cff" />
-    <text x="210" y="81" fill="#f3f6fc" font-size="12">GabMusic (${gabTotal})</text>
-    <rect x="190" y="98" width="12" height="12" rx="3" fill="#00d4aa" />
-    <text x="210" y="109" fill="#f3f6fc" font-size="12">Artistes (${artTotal})</text>
-  `;
-}
-
-if (typeof renderAll === "function") {
-  renderAll();
-}
-</script>
-</body>
-</html>
-
-
-      
+      ctx.strokeStyle = '#8b5cf6';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      series.forEach((pt, idx) => {
+        const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+        const y = padT + plotH - ((
