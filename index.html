@@ -363,5 +363,219 @@
         <button onclick="lockCreatorMode()"
           class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition flex items-center gap-2">
           <i data-lucide="lock" class="w-4 h-4"></i>
-          <span>Verrouiller</span>
-        </button>
+                  <span>Verrouiller</span>
+      </button>
+    </div>
+    <p class="text-xs text-slate-400 mt-2">
+      Validez les sons des artistes, consultez les archives des paiements/fichiers, publiez vos propres sons (100% plateforme) et gérez les catégories.
+    </p>
+  </div>
+
+  <!-- Contenu du tableau de bord admin (affiché une fois déverrouillé) -->
+  <div id="adminDashboardPanel" class="hidden space-y-6">
+    <!-- Publication directe par le propriétaire (100% plateforme, sans frais d'upload) -->
+    <div class="bg-surface border border-gab-border rounded-2xl p-4 sm:p-6 space-y-4">
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-base font-extrabold text-white">Publier un son (Propriétaire — 100% GabMusic)</h3>
+        <span class="text-xs px-2.5 py-1 rounded-full bg-violet-500/20 text-violet-300 font-semibold">Libertis</span>
+      </div>
+
+      <form id="ownerUploadForm" onsubmit="handleOwnerSubmitTrack(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Titre du son *</label>
+          <input id="ownerTrackTitle" type="text" required placeholder="Titre de votre morceau"
+            class="w-full px-3 py-2.5 rounded-xl bg-gab-bg border border-gab-border text-sm text-white focus:outline-none focus:border-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Artiste / Crédit *</label>
+          <input id="ownerArtistName" type="text" required placeholder="Ex: GabMusic / Falaman Star Boy"
+            class="w-full px-3 py-2.5 rounded-xl bg-gab-bg border border-gab-border text-sm text-white focus:outline-none focus:border-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Catégorie *</label>
+          <select id="ownerCategory" required
+            class="w-full px-3 py-2.5 rounded-xl bg-gab-bg border border-gab-border text-sm text-white focus:outline-none focus:border-violet-500">
+            <!-- Rempli dynamiquement avec les catégories -->
+          </select>
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro Libertis (transactions multiples OK)</label>
+          <input id="ownerLibertisPhone" type="tel" placeholder="Ex: 066 00 11 22"
+            class="w-full px-3 py-2.5 rounded-xl bg-gab-bg border border-gab-border text-sm text-white focus:outline-none focus:border-violet-500" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio (MP3, WAV, OGG...) *</label>
+          <input id="ownerAudioFile" type="file" accept="audio/*" required
+            class="w-full text-xs text-slate-300 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-violet-600 file:text-white" />
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Pochette du son (Image) *</label>
+          <input id="ownerCoverFile" type="file" accept="image/*" required
+            class="w-full text-xs text-slate-300 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-gab-card file:text-white" />
+        </div>
+
+        <div class="sm:col-span-2 flex justify-end">
+          <button type="submit"
+            class="px-4 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold transition">
+            Publier immédiatement
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <!-- File d'attente des sons artistes à valider -->
+    <div class="bg-surface border border-gab-border rounded-2xl p-4 sm:p-6 space-y-3">
+      <h3 class="text-base font-extrabold text-white">Soumissions artistes en attente de validation</h3>
+      <div id="pendingTracksList" class="space-y-2 text-sm text-slate-400">
+        Aucun son en attente pour le moment.
+      </div>
+    </div>
+
+    <!-- Archives paiements / téléchargements / retraits (min. 10 000 FCFA) -->
+    <div class="bg-surface border border-gab-border rounded-2xl p-4 sm:p-6 space-y-3">
+      <h3 class="text-base font-extrabold text-white">Archives &amp; Soldes (Libertis — Min. retrait 10 000 FCFA)</h3>
+      <div id="adminArchivesList" class="space-y-2 text-sm text-slate-400">
+        Aucune transaction enregistrée.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Modale de saisie du code admin -->
+<div id="adminCodeModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/75 p-4">
+  <div class="w-full max-w-sm bg-surface border border-gab-border rounded-2xl p-5 space-y-4">
+    <h3 class="text-base font-extrabold text-white">Déverrouiller l'accès propriétaire</h3>
+    <p class="text-xs text-slate-400">Entrez votre code d'administration pour gérer les sons et archives GabMusic.</p>
+    <input id="adminUnlockInput" type="password" placeholder="Code admin"
+      class="w-full px-3 py-2.5 rounded-xl bg-gab-bg border border-gab-border text-sm text-white focus:outline-none focus:border-violet-500" />
+    <div class="flex justify-end gap-2">
+      <button type="button" onclick="closeAdminCodeModal()"
+        class="px-3.5 py-2 rounded-xl bg-gab-card text-slate-300 text-xs font-bold">Annuler</button>
+      <button type="button" onclick="confirmAdminUnlock()"
+        class="px-3.5 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold">Valider</button>
+    </div>
+  </div>
+</div>
+
+<!-- Barre lecteur audio fixe en bas -->
+<div id="miniPlayerBar" class="fixed bottom-0 inset-x-0 z-40 bg-surface/95 backdrop-blur border-t border-gab-border px-4 py-2.5 flex items-center justify-between gap-3">
+  <div class="flex items-center gap-3 min-w-0">
+    <div id="playerCover" class="w-11 h-11 rounded-lg bg-gab-card shrink-0 overflow-hidden"></div>
+    <div class="min-w-0">
+      <p id="playerTitle" class="text-sm font-bold text-white truncate">Aucun son en lecture</p>
+      <p id="playerArtist" class="text-xs text-slate-400 truncate">GabMusic</p>
+    </div>
+  </div>
+  <button id="playPauseBtn" type="button" onclick="togglePlayPause()"
+    class="px-3.5 py-2 rounded-xl bg-violet-600 text-white text-xs font-extrabold shrink-0">
+    Lecture / Pause
+  </button>
+  <audio id="gabAudioPlayer" class="hidden"></audio>
+</div>
+
+<script>
+  const ADMIN_ACCESS_CODE = "GAB2026"; // À remplacer par ton code secret
+  let isAdminUnlocked = false;
+  let tracks = []; // Vide au démarrage : seuls tes sons et ceux validés apparaissent
+  let transactions = []; // Permet plusieurs transactions avec le même numéro Libertis
+
+  function openAdminCodeModal() {
+    if (isAdminUnlocked) {
+      lockAdminDashboard();
+      return;
+    }
+    const modal = document.getElementById("adminCodeModal");
+    modal.classList.remove("hidden");
+    modal.classList.add("flex");
+    document.getElementById("adminUnlockInput").value = "";
+    document.getElementById("adminUnlockInput").focus();
+  }
+
+  function closeAdminCodeModal() {
+    const modal = document.getElementById("adminCodeModal");
+    modal.classList.add("hidden");
+    modal.classList.remove("flex");
+  }
+
+  function confirmAdminUnlock() {
+    const code = document.getElementById("adminUnlockInput").value.trim();
+    if (code === ADMIN_ACCESS_CODE) {
+      isAdminUnlocked = true;
+      document.getElementById("adminDashboardPanel").classList.remove("hidden");
+      closeAdminCodeModal();
+    } else {
+      alert("Code incorrect.");
+    }
+  }
+
+  function lockAdminDashboard() {
+    isAdminUnlocked = false;
+    document.getElementById("adminDashboardPanel").classList.add("hidden");
+  }
+
+  function handleDownloadTrack(trackId) {
+    const track = tracks.find(t => t.id === trackId);
+    if (!track) return;
+    // Téléchargement : 100 FCFA (50 artiste / 50 plateforme, ou 100% GabMusic si son du propriétaire)
+    const price = 100;
+    const isOwnerTrack = track.ownerPost === true;
+    const platformShare = isOwnerTrack ? 100 : 50;
+    const artistShare = isOwnerTrack ? 0 : 50;
+
+    transactions.push({
+      id: Date.now(),
+      type: "download",
+      trackTitle: track.title,
+      amount: price,
+      platformShare,
+      artistShare,
+      method: "Libertis"
+    });
+    renderAdminArchives();
+    alert("Téléchargement enregistré (100 FCFA via Libertis).");
+  }
+
+  function requestWithdrawal(phoneNumber, balance) {
+    if (balance < 10000) {
+      alert("Le retrait minimum est de 10 000 FCFA.");
+      return;
+    }
+    transactions.push({
+      id: Date.now(),
+      type: "withdrawal",
+      phone: phoneNumber,
+      amount: balance,
+      method: "Libertis"
+    });
+    renderAdminArchives();
+  }
+
+  function renderAdminArchives() {
+    const el = document.getElementById("adminArchivesList");
+    if (!el) return;
+    if (transactions.length === 0) {
+      el.innerHTML = "Aucune transaction enregistrée.";
+      return;
+    }
+    el.innerHTML = transactions.map(tx =>
+      `<div class="p-2.5 rounded-xl bg-gab-bg border border-gab-border text-xs text-slate-200">
+        ${tx.type.toUpperCase()} — ${tx.amount} FCFA (${tx.method})${tx.phone ? " • N° " + tx.phone : ""}
+      </div>`
+    ).join("");
+  }
+
+  function togglePlayPause() {
+    const audio = document.getElementById("gabAudioPlayer");
+    if (!audio.src) return;
+    if (audio.paused) audio.play();
+    else audio.pause();
+  }
+</script>
+</body>
+        </html>
+        
