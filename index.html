@@ -103,19 +103,20 @@ input[type="range"].seek{margin:0;padding:0;height:6px;accent-color:#fcd116;curs
 </div>
 
 <script>
-const CODE="GAB241",LIB="065724456",WA="24165724456",PUB=1000,DL=100,MIN=10000,K="gab241_audio_fixed_v4";
+const CODE="GAB241",LIB="065724456",WA="24165724456",PUB=1000,DL=100,MIN=10000,K="gab241_v5";
 const CATS=["Tous","Afro","Urbain","Gospel","Traditionnel"];
 const DEF_IMG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#18222f"/><text x="120" y="126" text-anchor="middle" fill="#fcd116" font-family="sans-serif" font-size="22" font-weight="bold">GAB 241</text></svg>');
 const audioUrls={};
-let own=false,taps=0,catAct="Tous",pendingPlayId=null,currentSongId=null,db={songs:[],wait:[],notifs:[],gab:0,art:0,comptes:{},tx:[]};
-const aud=document.getElementById("aud"),ownBox=document.getElementById("ownBox"),seekBar=document.getElementById("seekBar"),pTime=document.getElementById("pTime"),btnPlay=document.getElementById("btnPlay"),btnPickAud=document.getElementById("btnPickAud"),quickPicker=document.getElementById("quickAudioPicker");
+let own=false,taps=0,catAct="Tous",pendingPlayId=null,currentSongId=null;
+let db={songs:[],wait:[],notifs:[],gab:0,art:0,comptes:{},tx:[]};
+const aud=document.getElementById("aud"),ownBox=document.getElementById("ownBox");
+const seekBar=document.getElementById("seekBar"),pTime=document.getElementById("pTime");
+const btnPlay=document.getElementById("btnPlay"),btnPickAud=document.getElementById("btnPickAud"),quickPicker=document.getElementById("quickAudioPicker");
 
 function fmtTime(sec){
   if(!isFinite(sec)||sec<0)return"0:00";
-  const m=Math.floor(sec/60),s=Math.floor(sec%60);
-  return m+":"+(s<10?"0":"")+s;
+  return Math.floor(sec/60)+":"+String(Math.floor(sec%60)).padStart(2,"0");
 }
-
 function load(){
   try{
     const x=JSON.parse(localStorage.getItem(K));
@@ -126,7 +127,6 @@ function load(){
     }
   }catch(e){}
 }
-
 function save(){
   try{
     const lite=Object.assign({},db,{
@@ -134,13 +134,16 @@ function save(){
       wait:db.wait.map(s=>{const c=Object.assign({},s);delete c.url;return c;})
     });
     localStorage.setItem(K,JSON.stringify(lite));
-    return true;
-  }catch(e){
-    return false;
-  }
+  }catch(e){}
 }
-
-function openM(id){if(id==="mPub"){pubTitle.textContent=own?"Publier (Propriétaire)":"Partie Artiste — Mettre un son en ligne";pubNote.style.display=own?"none":"block";btnPubSub.textContent=own?"Publier":"Payer 1 000 FCFA & envoyer WhatsApp"}document.getElementById(id).classList.add("on")}
+function openM(id){
+  if(id==="mPub"){
+    pubTitle.textContent=own?"Publier (Propriétaire)":"Partie Artiste — Mettre un son en ligne";
+    pubNote.style.display=own?"none":"block";
+    btnPubSub.textContent=own?"Publier":"Payer 1 000 FCFA & envoyer WhatsApp";
+  }
+  document.getElementById(id).classList.add("on");
+}
 function closeM(id){document.getElementById(id).classList.remove("on")}
 function wa(m){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank","noopener")}
 function cp(t){navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert("Lien copié")):prompt("Lien :",t)}
@@ -168,172 +171,97 @@ function readCover(file){
   });
 }
 
-function getAudioSrc(s){
-  return audioUrls[s.id]||s.url||s.remoteUrl||"";
-}
+function getAudioSrc(s){return audioUrls[s.id]||s.url||s.remoteUrl||""}
 
 function startStream(s,src){
-  currentSongId=s.id;
-  btnPickAud.style.display="none";
-  aud.pause();
-  aud.src=src;
-  pInfo.textContent="▶ "+s.titre+" - "+s.art;
-  aud.load();
+  currentSongId=s.id;btnPickAud.style.display="none";
+  aud.pause();aud.src=src;pInfo.textContent="▶ "+s.titre+" - "+s.art;aud.load();
   const p=aud.play();
-  if(p&&p.then){
-    p.then(()=>{btnPlay.textContent="Pause";}).catch(()=>{btnPlay.textContent="Play";});
-  }
+  if(p&&p.then)p.then(()=>{btnPlay.textContent="Pause"}).catch(()=>{btnPlay.textContent="Play"});
 }
-
 function pickForCurrent(){
   if(!currentSongId)return;
-  pendingPlayId=currentSongId;
-  quickPicker.value="";
-  quickPicker.click();
+  pendingPlayId=currentSongId;quickPicker.value="";quickPicker.click();
 }
-
 function playSong(id){
-  const s=db.songs.find(x=>x.id===id&&x.ok);
-  if(!s)return;
-  currentSongId=s.id;
-  const src=getAudioSrc(s);
-  if(src){
-    startStream(s,src);
-    return;
-  }
-  pInfo.textContent=s.titre+" - "+s.art+" (fichier audio non chargé ici)";
-  btnPickAud.style.display="inline-block";
-  pendingPlayId=s.id;
+  const s=db.songs.find(x=>x.id===id&&x.ok);if(!s)return;
+  currentSongId=s.id;const src=getAudioSrc(s);
+  if(src){startStream(s,src);return;}
+  pInfo.textContent=s.titre+" - "+s.art+" (clique sur Choisir audio)";
+  btnPickAud.style.display="inline-block";pendingPlayId=s.id;
 }
-
 quickPicker.addEventListener("change",function(){
-  const f=quickPicker.files&&quickPicker.files[0];
-  if(!f||!pendingPlayId)return;
+  const f=quickPicker.files&&quickPicker.files[0];if(!f||!pendingPlayId)return;
   const s=db.songs.find(x=>x.id===pendingPlayId)||db.wait.find(x=>x.id===pendingPlayId);
-  const url=URL.createObjectURL(f);
-  audioUrls[pendingPlayId]=url;
-  if(s){
-    s.url=url;
-    if(s.ok)startStream(s,url);
-  }
+  const url=URL.createObjectURL(f);audioUrls[pendingPlayId]=url;
+  if(s){s.url=url;if(s.ok)startStream(s,url);}
   pendingPlayId=null;
 });
-
 function togglePlay(){
-  if(!aud.src){
-    const first=db.songs.find(x=>x.ok);
-    if(first)playSong(first.id);
-    return;
-  }
-  if(aud.paused){
-    aud.play().then(()=>{btnPlay.textContent="Pause";}).catch(()=>{});
-  }else{
-    aud.pause();
-    btnPlay.textContent="Play";
-  }
+  if(!aud.src){const first=db.songs.find(x=>x.ok);if(first)playSong(first.id);return;}
+  if(aud.paused)aud.play().then(()=>{btnPlay.textContent="Pause"}).catch(()=>{});
+  else{aud.pause();btnPlay.textContent="Play";}
 }
-
-function seekAudio(val){
-  if(!aud.duration||!isFinite(aud.duration))return;
-  aud.currentTime=(Number(val)/100)*aud.duration;
-}
-
+function seekAudio(val){if(aud.duration&&isFinite(aud.duration))aud.currentTime=(Number(val)/100)*aud.duration}
 aud.addEventListener("timeupdate",function(){
   if(aud.duration&&isFinite(aud.duration)){
     seekBar.value=String(Math.round((aud.currentTime/aud.duration)*100));
     pTime.textContent=fmtTime(aud.currentTime)+" / "+fmtTime(aud.duration);
   }
 });
-
-aud.addEventListener("play",function(){btnPlay.textContent="Pause";});
-aud.addEventListener("pause",function(){btnPlay.textContent="Play";});
-aud.addEventListener("ended",function(){btnPlay.textContent="Play";seekBar.value="0";});
+aud.addEventListener("play",()=>btnPlay.textContent="Pause");
+aud.addEventListener("pause",()=>btnPlay.textContent="Play");
+aud.addEventListener("ended",()=>{btnPlay.textContent="Play";seekBar.value="0"});
 aud.addEventListener("error",function(){
   if(currentSongId){
     const s=db.songs.find(x=>x.id===currentSongId);
     pInfo.textContent=(s?s.titre+" - "+s.art:"Audio")+" (clique sur Choisir audio)";
-    btnPickAud.style.display="inline-block";
-    pendingPlayId=currentSongId;
+    btnPickAud.style.display="inline-block";pendingPlayId=currentSongId;
   }
 });
 
 logo.onclick=()=>{taps++;clearTimeout(window._t);window._t=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;own?ownBox.classList.toggle("on"):openM("mOwn")}};
 function subOwn(e){e.preventDefault();if(oCode.value.trim()===CODE){own=true;oCode.value="";closeM("mOwn");ownBox.classList.add("on");draw();drawOwn()}else alert("Code faux")}
 function closeOwn(){own=false;ownBox.classList.remove("on");draw()}
-
 function addCompte(nom,tel,plat){const k=nom.toLowerCase();db.comptes[k]=db.comptes[k]||{nom,tel:tel||"",plat:!!plat,abos:0,sub:false,nb:0};if(tel)db.comptes[k].tel=tel;if(plat)db.comptes[k].plat=true;return k}
 
 function approuver(s,fee){
-  s.ok=true;
-  if(s.url)audioUrls[s.id]=s.url;
-  db.songs.unshift(s);
-  db.gab+=fee;
-  const k=addCompte(s.art,s.tel,s.own);
-  db.comptes[k].nb++;
+  s.ok=true;if(s.url)audioUrls[s.id]=s.url;
+  db.songs.unshift(s);db.gab+=fee;
+  const k=addCompte(s.art,s.tel,s.own);db.comptes[k].nb++;
   if(fee)db.tx.unshift({t:"Publication",v:fee,n:s.titre+" ("+s.art+")"});
-  if(!s.own){
-    db.notifs.unshift({
-      id:Date.now()+Math.random(),
-      art:s.art,
-      titre:s.titre,
-      tel:s.tel||"",
-      date:new Date().toLocaleString("fr-FR")
-    });
-  }
+  if(!s.own)db.notifs.unshift({id:Date.now()+Math.random(),art:s.art,titre:s.titre,tel:s.tel||"",date:new Date().toLocaleString("fr-FR")});
 }
 
 async function subSong(e){
   e.preventDefault();
-  const f=fAud.files[0];
-  const remoteUrl=fAudUrl.value.trim();
-  if(!f&&!remoteUrl){
-    alert("Choisis un fichier audio ou mets un lien audio direct.");
-    return;
-  }
-  const id=Date.now();
-  const audUrl=f?URL.createObjectURL(f):remoteUrl;
+  const f=fAud.files[0],remoteUrl=fAudUrl.value.trim();
+  if(!f&&!remoteUrl){alert("Choisis un fichier audio ou mets un lien audio direct.");return;}
+  const id=Date.now(),audUrl=f?URL.createObjectURL(f):remoteUrl;
   if(f)audioUrls[id]=audUrl;
   const img=await readCover(fImg.files[0]);
   const due=new Date(Date.now()+3*864e5).toLocaleDateString("fr-FR");
   const s={id,art:fArt.value.trim(),titre:fTitre.value.trim(),cat:fCat.value,tel:fTel.value.trim(),url:audUrl,remoteUrl:remoteUrl||"",img,own,due,ok:false};
-  if(own){approuver(s,0);save();e.target.reset();closeM("mPub");draw();drawOwn();if(audUrl)startStream(s,audUrl);return}
-  addCompte(s.art,s.tel,false);
-  db.wait.unshift(s);
-  save();e.target.reset();closeM("mPub");draw();drawOwn();
+  if(own){approuver(s,0);save();e.target.reset();closeM("mPub");draw();drawOwn();if(audUrl)startStream(s,audUrl);return;}
+  addCompte(s.art,s.tel,false);db.wait.unshift(s);save();e.target.reset();closeM("mPub");draw();drawOwn();
   alert("En cours de validation, délai 3 jours (max "+due+"). Tant que non approuvé après paiement de 1 000 FCFA sur Libertis "+LIB+", le son n'est pas partagé.");
   wa("GabMusic 241\nArtiste : "+s.art+"\nTitre : "+s.titre+"\nCatégorie : "+s.cat+"\nNuméro : "+s.tel+"\nSomme : "+PUB+" FCFA (Libertis "+LIB+")\nStatut : En cours de validation, délai 3 jours");
 }
 
-function appS(id){
-  if(!own)return;
-  const i=db.wait.findIndex(x=>x.id===id);
-  if(i<0)return;
-  approuver(db.wait.splice(i,1)[0],PUB);
-  save();draw();drawOwn();
-}
+function appS(id){if(!own)return;const i=db.wait.findIndex(x=>x.id===id);if(i<0)return;approuver(db.wait.splice(i,1)[0],PUB);save();draw();drawOwn()}
 function refS(id){if(!own)return;delete audioUrls[id];db.wait=db.wait.filter(x=>x.id!==id);save();draw();drawOwn()}
 function delS(id){if(!own)return;delete audioUrls[id];db.songs=db.songs.filter(x=>x.id!==id);save();draw();drawOwn()}
 function resetDb(){if(!own||!confirm("Tout effacer ?"))return;Object.keys(audioUrls).forEach(k=>delete audioUrls[k]);db={songs:[],wait:[],notifs:[],gab:0,art:0,comptes:{},tx:[]};save();draw();drawOwn()}
 function subAbo(k){const c=db.comptes[k];if(!c)return;c.sub=!c.sub;c.abos=Math.max(0,(c.abos||0)+(c.sub?1:-1));save();draw();drawOwn()}
 
 function dlS(id){
-  const s=db.songs.find(x=>x.id===id&&x.ok);
-  if(!s)return;
-  const src=getAudioSrc(s);
-  if(!src){
-    currentSongId=s.id;
-    pendingPlayId=s.id;
-    btnPickAud.style.display="inline-block";
-    pInfo.textContent="Choisis le fichier audio pour télécharger : "+s.titre;
-    return;
-  }
+  const s=db.songs.find(x=>x.id===id&&x.ok);if(!s)return;const src=getAudioSrc(s);
+  if(!src){currentSongId=s.id;pendingPlayId=s.id;btnPickAud.style.display="inline-block";pInfo.textContent="Choisis le fichier audio pour télécharger : "+s.titre;return;}
   if(!confirm("Télécharger "+s.titre+" ("+DL+" FCFA via Libertis "+LIB+") ?"))return;
-  db.gab+=s.own?DL:50;db.art+=s.own?0:50;
-  db.tx.unshift({t:"Téléchargement",v:DL,n:s.titre+" ("+s.art+")"});save();drawOwn();
+  db.gab+=s.own?DL:50;db.art+=s.own?0:50;db.tx.unshift({t:"Téléchargement",v:DL,n:s.titre+" ("+s.art+")"});save();drawOwn();
   const a=document.createElement("a");a.href=src;a.download=s.titre+".mp3";a.click();
   wa("GabMusic 241 - Téléchargement "+DL+" FCFA (Libertis "+LIB+")\nTitre : "+s.titre+"\nArtiste : "+s.art);
 }
-
 function shareS(id){const s=db.songs.find(x=>x.id===id&&x.ok);if(!s)return;const l=sLink(s.id);navigator.share?navigator.share({title:s.titre,text:s.titre+" - "+s.art+" : "+l,url:l}).catch(()=>cp(l)):cp(l)}
 function subRet(e){e.preventDefault();const v=+rVal.value;if(v<MIN)return alert("Min 10 000 FCFA");db.tx.unshift({t:"Retrait",v,n:rTel.value});save();drawOwn();closeM("mRet");wa("GabMusic 241 - Retrait "+v+" FCFA Libertis "+rTel.value);e.target.reset()}
 
@@ -342,12 +270,8 @@ function draw(){
   catBar.innerHTML=CATS.map(c=>'<button type="button" class="cat '+(catAct===c?"on":"")+'" onclick="catAct=\''+c+'\';draw()">'+c+' ('+(c==="Tous"?pub.length:pub.filter(s=>s.cat===c).length)+')</button>').join("");
   waitBanner.style.display=db.wait.length?"block":"none";
   if(db.wait.length)waitBanner.innerHTML="<b>En cours de validation, délai 3 jours :</b> "+db.wait.map(s=>s.titre+" ("+s.art+", "+s.cat+", max "+s.due+")").join(" • ");
-
   notifAppBanner.style.display=db.notifs.length?"block":"none";
-  if(db.notifs.length){
-    notifAppBanner.innerHTML="<b style='color:#22c55e'>Notifications d'approbation Gab Music :</b>"+db.notifs.slice(0,5).map(n=>'<div class="row"><span><b>'+n.art+'</b> — votre son <b>'+n.titre+'</b> a été <b>approuvé par l\'entreprise Gab Music</b> ('+n.date+')</span></div>').join("");
-  }
-
+  if(db.notifs.length)notifAppBanner.innerHTML="<b style='color:#22c55e'>Notifications d'approbation Gab Music :</b>"+db.notifs.slice(0,5).map(n=>'<div class="row"><span><b>'+n.art+'</b> — votre son <b>'+n.titre+'</b> a été <b>approuvé par l\'entreprise Gab Music</b> ('+n.date+')</span></div>').join("");
   const ck=Object.keys(db.comptes);
   comptesBox.innerHTML=ck.length?ck.map(k=>{const c=db.comptes[k];return'<div class="row"><span><b>'+c.nom+'</b> ('+(c.plat?"Plateforme":"Artiste")+' • '+(c.abos||0)+' abonné(s))</span><button type="button" class="'+(c.sub?"d":"y")+'" onclick="subAbo(\''+k+'\')">'+(c.sub?"Abonné ✓":"S'abonner")+'</button></div>'}).join(""):'<div style="color:#9aa7b8;margin-top:6px">Aucun compte.</div>';
   const show=pub.filter(s=>catAct==="Tous"||s.cat===catAct);
@@ -362,4 +286,7 @@ function drawOwn(){
   oWait.innerHTML=db.wait.length?db.wait.map(s=>'<div class="row"><span><b>'+s.titre+'</b> — '+s.art+' ('+s.cat+' • '+s.tel+' • délai 3j / max '+s.due+')</span><div><button type="button" class="g" onclick="appS('+s.id+')">Approuver</button> <button type="button" class="r" onclick="refS('+s.id+')">Refuser</button></div></div>').join(""):'<div class="row">Aucune demande en cours</div>';
   oNotifs.innerHTML=db.notifs.length?'<div style="color:#22c55e;font-weight:700">Notifications envoyées aux artistes :</div>'+db.notifs.slice(0,8).map(n=>{
     const msg="Bonjour "+n.art+", votre son \""+n.titre+"\" a été approuvé par l'entreprise Gab Music !";
-    return'<div class="row"><span><b>'+n.art+'</b> — <b>'+n.titre+'</b> approuvé par Gab Music ('+n.date+')</span><button typ
+    return'<div class="row"><span><b>'+n.art+'</b> — <b>'+n.titre+'</b> approuvé par Gab Music ('+n.date+')</span><button type="button" class="g" onclick="wa('+JSON.stringify(msg)+')">Notifier WhatsApp</button></div>';
+  }).join(""):"";
+  oAbo.innerHTML=cs.map(c=>'<div class="row"><span><b>'+c.nom+'</b> — '+(c.abos||0)+' abonné(s) • '+c.nb+' son(s)</span><span>'+c.tel+'</span></div>').join("");
+  oTx.innerHTML=db.tx.slice(0,10).map(x=>'<div class="row"><span>'+x.t+' - '+
