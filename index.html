@@ -6,7 +6,7 @@
 <title>GabMusic 241</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;padding:12px 12px 84px;font-family:system-ui,-apple-system,sans-serif;background:#0b0f14;color:#f3f6fa;touch-action:manipulation}
+body{margin:0;padding:12px 12px 86px;font-family:system-ui,-apple-system,sans-serif;background:#0b0f14;color:#f3f6fa;touch-action:manipulation}
 header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding-bottom:10px;border-bottom:1px solid #283648;flex-wrap:wrap}
 .logo{font-weight:900;font-size:18px;cursor:pointer;user-select:none}
 .logo span{background:#fcd116;color:#000;padding:2px 7px;border-radius:8px;font-size:11px;margin-left:4px}
@@ -20,12 +20,15 @@ button:active{opacity:.85}
 .cat-btn.on{background:#fcd116;color:#000;border-color:#fcd116}
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0e151f;padding:8px 10px;border-radius:8px;margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(205px,1fr));gap:10px;margin-top:10px}
-.card{background:#141d29;border:1px solid #283648;border-radius:12px;padding:11px;display:flex;flex-direction:column;gap:6px}
+.card{background:#141d29;border:1px solid #283648;border-radius:12px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#1d2938;display:block}
+.cbody{padding:10px;display:flex;flex-direction:column;gap:6px}
 .badge{display:inline-block;background:#1d2938;color:#fcd116;padding:2px 8px;border-radius:99px;font-size:11px;font-weight:700;width:fit-content}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px;z-index:100}
 .modal.on{display:flex}
-.mcard{background:#141d29;border:1px solid #283648;border-radius:12px;padding:14px;width:100%;max-width:370px}
-input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1px solid #283648;background:#0b0f14;color:#fff;font-size:13px}
+.mcard{background:#141d29;border:1px solid #283648;border-radius:12px;padding:14px;width:100%;max-width:380px;max-height:92vh;overflow-y:auto}
+input,select{width:100%;padding:9px;margin:5px 0 9px;border-radius:8px;border:1px solid #283648;background:#0b0f14;color:#fff;font-size:13px}
+label{font-size:11px;color:#9aa7b8;font-weight:700}
 .bar{position:fixed;left:0;right:0;bottom:0;background:#111822;border-top:1px solid #283648;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:8px;z-index:60}
 #ownBox{display:none;border-color:#fcd116}#ownBox.on{display:block}
 </style>
@@ -34,21 +37,20 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
 <header>
   <div class="logo" id="logoBtn">GabMusic<span>241</span></div>
   <div class="btns">
-    <button type="button" class="d" id="btnArtOpen">Espace Artiste</button>
     <button type="button" class="d" id="btnRetOpen">Retrait</button>
-    <button type="button" class="g" id="btnPubOpen">+ Publier</button>
+    <button type="button" class="g" id="btnPubOpen">Mettre son son en ligne</button>
   </div>
 </header>
 
 <div class="box" style="color:#9aa7b8">
-  Public : écoute et abonnement gratuits • Télécharger : <b style="color:#fff">100 FCFA</b> (50/50 artiste ; 100 % GabMusic si post entreprise) • Publier : <b style="color:#fff">1 000 FCFA</b> via Libertis <b style="color:#fff">065724456</b> (multi-transactions OK, validation requise) • Retrait min : <b style="color:#fff">10 000 FCFA</b>.
+  Écoute & abonnement gratuits • Téléchargement : <b style="color:#fff">100 FCFA</b> • Mise en ligne artiste : <b style="color:#fff">1 000 FCFA</b> sur Libertis <b style="color:#fff">065724456</b> (en cours de validation, délai 3 jours, approbation propriétaire requise avant partage) • Retrait min : <b style="color:#fff">10 000 FCFA</b>.
 </div>
 
 <div class="box" id="waitBanner" style="display:none;border-left:4px solid #fcd116"></div>
 
 <section class="box" id="ownBox">
   <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap">
-    <b style="color:#fcd116">PARTIE PROPRIÉTAIRE</b>
+    <b style="color:#fcd116">ESPACE PROPRIÉTAIRE</b>
     <div class="btns">
       <button type="button" class="r" id="btnReset">Tout vider</button>
       <button type="button" class="d" id="btnOwnClose">Fermer</button>
@@ -56,54 +58,49 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
   </div>
   <div id="notifTxt" style="margin-top:8px;color:#fcd116;font-weight:800"></div>
   <div id="kpi" style="margin-top:6px"></div>
-  <div style="margin-top:8px;color:#fcd116;font-weight:700">Notifications artistes en cours</div>
+  <div style="margin-top:8px;color:#fcd116;font-weight:700">Sons en cours de validation (délai 3 jours)</div>
   <div id="oWait"></div>
-  <div style="margin-top:8px" class="btns">
-    <button type="button" class="y" id="btnCopyWait">Copier WA Attente (2j)</button>
-    <button type="button" class="g" id="btnCopyOk">Copier WA Approuvé</button>
-  </div>
   <div style="margin-top:10px;color:#fcd116;font-weight:700">Comptes et abonnés</div>
   <div id="oAbo"></div>
   <div style="margin-top:10px;color:#fcd116;font-weight:700">Transactions</div>
   <div id="oTx"></div>
-  <div style="margin-top:10px;color:#fcd116;font-weight:700">Sons publiés</div>
+  <div style="margin-top:10px;color:#fcd116;font-weight:700">Sons approuvés et partagés</div>
   <div id="oList"></div>
 </section>
 
 <div class="cats" id="catBar"></div>
 
 <div class="box">
-  <b>Comptes artistes et entreprise (abonnement gratuit)</b>
+  <b>Comptes artistes et plateforme (abonnement gratuit)</b>
   <div id="comptesBox"></div>
 </div>
 
 <div id="list"></div>
 
-<div class="modal" id="mArt">
-  <div class="mcard">
-    <b>Espace Artiste</b>
-    <p style="font-size:12px;color:#9aa7b8;line-height:1.45">
-      Pour publier un son, le tarif est de <b>1 000 FCFA</b> sur <b>Libertis 065724456</b> (plusieurs paiements possibles avec le même numéro). Tant que tu n'as pas approuvé, le son reste en attente (délai max <b>2 jours</b>) et n'est pas partagé.
-    </p>
-    <button type="button" class="g" style="width:100%" id="btnArtGoPub">Publier un son (1 000 FCFA)</button>
-    <button type="button" class="d" style="width:100%;margin-top:6px" data-close="mArt">Fermer</button>
-  </div>
-</div>
-
 <div class="modal" id="mPub">
   <form class="mcard" id="formPub">
-    <b id="pubTitle">Publier un son</b>
-    <input id="fTitre" required placeholder="Titre du son">
-    <input id="fArt" required placeholder="Nom de l'artiste ou Entreprise">
+    <b id="pubTitle">Partie Artiste — Mettre un son en ligne</b>
+    <p id="pubNotice" style="font-size:12px;color:#fcd116;margin:6px 0;line-height:1.4">
+      En cours de validation, délai 3 jours • Tarif : 1 000 FCFA sur Libertis 065724456. Tant que le propriétaire n'a pas approuvé, le son n'est pas partagé.
+    </p>
+    <label>Nom de l'artiste</label>
+    <input id="fArt" required placeholder="Ex: Falaman Star Boy">
+    <label>Titre du son</label>
+    <input id="fTitre" required placeholder="Ex: Celebration">
+    <label>Catégorie</label>
     <select id="fCat">
       <option value="Afro">Afro</option>
       <option value="Urbain">Urbain</option>
       <option value="Gospel">Gospel</option>
       <option value="Traditionnel">Traditionnel</option>
     </select>
-    <input id="fTel" required placeholder="Numéro Libertis (ex: 065724456)">
+    <label>Numéro téléphone / Libertis de l'artiste</label>
+    <input id="fTel" required placeholder="Ex: 065724456">
+    <label>Fichier audio (MP3 / WAV)</label>
     <input id="fAud" type="file" accept="audio/*" required>
-    <button class="g" style="width:100%" type="submit">Valider</button>
+    <label>Pochette du son (image)</label>
+    <input id="fImg" type="file" accept="image/*">
+    <button class="g" style="width:100%" type="submit" id="btnPaySubmit">Payer & envoyer sur WhatsApp</button>
     <button class="d" style="width:100%;margin-top:6px" type="button" data-close="mPub">Annuler</button>
   </form>
 </div>
@@ -141,8 +138,9 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
   const PUB = 1000;
   const DL = 100;
   const MIN = 10000;
-  const KEY = "gabmusic241_clean_v1";
+  const KEY = "gabmusic241_unified_v1";
   const CATS = ["Tous", "Afro", "Urbain", "Gospel", "Traditionnel"];
+  const DEF_IMG = "data:image/svg+xml;utf8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#18222f"/><text x="120" y="126" text-anchor="middle" fill="#fcd116" font-family="sans-serif" font-size="22" font-weight="bold">GAB 241</text></svg>');
 
   let own = false;
   let taps = 0;
@@ -156,23 +154,27 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     try{
       const raw = localStorage.getItem(KEY);
       if(raw){
-        const parsed = JSON.parse(raw);
-        if(parsed && typeof parsed === "object"){
-          db = Object.assign({ songs: [], wait: [], gab: 0, art: 0, comptes: {}, tx: [] }, parsed);
+        const p = JSON.parse(raw);
+        if(p && typeof p === "object"){
+          db = Object.assign({ songs: [], wait: [], gab: 0, art: 0, comptes: {}, tx: [] }, p);
         }
       }
-    }catch(err){}
+    }catch(e){}
   }
 
   function save(){
-    try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(err){}
+    try{ localStorage.setItem(KEY, JSON.stringify(db)); }catch(e){}
   }
 
   function openM(id){
     if(id === "mPub"){
       document.getElementById("pubTitle").textContent = own
-        ? "Publier (Propriétaire / Entreprise — 0 FCFA)"
-        : "Publier un son (Artiste — 1 000 FCFA)";
+        ? "Publier un son (Propriétaire / Plateforme)"
+        : "Partie Artiste — Mettre un son en ligne (1 000 FCFA)";
+      document.getElementById("pubNotice").style.display = own ? "none" : "block";
+      document.getElementById("btnPaySubmit").textContent = own
+        ? "Publier directement"
+        : "Payer 1 000 FCFA & envoyer sur WhatsApp";
     }
     const el = document.getElementById(id);
     if(el) el.classList.add("on");
@@ -189,9 +191,9 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
 
   function copyTxt(txt){
     if(navigator.clipboard && navigator.clipboard.writeText){
-      navigator.clipboard.writeText(txt).then(function(){ alert("Copié !"); }).catch(function(){ prompt("Copier :", txt); });
+      navigator.clipboard.writeText(txt).then(function(){ alert("Lien copié !"); }).catch(function(){ prompt("Copier le lien :", txt); });
     }else{
-      prompt("Copier :", txt);
+      prompt("Copier le lien :", txt);
     }
   }
 
@@ -201,18 +203,18 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     return u.toString();
   }
 
-  function ensureCompte(nom, tel, isEnt){
+  function ensureCompte(nom, tel, isPlateforme){
     const k = nom.toLowerCase();
     if(!db.comptes[k]){
-      db.comptes[k] = { nom: nom, tel: tel || "", ent: !!isEnt, abos: 0, sub: false, nb: 0, paye: 0 };
+      db.comptes[k] = { nom: nom, tel: tel || "", plat: !!isPlateforme, abos: 0, sub: false, nb: 0, paye: 0 };
     }else{
       if(tel) db.comptes[k].tel = tel;
-      if(isEnt) db.comptes[k].ent = true;
+      if(isPlateforme) db.comptes[k].plat = true;
     }
     return k;
   }
 
-  function publishSong(s, fee){
+  function approveAndShare(s, fee){
     s.ok = true;
     db.songs.unshift(s);
     db.gab += fee;
@@ -220,7 +222,7 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     db.comptes[k].nb += 1;
     db.comptes[k].paye += fee;
     if(fee > 0){
-      db.tx.unshift({ t: "Publication", v: fee, n: s.titre + " (" + s.art + ")" });
+      db.tx.unshift({ t: "Publication approuvée", v: fee, n: s.titre + " (" + s.art + ")" });
     }
   }
 
@@ -239,15 +241,15 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     const box = document.getElementById("comptesBox");
     const keys = Object.keys(db.comptes);
     if(!keys.length){
-      box.innerHTML = '<div style="color:#9aa7b8;margin-top:6px">Aucun compte artiste ou entreprise enregistré pour le moment.</div>';
+      box.innerHTML = '<div style="color:#9aa7b8;margin-top:6px">Aucun compte pour le moment.</div>';
       return;
     }
     box.innerHTML = keys.map(function(k){
       const c = db.comptes[k];
-      const role = c.ent ? "Entreprise / Propriétaire" : "Artiste";
+      const tag = c.plat ? "Plateforme" : "Artiste";
       const btnCls = c.sub ? "d" : "y";
-      const btnLbl = c.sub ? "Abonné ✓" : "S'abonner (Gratuit)";
-      return '<div class="row"><span><b>' + c.nom + '</b> (' + role + ' • ' + (c.abos || 0) + ' abonné(s))</span><button type="button" class="' + btnCls + '" data-sub="' + encodeURIComponent(k) + '">' + btnLbl + '</button></div>';
+      const btnLbl = c.sub ? "Abonné ✓" : "S'abonner";
+      return '<div class="row"><span><b>' + c.nom + '</b> (' + tag + ' • ' + (c.abos || 0) + ' abonné(s))</span><button type="button" class="' + btnCls + '" data-sub="' + encodeURIComponent(k) + '">' + btnLbl + '</button></div>';
     }).join("");
   }
 
@@ -258,8 +260,8 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     const waitBanner = document.getElementById("waitBanner");
     if(db.wait.length){
       waitBanner.style.display = "block";
-      waitBanner.innerHTML = "<b>En attente de validation (2j max) :</b> " + db.wait.map(function(s){
-        return s.titre + " (" + s.art + ", " + s.cat + ", max " + s.due + ")";
+      waitBanner.innerHTML = "<b>En cours de validation, délai 3 jours :</b> " + db.wait.map(function(s){
+        return s.titre + " — " + s.art + " (" + s.cat + ", limite " + s.due + ")";
       }).join(" • ");
     }else{
       waitBanner.style.display = "none";
@@ -276,15 +278,17 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     }
 
     list.innerHTML = '<div class="grid">' + pub.map(function(s){
-      const partTxt = s.own ? "Entreprise (100% GabMusic)" : "Artiste (50/50)";
       return '<div class="card">' +
-        '<span class="badge">' + s.cat + '</span>' +
-        '<b>' + s.titre + '</b>' +
-        '<span style="color:#9aa7b8;font-size:12px">' + s.art + ' • ' + partTxt + '</span>' +
-        '<div class="btns" style="margin-top:4px">' +
-          '<button type="button" class="g" data-play="' + s.id + '">Écouter</button>' +
-          '<button type="button" class="y" data-dl="' + s.id + '">100F</button>' +
-          '<button type="button" class="b" data-share="' + s.id + '">Partager</button>' +
+        '<img src="' + (s.img || DEF_IMG) + '" alt="' + s.titre + '">' +
+        '<div class="cbody">' +
+          '<span class="badge">' + s.cat + '</span>' +
+          '<b>' + s.titre + '</b>' +
+          '<span style="color:#9aa7b8;font-size:12px">' + s.art + '</span>' +
+          '<div class="btns" style="margin-top:4px">' +
+            '<button type="button" class="g" data-play="' + s.id + '">Écouter</button>' +
+            '<button type="button" class="y" data-dl="' + s.id + '">Télécharger</button>' +
+            '<button type="button" class="b" data-share="' + s.id + '">Lien</button>' +
+          '</div>' +
         '</div>' +
       '</div>';
     }).join("") + '</div>';
@@ -293,25 +297,25 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
   function drawOwn(){
     if(!own) return;
     const cs = Object.values(db.comptes);
-    document.getElementById("notifTxt").textContent = "Notification artiste en cours : " + db.wait.length + " demande(s)";
+    document.getElementById("notifTxt").textContent = "Notification artiste en cours : " + db.wait.length + " demande(s) à approuver";
     const pct = Math.min(100, Math.round((db.gab / MIN) * 100));
-    document.getElementById("kpi").innerHTML = "Sons publiés : <b>" + db.songs.length + "</b> • Gains GabMusic : <b>" + db.gab + " FCFA</b> • Parts Artistes : <b>" + db.art + " FCFA</b> • Seuil retrait : <b>" + pct + "%</b>";
+    document.getElementById("kpi").innerHTML = "Sons partagés : <b>" + db.songs.length + "</b> • GabMusic : <b>" + db.gab + " FCFA</b> • Artistes : <b>" + db.art + " FCFA</b> • Seuil retrait : <b>" + pct + "%</b>";
 
     document.getElementById("oWait").innerHTML = db.wait.length ? db.wait.map(function(s){
-      return '<div class="row"><span><b>' + s.titre + '</b> — ' + s.art + ' (' + s.cat + ' • Libertis ' + s.tel + ' • max ' + s.due + ')</span><div class="btns"><button type="button" class="g" data-app="' + s.id + '">Approuver</button><button type="button" class="r" data-ref="' + s.id + '">Refuser</button></div></div>';
+      return '<div class="row"><span><b>' + s.titre + '</b> — ' + s.art + ' (' + s.cat + ' • Libertis ' + s.tel + ' • en cours de validation, délai 3 jours / max ' + s.due + ')</span><div class="btns"><button type="button" class="g" data-app="' + s.id + '">Approuver & partager</button><button type="button" class="r" data-ref="' + s.id + '">Refuser</button></div></div>';
     }).join("") : '<div class="row">Aucune demande d\'artiste en cours</div>';
 
     document.getElementById("oAbo").innerHTML = cs.length ? cs.map(function(c){
       return '<div class="row"><span><b>' + c.nom + '</b> — ' + (c.abos || 0) + ' abonné(s) • ' + c.nb + ' son(s)</span><span>' + (c.tel || "-") + '</span></div>';
     }).join("") : '<div class="row">Aucun compte</div>';
 
-    document.getElementById("oTx").innerHTML = db.tx.length ? db.tx.slice(0, 10).map(function(x){
+    document.getElementById("oTx").innerHTML = db.tx.length ? db.tx.slice(0, 12).map(function(x){
       return '<div class="row"><span>' + x.t + ' - ' + x.n + '</span><b>' + x.v + ' FCFA</b></div>';
     }).join("") : '<div class="row">Aucune transaction</div>';
 
     document.getElementById("oList").innerHTML = db.songs.length ? db.songs.map(function(s){
-      return '<div class="row"><span><b>' + s.titre + '</b> - ' + s.art + ' (' + s.cat + ')</span><div class="btns"><button type="button" class="b" data-share="' + s.id + '">Partager</button><button type="button" class="r" data-del="' + s.id + '">Suppr</button></div></div>';
-    }).join("") : '<div class="row">Aucun son publié</div>';
+      return '<div class="row"><span><b>' + s.titre + '</b> - ' + s.art + ' (' + s.cat + ')</span><div class="btns"><button type="button" class="b" data-share="' + s.id + '">Lien</button><button type="button" class="r" data-del="' + s.id + '">Suppr</button></div></div>';
+    }).join("") : '<div class="row">Aucun son partagé</div>';
   }
 
   document.getElementById("logoBtn").addEventListener("click", function(){
@@ -320,32 +324,18 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     window._gabTapTimer = setTimeout(function(){ taps = 0; }, 1600);
     if(taps >= 5){
       taps = 0;
-      if(own){
-        ownBox.classList.toggle("on");
-      }else{
-        openM("mOwn");
-      }
+      if(own){ ownBox.classList.toggle("on"); }else{ openM("mOwn"); }
     }
   });
 
-  document.getElementById("btnArtOpen").addEventListener("click", function(){ openM("mArt"); });
   document.getElementById("btnRetOpen").addEventListener("click", function(){ openM("mRet"); });
   document.getElementById("btnPubOpen").addEventListener("click", function(){ openM("mPub"); });
-  document.getElementById("btnArtGoPub").addEventListener("click", function(){ closeM("mArt"); openM("mPub"); });
   document.getElementById("btnOwnClose").addEventListener("click", function(){ own = false; ownBox.classList.remove("on"); draw(); });
 
   document.getElementById("btnReset").addEventListener("click", function(){
     if(!own || !confirm("Tout effacer ?")) return;
     db = { songs: [], wait: [], gab: 0, art: 0, comptes: {}, tx: [] };
     save(); draw(); drawOwn();
-  });
-
-  document.getElementById("btnCopyWait").addEventListener("click", function(){
-    copyTxt("Bonjour [Artiste], votre son [Titre] sera disponible sur GabMusic 241 d'ici 2 jours après paiement de 1 000 FCFA sur Libertis 065724456.");
-  });
-
-  document.getElementById("btnCopyOk").addEventListener("click", function(){
-    copyTxt("Bonjour [Artiste], paiement validé ! Votre son [Titre] est en ligne sur GabMusic 241 (100 FCFA/DL : 50/50 ; retrait min 10 000 FCFA).");
   });
 
   document.getElementById("btnPlayToggle").addEventListener("click", function(){
@@ -365,12 +355,8 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     e.preventDefault();
     const inp = document.getElementById("oCode");
     if(inp.value.trim() === CODE){
-      own = true;
-      inp.value = "";
-      closeM("mOwn");
-      ownBox.classList.add("on");
-      draw();
-      drawOwn();
+      own = true; inp.value = ""; closeM("mOwn");
+      ownBox.classList.add("on"); draw(); drawOwn();
     }else{
       alert("Code faux");
     }
@@ -382,43 +368,48 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     const f = fAud.files && fAud.files[0];
     if(!f) return;
 
-    const titre = document.getElementById("fTitre").value.trim();
+    const fImg = document.getElementById("fImg");
+    const imgFile = fImg.files && fImg.files[0];
+
     const art = document.getElementById("fArt").value.trim();
+    const titre = document.getElementById("fTitre").value.trim();
     const cat = document.getElementById("fCat").value;
     const tel = document.getElementById("fTel").value.trim();
-    const due = new Date(Date.now() + 2 * 86400000).toLocaleDateString("fr-FR");
+    const due = new Date(Date.now() + 3 * 86400000).toLocaleDateString("fr-FR");
 
     const s = {
       id: Date.now(),
-      titre: titre,
       art: art,
+      titre: titre,
       cat: cat,
       tel: tel,
       url: URL.createObjectURL(f),
+      img: imgFile ? URL.createObjectURL(imgFile) : DEF_IMG,
       own: own,
       due: due,
       ok: false
     };
 
     if(own){
-      publishSong(s, 0);
-      save();
-      e.target.reset();
-      closeM("mPub");
-      draw();
-      drawOwn();
+      approveAndShare(s, 0);
+      save(); e.target.reset(); closeM("mPub"); draw(); drawOwn();
       return;
     }
 
     ensureCompte(art, tel, false);
     db.wait.unshift(s);
-    save();
-    e.target.reset();
-    closeM("mPub");
-    draw();
-    drawOwn();
-    alert("Votre son sera disponible d'ici 2 jours (max " + due + ") après paiement de 1 000 FCFA sur Libertis " + LIB + ". Tant que non validé, il n'est pas partagé.");
-    wa("GabMusic 241 - Pub 1000F Libertis " + LIB + "\nTitre: " + titre + "\nArtiste: " + art + "\nCatégorie: " + cat + "\nTél: " + tel + "\nMax: " + due);
+    save(); e.target.reset(); closeM("mPub"); draw(); drawOwn();
+
+    alert("En cours de validation, délai 3 jours (jusqu'au " + due + "). Tant que le propriétaire n'a pas approuvé après paiement de " + PUB + " FCFA sur Libertis " + LIB + ", le son n'est pas partagé.");
+    wa(
+      "GabMusic 241 - Paiement & mise en ligne\n" +
+      "Artiste : " + art + "\n" +
+      "Titre du son : " + titre + "\n" +
+      "Catégorie : " + cat + "\n" +
+      "Numéro artiste : " + tel + "\n" +
+      "Somme à payer : " + PUB + " FCFA (Libertis " + LIB + ")\n" +
+      "Statut : En cours de validation, délai 3 jours (max " + due + ")"
+    );
   });
 
   document.getElementById("formRet").addEventListener("submit", function(e){
@@ -427,10 +418,8 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
     const val = Number(document.getElementById("rVal").value);
     if(val < MIN){ alert("Minimum 10 000 FCFA"); return; }
     db.tx.unshift({ t: "Retrait", v: val, n: "Vers " + tel });
-    save();
-    drawOwn();
-    closeM("mRet");
-    wa("GabMusic 241 - Retrait " + val + "F vers Libertis " + tel);
+    save(); drawOwn(); closeM("mRet");
+    wa("GabMusic 241 - Retrait " + val + " FCFA vers Libertis " + tel);
     e.target.reset();
   });
 
@@ -458,68 +447,4 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
 
     if(t.hasAttribute("data-play")){
       const id = Number(t.getAttribute("data-play"));
-      const s = db.songs.find(function(x){ return x.id === id && x.ok; });
-      if(!s) return;
-      aud.src = s.url;
-      document.getElementById("pInfo").textContent = s.titre + " - " + s.art + " (" + s.cat + ")";
-      aud.play().catch(function(){});
-    }else if    (t.hasAttribute("data-dl")){
-      const id = Number(t.getAttribute("data-dl"));
-      const s = db.songs.find(function(x){ return x.id === id && x.ok; });
-      if(!s) return;
-      const g = s.own ? DL : 50;
-      const a = s.own ? 0 : 50;
-      if(!confirm("Télécharger " + s.titre + " (100 FCFA : " + a + " Artiste / " + g + " GabMusic) ?")) return;
-      db.gab += g; db.art += a;
-      db.tx.unshift({ t: "Téléchargement", v: DL, n: s.titre + " (" + a + "/" + g + ")" });
-      save(); drawOwn();
-      const linkEl = document.createElement("a");
-      linkEl.href = s.url;
-      linkEl.download = s.titre + ".mp3";
-      document.body.appendChild(linkEl);
-      linkEl.click();
-      linkEl.remove();
-      wa("GabMusic 241 - DL 100F Libertis " + LIB + "\nTitre: " + s.titre + "\nPartage: " + a + "A / " + g + "G");
-    }else if(t.hasAttribute("data-share")){
-      const id = Number(t.getAttribute("data-share"));
-      const s = db.songs.find(function(x){ return x.id === id && x.ok; });
-      if(!s) return;
-      const l = songLink(s.id);
-      if(navigator.share){
-        navigator.share({ title: s.titre, text: s.titre + " - " + s.art + " : " + l, url: l }).catch(function(){ copyTxt(l); });
-      }else{
-        copyTxt(l);
-      }
-    }else if(t.hasAttribute("data-app")){
-      if(!own) return;
-      const id = Number(t.getAttribute("data-app"));
-      const idx = db.wait.findIndex(function(x){ return x.id === id; });
-      if(idx < 0) return;
-      const s = db.wait.splice(idx, 1)[0];
-      publishSong(s, PUB);
-      save(); draw(); drawOwn();
-    }else if(t.hasAttribute("data-ref")){
-      if(!own) return;
-      const id = Number(t.getAttribute("data-ref"));
-      db.wait = db.wait.filter(function(x){ return x.id !== id; });
-      save(); draw(); drawOwn();
-    }else if(t.hasAttribute("data-del")){
-      if(!own) return;
-      const id = Number(t.getAttribute("data-del"));
-      db.songs = db.songs.filter(function(x){ return x.id !== id; });
-      save(); draw(); drawOwn();
-    }
-  });
-
-  load();
-  if(new URLSearchParams(location.search).get("owner") === CODE){
-    own = true;
-    ownBox.classList.add("on");
-  }
-  draw();
-  drawOwn();
-})();
-</script>
-</body>
-</html>
-
+      const s = db.songs.find(function(x){ return x.id ===
