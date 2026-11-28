@@ -322,4 +322,11 @@ function renderOwner(){
 }
 
 window.addEventListener("storage",e=>{if(e.key===KEY){load();render();renderOwner();}});
-document.addEventListener("visibilitychange",()=>{if(!document.hidden){l
+document.addEventListener("visibilitychange",()=>{if(!document.hidden){load();render();renderOwner();}});
+
+load();
+if(new URLSearchParams(location.search).get("owner")===CODE){isOwner=true;document.getElementById("ownerBox").classList.add("on")}
+render(); renderOwner();
+</script>
+</body>
+</html>
