@@ -1,0 +1,870 @@
+```html
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GabMusic — Streaming & Téléchargement 241</title>
+  <style>
+    :root {
+      --bg: #090d10;
+      --surface: #111820;
+      --surface-2: #17202b;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6f9;
+      --muted: #9aa7b6;
+      --green: #009e49;
+      --green-dark: #007a38;
+      --yellow: #fcd116;
+      --blue: #3a75c4;
+      --danger: #ef4444;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: Inter, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      padding-bottom: 84px;
+    }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: none;
+      background: none;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 12px;
+    }
+
+    /* Barre supérieure compacte */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(9, 13, 16, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .topbar-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 0;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-badge {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: rgba(0, 158, 73, 0.18);
+      color: #4ade80;
+      border: 1px solid rgba(0, 158, 73, 0.35);
+    }
+
+    .topbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .pill-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 9px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      transition: transform 0.12s ease, background 0.15s ease;
+    }
+
+    .pill-btn:active {
+      transform: scale(0.97);
+    }
+
+    .pill-phone {
+      border-color: rgba(58, 117, 196, 0.45);
+      background: rgba(58, 117, 196, 0.14);
+      color: #93c5fd;
+    }
+
+    .pill-wallet {
+      border-color: rgba(252, 209, 22, 0.4);
+      background: rgba(252, 209, 22, 0.12);
+      color: var(--yellow);
+    }
+
+    .pill-artist {
+      border-color: rgba(0, 158, 73, 0.45);
+      background: rgba(0, 158, 73, 0.18);
+      color: #6ee7b7;
+    }
+
+    /* Onglets compacts */
+    .tabs {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 4px;
+      padding-bottom: 8px;
+    }
+
+    .tab-btn {
+      padding: 7px 6px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px solid transparent;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: var(--green);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Bandeau d'accueil discret */
+    .welcome-strip {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+    }
+
+    .welcome-meta {
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .welcome-meta strong {
+      color: var(--text);
+    }
+
+    .welcome-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .btn-primary {
+      background: var(--green);
+      color: #fff;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-primary:hover {
+      background: var(--green-dark);
+    }
+
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--yellow);
+      border: 1px solid rgba(252, 209, 22, 0.3);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .btn-ghost {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    /* Sections */
+    .section {
+      display: none;
+      margin-top: 14px;
+    }
+
+    .section.active {
+      display: block;
+    }
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }
+
+    .section-title {
+      font-size: 15px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }
+
+    .section-sub {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    /* Grilles */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .stats-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    @media (min-width: 900px) {
+      .grid-3 {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+    }
+
+    .stat-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .stat-label {
+      font-size: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .stat-val {
+      font-size: 16px;
+      font-weight: 800;
+      margin-top: 3px;
+    }
+
+    /* Cartes Artistes */
+    .artist-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .artist-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .rank-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--yellow);
+      background: rgba(252, 209, 22, 0.12);
+      border: 1px solid rgba(252, 209, 22, 0.25);
+      padding: 2px 6px;
+      border-radius: 7px;
+      flex-shrink: 0;
+    }
+
+    .artist-name {
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .artist-meta {
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .follow-btn {
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(0, 158, 73, 0.45);
+      background: rgba(0, 158, 73, 0.16);
+      color: #6ee7b7;
+      flex-shrink: 0;
+    }
+
+    .follow-btn.following {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    /* Cartes Morceaux */
+    .song-top {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .song-cover-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+    }
+
+    .song-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .song-title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .song-artist {
+      font-size: 11px;
+      color: var(--yellow);
+      font-weight: 600;
+    }
+
+    .song-stats {
+      display: flex;
+      gap: 10px;
+      font-size: 11px;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .song-actions {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      padding-top: 9px;
+      border-top: 1px solid var(--border);
+    }
+
+    .song-actions button {
+      flex: 1;
+      padding: 7px 8px;
+      border-radius: 9px;
+      font-size: 11px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+    }
+
+    .btn-play-song {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+
+    .btn-dl-song {
+      background: rgba(252, 209, 22, 0.14);
+      border: 1px solid rgba(252, 209, 22, 0.35);
+      color: var(--yellow);
+    }
+
+    /* Catalogue filtres */
+    .filters-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .search-input, .field-input, .field-select, .field-textarea {
+      width: 100%;
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 10px;
+      font-size: 12px;
+      color: var(--text);
+    }
+
+    .search-input:focus, .field-input:focus, .field-select:focus, .field-textarea:focus {
+      outline: none;
+      border-color: var(--green);
+    }
+
+    .genre-pills {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .genre-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      white-space: nowrap;
+    }
+
+    .genre-pill.active {
+      background: rgba(58, 117, 196, 0.22);
+      border-color: rgba(58, 117, 196, 0.5);
+      color: #93c5fd;
+    }
+
+    /* Formulaires */
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 768px) {
+      .form-grid-2 {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: #cbd5e1;
+    }
+
+    .field-hint {
+      font-size: 10px;
+      color: var(--muted);
+    }
+
+    /* Tableau archives / dashboard */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }
+
+    th, td {
+      text-align: left;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    th {
+      font-size: 10px;
+      text-transform: uppercase;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+    }
+
+    .badge-perm {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      background: rgba(0, 158, 73, 0.16);
+      color: #6ee7b7;
+      border: 1px solid rgba(0, 158, 73, 0.35);
+    }
+
+    /* État vide */
+    .empty-box {
+      text-align: center;
+      padding: 24px 14px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 14px;
+      color: var(--muted);
+      font-size: 12px;
+    }
+
+    .empty-box strong {
+      display: block;
+      color: var(--text);
+      font-size: 13px;
+      margin-bottom: 4px;
+    }
+
+    /* Lecteur audio compact (~64px) */
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 64px;
+      z-index: 40;
+      background: rgba(12, 17, 23, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0 10px;
+    }
+
+    .player-inner {
+      max-width: 1120px;
+      height: 100%;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .player-play {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .player-meta {
+      min-width: 0;
+      width: 108px;
+      flex-shrink: 0;
+    }
+
+    @media (min-width: 640px) {
+      .player-meta {
+        width: 175px;
+      }
+    }
+
+    .player-title {
+      font-size: 11px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 10px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-scrubber {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 60px;
+    }
+
+    .player-time {
+      font-size: 10px;
+      color: var(--muted);
+      font-variant-numeric: tabular-nums;
+      flex-shrink: 0;
+    }
+
+    input[type="range"].range-bar {
+      width: 100%;
+      accent-color: var(--yellow);
+      height: 4px;
+      cursor: pointer;
+    }
+
+    .player-dl {
+      padding: 6px 9px;
+      border-radius: 8px;
+      background: rgba(252, 209, 22, 0.16);
+      border: 1px solid rgba(252, 209, 22, 0.4);
+      color: var(--yellow);
+      font-size: 11px;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    /* Modale & Toast */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .toast {
+      position: fixed;
+      top: 66px;
+      right: 12px;
+      z-index: 80;
+      max-width: 340px;
+      background: var(--surface-2);
+      border: 1px solid rgba(0, 158, 73, 0.5);
+      color: var(--text);
+      padding: 9px 12px;
+      border-radius: 11px;
+      font-size: 12px;
+      font-weight: 600;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+
+    .footer-utility {
+      margin-top: 22px;
+      padding: 12px;
+      border-radius: 12px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- En-tête compact -->
+  <header class="topbar">
+    <div class="container">
+      <div class="topbar-top">
+        <div class="brand" onclick="switchTab('public')" style="cursor:pointer;">
+          <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden="true">
+            <rect width="36" height="36" rx="9" fill="#111820" stroke="#fcd116" stroke-width="1.5"/>
+            <rect x="3" y="6" width="30" height="8" rx="2" fill="#009e49" opacity="0.85"/>
+            <rect x="3" y="14" width="30" height="8" fill="#fcd116" opacity="0.85"/>
+            <rect x="3" y="22" width="30" height="8" rx="2" fill="#3a75c4" opacity="0.85"/>
+            <circle cx="18" cy="18" r="8" fill="#090d10"/>
+            <path d="M16 22V14.5L22.5 13V20.5" fill="none" stroke="#ffffff" stroke-width="2" stroke-linecap="round"/>
+            <circle cx="14.5" cy="22" r="2.2" fill="#fcd116"/>
+            <circle cx="21" cy="20.5" r="2.2" fill="#009e49"/>
+          </svg>
+          <span>GabMusic</span>
+          <span class="brand-badge">241</span>
+        </div>
+
+        <div class="topbar-actions">
+          <button type="button" class="pill-btn pill-phone" onclick="copyPaymentNumber()" title="Copier le numéro 065724456">
+            <span>📞 065724456</span>
+            <span>📋</span>
+          </button>
+
+          <button type="button" class="pill-btn pill-wallet" onclick="openWalletModal('recharge', 1000)" title="Solde & Paiement 065724456">
+            <span>💳</span>
+            <span id="header-balance">0 FCFA</span>
+          </button>
+
+          <button type="button" class="pill-btn pill-artist" onclick="openArtistRegistration()" title="Inscription Artiste">
+            <span>🎤 Inscription Artiste</span>
+          </button>
+        </div>
+      </div>
+
+      <nav class="tabs" aria-label="Navigation principale">
+        <button type="button" class="tab-btn active" data-tab="public" onclick="switchTab('public')">Public</button>
+        <button type="button" class="tab-btn" data-tab="catalogue" onclick="switchTab('catalogue')">Catalogue</button>
+        <button type="button" class="tab-btn" data-tab="artiste" onclick="switchTab('artiste')">Artiste</button>
+        <button type="button" class="tab-btn" data-tab="archives" onclick="switchTab('archives')">Archives</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- Bandeau d'accueil compact -->
+    <div class="welcome-strip">
+      <div class="welcome-meta">
+        <span>Paiement : <strong>065724456</strong></span>
+        <span>•</span>
+        <span>Publication : <strong>1 000 FCFA</strong> (Définitif)</span>
+        <span>•</span>
+        <span>Téléchargement : <strong>100 FCFA</strong> (50 F artiste / 50 F GabMusic)</span>
+      </div>
+      <div class="welcome-actions">
+        <button type="button" class="btn-secondary" onclick="copyArtistInviteLink()">
+          <span>🔗 Lien Artiste</span>
+        </button>
+        <button type="button" class="btn-primary" onclick="goToPublishSong()">
+          <span>+ Publier un son (1 000 F)</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 1. ESPACE PUBLIC -->
+    <section id="section-public" class="section active">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">🏆 Tableau d'Affichage des Artistes</h1>
+          <p class="section-sub">Classé par abonnés et écoutes — Abonnez-vous à tout compte artiste inscrit</p>
+        </div>
+        <button type="button" class="btn-ghost" onclick="switchTab('catalogue')">Voir tout le catalogue →</button>
+      </div>
+
+      <div id="public-artists-list" class="grid-2"></div>
+
+      <div class="section-head" style="margin-top:18px;">
+        <div>
+          <h2 class="section-title">🎧 Derniers Sons Publiés</h2>
+          <p class="section-sub">Écoute gratuite • Téléchargement 100 FCFA</p>
+        </div>
+      </div>
+
+      <div id="public-latest-tracks" class="grid-3"></div>
+    </section>
+
+    <!-- 2. CATALOGUE -->
+    <section id="section-catalogue" class="section">
+      <div class="section-head">
+        <div>
+          <h1 class="section-title">💿 Catalogue GabMusic</h1>
+          <p class="section-sub">Recherchez un titre, un artiste ou un style • Écoute gratuite • Téléchargement 100 FCFA</p>
+        </div>
+      </div>
+
+      <div class="filters-box">
+        <input type="text" id="catalog-search" class="search-input" placeholder="Rechercher un son, un artiste ou un style..."
