@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+je<!DOCTYPE html>
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
@@ -479,4 +479,20 @@ function demanderRetrait(e){
   }
   e.target.reset();
   fermerModal("modalRetrait");
-  notifier("Demande de " + montant + " 
+  notifier("Demande de " + montant + " FCFA enregistrée (Libertis " + num + ")");
+}
+
+// Ouverture directe via ?owner=CODE_PROPRIETAIRE si souhaité
+(function(){
+  var params = new URLSearchParams(location.search);
+  if (params.get("owner") === CODE_PROPRIETAIRE){
+    estProprietaire = true;
+    document.getElementById("ownerPanel").classList.add("active");
+  }
+  afficher();
+  rendreEspaceProprietaire();
+})();
+</script>
+</body>
+</html>
+
