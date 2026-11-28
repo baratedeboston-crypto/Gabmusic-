@@ -694,7 +694,7 @@
       }
     });
 
-    // Soumission du formulaire de publication / partage
+        // Soumission du formulaire de publication / partage
     publishForm.addEventListener("submit", async (e) => {
       e.preventDefault();
 
@@ -702,4 +702,59 @@
       const title = document.getElementById("trackTitle").value.trim();
       const artist = document.getElementById("artistName").value.trim();
       const category = document.getElementById("trackCategory").value;
-      const phone 
+      const phone = document.getElementById("libertisPhone").value.trim();
+      const audioInput = document.getElementById("audioFile");
+      const coverInput = document.getElementById("coverFile");
+
+      const audioFile = audioInput.files && audioInput.files[0];
+      const coverFile = coverInput.files && coverInput.files[0];
+
+      if (!title || !artist || !phone || !audioFile) {
+        showToast("Remplis tous les champs obligatoires et choisis un son.");
+        return;
+      }
+
+      submitBtn.disabled = true;
+      submitBtn.textContent = "Traitement en cours...";
+
+      try {
+        const audioUrl = await fileToDataUrl(audioFile);
+        const coverUrl = coverFile ? await fileToDataUrl(coverFile) : getDefaultCoverDataUrl();
+
+        const newTrack = {
+          id: "trk_" + Date.now(),
+          title,
+          artist,
+          category,
+          phone,
+          audioUrl,
+          coverUrl,
+          feePaid: UPLOAD_FEE,
+          paymentChannel: "Libertis",
+          merchantNumber: LIBERTIS_NUMBER
+        };
+
+        tracks.unshift(newTrack);
+        activeCategory = "Tous";
+        document.querySelectorAll(".cat-btn").forEach((el) => {
+          el.classList.toggle("active", el.dataset.cat === "Tous");
+        });
+
+        renderTracks();
+        publishForm.reset();
+        publishModal.classList.remove("open");
+        showToast(`"${title}" ajouté et prêt à écouter / partager !`);
+      } catch (err) {
+        showToast("Impossible de lire le fichier audio. Essaie un autre fichier.");
+      } finally {
+        submitBtn.disabled = false;
+        submitBtn.textContent = "Valider et publier / partager le son";
+      }
+    });
+
+    // Premier rendu vide
+    renderTracks();
+  </script>
+</body>
+</html>
+
