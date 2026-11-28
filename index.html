@@ -366,5 +366,11 @@
       d.innerHTML = `<div class="meta"><div class="title">${a.name} — ${a.bal} FCFA</div><div class="sub">Libertis : ${a.phone}</div></div><button class="btn small ${okW ? "primary" : ""}" ${okW ? "" : "disabled"} type="button">Payer retrait</button>`;
       if (okW) d.querySelector("button").addEventListener("click", () => {
         state.withdrawals.push({ artist: a.name, amount: a.bal, phone: a.phone, date: new Date().toLocaleDateString() });
-        a.bal = 0; save(); notice("Retrait payé pour " + a.name + "."); renderAll();
+        a.bal = 0; save(); notice("Retrait payé pour " + a.name + "."); renderAll()
+  setView("discover");
+})();
+</script>
+</body>
+</html>
+
     
