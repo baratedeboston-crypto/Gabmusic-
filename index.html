@@ -315,8 +315,9 @@ function rendreEspaceProprietaire(){
     return;
   }
   box.innerHTML = sons.map(function(s){
+    var typePost = s.estPostProprietaire ? "Propriétaire (100% GabMusic)" : "Artiste (50/50)";
     return '<div class="owner-item">' +
-      '<div><strong>' + s.titre + '</strong> — ' + s.artiste + ' <span style="color:var(--jaune)">(' + s.cat + ' • Libertis ' + s.tel + ')</span></div>' +
+      '<div><strong>' + s.titre + '</strong> — ' + s.artiste + ' <span style="color:var(--jaune)">(' + s.cat + ' • ' + typePost + ' • Libertis ' + s.tel + ')</span></div>' +
       '<button type="button" class="btn-r btn-sm" onclick="supprimerSon(' + s.id + ')">Supprimer</button>' +
       '</div>';
   }).join("");
@@ -344,15 +345,19 @@ function ajouterSon(e){
     return;
   }
 
-  sons.unshift({
+  var nouveauSon = {
     id: Date.now(),
     titre: titre,
     artiste: artiste,
     cat: cat,
     tel: tel,
     urlAudio: URL.createObjectURL(audioFile),
-    urlImg: imgFile ? URL.createObjectURL(imgFile) : pochetteDefaut
-  });
+    urlImg: imgFile ? URL.createObjectURL(imgFile) : pochetteDefaut,
+    estPostProprietaire: estProprietaire,
+    fraisPublication: estProprietaire ? 0 : FRAIS_PUB
+  };
+
+  sons.unshift(nouveauSon);
 
   document.getElementById("formPublier").reset();
   fermerModal("modalPublier");
@@ -363,7 +368,11 @@ function ajouterSon(e){
   }
   afficher();
   rendreEspaceProprietaire();
-  notifier('"' + titre + '" publié (' + FRAIS_PUB + ' FCFA • Libertis ' + LIBERTIS + ')');
+  if (estProprietaire){
+    notifier('"' + titre + '" publié en mode Propriétaire (100% GabMusic)');
+  } else {
+    notifier('"' + titre + '" publié (' + FRAIS_PUB + ' FCFA • Libertis ' + LIBERTIS + ')');
+  }
 }
 
 function afficher(){
@@ -378,12 +387,13 @@ function afficher(){
   }
 
   zone.innerHTML = '<div class="grid">' + filtreListe.map(function(s){
+    var labelPartage = s.estPostProprietaire ? "100% GabMusic" : "50/50";
     return '<article class="card">' +
       '<img src="' + s.urlImg + '" alt="Pochette">' +
       '<div class="cbody">' +
       '<div class="ctitle">' + s.titre + '</div>' +
       '<div class="cart">' + s.artiste + '</div>' +
-      '<div class="cmeta">' + s.cat + ' • ' + FRAIS_DL + ' FCFA (50/50)</div>' +
+      '<div class="cmeta">' + s.cat + ' • ' + FRAIS_DL + ' FCFA (' + labelPartage + ')</div>' +
       '<div class="cbtns">' +
       '<button type="button" class="btn-v btn-sm" onclick="jouer(' + s.id + ')">Écouter</button>' +
       '<button type="button" class="btn-j btn-sm" onclick="telecharger(' + s.id + ')">Télécharger</button>' +
@@ -427,8 +437,12 @@ function togglePlay(){
 function telecharger(id){
   var s = trouver(id);
   if (!s) return;
+  var partGabMusic = s.estPostProprietaire ? FRAIS_DL : 50;
+  var partArtiste = s.estPostProprietaire ? 0 : 50;
+
   var ok = confirm(
-    "Télécharger '" + s.titre + "' : " + FRAIS_DL + " FCFA (50 FCFA artiste / 50 FCFA GabMusic).\n" +
+    "Télécharger '" + s.titre + "' : " + FRAIS_DL + " FCFA (" +
+    partArtiste + " FCFA artiste / " + partGabMusic + " FCFA GabMusic).\n" +
     "Paiement exclusif Libertis : " + LIBERTIS + ".\nConfirmer ?"
   );
   if (!ok) return;
@@ -465,20 +479,4 @@ function demanderRetrait(e){
   }
   e.target.reset();
   fermerModal("modalRetrait");
-  notifier("Demande de " + montant + " FCFA enregistrée (Libertis " + num + ")");
-}
-
-// Ouverture directe via ?owner=CODE_PROPRIETAIRE si souhaité
-(function(){
-  var params = new URLSearchParams(location.search);
-  if (params.get("owner") === CODE_PROPRIETAIRE){
-    estProprietaire = true;
-    document.getElementById("ownerPanel").classList.add("active");
-  }
-  afficher();
-  rendreEspaceProprietaire();
-})();
-</script>
-</body>
-  </html>
-  
+  notifier("Demande de " + montant + " 
