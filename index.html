@@ -15,7 +15,7 @@ button{border:none;border-radius:8px;padding:8px 10px;font-weight:700;cursor:poi
 .row{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;background:#0e151f;padding:7px 9px;border-radius:8px;margin-top:6px}
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:10px}
 .card{background:#141d29;border:1px solid #283648;border-radius:10px;overflow:hidden;display:flex;flex-direction:column}
-.card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#1d2938}.p{padding:10px;display:flex;flex-direction:column;gap:6px}
+.card img{width:100%;aspect-ratio:1/1;object-fit:cover;background:#1d2938;display:block}.p{padding:10px;display:flex;flex-direction:column;gap:6px}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.78);display:none;align-items:center;justify-content:center;padding:12px;z-index:99}.modal.on{display:flex}
 .mcard{background:#141d29;border:1px solid #283648;border-radius:10px;padding:12px;width:100%;max-width:360px;max-height:90vh;overflow-y:auto}
 input,select{width:100%;padding:8px;margin:5px 0 9px;border-radius:7px;border:1px solid #283648;background:#0b0f14;color:#fff}
@@ -87,19 +87,41 @@ input,select{width:100%;padding:8px;margin:5px 0 9px;border-radius:7px;border:1p
 <div class="bar"><span id="pInfo" style="font-size:12px">Aucun son</span><button type="button" class="y" onclick="aud.src&&(aud.paused?aud.play():aud.pause())">Play/Pause</button><audio id="aud"></audio></div>
 
 <script>
-const CODE="GAB241",LIB="065724456",WA="24165724456",PUB=1000,DL=100,MIN=10000,K="gab241_simple_v1";
+const CODE="GAB241",LIB="065724456",WA="24165724456",PUB=1000,DL=100,MIN=10000,K="gab241_cover_v1";
 const CATS=["Tous","Afro","Urbain","Gospel","Traditionnel"];
-const DEF_IMG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200"><rect width="200" height="200" fill="#18222f"/><text x="100" y="108" text-anchor="middle" fill="#fcd116" font-family="sans-serif" font-size="20" font-weight="bold">GAB 241</text></svg>');
+const DEF_IMG="data:image/svg+xml;utf8,"+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="240" height="240"><rect width="240" height="240" fill="#18222f"/><text x="120" y="126" text-anchor="middle" fill="#fcd116" font-family="sans-serif" font-size="22" font-weight="bold">GAB 241</text></svg>');
 let own=false,taps=0,catAct="Tous",db={songs:[],wait:[],gab:0,art:0,comptes:{},tx:[]};
 const aud=document.getElementById("aud"),ownBox=document.getElementById("ownBox");
 
 function load(){try{const x=JSON.parse(localStorage.getItem(K));if(x)db=Object.assign(db,x)}catch(e){}}
-function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}}
+function save(){try{localStorage.setItem(K,JSON.stringify(db))}catch(e){alert("Image trop lourde pour la mémoire locale, la cover reste affichée pour cette session.")}}
 function openM(id){if(id==="mPub"){pubTitle.textContent=own?"Publier (Propriétaire)":"Partie Artiste — Mettre un son en ligne";pubNote.style.display=own?"none":"block";btnPubSub.textContent=own?"Publier":"Payer 1 000 FCFA & envoyer WhatsApp"}document.getElementById(id).classList.add("on")}
 function closeM(id){document.getElementById(id).classList.remove("on")}
 function wa(m){window.open("https://wa.me/"+WA+"?text="+encodeURIComponent(m),"_blank","noopener")}
 function cp(t){navigator.clipboard?navigator.clipboard.writeText(t).then(()=>alert("Lien copié")):prompt("Lien :",t)}
 function sLink(id){const u=new URL(location.href);u.searchParams.set("song",id);return u.toString()}
+
+function readCover(file){
+  return new Promise(resolve=>{
+    if(!file){resolve(DEF_IMG);return;}
+    const reader=new FileReader();
+    reader.onload=()=>{
+      const im=new Image();
+      im.onload=()=>{
+        const max=400,ratio=Math.min(1,max/Math.max(im.width||max,im.height||max));
+        const cv=document.createElement("canvas");
+        cv.width=Math.max(1,Math.round((im.width||max)*ratio));
+        cv.height=Math.max(1,Math.round((im.height||max)*ratio));
+        cv.getContext("2d").drawImage(im,0,0,cv.width,cv.height);
+        resolve(cv.toDataURL("image/jpeg",0.8));
+      };
+      im.onerror=()=>resolve(String(reader.result||DEF_IMG));
+      im.src=String(reader.result||DEF_IMG);
+    };
+    reader.onerror=()=>resolve(DEF_IMG);
+    reader.readAsDataURL(file);
+  });
+}
 
 logo.onclick=()=>{taps++;clearTimeout(window._t);window._t=setTimeout(()=>taps=0,1500);if(taps>=5){taps=0;own?ownBox.classList.toggle("on"):openM("mOwn")}};
 function subOwn(e){e.preventDefault();if(oCode.value.trim()===CODE){own=true;oCode.value="";closeM("mOwn");ownBox.classList.add("on");draw();drawOwn()}else alert("Code faux")}
@@ -108,9 +130,9 @@ function closeOwn(){own=false;ownBox.classList.remove("on");draw()}
 function addCompte(nom,tel,plat){const k=nom.toLowerCase();db.comptes[k]=db.comptes[k]||{nom,tel:tel||"",plat:!!plat,abos:0,sub:false,nb:0};if(tel)db.comptes[k].tel=tel;if(plat)db.comptes[k].plat=true;return k}
 function approuver(s,fee){s.ok=true;db.songs.unshift(s);db.gab+=fee;const k=addCompte(s.art,s.tel,s.own);db.comptes[k].nb++;if(fee)db.tx.unshift({t:"Publication",v:fee,n:s.titre+" ("+s.art+")"})}
 
-function subSong(e){
+async function subSong(e){
   e.preventDefault();const f=fAud.files[0];if(!f)return;
-  const img=fImg.files[0]?URL.createObjectURL(fImg.files[0]):DEF_IMG;
+  const img=await readCover(fImg.files[0]);
   const due=new Date(Date.now()+3*864e5).toLocaleDateString("fr-FR");
   const s={id:Date.now(),art:fArt.value.trim(),titre:fTitre.value.trim(),cat:fCat.value,tel:fTel.value.trim(),url:URL.createObjectURL(f),img,own,due,ok:false};
   if(own){approuver(s,0);save();e.target.reset();closeM("mPub");draw();drawOwn();return}
@@ -145,7 +167,7 @@ function draw(){
   const ck=Object.keys(db.comptes);
   comptesBox.innerHTML=ck.length?ck.map(k=>{const c=db.comptes[k];return'<div class="row"><span><b>'+c.nom+'</b> ('+(c.plat?"Plateforme":"Artiste")+' • '+(c.abos||0)+' abonné(s))</span><button type="button" class="'+(c.sub?"d":"y")+'" onclick="subAbo(\''+k+'\')">'+(c.sub?"Abonné ✓":"S'abonner")+'</button></div>'}).join(""):'<div style="color:#9aa7b8;margin-top:6px">Aucun compte.</div>';
   const show=pub.filter(s=>catAct==="Tous"||s.cat===catAct);
-  list.innerHTML=show.length?'<div class="grid">'+show.map(s=>'<div class="card"><img src="'+s.img+'" alt=""><div class="p"><b>'+s.titre+'</b><span style="color:#9aa7b8;font-size:12px">'+s.art+' • '+s.cat+'</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="g" onclick="aud.src=\''+s.url+'\';aud.play();pInfo.textContent=\''+s.titre+' - '+s.art+'\'">Écouter</button><button type="button" class="y" onclick="dlS('+s.id+')">Télécharger</button><button type="button" class="b" onclick="shareS('+s.id+')">Lien</button></div></div></div>').join("")+'</div>':'<div class="box" style="text-align:center;color:#9aa7b8">Aucun son dans '+catAct+'.</div>';
+  list.innerHTML=show.length?'<div class="grid">'+show.map(s=>'<div class="card"><img src="'+(s.img||DEF_IMG)+'" onerror="this.src=\''+DEF_IMG+'\'" alt=""><div class="p"><b>'+s.titre+'</b><span style="color:#9aa7b8;font-size:12px">'+s.art+' • '+s.cat+'</span><div style="display:flex;gap:5px;flex-wrap:wrap"><button type="button" class="g" onclick="aud.src=\''+s.url+'\';aud.play();pInfo.textContent=\''+s.titre+' - '+s.art+'\'">Écouter</button><button type="button" class="y" onclick="dlS('+s.id+')">Télécharger</button><button type="button" class="b" onclick="shareS('+s.id+')">Lien</button></div></div></div>').join("")+'</div>':'<div class="box" style="text-align:center;color:#9aa7b8">Aucun son dans '+catAct+'.</div>';
 }
 
 function drawOwn(){
@@ -163,4 +185,4 @@ load();if(new URLSearchParams(location.search).get("owner")===CODE){own=true;own
 </script>
 </body>
       </html>
-    
+      
