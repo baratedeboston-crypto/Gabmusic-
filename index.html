@@ -3,374 +3,703 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GabMusic</title>
+  <title>GabMusic — 241</title>
   <style>
     :root {
-      --bg: #090d10; --surface: #111820; --surface-2: #17202b;
-      --border: rgba(255,255,255,0.12); --text: #f3f6f9; --muted: #9aa7b6;
-      --green: #009e49; --yellow: #fcd116; --blue: #3a75c4;
+      --bg: #0b0f14;
+      --card: #141b24;
+      --card-2: #1b2430;
+      --text: #f3f6fa;
+      --muted: #9aa7b8;
+      --vert: #009e49;
+      --jaune: #fcd116;
+      --bleu: #3a75c4;
+      --danger: #e5484d;
+      --border: rgba(255,255,255,0.09);
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: var(--bg); color: var(--text);
-      font-family: system-ui, sans-serif; padding: 14px 14px 120px; line-height: 1.45;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding-bottom: 105px;
+      line-height: 1.45;
     }
-    .wrap { max-width: 960px; margin: 0 auto; }
-    .topbar, .card, .hero-cta {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 12px;
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 16px;
+      background: rgba(11, 15, 20, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .topbar { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; }
-    .brand { display: flex; align-items: center; gap: 8px; font-weight: 800; font-size: 18px; }
-    .badge241 {
-      background: linear-gradient(90deg, var(--green), var(--yellow), var(--blue));
-      color: #090d10; font-size: 11px; font-weight: 800; padding: 2px 7px; border-radius: 999px;
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
     }
-    .pills, .nav, .cats, .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-    .pill {
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 6px 10px; border-radius: 999px; font-size: 12px;
+
+    .logo {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--vert), var(--jaune), var(--bleu));
+      display: grid;
+      place-items: center;
+      color: #0b0f14;
+      font-weight: 900;
+      font-size: 16px;
     }
-    button, select, input { font: inherit; color: var(--text); }
+
+    .brand-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+    }
+
+    .badge-241 {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      background: rgba(252, 209, 22, 0.16);
+      color: var(--jaune);
+      border: 1px solid rgba(252, 209, 22, 0.4);
+    }
+
     .btn {
-      background: var(--surface-2); border: 1px solid var(--border);
-      padding: 9px 13px; border-radius: 10px; cursor: pointer; font-weight: 600; font-size: 13px;
+      border: none;
+      border-radius: 10px;
+      padding: 10px 14px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, opacity 0.15s ease;
     }
-    .btn.active, .btn.primary { background: var(--green); color: #fff; border-color: var(--green); }
-    .btn.small { padding: 6px 10px; font-size: 12px; }
-    .hero-cta { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+
+    .btn:active { transform: scale(0.97); }
+
+    .btn-primary {
+      background: var(--vert);
+      color: #ffffff;
+    }
+
+    .btn-secondary {
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+    }
+
+    .btn-gold {
+      background: var(--jaune);
+      color: #0b0f14;
+    }
+
+    .btn-sm {
+      padding: 7px 11px;
+      font-size: 12px;
+      border-radius: 8px;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+      padding: 16px;
+    }
+
     .banner {
-      background: var(--surface-2); border: 1px solid rgba(252,209,22,0.35);
-      border-radius: 10px; padding: 11px 12px; font-size: 13px; color: var(--muted); margin-bottom: 12px;
+      background: linear-gradient(120deg, rgba(0,158,73,0.18), rgba(58,117,196,0.16));
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+      font-size: 13px;
+      color: var(--muted);
     }
-    .banner strong, .rules strong { color: var(--text); }
-    .rules { color: var(--muted); font-size: 13px; margin-bottom: 10px; }
-    .grid2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 12px; }
-    .field { display: flex; flex-direction: column; gap: 5px; margin-bottom: 10px; }
-    .field label { font-size: 12px; color: var(--muted); }
-    .field input, .field select {
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 10px;
+
+    .banner strong { color: var(--text); }
+
+    .categories {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 16px;
+      scrollbar-width: none;
     }
-    .track {
-      display: flex; gap: 12px; align-items: center;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 10px; padding: 10px; margin-bottom: 10px;
+
+    .categories::-webkit-scrollbar { display: none; }
+
+    .cat-btn {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--card);
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
     }
-    .cover {
-      width: 58px; height: 58px; border-radius: 8px; object-fit: cover;
-      background: #0d131a; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-size: 20px;
+
+    .cat-btn.active {
+      background: var(--jaune);
+      color: #0b0f14;
+      border-color: var(--jaune);
     }
-    .meta { flex: 1; min-width: 0; }
-    .title { font-weight: 700; font-size: 14px; }
-    .sub { color: var(--muted); font-size: 12px; }
-    .hidden { display: none !important; }
-    .msg {
-      padding: 10px 12px; border-radius: 8px;
-      background: rgba(0,158,73,0.16); border: 1px solid rgba(0,158,73,0.45); font-size: 13px; margin-bottom: 12px;
+
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
     }
-    .player {
-      position: fixed; left: 0; right: 0; bottom: 0;
-      background: #0d131a; border-top: 1px solid var(--border); padding: 10px 14px; z-index: 40;
+
+    .section-title {
+      font-size: 17px;
+      font-weight: 800;
     }
-    .player-inner {
-      max-width: 960px; margin: 0 auto; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
     }
-    .player audio { max-width: 100%; height: 36px; }
-    .owner-box {
-      border: 1px solid rgba(252,209,22,0.35); background: rgba(252,209,22,0.06); border-radius: 10px; padding: 12px; margin-top: 10px;
+
+    .track-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
     }
+
+    .cover-box {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: var(--card-2);
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .cover-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .track-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .track-title {
+      font-size: 15px;
+      font-weight: 800;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .track-meta {
+      font-size: 11px;
+      color: var(--jaune);
+      font-weight: 700;
+    }
+
+    .track-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .empty-state {
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--card);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    .empty-state h3 {
+      color: var(--text);
+      margin-bottom: 6px;
+      font-size: 17px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(0, 0, 0, 0.75);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 480px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .close-btn {
+      background: var(--card-2);
+      color: var(--text);
+      border: none;
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      font-size: 18px;
+      cursor: pointer;
+    }
+
+    .field {
+      margin-bottom: 12px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: var(--text);
+    }
+
+    .field input,
+    .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: #10161f;
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-title {
+      font-size: 13px;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 11px;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast {
+      position: fixed;
+      top: 72px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: var(--card-2);
+      color: var(--text);
+      border: 1px solid var(--jaune);
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      display: none;
+      max-width: 90%;
+      text-align: center;
+    }
+
+    .toast.show { display: block; }
   </style>
 </head>
 <body>
-<div class="wrap">
-  <div class="topbar">
-    <div class="brand"><span>GabMusic</span><span class="badge241">241</span></div>
-    <div class="pills">
-      <span class="pill">Mode : <strong id="modeLabel">Découverte</strong></span>
-      <span class="pill">Libertis : <strong>065724456</strong></span>
-      <button class="btn small" id="switchModeBtn" type="button">Accès Propriétaire</button>
-    </div>
-  </div>
-
-  <div class="banner">
-    <strong>Paiement &amp; Règles :</strong> Exclusivement <strong>Libertis</strong> au <strong>065724456</strong> (plusieurs transactions possibles avec le même numéro) • Publication : <strong>1 000 FCFA</strong> (validée par le propriétaire) • Téléchargement : <strong>100 FCFA</strong> (<strong>50 FCFA</strong> artiste / <strong>50 FCFA</strong> GabMusic) • Retrait minimum : <strong>10 000 FCFA</strong>.
-  </div>
-
-  <div id="notice" class="msg hidden"></div>
-
-  <div class="nav">
-    <button class="btn active" data-view="discover" type="button">Catégories &amp; Sons</button>
-    <button class="btn" data-view="artistHub" type="button">Publier / S'inscrire</button>
-    <button class="btn" id="ownerNavBtn" data-view="owner" type="button">Tableau Propriétaire (Privé)</button>
-  </div>
-
-  <section id="view-discover" class="card">
-    <div class="hero-cta">
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo">241</div>
       <div>
-        <h2>Découvre les catégories &amp; écoute les sons</h2>
-        <p class="rules" style="margin-bottom:0;">Visiteur ou artiste : explore les catégories, écoute les sons et découvre les artistes avant de publier.</p>
+        <div class="brand-title">GabMusic <span class="badge-241">241</span></div>
       </div>
-      <button class="btn primary" id="goPublishBtn" type="button">Inscription / Publier un son</button>
     </div>
-    <h3>Catégories</h3>
-    <div class="cats" id="categoryBar"></div>
-    <div style="margin-top:16px;"><h3>Sons des artistes</h3><div id="discoverTracksList" style="margin-top:8px;"></div></div>
-    <div style="margin-top:16px;"><h3>Artistes &amp; Abonnements</h3><div id="artistsList" style="margin-top:8px;"></div></div>
-  </section>
+    <button type="button" class="btn btn-primary" id="openPublishBtn">+ Publier un son</button>
+  </header>
 
-  <section id="view-artistHub" class="card hidden">
-    <h2>Espace Artiste — Inscription &amp; Mise en ligne</h2>
-    <p class="rules">Libertis au <strong>065724456</strong> • Publication : <strong>1 000 FCFA</strong> • Retrait minimum : <strong>10 000 FCFA</strong>.</p>
-    <div class="grid2" style="margin-top:12px;">
-      <form id="artistRegisterForm" class="card" style="margin-bottom:0;">
-        <h3>1. Inscription artiste</h3>
-        <div class="field"><label for="artistNameInput">Nom d'artiste</label><input id="artistNameInput" type="text" required /></div>
-        <div class="field"><label for="artistPhoneInput">Numéro Libertis</label><input id="artistPhoneInput" type="tel" placeholder="065724456" required /></div>
-        <button class="btn primary" type="submit">S'inscrire comme artiste</button>
-      </form>
+  <div id="toast" class="toast"></div>
 
-      <form id="uploadTrackForm" class="card" style="margin-bottom:0;">
-        <h3>2. Mettre un son + pochette (1 000 FCFA)</h3>
-        <div class="field"><label for="trackArtistSelect">Artiste inscrit</label><select id="trackArtistSelect" required></select></div>
-        <div class="field"><label for="trackTitleInput">Titre du son</label><input id="trackTitleInput" type="text" required /></div>
+  <main class="container">
+    <div class="banner">
+      <strong>Paiement exclusif Libertis :</strong> <strong>065724456</strong> (numéro réutilisable) •
+      Publication : <strong>1 000 FCFA</strong> • Téléchargement : <strong>100 FCFA</strong> (50 FCFA artiste / 50 FCFA GabMusic) •
+      Retrait minimum : <strong>10 000 FCFA</strong>.
+    </div>
+
+    <div class="categories" id="categoryList">
+      <button type="button" class="cat-btn active" data-cat="Tous">Tous</button>
+      <button type="button" class="cat-btn" data-cat="Afro">Afro</button>
+      <button type="button" class="cat-btn" data-cat="Urbain">Urbain</button>
+      <button type="button" class="cat-btn" data-cat="Gospel">Gospel</button>
+      <button type="button" class="cat-btn" data-cat="Traditionnel">Traditionnel</button>
+    </div>
+
+    <div class="section-head">
+      <h2 class="section-title" id="sectionHeading">Catalogue (Tous)</h2>
+      <span id="trackCount" style="font-size: 12px; color: var(--muted);">0 son</span>
+    </div>
+
+    <div id="tracksContainer"></div>
+  </main>
+
+  <!-- Modal Publication -->
+  <div class="modal-backdrop" id="publishModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 class="modal-title">Publier un son (1 000 FCFA)</h3>
+        <button type="button" class="close-btn" id="closePublishBtn">&times;</button>
+      </div>
+
+      <form id="publishForm">
         <div class="field">
-          <label for="trackCategorySelect">Catégorie</label>
-          <select id="trackCategorySelect">
-            <option>Afro / Urbain</option>
-            <option>Traditionnel / Gabon</option>
-            <option>Gospel / Inspiré</option>
-            <option>R&amp;B / Slow</option>
+          <label for="trackTitle">Titre du son *</label>
+          <input type="text" id="trackTitle" required placeholder="Ex. : Mon titre" />
+        </div>
+
+        <div class="field">
+          <label for="artistName">Nom de l'artiste *</label>
+          <input type="text" id="artistName" required placeholder="Nom d'artiste" />
+        </div>
+
+        <div class="field">
+          <label for="trackCategory">Catégorie *</label>
+          <select id="trackCategory">
+            <option value="Afro">Afro</option>
+            <option value="Urbain">Urbain</option>
+            <option value="Gospel">Gospel</option>
+            <option value="Traditionnel">Traditionnel</option>
           </select>
         </div>
-        <div class="field"><label for="trackAudioFile">Fichier audio</label><input id="trackAudioFile" type="file" accept="audio/*" required /></div>
-        <div class="field"><label for="trackCoverFile">Pochette (optionnel)</label><input id="trackCoverFile" type="file" accept="image/*" /></div>
-        <div class="field"><label for="payRefInput">Référence / numéro Libertis (1 000 FCFA)</label><input id="payRefInput" type="text" placeholder="065724456" required /></div>
-        <button class="btn primary" id="publishSubmitBtn" type="submit">Publier mon son (1 000 FCFA)</button>
+
+        <div class="field">
+          <label for="libertisPhone">Numéro Libertis utilisé (065724456) *</label>
+          <input type="tel" id="libertisPhone" required placeholder="Ex. : 065724456" />
+        </div>
+
+        <div class="field">
+          <label for="audioFile">Fichier audio (MP3, WAV, etc.) *</label>
+          <input type="file" id="audioFile" accept="audio/*" required />
+        </div>
+
+        <div class="field">
+          <label for="coverFile">Pochette (optionnel)</label>
+          <input type="file" id="coverFile" accept="image/*" />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%;" id="submitPublishBtn">
+          Valider et publier / partager le son
+        </button>
       </form>
     </div>
-    <div style="margin-top:16px;"><h3>Aperçu des sons &amp; pochettes</h3><div id="artistTracksList" style="margin-top:8px;"></div></div>
-  </section>
-
-  <section id="view-owner" class="card hidden">
-    <h2>Tableau de bord Propriétaire (Privé)</h2>
-    <div id="ownerLocked" class="owner-box">
-      <p class="rules">Entre le code PIN propriétaire (par défaut : <strong>2410</strong>).</p>
-      <div class="field" style="max-width:260px;"><label for="ownerPinInput">Code PIN</label><input id="ownerPinInput" type="password" /></div>
-      <button class="btn primary" id="unlockOwnerBtn" type="button">Déverrouiller</button>
-      <button class="btn small" id="setPinBtn" type="button" style="margin-left:6px;">Changer le PIN</button>
-    </div>
-    <div id="ownerDashboard" class="owner-box hidden">
-      <div class="pills" style="margin-bottom:12px;">
-        <span class="pill">Revenus GabMusic : <strong id="ownerPlatformTotal">0 FCFA</strong></span>
-        <span class="pill">Solde artistes : <strong id="ownerArtistsTotal">0 FCFA</strong></span>
-        <span class="pill">En attente : <strong id="ownerPendingCount">0</strong></span>
-      </div>
-      <button class="btn small" id="lockOwnerBtn" type="button" style="margin-bottom:12px;">Verrouiller</button>
-      <div id="ownerPendingList"></div>
-      <div id="ownerWithdrawalsList" style="margin-top:12px;"></div>
-    </div>
-  </section>
-</div>
-
-<div class="player">
-  <div class="player-inner">
-    <div>
-      <div id="nowPlayingTitle" class="title">Lecteur GabMusic</div>
-      <div id="nowPlayingArtist" class="sub">Aucun son en lecture</div>
-    </div>
-    <audio id="audioPlayer" controls></audio>
   </div>
-</div>
 
-<script>
-(() => {
-  const CATS = ["Tous", "Afro / Urbain", "Traditionnel / Gabon", "Gospel / Inspiré", "R&B / Slow"];
-  const state = {
-    view: "discover",
-    cat: "Tous",
-    pinOpen: false,
-    pin: localStorage.getItem("gabmusic_pin") || "2410",
-    artists: JSON.parse(localStorage.getItem("gabmusic_artists") || "[]"),
-    tracks: JSON.parse(localStorage.getItem("gabmusic_tracks") || "[]"),
-    platform: Number(localStorage.getItem("gabmusic_platform_fcfa") || "0"),
-    withdrawals: JSON.parse(localStorage.getItem("gabmusic_withdrawals") || "[]")
-  };
+  <!-- Lecteur compact en bas -->
+  <div class="player-bar">
+    <div class="player-info">
+      <div class="player-title" id="playerTitle">Aucun son en lecture</div>
+      <div class="player-sub" id="playerArtist">Sélectionne un son pour écouter</div>
+    </div>
+    <button type="button" class="btn btn-gold btn-sm" id="togglePlayBtn">Lecture / Pause</button>
+    <audio id="audioEngine" preload="metadata"></audio>
+  </div>
 
-  const save = () => {
-    localStorage.setItem("gabmusic_artists", JSON.stringify(state.artists));
-    localStorage.setItem("gabmusic_tracks", JSON.stringify(state.tracks));
-    localStorage.setItem("gabmusic_platform_fcfa", String(state.platform));
-    localStorage.setItem("gabmusic_withdrawals", JSON.stringify(state.withdrawals));
-    localStorage.setItem("gabmusic_pin", state.pin);
-  };
+  <script>
+    const LIBERTIS_NUMBER = "065724456";
+    const UPLOAD_FEE = 1000;
+    const DOWNLOAD_FEE = 100;
+    const MIN_WITHDRAWAL = 10000;
 
-  const notice = (txt) => {
-    const el = document.getElementById("notice");
-    el.textContent = txt;
-    el.classList.remove("hidden");
-  };
+    let tracks = [];
+    let activeCategory = "Tous";
+    let currentTrackId = null;
 
-  const setView = (v) => {
-    state.view = v;
-    ["discover", "artistHub", "owner"].forEach(id => document.getElementById("view-" + id).classList.toggle("hidden", id !== v));
-    document.querySelectorAll(".nav .btn").forEach(b => b.classList.toggle("active", b.dataset.view === v));
-    document.getElementById("modeLabel").textContent = v === "owner" ? "Propriétaire" : (v === "artistHub" ? "Publier / Artiste" : "Découverte");
-    renderAll();
-  };
+    const toastEl = document.getElementById("toast");
+    const tracksContainer = document.getElementById("tracksContainer");
+    const categoryList = document.getElementById("categoryList");
+    const sectionHeading = document.getElementById("sectionHeading");
+    const trackCount = document.getElementById("trackCount");
+    const publishModal = document.getElementById("publishModal");
+    const publishForm = document.getElementById("publishForm");
+    const audioEngine = document.getElementById("audioEngine");
+    const playerTitle = document.getElementById("playerTitle");
+    const playerArtist = document.getElementById("playerArtist");
 
-  document.querySelectorAll(".nav .btn").forEach(b => b.addEventListener("click", () => setView(b.dataset.view)));
-  document.getElementById("goPublishBtn").addEventListener("click", () => setView("artistHub"));
-  document.getElementById("switchModeBtn").addEventListener("click", () => setView(state.view === "owner" ? "discover" : "owner"));
+    function showToast(message) {
+      toastEl.textContent = message;
+      toastEl.classList.add("show");
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 3200);
+    }
 
-  const readData = (f) => new Promise((res, rej) => {
-    if (!f) return res("");
-    const r = new FileReader();
-    r.onload = () => res(r.result);
-    r.onerror = rej;
-    r.readAsDataURL(f);
-  });
-
-  document.getElementById("artistRegisterForm").addEventListener("submit", (e) => {
-    e.preventDefault();
-    const name = document.getElementById("artistNameInput").value.trim();
-    const phone = document.getElementById("artistPhoneInput").value.trim();
-    if (!name || !phone) return;
-    state.artists.push({ id: "art_" + Date.now(), name, phone, subs: 0, subbed: false, bal: 0 });
-    save(); e.target.reset();
-    notice("Artiste inscrit : " + name + ". Tu peux maintenant publier ton son.");
-    renderAll();
-  });
-
-  document.getElementById("uploadTrackForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const artistId = document.getElementById("trackArtistSelect").value;
-    const title = document.getElementById("trackTitleInput").value.trim();
-    const category = document.getElementById("trackCategorySelect").value;
-    const audioFile = document.getElementById("trackAudioFile").files[0];
-    const coverFile = document.getElementById("trackCoverFile").files[0];
-    const payRef = document.getElementById("payRefInput").value.trim();
-    if (!artistId) return notice("Inscris d'abord un artiste à gauche.");
-    if (!audioFile) return notice("Choisis un fichier audio.");
-    try {
-      const artist = state.artists.find(a => a.id === artistId);
-      const audioUrl = await readData(audioFile);
-      const coverUrl = coverFile ? await readData(coverFile) : "";
-      state.platform += 1000;
-      state.tracks.unshift({
-        id: "trk_" + Date.now(), title, category, artistId,
-        artistName: artist ? artist.name : "Artiste",
-        audioUrl, coverUrl, payRef, approved: false, plays: 0, dl: 0
+    function fileToDataUrl(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(reader.result);
+        reader.onerror = () => reject(new Error("Erreur de lecture du fichier"));
+        reader.readAsDataURL(file);
       });
-      save(); e.target.reset();
-      notice("Son envoyé (1 000 FCFA • " + payRef + "). En attente de validation du propriétaire.");
-      renderAll();
-    } catch (err) {
-      notice("Fichier trop lourd pour le navigateur : essaie un son plus léger.");
     }
-  });
 
-  const playTrack = (t) => {
-    const p = document.getElementById("audioPlayer");
-    p.src = t.audioUrl; p.play().catch(() => {});
-    t.plays += 1;
-    document.getElementById("nowPlayingTitle").textContent = t.title;
-    document.getElementById("nowPlayingArtist").textContent = t.artistName + " • " + t.category;
-    save(); renderTracks();
-  };
+    function getDefaultCoverDataUrl() {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+        <rect width="400" height="400" fill="#18222f"/>
+        <rect y="0" width="400" height="133" fill="#009e49" fill-opacity="0.35"/>
+        <rect y="133" width="400" height="134" fill="#fcd116" fill-opacity="0.28"/>
+        <rect y="267" width="400" height="133" fill="#3a75c4" fill-opacity="0.35"/>
+        <circle cx="200" cy="185" r="56" fill="#0b0f14" stroke="#fcd116" stroke-width="5"/>
+        <polygon points="186,160 186,210 226,185" fill="#fcd116"/>
+        <text x="200" y="295" text-anchor="middle" fill="#f3f6fa" font-family="sans-serif" font-size="28" font-weight="bold">GABMUSIC • 241</text>
+      </svg>`;
+      return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
+    }
 
-  const buyDl = (t) => {
-    const a = state.artists.find(x => x.id === t.artistId);
-    if (a) a.bal += 50;
-    state.platform += 50; t.dl += 1;
-    if (t.audioUrl) {
+    function renderTracks() {
+      const filtered = activeCategory === "Tous"
+        ? tracks
+        : tracks.filter((t) => t.category === activeCategory);
+
+      sectionHeading.textContent = `Catalogue (${activeCategory})`;
+      trackCount.textContent = `${filtered.length} son${filtered.length > 1 ? "s" : ""}`;
+
+      if (filtered.length === 0) {
+        tracksContainer.innerHTML = `
+          <div class="empty-state">
+            <h3>Aucun son disponible pour le moment</h3>
+            <p>Clique sur <strong>+ Publier un son</strong> pour ajouter ton audio (1 000 FCFA via Libertis ${LIBERTIS_NUMBER}).</p>
+          </div>
+        `;
+        return;
+      }
+
+      tracksContainer.innerHTML = `<div class="grid">${filtered.map((track) => `
+        <article class="track-card">
+          <div class="cover-box">
+            <img src="${track.coverUrl}" alt="${escapeHtml(track.title)}" />
+          </div>
+          <div class="track-body">
+            <div class="track-title">${escapeHtml(track.title)}</div>
+            <div class="track-artist">${escapeHtml(track.artist)}</div>
+            <div class="track-meta">${escapeHtml(track.category)} • 100 FCFA / téléchargement</div>
+            <div class="track-actions">
+              <button type="button" class="btn btn-primary btn-sm" data-play="${track.id}">Écouter</button>
+              <button type="button" class="btn btn-gold btn-sm" data-download="${track.id}">Télécharger (100 F)</button>
+              <button type="button" class="btn btn-secondary btn-sm" data-share="${track.id}">Partager</button>
+            </div>
+          </div>
+        </article>
+      `).join("")}</div>`;
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function playTrack(trackId) {
+      const track = tracks.find((t) => t.id === trackId);
+      if (!track) return;
+
+      if (currentTrackId === track.id && !audioEngine.paused) {
+        audioEngine.pause();
+        showToast("Lecture mise en pause");
+        return;
+      }
+
+      currentTrackId = track.id;
+      audioEngine.src = track.audioUrl;
+      playerTitle.textContent = track.title;
+      playerArtist.textContent = `${track.artist} • ${track.category}`;
+
+      audioEngine.play().then(() => {
+        showToast(`Lecture : ${track.title}`);
+      }).catch(() => {
+        showToast("Appuie à nouveau sur Lecture pour lancer l'audio.");
+      });
+    }
+
+    function downloadTrack(trackId) {
+      const track = tracks.find((t) => t.id === trackId);
+      if (!track) return;
+
+      const confirmed = confirm(
+        `Télécharger "${track.title}" coûte ${DOWNLOAD_FEE} FCFA (50 FCFA artiste / 50 FCFA GabMusic).\n` +
+        `Paiement exclusif Libertis au ${LIBERTIS_NUMBER} (retraits à partir de ${MIN_WITHDRAWAL} FCFA).\n` +
+        `Confirmer le téléchargement ?`
+      );
+      if (!confirmed) return;
+
       const link = document.createElement("a");
-      link.href = t.audioUrl; link.download = t.title + ".mp3";
-      document.body.appendChild(link); link.click(); link.remove();
-    }
-    save(); notice("Téléchargement 100 FCFA : 50 FCFA artiste / 50 FCFA GabMusic."); renderAll();
-  };
-
-  const trackRow = (t, box, preview) => {
-    if (!t.approved && !preview && !state.pinOpen) return;
-    const div = document.createElement("div");
-    div.className = "track";
-    const img = t.coverUrl ? `<img class="cover" src="${t.coverUrl}" alt="pochette" />` : `<div class="cover">🎵</div>`;
-    div.innerHTML = `${img}<div class="meta"><div class="title">${t.title}</div><div class="sub">${t.artistName} • ${t.category} • ${t.approved ? "Publié" : "En attente"} • Écoutes : ${t.plays} • DL : ${t.dl}</div></div><div class="actions"><button class="btn small primary" data-p type="button">Écouter</button><button class="btn small" data-d type="button">Télécharger (100 F)</button></div>`;
-    div.querySelector("[data-p]").addEventListener("click", () => playTrack(t));
-    div.querySelector("[data-d]").addEventListener("click", () => buyDl(t));
-    box.appendChild(div);
-  };
-
-  const renderTracks = () => {
-    const dBox = document.getElementById("discoverTracksList");
-    const aBox = document.getElementById("artistTracksList");
-    dBox.innerHTML = ""; aBox.innerHTML = "";
-    const f = state.tracks.filter(t => state.cat === "Tous" || t.category === state.cat);
-    const ok = f.filter(t => t.approved);
-    dBox.innerHTML = ok.length ? "" : '<p class="sub">Aucun son validé dans cette catégorie pour le moment.</p>';
-    ok.forEach(t => trackRow(t, dBox, false));
-    aBox.innerHTML = f.length ? "" : '<p class="sub">Aucun son envoyé pour le moment.</p>';
-    f.forEach(t => trackRow(t, aBox, true));
-  };
-
-  const renderAll = () => {
-    const bar = document.getElementById("categoryBar"); bar.innerHTML = "";
-    CATS.forEach(c => {
-      const n = state.tracks.filter(t => t.approved && (c === "Tous" || t.category === c)).length;
-      const b = document.createElement("button");
-      b.type = "button"; b.className = "btn small" + (state.cat === c ? " active" : "");
-      b.textContent = `${c} (${n})`;
-      b.addEventListener("click", () => { state.cat = c; renderAll(); });
-      bar.appendChild(b);
-    });
-
-    const sel = document.getElementById("trackArtistSelect"); sel.innerHTML = "";
-    if (!state.artists.length) {
-      sel.innerHTML = '<option value="">Inscris d\'abord un artiste à gauche</option>';
-    } else {
-      state.artists.forEach(a => sel.insertAdjacentHTML("beforeend", `<option value="${a.id}">${a.name} (${a.phone})</option>`));
+      link.href = track.audioUrl;
+      link.download = `${track.title.replace(/[^a-z0-9_-]/gi, "_")}.mp3`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      showToast("Téléchargement lancé (100 FCFA • 50/50)");
     }
 
-    const artBox = document.getElementById("artistsList");
-    artBox.innerHTML = state.artists.length ? "" : '<p class="sub">Aucun artiste inscrit pour le moment.</p>';
-    state.artists.forEach(a => {
-      const r = document.createElement("div"); r.className = "track";
-      r.innerHTML = `<div class="cover">🎤</div><div class="meta"><div class="title">${a.name}</div><div class="sub">Abonnés : <strong>${a.subs}</strong> • Libertis : ${a.phone}</div></div><button class="btn small ${a.subbed ? "active" : ""}" type="button">${a.subbed ? "Abonné" : "S'abonner"}</button>`;
-      r.querySelector("button").addEventListener("click", () => { a.subbed = !a.subbed; a.subs += a.subbed ? 1 : -1; save(); renderAll(); });
-      artBox.appendChild(r);
+    async function shareTrack(trackId) {
+      const track = tracks.find((t) => t.id === trackId);
+      if (!track) return;
+
+      const shareText = `${track.title} — ${track.artist} sur GabMusic (241) • ${window.location.href}`;
+      if (navigator.share) {
+        try {
+          await navigator.share({
+            title: `${track.title} — GabMusic`,
+            text: shareText,
+            url: window.location.href
+          });
+          showToast("Son partagé !");
+          return;
+        } catch (err) {
+          // Si l'utilisateur annule ou si le partage natif échoue, copie du texte
+        }
+      }
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(shareText);
+        showToast("Lien de partage copié !");
+      } else {
+        showToast("Partage prêt : " + track.title);
+      }
+    }
+
+    // Événements catégories
+    categoryList.addEventListener("click", (e) => {
+      const btn = e.target.closest(".cat-btn");
+      if (!btn) return;
+      activeCategory = btn.dataset.cat;
+      document.querySelectorAll(".cat-btn").forEach((el) => {
+        el.classList.toggle("active", el === btn);
+      });
+      renderTracks();
     });
 
-    renderTracks();
+    // Événements cartes (Écouter / Télécharger / Partager)
+    tracksContainer.addEventListener("click", (e) => {
+      const playBtn = e.target.closest("[data-play]");
+      const dlBtn = e.target.closest("[data-download]");
+      const shareBtn = e.target.closest("[data-share]");
 
-    document.getElementById("ownerLocked").classList.toggle("hidden", state.pinOpen);
-    document.getElementById("ownerDashboard").classList.toggle("hidden", !state.pinOpen);
-    if (!state.pinOpen) return;
-
-    const pend = state.tracks.filter(t => !t.approved);
-    document.getElementById("ownerPlatformTotal").textContent = state.platform + " FCFA";
-    document.getElementById("ownerArtistsTotal").textContent = state.artists.reduce((s, a) => s + (a.bal || 0), 0) + " FCFA";
-    document.getElementById("ownerPendingCount").textContent = String(pend.length);
-
-    const pBox = document.getElementById("ownerPendingList"); pBox.innerHTML = "<h4>Validation des sons</h4>";
-    if (!pend.length) pBox.innerHTML += '<p class="sub">Aucun son en attente.</p>';
-    pend.forEach(t => {
-      const d = document.createElement("div"); d.className = "track";
-      d.innerHTML = `<div class="meta"><div class="title">${t.title} (${t.artistName})</div><div class="sub">1 000 FCFA : ${t.payRef} • ${t.category}</div></div><button class="btn small primary" type="button">Valider</button>`;
-      d.querySelector("button").addEventListener("click", () => { t.approved = true; save(); renderAll(); });
-      pBox.appendChild(d);
+      if (playBtn) playTrack(playBtn.dataset.play);
+      if (dlBtn) downloadTrack(dlBtn.dataset.download);
+      if (shareBtn) shareTrack(shareBtn.dataset.share);
     });
 
-    const wBox = document.getElementById("ownerWithdrawalsList"); wBox.innerHTML = "<h4>Retraits (minimum 10 000 FCFA)</h4>";
-    state.artists.forEach(a => {
-      const okW = a.bal >= 10000;
-      const d = document.createElement("div"); d.className = "track";
-      d.innerHTML = `<div class="meta"><div class="title">${a.name} — ${a.bal} FCFA</div><div class="sub">Libertis : ${a.phone}</div></div><button class="btn small ${okW ? "primary" : ""}" ${okW ? "" : "disabled"} type="button">Payer retrait</button>`;
-      if (okW) d.querySelector("button").addEventListener("click", () => {
-        state.withdrawals.push({ artist: a.name, amount: a.bal, phone: a.phone, date: new Date().toLocaleDateString() });
-        a.bal = 0; save(); notice("Retrait payé pour " + a.name + "."); renderAll()
-  setView("discover");
-})();
-</script>
-</body>
-</html>
+    // Bouton lecture/pause du lecteur bas
+    document.getElementById("togglePlayBtn").addEventListener("click", () => {
+      if (!audioEngine.src) {
+        showToast("Aucun son sélectionné");
+        return;
+      }
+      if (audioEngine.paused) {
+        audioEngine.play().catch(() => {});
+      } else {
+        audioEngine.pause();
+      }
+    });
 
-    
+    // Ouverture / fermeture modale publication
+    document.getElementById("openPublishBtn").addEventListener("click", () => {
+      publishModal.classList.add("open");
+    });
+
+    document.getElementById("closePublishBtn").addEventListener("click", () => {
+      publishModal.classList.remove("open");
+    });
+
+    publishModal.addEventListener("click", (e) => {
+      if (e.target === publishModal) {
+        publishModal.classList.remove("open");
+      }
+    });
+
+    // Soumission du formulaire de publication / partage
+    publishForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const submitBtn = document.getElementById("submitPublishBtn");
+      const title = document.getElementById("trackTitle").value.trim();
+      const artist = document.getElementById("artistName").value.trim();
+      const category = document.getElementById("trackCategory").value;
+      const phone 
