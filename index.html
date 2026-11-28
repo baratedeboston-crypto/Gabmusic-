@@ -450,16 +450,36 @@ function reinitialiserStats(){
   notifier("Statistiques réinitialisées");
 }
 
-function rendreEspaceProprietaire(){
-  var listeArtistes = Object.keys(artistesAbonnes).map(function(k){ return artistesAbonnes[k]; });
-  document.getElementById("statSons").textContent = String(sons.length);
-  document.getElementById("statGabMusic").textContent = gainsGabMusic + " FCFA";
-  document.getElementById("statArtistes").textContent = gainsArtistes + " FCFA";
-  document.getElementById("statAbonnes").textContent = String(listeArtistes.length);
+function demanderRetrait(e){
+  e.preventDefault();
+  var num = document.getElementById("numRetrait").value.trim();
+  var montant = Number(document.getElementById("montantRetrait").value);
+  if (isNaN(montant) || montant < RETRAIT_MIN){
+    notifier("Le retrait minimum est de " + RETRAIT_MIN + " FCFA.");
+    return;
+  }
+  enregistrerTransaction("Demande retrait", montant, "Vers Libertis " + num, num);
+  sauvegarderEtat();
+  rendreEspaceProprietaire();
+  e.target.reset();
+  fermerModal("modalRetrait");
+  notifier("Demande de " + montant + " FCFA préparée (Libertis " + num + ")");
+  ouvrirWhatsApp(
+    "Bonjour GabMusic 241, demande de retrait :\n- Montant : " + montant + " FCFA (min. " + RETRAIT_MIN + " FCFA)\n- Numéro Libertis : " + num
+  );
+}
 
-  var pctSeuil = Math.min(100, Math.round((gainsGabMusic / RETRAIT_MIN) * 100));
-  var pctVol = Math.min(100, Math.round((volumeTransactions / RETRAIT_MIN) * 100));
-  var totalSplit = gainsGabMusic + gainsArtistes;
-  var pctGab = totalSplit > 0 ? Math.round((gainsGabMusic / totalSplit) * 100) : 0;
+(function(){
+  chargerEtat();
+  var params = new URLSearchParams(location.search);
+  if (params.get("owner") === CODE_PROPRIETAIRE){
+    estProprietaire = true;
+    document.getElementById("ownerPanel").classList.add("active");
+  }
+  afficher();
+  rendreEspaceProprietaire();
+})();
+</script>
+</body>
+</html>
 
-  document.getElementById("txtVol
