@@ -542,11 +542,10 @@
     </div>
   </div>
 
-  <!-- Firebase Module (gabmusic-13ef1) -->
+  <!-- Firebase Realtime Database Module (sans Storage / sans Blaze) -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
     import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-    import { getStorage, ref as sRef, uploadBytes, getDownloadURL } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
@@ -561,14 +560,6 @@
 
     const fbApp = initializeApp(firebaseConfig);
     const db = getDatabase(fbApp);
-    const storage = getStorage(fbApp);
-
-    window.uploadMediaFile = async function(folder, file) {
-      const safeName = `${Date.now()}_${file.name.replace(/[^a-zA-Z0-9._-]/g, "_")}`;
-      const fileRef = sRef(storage, `gabmusic/${folder}/${safeName}`);
-      await uploadBytes(fileRef, file);
-      return await getDownloadURL(fileRef);
-    };
 
     window.saveGabMusicCloud = function(stateObj) {
       const cleanState = { ...stateObj, creatorUnlocked: false };
@@ -656,12 +647,12 @@
       try {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
       } catch (err) {
-        console.warn('Stockage local saturé, sauvegarde cloud utilisée.');
+        console.warn('Stockage local saturé, sauvegarde Realtime Database utilisée.');
       }
       if (typeof window.saveGabMusicCloud === 'function') {
         window.saveGabMusicCloud(appState).catch((err) => {
-          console.error('Erreur sauvegarde Firebase :', err);
-          showToast('Erreur Firebase : vérifiez les règles Realtime Database / Storage');
+          console.error('Erreur Realtime Database :', err);
+          showToast('Vérifiez les règles de Realtime Database dans Firebase');
         });
       }
       renderPlatform();
@@ -674,7 +665,7 @@
       txt.textContent = msg;
       bar.classList.remove('hidden');
       clearTimeout(toastTimerId);
-      toastTimerId = setTimeout(() => bar.classList.add('hidden'), 3400);
+      toastTimerId = setTimeout(() => bar.classList.add('hidden'), 3600);
     }
 
     function dismissToast() {
@@ -699,14 +690,6 @@
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
-    }
-
-    async function uploadOrReadFile(folder, file) {
-      if (!file) return null;
-      if (typeof window.uploadMediaFile === 'function') {
-        return await window.uploadMediaFile(folder, file);
-      }
-      return await readUploadedFile(file);
     }
 
     function openTab(tabName) {
@@ -975,12 +958,10 @@
       const coverFile = document.getElementById('subCoverFile').files[0];
       if (!artist || !title || !category || !whatsapp || !audioFile || !coverFile) return;
 
-      showToast('Envoi des fichiers vers Firebase...');
-
       try {
         const [audioData, coverData] = await Promise.all([
-          uploadOrReadFile('audio', audioFile),
-          uploadOrReadFile('covers', coverFile)
+          readUploadedFile(audioFile),
+          readUploadedFile(coverFile)
         ]);
 
         const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
@@ -1027,7 +1008,7 @@
         showToast('Soumission envoyée — en attente de validation');
       } catch (err) {
         console.error(err);
-        showToast('Erreur lors de l’envoi vers Firebase Storage');
+        showToast('Erreur de lecture des fichiers');
       }
     }
 
@@ -1088,12 +1069,10 @@
       const coverFile = document.getElementById('dirCoverFile').files[0];
       if (!artist || !title || !category || !audioFile || !coverFile) return;
 
-      showToast('Publication vers Firebase en cours...');
-
       try {
         const [audioData, coverData] = await Promise.all([
-          uploadOrReadFile('audio', audioFile),
-          uploadOrReadFile('covers', coverFile)
+          readUploadedFile(audioFile),
+          readUploadedFile(coverFile)
         ]);
 
         appState.songs.unshift({
@@ -1117,7 +1096,7 @@
         showToast('Son publié (100% Plateforme)');
       } catch (err) {
         console.error(err);
-        showToast('Erreur lors de l’envoi vers Firebase Storage');
+        showToast('Erreur de lecture des fichiers');
       }
     }
 
@@ -1183,16 +1162,11 @@
     async function handleBrandAvatarChange(e) {
       const file = e.target.files[0];
       if (!file) return;
-      try {
-        const dataUrl = await uploadOrReadFile('avatars', file);
-        if (dataUrl) {
-          appState.appAvatar = dataUrl;
-          persistPlatformState();
-          showToast('Photo de profil mise à jour');
-        }
-      } catch (err) {
-        console.error(err);
-        showToast('Erreur lors de l’envoi de l’image');
+      const dataUrl = await readUploadedFile(file);
+      if (dataUrl) {
+        appState.appAvatar = dataUrl;
+        persistPlatformState();
+        showToast('Photo de profil mise à jour');
       }
     }
 
