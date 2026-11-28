@@ -463,4 +463,63 @@ input,select{width:100%;padding:9px;margin:6px 0 10px;border-radius:8px;border:1
       aud.src = s.url;
       document.getElementById("pInfo").textContent = s.titre + " - " + s.art + " (" + s.cat + ")";
       aud.play().catch(function(){});
-    }else if
+    }else if    (t.hasAttribute("data-dl")){
+      const id = Number(t.getAttribute("data-dl"));
+      const s = db.songs.find(function(x){ return x.id === id && x.ok; });
+      if(!s) return;
+      const g = s.own ? DL : 50;
+      const a = s.own ? 0 : 50;
+      if(!confirm("Télécharger " + s.titre + " (100 FCFA : " + a + " Artiste / " + g + " GabMusic) ?")) return;
+      db.gab += g; db.art += a;
+      db.tx.unshift({ t: "Téléchargement", v: DL, n: s.titre + " (" + a + "/" + g + ")" });
+      save(); drawOwn();
+      const linkEl = document.createElement("a");
+      linkEl.href = s.url;
+      linkEl.download = s.titre + ".mp3";
+      document.body.appendChild(linkEl);
+      linkEl.click();
+      linkEl.remove();
+      wa("GabMusic 241 - DL 100F Libertis " + LIB + "\nTitre: " + s.titre + "\nPartage: " + a + "A / " + g + "G");
+    }else if(t.hasAttribute("data-share")){
+      const id = Number(t.getAttribute("data-share"));
+      const s = db.songs.find(function(x){ return x.id === id && x.ok; });
+      if(!s) return;
+      const l = songLink(s.id);
+      if(navigator.share){
+        navigator.share({ title: s.titre, text: s.titre + " - " + s.art + " : " + l, url: l }).catch(function(){ copyTxt(l); });
+      }else{
+        copyTxt(l);
+      }
+    }else if(t.hasAttribute("data-app")){
+      if(!own) return;
+      const id = Number(t.getAttribute("data-app"));
+      const idx = db.wait.findIndex(function(x){ return x.id === id; });
+      if(idx < 0) return;
+      const s = db.wait.splice(idx, 1)[0];
+      publishSong(s, PUB);
+      save(); draw(); drawOwn();
+    }else if(t.hasAttribute("data-ref")){
+      if(!own) return;
+      const id = Number(t.getAttribute("data-ref"));
+      db.wait = db.wait.filter(function(x){ return x.id !== id; });
+      save(); draw(); drawOwn();
+    }else if(t.hasAttribute("data-del")){
+      if(!own) return;
+      const id = Number(t.getAttribute("data-del"));
+      db.songs = db.songs.filter(function(x){ return x.id !== id; });
+      save(); draw(); drawOwn();
+    }
+  });
+
+  load();
+  if(new URLSearchParams(location.search).get("owner") === CODE){
+    own = true;
+    ownBox.classList.add("on");
+  }
+  draw();
+  drawOwn();
+})();
+</script>
+</body>
+</html>
+
