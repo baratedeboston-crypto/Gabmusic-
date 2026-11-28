@@ -289,4 +289,10 @@ function drawOwn(){
     return'<div class="row"><span><b>'+n.art+'</b> — <b>'+n.titre+'</b> approuvé par Gab Music ('+n.date+')</span><button type="button" class="g" onclick="wa('+JSON.stringify(msg)+')">Notifier WhatsApp</button></div>';
   }).join(""):"";
   oAbo.innerHTML=cs.map(c=>'<div class="row"><span><b>'+c.nom+'</b> — '+(c.abos||0)+' abonné(s) • '+c.nb+' son(s)</span><span>'+c.tel+'</span></div>').join("");
-  oTx.innerHTML=db.tx.slice(0,10).map(x=>'<div class="row"><span>'+x.t+' - '+
+  oTx.innerHTML=db.tx.slice(0,10).map(x=>'<div class="row"><span>'+x.t+' - '+  oList.innerHTML=db.songs.map(s=>'<div class="row"><span>'+s.titre+' - '+s.art+' ('+s.cat+')</span><div><button type="button" class="b" onclick="shareS('+s.id+')">Lien</button> <button type="button" class="r" onclick="delS('+s.id+')">Suppr</button></div></div>').join("");
+}
+
+load();if(new URLSearchParams(location.search).get("owner")===CODE){own=true;ownBox.classList.add("on")}draw();drawOwn();
+</script>
+</body>
+</html>
