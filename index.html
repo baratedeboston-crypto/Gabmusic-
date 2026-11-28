@@ -2122,6 +2122,82 @@
   });
 }
 
+function drawOwnerCanvasChart() {
+  const canvas = document.getElementById("ownerActivityCanvas");
+  if (!canvas) return;
+  const rect = canvas.getBoundingClientRect();
+  const dpr = window.devicePixelRatio || 1;
+  const w = Math.max(240, rect.width || 480);
+  const h = Math.max(160, rect.height || 210);
+  canvas.width = Math.floor(w * dpr);
+  canvas.height = Math.floor(h * dpr);
+
+  const ctx = canvas.getContext("2d");
+  ctx.scale(dpr, dpr);
+  ctx.clearRect(0, 0, w, h);
+
+  const series = (appState.stats && appState.stats.dailySeries) || [];
+  if (!series.length) {
+    ctx.fillStyle = "#94a3b8";
+    ctx.font = "12px sans-serif";
+    ctx.fillText("Aucune donnée disponible.", 16, h / 2);
+    return;
+  }
+
+  const padL = 36;
+  const padR = 16;
+  const padT = 18;
+  const padB = 28;
+  const plotW = Math.max(40, w - padL - padR);
+  const plotH = Math.max(40, h - padT - padB);
+
+  const maxVal = Math.max(
+    5,
+    ...series.map((d) => Math.max(d.listens || 0, d.downloads || 0))
+  );
+
+  ctx.strokeStyle = "#2a2647";
+  ctx.lineWidth = 1;
+  for (let i = 0; i <= 4; i++) {
+    const y = padT + (plotH * i) / 4;
+    ctx.beginPath();
+    ctx.moveTo(padL, y);
+    ctx.lineTo(padL + plotW, y);
+    ctx.stroke();
+  }
+
+  const stepX = series.length > 1 ? plotW / (series.length - 1) : plotW / 2;
+
+  ctx.strokeStyle = "#f22d6e";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  series.forEach((pt, idx) => {
+    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    const y = padT + plotH - ((pt.listens || 0) / maxVal) * plotH;
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.strokeStyle = "#00d4aa";
+  ctx.lineWidth = 2.5;
+  ctx.beginPath();
+  series.forEach((pt, idx) => {
+    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    const y = padT + plotH - ((pt.downloads || 0) / maxVal) * plotH;
+    if (idx === 0) ctx.moveTo(x, y);
+    else ctx.lineTo(x, y);
+  });
+  ctx.stroke();
+
+  ctx.fillStyle = "#94a3b8";
+  ctx.font = "11px sans-serif";
+  series.forEach((pt, idx) => {
+    const x = series.length > 1 ? padL + idx * stepX : padL + plotW / 2;
+    ctx.fillText(String(pt.label || "").slice(0, 6), x - 10, h - 10);
+  });
+}
+
 function updateOwnerSvgChart() {
   const svg = document.getElementById("ownerRevenueSvg");
   if (!svg) return;
@@ -2162,5 +2238,6 @@ if (typeof renderAll === "function") {
 </script>
 </body>
 </html>
+
 
       
