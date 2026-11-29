@@ -189,6 +189,10 @@
     }
     .player-info { min-width: 0; }
     .player-info .title, .player-info .artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .player-view-pill {
+      font-size: 0.72rem; color: var(--muted); margin-top: 2px;
+    }
+    .player-view-pill.validated { color: var(--accent); font-weight: 700; }
     .toast {
       position: fixed; top: 68px; right: 16px; z-index: 70;
       background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
@@ -242,7 +246,7 @@
             <div id="adText" class="artist"></div>
           </div>
         </div>
-        <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+        <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" onclick="trackAdClick()" style="text-decoration:none;">
           <button type="button" class="primary">Découvrir</button>
         </a>
       </div>
@@ -342,6 +346,7 @@
         <div class="stat"><div>Frais publication (250 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
         <div class="stat"><div>Part GabMusic téléchargements</div><div id="statPlatformDl" class="val">0 FCFA</div></div>
         <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
+        <div class="stat"><div>Clics pub sponsorisée</div><div id="statAdClicks" class="val">0</div></div>
       </div>
 
       <h3>Soumissions en attente (Approbation & Mise en ligne)</h3>
@@ -420,7 +425,7 @@
               <th>Artiste</th>
               <th>Catégorie</th>
               <th>Prix DL</th>
-              <th>Vues</th>
+              <th>Vues (15 min)</th>
               <th>Abonnés</th>
               <th>Téléchargements</th>
               <th>Lien & Action</th>
@@ -515,6 +520,7 @@
     <div class="player-info">
       <div id="playerTitle" class="title">Aucun son en lecture</div>
       <div id="playerArtist" class="artist">GabMusic</div>
+      <div id="playerViewStatus" class="player-view-pill">15 min d'écoute requises pour valider une vue</div>
     </div>
     <audio id="audioPlayer" controls style="max-width:320px;width:100%;"></audio>
   </div>
@@ -530,11 +536,15 @@
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
     const MAX_COVER_MB = 20;
+    const MIN_VIEW_SECONDS = 900; // 15 minutes = 900 secondes
     const CATEGORIES = ["Toutes", "Afrobeat", "Rap / Hip-Hop", "R&B / Soul", "Gospel", "Coupe-Décalé", "Pop / Urbain", "Autre"];
 
     let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
     let activeTab = "discover";
     let activeCategory = "Toutes";
+    let pendingViewSongId = null;
+    let viewSecondsWatched = 0;
+    let viewTimerId = null;
     let isSyncingSongs = false;
     let highlightedSongId = new URLSearchParams(window.location.search).get("song") || "";
     let autoPlayedSharedSong = false;
@@ -550,8 +560,15 @@
       transactions: [],
       depositConfirmations: [],
       ownerWhatsapp: "",
-      ad: { active: false, title: "", text: "", url: "", imageData: "" }
+      ad: { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
     };
+
+    function formatMinutesSeconds(totalSec) {
+      const s = Math.max(0, Number(totalSec || 0));
+      const mins = Math.floor(s / 60);
+      const secs = s % 60;
+      return `${mins}:${String(secs).padStart(2, "0")}`;
+    }
 
     function toggleCustomPrice(prefix) {
       const preset = document.getElementById(`${prefix}PricePreset`).value;
@@ -804,7 +821,8 @@
         ? data.depositConfirmations.filter(Boolean)
         : [];
       const ownerWhatsapp = typeof data.ownerWhatsapp === "string" ? data.ownerWhatsapp : "";
-      const ad = Object.assign({ active: false, title: "", text: "", url: "", imageData: "" }, data.ad || {});
+      const ad = Object.assign({ active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }, data.ad || {});
+      ad.clicks = Number(ad.clicks || 0);
 
       return {
         songs,
@@ -845,7 +863,7 @@
             status: s.status || "pending"
           })),
           artistSubscribers: state.artistSubscribers || {},
-          ad: state.ad || { active: false, title: "", text: "", url: "", imageData: "" }
+          ad: state.ad || { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
         };
         localStorage.setItem(CACHE_KEY, JSON.stringify(lightweight));
       } catch (_) {}
@@ -1011,11 +1029,13 @@
         showToast("Audio indisponible pour écoute");
         return;
       }
+      resetPendingView();
       const player = document.getElementById("audioPlayer");
       player.src = sub.audioData;
       player.play().catch(() => {});
       document.getElementById("playerTitle").textContent = `[Aperçu] ${sub.title}`;
       document.getElementById("playerArtist").textContent = sub.artist;
+      updatePlayerViewLabel("Aperçu créateur (ne compte pas dans les vues)", false);
     }
 
     async function approveSubmission(subId) {
@@ -1149,6 +1169,65 @@
       }
     }
 
+    function updatePlayerViewLabel(text, validated = false) {
+      const el = document.getElementById("playerViewStatus");
+      if (!el) return;
+      el.textContent = text;
+      if (validated) el.classList.add("validated");
+      else el.classList.remove("validated");
+    }
+
+    function stopViewTimer() {
+      if (viewTimerId) {
+        clearInterval(viewTimerId);
+        viewTimerId = null;
+      }
+    }
+
+    function resetPendingView() {
+      stopViewTimer();
+      pendingViewSongId = null;
+      viewSecondsWatched = 0;
+    }
+
+    async function confirmViewAfter15Min(songId) {
+      const song = state.songs.find(s => s.id === songId);
+      if (!song) return;
+
+      song.plays = Number(song.plays || 0) + 1;
+      writeFastCache();
+      renderAll();
+      updatePlayerViewLabel("✓ Vue validée (15 min d'écoute atteintes)", true);
+      showToast("Vue validée (15 min d'écoute)");
+
+      try {
+        await saveToFirebase();
+      } catch (_) {}
+    }
+
+    function startViewTimer(songId) {
+      stopViewTimer();
+      pendingViewSongId = songId;
+
+      viewTimerId = setInterval(() => {
+        const player = document.getElementById("audioPlayer");
+        if (!player || player.paused || player.ended || pendingViewSongId !== songId) {
+          return;
+        }
+
+        viewSecondsWatched += 1;
+        if (viewSecondsWatched < MIN_VIEW_SECONDS) {
+          updatePlayerViewLabel(
+            `Écoute : ${formatMinutesSeconds(viewSecondsWatched)} / 15:00 pour valider la vue`,
+            false
+          );
+        } else {
+          resetPendingView();
+          confirmViewAfter15Min(songId);
+        }
+      }, 1000);
+    }
+
     async function playSong(songId) {
       let song = state.songs.find(s => s.id === songId);
       if (!song) return;
@@ -1161,17 +1240,18 @@
         return;
       }
 
-      song.plays = Number(song.plays || 0) + 1;
-      writeFastCache();
-      renderAll();
+      resetPendingView();
+      pendingViewSongId = song.id;
+      updatePlayerViewLabel("Écoute : 0:00 / 15:00 pour valider la vue", false);
 
       const player = document.getElementById("audioPlayer");
       player.src = song.audioData;
-      player.play().catch(() => {});
+      player.play().then(() => {
+        startViewTimer(song.id);
+      }).catch(() => {});
+
       document.getElementById("playerTitle").textContent = song.title;
       document.getElementById("playerArtist").textContent = song.artist;
-
-      try { await saveToFirebase(); } catch (_) {}
     }
 
     async function handlePaidDownload(songId) {
@@ -1270,6 +1350,18 @@
       }
     }
 
+    async function trackAdClick() {
+      if (!state.ad) return;
+      state.ad.clicks = Number(state.ad.clicks || 0) + 1;
+      writeFastCache();
+      if (creatorUnlocked) {
+        renderCreator();
+      }
+      try {
+        await saveToFirebase();
+      } catch (_) {}
+    }
+
     async function saveAdConfig(e) {
       e.preventDefault();
       const title = document.getElementById("adTitleInput").value.trim();
@@ -1285,10 +1377,12 @@
         if (file) {
           imageData = await readFileAsDataUrl(file);
         }
-        state.ad = { active, title, text, url, imageData };
+        const prevClicks = Number((state.ad && state.ad.clicks) || 0);
+        state.ad = { active, title, text, url, imageData, clicks: prevClicks };
         await saveToFirebase();
         document.getElementById("adImageFile").value = "";
         renderAdBanner();
+        renderCreator();
         showToast("Publicité enregistrée");
       } catch (err) {
         console.error(err);
@@ -1453,6 +1547,7 @@
       const platformDlTotal = (state.revenue.labelDownloads || 0) + (state.revenue.artistsSalesNet || 0);
       document.getElementById("statPlatformDl").textContent = `${platformDlTotal.toLocaleString("fr-FR")} FCFA`;
       document.getElementById("statArtistDue").textContent = `${(state.revenue.artistCommission || 0).toLocaleString("fr-FR")} FCFA`;
+      document.getElementById("statAdClicks").textContent = String(Number((state.ad && state.ad.clicks) || 0));
       document.getElementById("ownerWhatsappInput").value = state.ownerWhatsapp || "";
 
       const pending = state.submissions.filter(s => (s.status || "pending") === "pending");
@@ -1533,6 +1628,19 @@
 
     document.getElementById("pinInput").addEventListener("keydown", e => {
       if (e.key === "Enter") verifyPin();
+    });
+
+    const audioEl = document.getElementById("audioPlayer");
+    audioEl.addEventListener("pause", () => {
+      stopViewTimer();
+    });
+    audioEl.addEventListener("play", () => {
+      if (pendingViewSongId) {
+        startViewTimer(pendingViewSongId);
+      }
+    });
+    audioEl.addEventListener("ended", () => {
+      resetPendingView();
     });
 
     updateLockUi();
