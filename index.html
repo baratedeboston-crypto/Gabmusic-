@@ -39,8 +39,38 @@
     main { max-width: 1080px; margin: 0 auto; padding: 18px 16px; }
     .section { display: none; }
     .section.active { display: block; }
-    h2 { font-size: 1.2rem; margin-bottom: 12px; }
+    .section-header {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+    }
+    h2 { font-size: 1.2rem; margin: 0; }
     h3 { font-size: 1rem; margin: 18px 0 10px; }
+
+    /* Petit rond qui tourne pendant le chargement / actualisation */
+    .sync-status {
+      display: inline-flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: var(--muted);
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 5px 10px; border-radius: 999px;
+    }
+    .spinner {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid rgba(255,255,255,0.18);
+      border-top-color: var(--accent);
+      animation: spin 0.75s linear infinite;
+      display: inline-block;
+    }
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+    .loading-banner {
+      display: none; align-items: center; gap: 10px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 14px; margin-bottom: 14px;
+      font-size: 0.86rem; color: var(--muted);
+    }
+    .loading-banner.active { display: flex; }
+
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
@@ -123,13 +153,28 @@
   <main>
     <!-- DÉCOUVRIR -->
     <section id="secDiscover" class="section active">
-      <h2>Sons disponibles</h2>
+      <div class="section-header">
+        <h2>Sons disponibles</h2>
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+          <div id="headerSyncBadge" class="sync-status">
+            <span class="spinner" id="headerSpinner"></span>
+            <span id="headerSyncText">Recherche des sons publiés...</span>
+          </div>
+          <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
+        </div>
+      </div>
+
+      <div id="discoverLoadingBanner" class="loading-banner active">
+        <span class="spinner"></span>
+        <span>Chargement et actualisation des sons publiés en cours...</span>
+      </div>
+
       <div id="songsGrid" class="grid"></div>
     </section>
 
     <!-- ESPACE ARTISTE -->
     <section id="secArtist" class="section">
-      <h2>Soumettre un son (1 000 FCFA — Libertis)</h2>
+      <h2>Soumettre un son (250 FCFA — Libertis)</h2>
       <div class="panel">
         <form id="submissionForm" class="form-grid" onsubmit="handleSubmission(event)">
           <label>Nom de l'artiste *
@@ -148,7 +193,7 @@
             <input type="file" id="subCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Payer 1 000 FCFA & Envoyer sur WhatsApp</button>
+            <button type="submit" class="primary" style="width:100%;">Payer 250 FCFA & Envoyer sur WhatsApp</button>
           </div>
         </form>
       </div>
@@ -163,7 +208,7 @@
 
       <div class="stats">
         <div class="stat"><div>Sons publiés</div><div id="statPublishCount" class="val">0</div></div>
-        <div class="stat"><div>Frais publication (1 000 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
+        <div class="stat"><div>Frais publication (250 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
         <div class="stat"><div>Part GabMusic téléchargements</div><div id="statPlatformDl" class="val">0 FCFA</div></div>
         <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
       </div>
@@ -295,13 +340,14 @@
     const DOWNLOAD_PRICE = 100;
     const ARTIST_SHARE = 50;
     const PLATFORM_SHARE = 50;
-    const UPLOAD_FEE = 1000;
+    const UPLOAD_FEE = 250;
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
     const MAX_COVER_MB = 20;
 
     let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
     let activeTab = "discover";
+    let isSyncingSongs = false;
     let highlightedSongId = new URLSearchParams(window.location.search).get("song") || "";
     let autoPlayedSharedSong = false;
     let userSubscriptions = loadUserSubscriptions();
@@ -317,6 +363,20 @@
       depositConfirmations: [],
       ownerWhatsapp: ""
     };
+
+    function setSyncIndicator(active, message) {
+      isSyncingSongs = active;
+      const spinner = document.getElementById("headerSpinner");
+      const text = document.getElementById("headerSyncText");
+      const banner = document.getElementById("discoverLoadingBanner");
+
+      if (spinner) spinner.style.display = active ? "inline-block" : "none";
+      if (text) text.textContent = message || (active ? "Recherche des sons publiés..." : "Sons à jour");
+      if (banner) {
+        if (active) banner.classList.add("active");
+        else banner.classList.remove("active");
+      }
+    }
 
     function loadUserSubscriptions() {
       try {
@@ -574,7 +634,8 @@
       } catch (_) {}
     }
 
-    async function loadFromFirebase() {
+    async function loadFromFirebase(showManualToast = false) {
+      setSyncIndicator(true, "Recherche des sons publiés...");
       applyFastCacheIfAvailable();
       try {
         const res = await fetch(`${DB_ROOT_URL}.json?t=${Date.now()}`);
@@ -587,6 +648,8 @@
           writeFastCache();
         }
         renderAll();
+        setSyncIndicator(false, `${state.songs.length} son(s) disponible(s)`);
+        if (showManualToast) showToast("Sons actualisés");
 
         if (highlightedSongId && !autoPlayedSharedSong) {
           const target = state.songs.find(s => s.id === highlightedSongId);
@@ -597,7 +660,8 @@
         }
       } catch (err) {
         console.error(err);
-        showToast("Synchronisation Firebase en cours...");
+        setSyncIndicator(false, "Actualisation en attente...");
+        if (showManualToast) showToast("Erreur lors de l'actualisation");
       }
     }
 
@@ -968,7 +1032,9 @@
     function renderDiscover() {
       const grid = document.getElementById("songsGrid");
       if (!state.songs.length) {
-        grid.innerHTML = `<div class="empty">Aucun son publié pour le moment.</div>`;
+        grid.innerHTML = isSyncingSongs
+          ? `<div class="empty">Recherche des sons publiés en cours...</div>`
+          : `<div class="empty">Aucun son publié pour le moment.</div>`;
         return;
       }
       grid.innerHTML = state.songs.map(song => {
