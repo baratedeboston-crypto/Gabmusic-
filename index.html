@@ -133,10 +133,10 @@
           <label>Numéro Libertis / WhatsApp *
             <input type="tel" id="subPhone" required placeholder="Ex. 066000000" />
           </label>
-          <label>Fichier audio (max 20 Mo) *
+          <label>Fichier audio (20 Mo max) *
             <input type="file" id="subAudio" accept="audio/*" required />
           </label>
-          <label>Pochette (max 20 Mo)
+          <label>Pochette (20 Mo max)
             <input type="file" id="subCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
@@ -186,10 +186,10 @@
           <label>Titre du son *
             <input type="text" id="dirTitle" required placeholder="Titre du morceau" />
           </label>
-          <label>Fichier audio (max 20 Mo) *
+          <label>Fichier audio (20 Mo max) *
             <input type="file" id="dirAudio" accept="audio/*" required />
           </label>
-          <label>Pochette (max 20 Mo)
+          <label>Pochette (20 Mo max)
             <input type="file" id="dirCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
@@ -473,11 +473,9 @@
     function checkFileSize(file, maxMb, label) {
       if (!file) return true;
       const limitBytes = maxMb * 1024 * 1024;
-      if (file.size > limitBytes) {
-        showToast(`${label} trop lourd (max ${maxMb} Mo)`);
-        return false;
-      }
-      return true;
+      if (file.size <= limitBytes) return true;
+      showToast(`${label} refusé : doit être inférieur ou égal à ${maxMb} Mo`);
+      return false;
     }
 
     async function handleSubmission(e) {
@@ -912,4 +910,4 @@
     loadFromFirebase();
   </script>
 </body>
-</html
+</html>
