@@ -425,7 +425,7 @@
               <th>Artiste</th>
               <th>Catégorie</th>
               <th>Prix DL</th>
-              <th>Vues (15 min)</th>
+              <th>Vues (30s)</th>
               <th>Abonnés</th>
               <th>Téléchargements</th>
               <th>Lien & Action</th>
@@ -520,7 +520,7 @@
     <div class="player-info">
       <div id="playerTitle" class="title">Aucun son en lecture</div>
       <div id="playerArtist" class="artist">GabMusic</div>
-      <div id="playerViewStatus" class="player-view-pill">15 min d'écoute requises pour valider une vue</div>
+      <div id="playerViewStatus" class="player-view-pill">30s d'écoute requises pour valider une vue</div>
     </div>
     <audio id="audioPlayer" controls style="max-width:320px;width:100%;"></audio>
   </div>
@@ -536,7 +536,7 @@
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
     const MAX_COVER_MB = 20;
-    const MIN_VIEW_SECONDS = 900; // 15 minutes = 900 secondes
+    const MIN_VIEW_SECONDS = 30;
     const CATEGORIES = ["Toutes", "Afrobeat", "Rap / Hip-Hop", "R&B / Soul", "Gospel", "Coupe-Décalé", "Pop / Urbain", "Autre"];
 
     let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
@@ -562,13 +562,6 @@
       ownerWhatsapp: "",
       ad: { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
     };
-
-    function formatMinutesSeconds(totalSec) {
-      const s = Math.max(0, Number(totalSec || 0));
-      const mins = Math.floor(s / 60);
-      const secs = s % 60;
-      return `${mins}:${String(secs).padStart(2, "0")}`;
-    }
 
     function toggleCustomPrice(prefix) {
       const preset = document.getElementById(`${prefix}PricePreset`).value;
@@ -1190,15 +1183,15 @@
       viewSecondsWatched = 0;
     }
 
-    async function confirmViewAfter15Min(songId) {
+    async function confirmViewAfter30s(songId) {
       const song = state.songs.find(s => s.id === songId);
       if (!song) return;
 
       song.plays = Number(song.plays || 0) + 1;
       writeFastCache();
       renderAll();
-      updatePlayerViewLabel("✓ Vue validée (15 min d'écoute atteintes)", true);
-      showToast("Vue validée (15 min d'écoute)");
+      updatePlayerViewLabel("✓ Vue validée (30s d'écoute atteintes)", true);
+      showToast("Vue validée (30s d'écoute)");
 
       try {
         await saveToFirebase();
@@ -1217,13 +1210,10 @@
 
         viewSecondsWatched += 1;
         if (viewSecondsWatched < MIN_VIEW_SECONDS) {
-          updatePlayerViewLabel(
-            `Écoute : ${formatMinutesSeconds(viewSecondsWatched)} / 15:00 pour valider la vue`,
-            false
-          );
+          updatePlayerViewLabel(`Écoute : ${viewSecondsWatched}s / ${MIN_VIEW_SECONDS}s pour valider la vue`, false);
         } else {
           resetPendingView();
-          confirmViewAfter15Min(songId);
+          confirmViewAfter30s(songId);
         }
       }, 1000);
     }
@@ -1242,7 +1232,7 @@
 
       resetPendingView();
       pendingViewSongId = song.id;
-      updatePlayerViewLabel("Écoute : 0:00 / 15:00 pour valider la vue", false);
+      updatePlayerViewLabel(`Écoute : 0s / ${MIN_VIEW_SECONDS}s pour valider la vue`, false);
 
       const player = document.getElementById("audioPlayer");
       player.src = song.audioData;
