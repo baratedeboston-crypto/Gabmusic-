@@ -46,7 +46,32 @@
     h2 { font-size: 1.2rem; margin: 0; }
     h3 { font-size: 1rem; margin: 18px 0 10px; }
 
-    /* Petit rond qui tourne pendant le chargement / actualisation */
+    /* Biographie de bienvenue */
+    .welcome-bio {
+      background: linear-gradient(135deg, rgba(30,215,96,0.12), rgba(59,130,246,0.10));
+      border: 1px solid rgba(30,215,96,0.28);
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+    }
+    .welcome-bio .bio-tag {
+      display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
+      color: var(--accent); text-transform: uppercase; margin-bottom: 6px;
+    }
+    .welcome-bio p { font-size: 0.9rem; line-height: 1.45; color: var(--text); }
+    .welcome-bio .bio-sub { margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
+
+    /* Filtres catégories */
+    .cat-bar {
+      display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px;
+    }
+    .cat-pill {
+      white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem;
+      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
+    }
+    .cat-pill.active {
+      background: var(--accent); color: #07130b; border-color: var(--accent); font-weight: 700;
+    }
+
+    /* Rond de chargement */
     .sync-status {
       display: inline-flex; align-items: center; gap: 8px;
       font-size: 0.82rem; color: var(--muted);
@@ -60,9 +85,7 @@
       animation: spin 0.75s linear infinite;
       display: inline-block;
     }
-    @keyframes spin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes spin { to { transform: rotate(360deg); } }
     .loading-banner {
       display: none; align-items: center; gap: 10px;
       background: var(--surface); border: 1px solid var(--border);
@@ -71,7 +94,7 @@
     }
     .loading-banner.active { display: flex; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(205px, 1fr)); gap: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
@@ -85,15 +108,23 @@
     .cover img { width: 100%; height: 100%; object-fit: cover; }
     .title { font-weight: 700; font-size: 0.95rem; }
     .artist { color: var(--muted); font-size: 0.84rem; }
+    .cat-label {
+      display: inline-block; width: fit-content; font-size: 0.72rem; font-weight: 700;
+      padding: 2px 7px; border-radius: 6px; background: rgba(59,130,246,0.16); color: #93c5fd;
+    }
     .meta-row {
       display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 0.78rem; color: var(--muted);
+      font-size: 0.76rem; color: var(--muted); flex-wrap: wrap;
+    }
+    .sub-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
     }
     .sub-btn { padding: 4px 8px; font-size: 0.75rem; border-radius: 999px; }
     .sub-btn.subscribed { background: rgba(30,215,96,0.15); color: var(--accent); border-color: rgba(30,215,96,0.4); }
     .card-actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
     .card-actions button { flex: 1; padding: 7px 8px; font-size: 0.8rem; }
     .card-actions button.share-btn { flex: 0 0 auto; padding: 7px 9px; }
+
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; margin-bottom: 16px;
@@ -143,6 +174,7 @@
     <div class="brand">GABMUSIC</div>
     <div class="nav">
       <button id="tabDiscover" class="primary" onclick="showTab('discover')">Découvrir</button>
+      <button id="tabSubs" onclick="showTab('subs')">Abonnements</button>
       <button id="tabArtist" onclick="showTab('artist')">Espace Artiste</button>
       <button id="lockBtn" class="lock-btn" onclick="openPinModal()" title="Accès Créateur">🔒</button>
     </div>
@@ -153,6 +185,17 @@
   <main>
     <!-- DÉCOUVRIR -->
     <section id="secDiscover" class="section active">
+      <div class="welcome-bio">
+        <div class="bio-tag">Bienvenue sur GabMusic</div>
+        <p>
+          La plateforme dédiée aux artistes et mélomanes pour découvrir, écouter et télécharger des sons originaux en toute simplicité.
+          Soutenez vos artistes favoris, abonnez-vous à leur univers et partagez leurs titres directement avec votre communauté.
+        </p>
+        <div class="bio-sub">
+          Paiements exclusivement via <strong>Libertis</strong> • Mise en ligne à <strong>250 FCFA</strong> • Téléchargement librement fixé par l'artiste à moins de <strong>500 FCFA</strong>.
+        </div>
+      </div>
+
       <div class="section-header">
         <h2>Sons disponibles</h2>
         <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
@@ -164,12 +207,23 @@
         </div>
       </div>
 
+      <div id="categoryFilterBar" class="cat-bar"></div>
+
       <div id="discoverLoadingBanner" class="loading-banner active">
         <span class="spinner"></span>
         <span>Chargement et actualisation des sons publiés en cours...</span>
       </div>
 
       <div id="songsGrid" class="grid"></div>
+    </section>
+
+    <!-- ABONNEMENTS -->
+    <section id="secSubs" class="section">
+      <div class="section-header">
+        <h2>Mes abonnements artistes</h2>
+        <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
+      </div>
+      <div id="subscriptionsList" class="grid"></div>
     </section>
 
     <!-- ESPACE ARTISTE -->
@@ -182,6 +236,32 @@
           </label>
           <label>Titre du son *
             <input type="text" id="subTitle" required placeholder="Ex. Celebration" />
+          </label>
+          <label>Catégorie du son *
+            <select id="subCategory" required>
+              <option value="Afrobeat">Afrobeat</option>
+              <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
+              <option value="R&B / Soul">R&B / Soul</option>
+              <option value="Gospel">Gospel</option>
+              <option value="Coupe-Décalé">Coupe-Décalé</option>
+              <option value="Pop / Urbain">Pop / Urbain</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </label>
+          <label>Prix de téléchargement (&lt; 500 FCFA) *
+            <select id="subPricePreset" onchange="toggleCustomPrice('sub')">
+              <option value="100" selected>100 FCFA</option>
+              <option value="150">150 FCFA</option>
+              <option value="200">200 FCFA</option>
+              <option value="250">250 FCFA</option>
+              <option value="300">300 FCFA</option>
+              <option value="400">400 FCFA</option>
+              <option value="450">450 FCFA</option>
+              <option value="custom">Autre montant (&lt; 500 FCFA)</option>
+            </select>
+          </label>
+          <label id="subCustomPriceWrap" style="display:none;">Montant personnalisé (&lt; 500 FCFA) *
+            <input type="number" id="subCustomPrice" min="1" max="499" step="1" placeholder="Ex. 120" />
           </label>
           <label>Numéro Libertis / WhatsApp *
             <input type="tel" id="subPhone" required placeholder="Ex. 066000000" />
@@ -221,6 +301,8 @@
               <th>Pochette</th>
               <th>Artiste</th>
               <th>Titre</th>
+              <th>Catégorie</th>
+              <th>Prix DL</th>
               <th>Libertis / WhatsApp</th>
               <th>Frais</th>
               <th>Actions</th>
@@ -238,6 +320,32 @@
           </label>
           <label>Titre du son *
             <input type="text" id="dirTitle" required placeholder="Titre du morceau" />
+          </label>
+          <label>Catégorie du son *
+            <select id="dirCategory" required>
+              <option value="Afrobeat">Afrobeat</option>
+              <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
+              <option value="R&B / Soul">R&B / Soul</option>
+              <option value="Gospel">Gospel</option>
+              <option value="Coupe-Décalé">Coupe-Décalé</option>
+              <option value="Pop / Urbain">Pop / Urbain</option>
+              <option value="Autre">Autre</option>
+            </select>
+          </label>
+          <label>Prix de téléchargement (&lt; 500 FCFA) *
+            <select id="dirPricePreset" onchange="toggleCustomPrice('dir')">
+              <option value="100" selected>100 FCFA</option>
+              <option value="150">150 FCFA</option>
+              <option value="200">200 FCFA</option>
+              <option value="250">250 FCFA</option>
+              <option value="300">300 FCFA</option>
+              <option value="400">400 FCFA</option>
+              <option value="450">450 FCFA</option>
+              <option value="custom">Autre montant (&lt; 500 FCFA)</option>
+            </select>
+          </label>
+          <label id="dirCustomPriceWrap" style="display:none;">Montant personnalisé (&lt; 500 FCFA) *
+            <input type="number" id="dirCustomPrice" min="1" max="499" step="1" placeholder="Ex. 120" />
           </label>
           <label>Fichier audio (20 Mo max) *
             <input type="file" id="dirAudio" accept="audio/*" required />
@@ -259,6 +367,8 @@
               <th>Pochette</th>
               <th>Titre</th>
               <th>Artiste</th>
+              <th>Catégorie</th>
+              <th>Prix DL</th>
               <th>Vues</th>
               <th>Abonnés</th>
               <th>Téléchargements</th>
@@ -269,7 +379,7 @@
         </table>
       </div>
 
-      <h3>Soldes Artistes (Retrait minimum : 10 000 FCFA — 50 FCFA / téléchargement)</h3>
+      <h3>Soldes Artistes (Retrait minimum : 10 000 FCFA — 50 % du prix de téléchargement)</h3>
       <div class="panel table-wrap">
         <table>
           <thead>
@@ -313,7 +423,7 @@
   <div id="shareModal" class="modal-bg">
     <div class="modal">
       <h3 id="shareModalTitle">Lien du son</h3>
-      <p style="font-size:0.84rem;color:var(--muted);">Partagez ce lien pour inviter le public à écouter ou télécharger le son (100 FCFA — Libertis) :</p>
+      <p style="font-size:0.84rem;color:var(--muted);">Partagez ce lien pour inviter le public à écouter ou télécharger le son via Libertis :</p>
       <input type="text" id="shareUrlInput" readonly onclick="this.select()" />
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
         <button type="button" onclick="closeShareModal()">Fermer</button>
@@ -333,20 +443,21 @@
 
   <script>
     const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
-    const CACHE_KEY = "gabmusic_fast_cache_v3";
+    const CACHE_KEY = "gabmusic_fast_cache_v4";
     const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
     const SUBS_LOCAL_KEY = "gabmusic_user_subs_v1";
     const CREATOR_CODE = "1990";
-    const DOWNLOAD_PRICE = 100;
-    const ARTIST_SHARE = 50;
-    const PLATFORM_SHARE = 50;
+    const DEFAULT_DOWNLOAD_PRICE = 100;
+    const MAX_DOWNLOAD_PRICE = 499;
     const UPLOAD_FEE = 250;
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
     const MAX_COVER_MB = 20;
+    const CATEGORIES = ["Toutes", "Afrobeat", "Rap / Hip-Hop", "R&B / Soul", "Gospel", "Coupe-Décalé", "Pop / Urbain", "Autre"];
 
     let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
     let activeTab = "discover";
+    let activeCategory = "Toutes";
     let isSyncingSongs = false;
     let highlightedSongId = new URLSearchParams(window.location.search).get("song") || "";
     let autoPlayedSharedSong = false;
@@ -363,6 +474,24 @@
       depositConfirmations: [],
       ownerWhatsapp: ""
     };
+
+    function toggleCustomPrice(prefix) {
+      const preset = document.getElementById(`${prefix}PricePreset`).value;
+      const wrap = document.getElementById(`${prefix}CustomPriceWrap`);
+      wrap.style.display = preset === "custom" ? "flex" : "none";
+    }
+
+    function resolveDownloadPrice(prefix) {
+      const preset = document.getElementById(`${prefix}PricePreset`).value;
+      let val = preset === "custom"
+        ? Number(document.getElementById(`${prefix}CustomPrice`).value)
+        : Number(preset);
+      if (!Number.isFinite(val) || val <= 0 || val >= 500) {
+        showToast("Le prix de téléchargement doit être supérieur à 0 et strictement inférieur à 500 FCFA");
+        return null;
+      }
+      return Math.round(val);
+    }
 
     function setSyncIndicator(active, message) {
       isSyncingSongs = active;
@@ -422,11 +551,15 @@
       activeTab = tab;
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.getElementById("tabDiscover").classList.remove("primary");
+      document.getElementById("tabSubs").classList.remove("primary");
       document.getElementById("tabArtist").classList.remove("primary");
 
       if (tab === "discover") {
         document.getElementById("secDiscover").classList.add("active");
         document.getElementById("tabDiscover").classList.add("primary");
+      } else if (tab === "subs") {
+        document.getElementById("secSubs").classList.add("active");
+        document.getElementById("tabSubs").classList.add("primary");
       } else if (tab === "artist") {
         document.getElementById("secArtist").classList.add("active");
         document.getElementById("tabArtist").classList.add("primary");
@@ -518,7 +651,7 @@
     function getArtistSubscriberCount(artistName) {
       if (!artistName) return 0;
       const map = state.artistSubscribers || {};
-      return Number(map[artistName] || 0);
+      return Number(map[artistName.trim()] ?? map[artistName] ?? 0);
     }
 
     async function toggleSubscribeArtist(artistName) {
@@ -536,6 +669,7 @@
         userSubscriptions.push(key);
         state.artistSubscribers[key] = current + 1;
         saveUserSubscriptions();
+        writeFastCache();
         renderAll();
         showToast(`Abonné à ${key}`);
         try { await saveToFirebase(); } catch (_) {}
@@ -543,10 +677,17 @@
         userSubscriptions.splice(idx, 1);
         state.artistSubscribers[key] = Math.max(0, current - 1);
         saveUserSubscriptions();
+        writeFastCache();
         renderAll();
         showToast(`Désabonné de ${key}`);
         try { await saveToFirebase(); } catch (_) {}
       }
+    }
+
+    function sanitizePrice(rawPrice) {
+      const n = Number(rawPrice);
+      if (!Number.isFinite(n) || n <= 0 || n >= 500) return DEFAULT_DOWNLOAD_PRICE;
+      return Math.round(n);
     }
 
     function normalizeState(raw) {
@@ -557,12 +698,20 @@
         ? data.tracks.filter(Boolean)
         : [];
       const songs = songsRaw.map(s => Object.assign({
+        category: s.category || "Autre",
+        downloadPrice: sanitizePrice(s.downloadPrice),
         plays: Number(s.plays || s.views || 0),
         downloads: Number(s.downloads || 0),
         isDirect: !!s.isDirect
       }, s));
 
-      const submissions = Array.isArray(data.submissions) ? data.submissions.filter(Boolean) : [];
+      const submissions = Array.isArray(data.submissions)
+        ? data.submissions.filter(Boolean).map(sub => Object.assign({
+            category: sub.category || "Autre",
+            downloadPrice: sanitizePrice(sub.downloadPrice)
+          }, sub))
+        : [];
+
       const artistBalances = data.artistBalances && typeof data.artistBalances === "object" ? data.artistBalances : {};
       const artistSubscribers = data.artistSubscribers && typeof data.artistSubscribers === "object"
         ? data.artistSubscribers
@@ -597,6 +746,8 @@
             id: s.id,
             artist: s.artist,
             title: s.title,
+            category: s.category || "Autre",
+            downloadPrice: sanitizePrice(s.downloadPrice),
             coverData: s.coverData || "",
             plays: Number(s.plays || 0),
             downloads: Number(s.downloads || 0),
@@ -606,6 +757,8 @@
             id: s.id,
             artist: s.artist,
             title: s.title,
+            category: s.category || "Autre",
+            downloadPrice: sanitizePrice(s.downloadPrice),
             phone: s.phone,
             fee: s.fee || UPLOAD_FEE,
             status: s.status || "pending"
@@ -700,11 +853,13 @@
       e.preventDefault();
       const artist = document.getElementById("subArtist").value.trim();
       const title = document.getElementById("subTitle").value.trim();
+      const category = document.getElementById("subCategory").value;
+      const downloadPrice = resolveDownloadPrice("sub");
       const phone = document.getElementById("subPhone").value.trim();
       const audioFile = document.getElementById("subAudio").files[0];
       const coverFile = document.getElementById("subCover").files[0];
 
-      if (!artist || !title || !phone || !audioFile) return;
+      if (!artist || !title || !phone || !audioFile || downloadPrice === null) return;
       if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
 
       try {
@@ -717,6 +872,8 @@
           id: subId,
           artist,
           title,
+          category,
+          downloadPrice,
           phone,
           fee: UPLOAD_FEE,
           paymentMethod: "Libertis",
@@ -731,6 +888,8 @@
           id: "dep_" + Date.now(),
           artist,
           title,
+          category,
+          downloadPrice,
           phone,
           amount: UPLOAD_FEE,
           method: "Libertis",
@@ -739,12 +898,13 @@
 
         await saveToFirebase();
         document.getElementById("submissionForm").reset();
+        toggleCustomPrice("sub");
         renderAll();
         showToast("Soumission envoyée — en attente de validation");
 
         const ownerWa = (state.ownerWhatsapp || "").replace(/\D/g, "");
         const msg = encodeURIComponent(
-          `Bonjour GabMusic, paiement Libertis de ${UPLOAD_FEE} FCFA effectué pour le son "${title}" par ${artist} (Tél: ${phone}).`
+          `Bonjour GabMusic, paiement Libertis de ${UPLOAD_FEE} FCFA effectué pour "${title}" (${category}, DL ${downloadPrice} FCFA) par ${artist} (Tél: ${phone}).`
         );
         if (ownerWa) {
           window.open(`https://wa.me/${ownerWa}?text=${msg}`, "_blank");
@@ -790,6 +950,8 @@
           id: "song_" + Date.now(),
           artist: sub.artist,
           title: sub.title,
+          category: sub.category || "Autre",
+          downloadPrice: sanitizePrice(sub.downloadPrice),
           phone: sub.phone || "",
           isDirect: false,
           audioData: sub.audioData || "",
@@ -847,10 +1009,12 @@
       e.preventDefault();
       const artist = document.getElementById("dirArtist").value.trim();
       const title = document.getElementById("dirTitle").value.trim();
+      const category = document.getElementById("dirCategory").value;
+      const downloadPrice = resolveDownloadPrice("dir");
       const audioFile = document.getElementById("dirAudio").files[0];
       const coverFile = document.getElementById("dirCover").files[0];
 
-      if (!artist || !title || !audioFile) return;
+      if (!artist || !title || !audioFile || downloadPrice === null) return;
       if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
 
       try {
@@ -862,6 +1026,8 @@
           id: "song_" + Date.now(),
           artist,
           title,
+          category,
+          downloadPrice,
           phone: "",
           isDirect: true,
           audioData,
@@ -875,6 +1041,7 @@
         state.counts.publishCount = (state.counts.publishCount || 0) + 1;
         await saveToFirebase();
         document.getElementById("directPublishForm").reset();
+        toggleCustomPrice("dir");
         renderAll();
         showToast(`"${title}" publié directement`);
       } catch (err) {
@@ -926,7 +1093,8 @@
       let song = state.songs.find(s => s.id === songId);
       if (!song) return;
 
-      const phone = prompt(`Paiement Libertis de ${DOWNLOAD_PRICE} FCFA pour télécharger "${song.title}". Entrez votre numéro Libertis :`);
+      const price = sanitizePrice(song.downloadPrice);
+      const phone = prompt(`Paiement Libertis de ${price} FCFA pour télécharger "${song.title}". Entrez votre numéro Libertis :`);
       if (!phone || !phone.trim()) {
         showToast("Téléchargement annulé");
         return;
@@ -938,20 +1106,24 @@
           song = state.songs.find(s => s.id === songId) || song;
         }
 
-        song.downloads = (song.downloads || 0) + 1;
+        const finalPrice = sanitizePrice(song.downloadPrice);
+        const artistShare = Math.floor(finalPrice / 2);
+        const platformShare = finalPrice - artistShare;
+
+        song.downloads = Number(song.downloads || 0) + 1;
 
         if (song.isDirect) {
           state.counts.labelDownloadCount = (state.counts.labelDownloadCount || 0) + 1;
-          state.revenue.labelDownloads = (state.revenue.labelDownloads || 0) + DOWNLOAD_PRICE;
+          state.revenue.labelDownloads = (state.revenue.labelDownloads || 0) + finalPrice;
         } else {
           state.counts.artistSalesCount = (state.counts.artistSalesCount || 0) + 1;
-          state.revenue.artistCommission = (state.revenue.artistCommission || 0) + ARTIST_SHARE;
-          state.revenue.artistsSalesNet = (state.revenue.artistsSalesNet || 0) + PLATFORM_SHARE;
+          state.revenue.artistCommission = (state.revenue.artistCommission || 0) + artistShare;
+          state.revenue.artistsSalesNet = (state.revenue.artistsSalesNet || 0) + platformShare;
 
           if (!state.artistBalances[song.artist]) {
             state.artistBalances[song.artist] = { artist: song.artist, phone: song.phone || "", balance: 0 };
           }
-          state.artistBalances[song.artist].balance = (state.artistBalances[song.artist].balance || 0) + ARTIST_SHARE;
+          state.artistBalances[song.artist].balance = (state.artistBalances[song.artist].balance || 0) + artistShare;
         }
 
         state.transactions.push({
@@ -961,12 +1133,12 @@
           title: song.title,
           artist: song.artist,
           buyerPhone: phone.trim(),
-          amount: DOWNLOAD_PRICE,
+          amount: finalPrice,
           method: "Libertis",
           createdAt: Date.now()
         });
 
-        await saveToFirebase();
+        writeFastCache();
         renderAll();
 
         if (song.audioData) {
@@ -977,7 +1149,9 @@
           a.click();
           document.body.removeChild(a);
         }
-        showToast(`Téléchargement confirmé (${DOWNLOAD_PRICE} FCFA Libertis)`);
+
+        await saveToFirebase();
+        showToast(`Téléchargement confirmé (${finalPrice} FCFA Libertis)`);
       } catch (err) {
         console.error(err);
         showToast("Erreur lors de l'enregistrement du téléchargement");
@@ -1029,38 +1203,98 @@
       }[m]));
     }
 
+    function setCategoryFilter(cat) {
+      activeCategory = cat;
+      renderDiscover();
+    }
+
+    function renderCategoryBar() {
+      const bar = document.getElementById("categoryFilterBar");
+      bar.innerHTML = CATEGORIES.map(cat => `
+        <button type="button" class="cat-pill ${activeCategory === cat ? "active" : ""}" onclick="setCategoryFilter('${escapeHtml(cat)}')">
+          ${escapeHtml(cat)}
+        </button>
+      `).join("");
+    }
+
     function renderDiscover() {
+      renderCategoryBar();
       const grid = document.getElementById("songsGrid");
-      if (!state.songs.length) {
+      const filtered = activeCategory === "Toutes"
+        ? state.songs
+        : state.songs.filter(s => (s.category || "Autre") === activeCategory);
+
+      if (!filtered.length) {
         grid.innerHTML = isSyncingSongs
           ? `<div class="empty">Recherche des sons publiés en cours...</div>`
-          : `<div class="empty">Aucun son publié pour le moment.</div>`;
+          : `<div class="empty">Aucun son disponible dans cette catégorie.</div>`;
         return;
       }
-      grid.innerHTML = state.songs.map(song => {
+
+      grid.innerHTML = filtered.map(song => {
         const subsCount = getArtistSubscriberCount(song.artist);
         const isSub = userSubscriptions.includes((song.artist || "").trim());
         const isHigh = highlightedSongId && song.id === highlightedSongId;
+        const price = sanitizePrice(song.downloadPrice);
+
         return `
           <div class="card ${isHigh ? "highlighted" : ""}">
             <div class="cover">
               ${song.coverData ? `<img src="${song.coverData}" alt="${escapeHtml(song.title)}" />` : "GabMusic"}
             </div>
+            <span class="cat-label">${escapeHtml(song.category || "Autre")}</span>
             <div class="title">${escapeHtml(song.title)}</div>
             <div class="artist">${escapeHtml(song.artist)}</div>
             <div class="meta-row">
               <span>👁 ${Number(song.plays || 0).toLocaleString("fr-FR")} vues</span>
-              <span>👥 ${subsCount.toLocaleString("fr-FR")}</span>
+              <span>⬇ ${Number(song.downloads || 0).toLocaleString("fr-FR")} DL</span>
             </div>
-            <div>
+            <div class="sub-row">
+              <span style="font-size:0.78rem;color:var(--muted);">👥 ${subsCount.toLocaleString("fr-FR")} abonné(s)</span>
               <button class="sub-btn ${isSub ? "subscribed" : ""}" onclick="toggleSubscribeArtist('${escapeHtml(song.artist)}')">
                 ${isSub ? "✓ Abonné" : "+ S'abonner"}
               </button>
             </div>
             <div class="card-actions">
               <button class="primary" onclick="playSong('${escapeHtml(song.id)}')">▶ Lire</button>
-              <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ 100 F</button>
+              <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ ${price} F</button>
               <button class="share-btn" title="Copier le lien du son" onclick="shareSongLink('${escapeHtml(song.id)}')">🔗</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function renderSubscriptionsTab() {
+      const container = document.getElementById("subscriptionsList");
+      const allArtists = new Set([
+        ...userSubscriptions,
+        ...Object.keys(state.artistSubscribers || {}).filter(k => getArtistSubscriberCount(k) > 0)
+      ]);
+      const list = Array.from(allArtists).filter(Boolean);
+
+      if (!list.length) {
+        container.innerHTML = `<div class="empty">Vous ne suivez encore aucun artiste. Cliquez sur « + S'abonner » sur un son.</div>`;
+        return;
+      }
+
+      container.innerHTML = list.map(artistName => {
+        const count = getArtistSubscriberCount(artistName);
+        const isSub = userSubscriptions.includes(artistName.trim());
+        const artistSongs = state.songs.filter(s => (s.artist || "").trim() === artistName.trim());
+        const totalPlays = artistSongs.reduce((acc, s) => acc + Number(s.plays || 0), 0);
+
+        return `
+          <div class="card">
+            <div class="title">${escapeHtml(artistName)}</div>
+            <div class="artist">${artistSongs.length} son(s) • ${totalPlays.toLocaleString("fr-FR")} vue(s)</div>
+            <div class="meta-row">
+              <span>👥 ${count.toLocaleString("fr-FR")} abonné(s)</span>
+            </div>
+            <div class="card-actions">
+              <button class="sub-btn ${isSub ? "subscribed" : ""}" style="width:100%;" onclick="toggleSubscribeArtist('${escapeHtml(artistName)}')">
+                ${isSub ? "✓ Abonné" : "+ S'abonner"}
+              </button>
             </div>
           </div>
         `;
@@ -1080,13 +1314,15 @@
       const pending = state.submissions.filter(s => (s.status || "pending") === "pending");
       const subBody = document.getElementById("submissionsBody");
       if (!pending.length) {
-        subBody.innerHTML = `<tr><td colspan="6" class="empty">Aucune soumission en attente.</td></tr>`;
+        subBody.innerHTML = `<tr><td colspan="8" class="empty">Aucune soumission en attente.</td></tr>`;
       } else {
         subBody.innerHTML = pending.map(s => `
           <tr>
             <td>${s.coverData ? `<img src="${s.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
             <td>${escapeHtml(s.artist)}</td>
             <td>${escapeHtml(s.title)}</td>
+            <td>${escapeHtml(s.category || "Autre")}</td>
+            <td>${sanitizePrice(s.downloadPrice)} F</td>
             <td>${escapeHtml(s.phone || "—")}</td>
             <td>${(s.fee || UPLOAD_FEE).toLocaleString("fr-FR")} F</td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
@@ -1100,16 +1336,18 @@
 
       const pubBody = document.getElementById("publishedBody");
       if (!state.songs.length) {
-        pubBody.innerHTML = `<tr><td colspan="7" class="empty">Aucun son publié.</td></tr>`;
+        pubBody.innerHTML = `<tr><td colspan="9" class="empty">Aucun son publié.</td></tr>`;
       } else {
         pubBody.innerHTML = state.songs.map(song => `
           <tr>
             <td>${song.coverData ? `<img src="${song.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
             <td>${escapeHtml(song.title)}</td>
             <td>${escapeHtml(song.artist)}</td>
+            <td>${escapeHtml(song.category || "Autre")}</td>
+            <td>${sanitizePrice(song.downloadPrice)} F</td>
             <td>${Number(song.plays || 0).toLocaleString("fr-FR")}</td>
             <td>${getArtistSubscriberCount(song.artist).toLocaleString("fr-FR")}</td>
-            <td>${song.downloads || 0}</td>
+            <td>${Number(song.downloads || 0).toLocaleString("fr-FR")}</td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button onclick="shareSongLink('${escapeHtml(song.id)}')">🔗 Lien</button>
               <button class="danger" onclick="deleteSong('${escapeHtml(song.id)}')">Supprimer</button>
@@ -1144,6 +1382,7 @@
 
     function renderAll() {
       renderDiscover();
+      renderSubscriptionsTab();
       renderCreator();
     }
 
