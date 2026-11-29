@@ -41,11 +41,12 @@
     .section.active { display: block; }
     h2 { font-size: 1.2rem; margin-bottom: 12px; }
     h3 { font-size: 1rem; margin: 18px 0 10px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(195px, 1fr)); gap: 14px; }
     .card {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
+    .card.highlighted { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
     .cover {
       width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover;
       background: var(--surface-2); display: flex; align-items: center; justify-content: center;
@@ -54,8 +55,15 @@
     .cover img { width: 100%; height: 100%; object-fit: cover; }
     .title { font-weight: 700; font-size: 0.95rem; }
     .artist { color: var(--muted); font-size: 0.84rem; }
-    .card-actions { display: flex; gap: 6px; margin-top: auto; }
+    .meta-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 6px;
+      font-size: 0.78rem; color: var(--muted);
+    }
+    .sub-btn { padding: 4px 8px; font-size: 0.75rem; border-radius: 999px; }
+    .sub-btn.subscribed { background: rgba(30,215,96,0.15); color: var(--accent); border-color: rgba(30,215,96,0.4); }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
     .card-actions button { flex: 1; padding: 7px 8px; font-size: 0.8rem; }
+    .card-actions button.share-btn { flex: 0 0 auto; padding: 7px 9px; }
     .panel {
       background: var(--surface); border: 1px solid var(--border);
       border-radius: 12px; padding: 14px; margin-bottom: 16px;
@@ -95,7 +103,7 @@
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px;
+      padding: 18px; width: 100%; max-width: 380px; display: flex; flex-direction: column; gap: 12px;
     }
     .empty { color: var(--muted); padding: 18px 0; font-size: 0.92rem; }
   </style>
@@ -206,9 +214,10 @@
               <th>Pochette</th>
               <th>Titre</th>
               <th>Artiste</th>
-              <th>Type</th>
+              <th>Vues</th>
+              <th>Abonnés</th>
               <th>Téléchargements</th>
-              <th>Action</th>
+              <th>Lien & Action</th>
             </tr>
           </thead>
           <tbody id="publishedBody"></tbody>
@@ -221,6 +230,7 @@
           <thead>
             <tr>
               <th>Artiste</th>
+              <th>Abonnés</th>
               <th>Libertis / WhatsApp</th>
               <th>Solde en attente</th>
               <th>Retrait</th>
@@ -254,6 +264,19 @@
     </div>
   </div>
 
+  <!-- MODAL LIEN DU SON -->
+  <div id="shareModal" class="modal-bg">
+    <div class="modal">
+      <h3 id="shareModalTitle">Lien du son</h3>
+      <p style="font-size:0.84rem;color:var(--muted);">Partagez ce lien pour inviter le public à écouter ou télécharger le son (100 FCFA — Libertis) :</p>
+      <input type="text" id="shareUrlInput" readonly onclick="this.select()" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
+        <button type="button" onclick="closeShareModal()">Fermer</button>
+        <button type="button" class="primary" onclick="copyShareUrlFromModal()">Copier le lien</button>
+      </div>
+    </div>
+  </div>
+
   <!-- LECTEUR AUDIO -->
   <div class="player">
     <div class="player-info">
@@ -265,8 +288,9 @@
 
   <script>
     const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
-    const CACHE_KEY = "gabmusic_fast_cache_v2";
+    const CACHE_KEY = "gabmusic_fast_cache_v3";
     const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
+    const SUBS_LOCAL_KEY = "gabmusic_user_subs_v1";
     const CREATOR_CODE = "1990";
     const DOWNLOAD_PRICE = 100;
     const ARTIST_SHARE = 50;
@@ -278,16 +302,37 @@
 
     let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
     let activeTab = "discover";
+    let highlightedSongId = new URLSearchParams(window.location.search).get("song") || "";
+    let autoPlayedSharedSong = false;
+    let userSubscriptions = loadUserSubscriptions();
+
     let state = {
       songs: [],
       submissions: [],
       artistBalances: {},
+      artistSubscribers: {},
       counts: { publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 },
       revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
       transactions: [],
       depositConfirmations: [],
       ownerWhatsapp: ""
     };
+
+    function loadUserSubscriptions() {
+      try {
+        const raw = localStorage.getItem(SUBS_LOCAL_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveUserSubscriptions() {
+      try {
+        localStorage.setItem(SUBS_LOCAL_KEY, JSON.stringify(userSubscriptions));
+      } catch (_) {}
+    }
 
     function showToast(msg) {
       const el = document.getElementById("toast");
@@ -367,15 +412,101 @@
       showToast("Espace Créateur verrouillé");
     }
 
+    function getSongShareUrl(songId) {
+      const url = new URL(window.location.href);
+      url.searchParams.set("song", songId);
+      return url.toString();
+    }
+
+    async function shareSongLink(songId) {
+      const song = state.songs.find(s => s.id === songId);
+      const shareUrl = getSongShareUrl(songId);
+      const titleText = song ? `${song.title} — ${song.artist}` : "Son GabMusic";
+
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        try {
+          await navigator.clipboard.writeText(shareUrl);
+          showToast("Lien du son copié !");
+          return;
+        } catch (_) {}
+      }
+
+      document.getElementById("shareModalTitle").textContent = `Lien : ${titleText}`;
+      document.getElementById("shareUrlInput").value = shareUrl;
+      document.getElementById("shareModal").classList.add("open");
+    }
+
+    function closeShareModal() {
+      document.getElementById("shareModal").classList.remove("open");
+    }
+
+    async function copyShareUrlFromModal() {
+      const input = document.getElementById("shareUrlInput");
+      input.select();
+      try {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          await navigator.clipboard.writeText(input.value);
+        } else {
+          document.execCommand("copy");
+        }
+        showToast("Lien copié !");
+      } catch (_) {
+        showToast("Sélectionnez et copiez le lien affiché");
+      }
+    }
+
+    function getArtistSubscriberCount(artistName) {
+      if (!artistName) return 0;
+      const map = state.artistSubscribers || {};
+      return Number(map[artistName] || 0);
+    }
+
+    async function toggleSubscribeArtist(artistName) {
+      if (!artistName) return;
+      const key = artistName.trim();
+      if (!key) return;
+
+      const idx = userSubscriptions.indexOf(key);
+      if (!state.artistSubscribers || typeof state.artistSubscribers !== "object") {
+        state.artistSubscribers = {};
+      }
+      const current = Number(state.artistSubscribers[key] || 0);
+
+      if (idx === -1) {
+        userSubscriptions.push(key);
+        state.artistSubscribers[key] = current + 1;
+        saveUserSubscriptions();
+        renderAll();
+        showToast(`Abonné à ${key}`);
+        try { await saveToFirebase(); } catch (_) {}
+      } else {
+        userSubscriptions.splice(idx, 1);
+        state.artistSubscribers[key] = Math.max(0, current - 1);
+        saveUserSubscriptions();
+        renderAll();
+        showToast(`Désabonné de ${key}`);
+        try { await saveToFirebase(); } catch (_) {}
+      }
+    }
+
     function normalizeState(raw) {
       const data = raw && typeof raw === "object" ? raw : {};
-      const songs = Array.isArray(data.songs)
+      const songsRaw = Array.isArray(data.songs)
         ? data.songs.filter(Boolean)
         : Array.isArray(data.tracks)
         ? data.tracks.filter(Boolean)
         : [];
+      const songs = songsRaw.map(s => Object.assign({
+        plays: Number(s.plays || s.views || 0),
+        downloads: Number(s.downloads || 0),
+        isDirect: !!s.isDirect
+      }, s));
+
       const submissions = Array.isArray(data.submissions) ? data.submissions.filter(Boolean) : [];
       const artistBalances = data.artistBalances && typeof data.artistBalances === "object" ? data.artistBalances : {};
+      const artistSubscribers = data.artistSubscribers && typeof data.artistSubscribers === "object"
+        ? data.artistSubscribers
+        : {};
       const counts = Object.assign({ publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 }, data.counts || {});
       const revenue = Object.assign(
         { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
@@ -386,7 +517,17 @@
         ? data.depositConfirmations.filter(Boolean)
         : [];
       const ownerWhatsapp = typeof data.ownerWhatsapp === "string" ? data.ownerWhatsapp : "";
-      return { songs, submissions, artistBalances, counts, revenue, transactions, depositConfirmations, ownerWhatsapp };
+      return {
+        songs,
+        submissions,
+        artistBalances,
+        artistSubscribers,
+        counts,
+        revenue,
+        transactions,
+        depositConfirmations,
+        ownerWhatsapp
+      };
     }
 
     function writeFastCache() {
@@ -397,7 +538,8 @@
             artist: s.artist,
             title: s.title,
             coverData: s.coverData || "",
-            downloads: s.downloads || 0,
+            plays: Number(s.plays || 0),
+            downloads: Number(s.downloads || 0),
             isDirect: !!s.isDirect
           })),
           submissionsMeta: state.submissions.map(s => ({
@@ -407,7 +549,8 @@
             phone: s.phone,
             fee: s.fee || UPLOAD_FEE,
             status: s.status || "pending"
-          }))
+          })),
+          artistSubscribers: state.artistSubscribers || {}
         };
         localStorage.setItem(CACHE_KEY, JSON.stringify(lightweight));
       } catch (_) {}
@@ -423,6 +566,9 @@
         }
         if (Array.isArray(parsed.submissionsMeta) && parsed.submissionsMeta.length && !state.submissions.length) {
           state.submissions = parsed.submissionsMeta;
+        }
+        if (parsed.artistSubscribers && typeof parsed.artistSubscribers === "object") {
+          state.artistSubscribers = Object.assign({}, parsed.artistSubscribers, state.artistSubscribers);
         }
         renderAll();
       } catch (_) {}
@@ -441,6 +587,14 @@
           writeFastCache();
         }
         renderAll();
+
+        if (highlightedSongId && !autoPlayedSharedSong) {
+          const target = state.songs.find(s => s.id === highlightedSongId);
+          if (target) {
+            autoPlayedSharedSong = true;
+            playSong(target.id);
+          }
+        }
       } catch (err) {
         console.error(err);
         showToast("Synchronisation Firebase en cours...");
@@ -576,6 +730,7 @@
           isDirect: false,
           audioData: sub.audioData || "",
           coverData: sub.coverData || "",
+          plays: 0,
           downloads: 0,
           createdAt: Date.now()
         };
@@ -647,6 +802,7 @@
           isDirect: true,
           audioData,
           coverData,
+          plays: 0,
           downloads: 0,
           createdAt: Date.now()
         };
@@ -688,11 +844,18 @@
         showToast("Audio indisponible");
         return;
       }
+
+      song.plays = Number(song.plays || 0) + 1;
+      writeFastCache();
+      renderAll();
+
       const player = document.getElementById("audioPlayer");
       player.src = song.audioData;
       player.play().catch(() => {});
       document.getElementById("playerTitle").textContent = song.title;
       document.getElementById("playerArtist").textContent = song.artist;
+
+      try { await saveToFirebase(); } catch (_) {}
     }
 
     async function handlePaidDownload(songId) {
@@ -808,19 +971,34 @@
         grid.innerHTML = `<div class="empty">Aucun son publié pour le moment.</div>`;
         return;
       }
-      grid.innerHTML = state.songs.map(song => `
-        <div class="card">
-          <div class="cover">
-            ${song.coverData ? `<img src="${song.coverData}" alt="${escapeHtml(song.title)}" />` : "GabMusic"}
+      grid.innerHTML = state.songs.map(song => {
+        const subsCount = getArtistSubscriberCount(song.artist);
+        const isSub = userSubscriptions.includes((song.artist || "").trim());
+        const isHigh = highlightedSongId && song.id === highlightedSongId;
+        return `
+          <div class="card ${isHigh ? "highlighted" : ""}">
+            <div class="cover">
+              ${song.coverData ? `<img src="${song.coverData}" alt="${escapeHtml(song.title)}" />` : "GabMusic"}
+            </div>
+            <div class="title">${escapeHtml(song.title)}</div>
+            <div class="artist">${escapeHtml(song.artist)}</div>
+            <div class="meta-row">
+              <span>👁 ${Number(song.plays || 0).toLocaleString("fr-FR")} vues</span>
+              <span>👥 ${subsCount.toLocaleString("fr-FR")}</span>
+            </div>
+            <div>
+              <button class="sub-btn ${isSub ? "subscribed" : ""}" onclick="toggleSubscribeArtist('${escapeHtml(song.artist)}')">
+                ${isSub ? "✓ Abonné" : "+ S'abonner"}
+              </button>
+            </div>
+            <div class="card-actions">
+              <button class="primary" onclick="playSong('${escapeHtml(song.id)}')">▶ Lire</button>
+              <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ 100 F</button>
+              <button class="share-btn" title="Copier le lien du son" onclick="shareSongLink('${escapeHtml(song.id)}')">🔗</button>
+            </div>
           </div>
-          <div class="title">${escapeHtml(song.title)}</div>
-          <div class="artist">${escapeHtml(song.artist)}</div>
-          <div class="card-actions">
-            <button class="primary" onclick="playSong('${escapeHtml(song.id)}')">▶ Lire</button>
-            <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ 100 F</button>
-          </div>
-        </div>
-      `).join("");
+        `;
+      }).join("");
     }
 
     function renderCreator() {
@@ -856,16 +1034,20 @@
 
       const pubBody = document.getElementById("publishedBody");
       if (!state.songs.length) {
-        pubBody.innerHTML = `<tr><td colspan="6" class="empty">Aucun son publié.</td></tr>`;
+        pubBody.innerHTML = `<tr><td colspan="7" class="empty">Aucun son publié.</td></tr>`;
       } else {
         pubBody.innerHTML = state.songs.map(song => `
           <tr>
             <td>${song.coverData ? `<img src="${song.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
             <td>${escapeHtml(song.title)}</td>
             <td>${escapeHtml(song.artist)}</td>
-            <td>${song.isDirect ? "Direct (100 %)" : "Artiste (50/50)"}</td>
+            <td>${Number(song.plays || 0).toLocaleString("fr-FR")}</td>
+            <td>${getArtistSubscriberCount(song.artist).toLocaleString("fr-FR")}</td>
             <td>${song.downloads || 0}</td>
-            <td><button class="danger" onclick="deleteSong('${escapeHtml(song.id)}')">Supprimer</button></td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button onclick="shareSongLink('${escapeHtml(song.id)}')">🔗 Lien</button>
+              <button class="danger" onclick="deleteSong('${escapeHtml(song.id)}')">Supprimer</button>
+            </td>
           </tr>
         `).join("");
       }
@@ -873,14 +1055,16 @@
       const balBody = document.getElementById("balancesBody");
       const entries = Object.entries(state.artistBalances || {});
       if (!entries.length) {
-        balBody.innerHTML = `<tr><td colspan="4" class="empty">Aucun solde artiste enregistré.</td></tr>`;
+        balBody.innerHTML = `<tr><td colspan="5" class="empty">Aucun solde artiste enregistré.</td></tr>`;
       } else {
         balBody.innerHTML = entries.map(([key, info]) => {
+          const artistName = info.artist || key;
           const bal = info.balance || 0;
           const canWithdraw = bal >= MIN_WITHDRAWAL;
           return `
             <tr>
-              <td>${escapeHtml(info.artist || key)}</td>
+              <td>${escapeHtml(artistName)}</td>
+              <td>${getArtistSubscriberCount(artistName).toLocaleString("fr-FR")}</td>
               <td>${escapeHtml(info.phone || "—")}</td>
               <td>${bal.toLocaleString("fr-FR")} FCFA</td>
               <td>
