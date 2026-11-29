@@ -50,7 +50,7 @@
     .welcome-bio {
       background: linear-gradient(135deg, rgba(30,215,96,0.12), rgba(59,130,246,0.10));
       border: 1px solid rgba(30,215,96,0.28);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 16px;
+      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
     }
     .welcome-bio .bio-tag {
       display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
@@ -58,6 +58,43 @@
     }
     .welcome-bio p { font-size: 0.9rem; line-height: 1.45; color: var(--text); }
     .welcome-bio .bio-sub { margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
+
+    /* Bannière publicitaire */
+    .ad-banner {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .ad-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: #fde047;
+      background: rgba(250, 204, 21, 0.14);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+    .ad-content {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+    .ad-content img {
+      width: 54px;
+      height: 54px;
+      border-radius: 8px;
+      object-fit: cover;
+      background: var(--surface-2);
+    }
 
     /* Filtres catégories */
     .cat-bar {
@@ -194,6 +231,20 @@
         <div class="bio-sub">
           Paiements exclusivement via <strong>Libertis</strong> • Mise en ligne à <strong>250 FCFA</strong> • Téléchargement librement fixé par l'artiste à moins de <strong>500 FCFA</strong>.
         </div>
+      </div>
+
+      <div id="adBanner" class="ad-banner" style="display:none;">
+        <div class="ad-content">
+          <img id="adImage" src="" alt="Publicité" style="display:none;" />
+          <div>
+            <span class="ad-tag">Sponsorisé</span>
+            <div id="adTitle" class="title" style="margin-top:3px;"></div>
+            <div id="adText" class="artist"></div>
+          </div>
+        </div>
+        <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" style="text-decoration:none;">
+          <button type="button" class="primary">Découvrir</button>
+        </a>
       </div>
 
       <div class="section-header">
@@ -395,6 +446,33 @@
         </table>
       </div>
 
+      <h3>Publicité sponsorisée</h3>
+      <div class="panel">
+        <form id="adForm" class="form-grid" onsubmit="saveAdConfig(event)">
+          <label>Titre de la pub
+            <input type="text" id="adTitleInput" placeholder="Ex. Studio / Événement" />
+          </label>
+          <label>Message court
+            <input type="text" id="adTextInput" placeholder="Ex. Mixage & Mastering à Libreville" />
+          </label>
+          <label>Lien de destination (URL ou WhatsApp)
+            <input type="url" id="adUrlInput" placeholder="https://..." />
+          </label>
+          <label>Visuel pub (20 Mo max)
+            <input type="file" id="adImageFile" accept="image/*" />
+          </label>
+          <label>État
+            <select id="adActiveInput">
+              <option value="true">Afficher la pub</option>
+              <option value="false">Masquer la pub</option>
+            </select>
+          </label>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="primary" style="width:100%;">Enregistrer la pub</button>
+          </div>
+        </form>
+      </div>
+
       <h3>Réglages</h3>
       <div class="panel">
         <label style="max-width:340px;">Numéro WhatsApp de réception des paiements Libertis
@@ -443,12 +521,11 @@
 
   <script>
     const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
-    const CACHE_KEY = "gabmusic_fast_cache_v4";
+    const CACHE_KEY = "gabmusic_fast_cache_v5";
     const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
     const SUBS_LOCAL_KEY = "gabmusic_user_subs_v1";
     const CREATOR_CODE = "1990";
     const DEFAULT_DOWNLOAD_PRICE = 100;
-    const MAX_DOWNLOAD_PRICE = 499;
     const UPLOAD_FEE = 250;
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
@@ -472,7 +549,8 @@
       revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
       transactions: [],
       depositConfirmations: [],
-      ownerWhatsapp: ""
+      ownerWhatsapp: "",
+      ad: { active: false, title: "", text: "", url: "", imageData: "" }
     };
 
     function toggleCustomPrice(prefix) {
@@ -726,6 +804,8 @@
         ? data.depositConfirmations.filter(Boolean)
         : [];
       const ownerWhatsapp = typeof data.ownerWhatsapp === "string" ? data.ownerWhatsapp : "";
+      const ad = Object.assign({ active: false, title: "", text: "", url: "", imageData: "" }, data.ad || {});
+
       return {
         songs,
         submissions,
@@ -735,7 +815,8 @@
         revenue,
         transactions,
         depositConfirmations,
-        ownerWhatsapp
+        ownerWhatsapp,
+        ad
       };
     }
 
@@ -763,7 +844,8 @@
             fee: s.fee || UPLOAD_FEE,
             status: s.status || "pending"
           })),
-          artistSubscribers: state.artistSubscribers || {}
+          artistSubscribers: state.artistSubscribers || {},
+          ad: state.ad || { active: false, title: "", text: "", url: "", imageData: "" }
         };
         localStorage.setItem(CACHE_KEY, JSON.stringify(lightweight));
       } catch (_) {}
@@ -782,6 +864,9 @@
         }
         if (parsed.artistSubscribers && typeof parsed.artistSubscribers === "object") {
           state.artistSubscribers = Object.assign({}, parsed.artistSubscribers, state.artistSubscribers);
+        }
+        if (parsed.ad && typeof parsed.ad === "object") {
+          state.ad = Object.assign({}, parsed.ad, state.ad);
         }
         renderAll();
       } catch (_) {}
@@ -1185,6 +1270,65 @@
       }
     }
 
+    async function saveAdConfig(e) {
+      e.preventDefault();
+      const title = document.getElementById("adTitleInput").value.trim();
+      const text = document.getElementById("adTextInput").value.trim();
+      const url = document.getElementById("adUrlInput").value.trim();
+      const active = document.getElementById("adActiveInput").value === "true";
+      const file = document.getElementById("adImageFile").files[0];
+
+      if (file && !checkFileSize(file, MAX_COVER_MB, "Visuel pub")) return;
+
+      try {
+        let imageData = (state.ad && state.ad.imageData) || "";
+        if (file) {
+          imageData = await readFileAsDataUrl(file);
+        }
+        state.ad = { active, title, text, url, imageData };
+        await saveToFirebase();
+        document.getElementById("adImageFile").value = "";
+        renderAdBanner();
+        showToast("Publicité enregistrée");
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors de l'enregistrement de la pub");
+      }
+    }
+
+    function renderAdBanner() {
+      const banner = document.getElementById("adBanner");
+      const ad = state.ad || {};
+      if (!banner) return;
+
+      if (!ad.active || (!ad.title && !ad.text && !ad.imageData)) {
+        banner.style.display = "none";
+      } else {
+        banner.style.display = "flex";
+        document.getElementById("adTitle").textContent = ad.title || "Annonce GabMusic";
+        document.getElementById("adText").textContent = ad.text || "";
+
+        const imgEl = document.getElementById("adImage");
+        if (ad.imageData) {
+          imgEl.src = ad.imageData;
+          imgEl.style.display = "block";
+        } else {
+          imgEl.style.display = "none";
+        }
+
+        const linkEl = document.getElementById("adLink");
+        linkEl.href = ad.url || "#";
+        linkEl.style.display = ad.url ? "inline-block" : "none";
+      }
+
+      if (creatorUnlocked) {
+        document.getElementById("adTitleInput").value = ad.title || "";
+        document.getElementById("adTextInput").value = ad.text || "";
+        document.getElementById("adUrlInput").value = ad.url || "";
+        document.getElementById("adActiveInput").value = ad.active ? "true" : "false";
+      }
+    }
+
     async function saveOwnerWhatsapp() {
       const val = document.getElementById("ownerWhatsappInput").value.trim();
       try {
@@ -1381,6 +1525,7 @@
     }
 
     function renderAll() {
+      renderAdBanner();
       renderDiscover();
       renderSubscriptionsTab();
       renderCreator();
