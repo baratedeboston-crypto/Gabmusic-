@@ -133,10 +133,10 @@
           <label>Numéro Libertis / WhatsApp *
             <input type="tel" id="subPhone" required placeholder="Ex. 066000000" />
           </label>
-          <label>Fichier audio (MP3 léger) *
+          <label>Fichier audio (max 20 Mo) *
             <input type="file" id="subAudio" accept="audio/*" required />
           </label>
-          <label>Pochette (image légère)
+          <label>Pochette (max 20 Mo)
             <input type="file" id="subCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
@@ -160,11 +160,12 @@
         <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
       </div>
 
-      <h3>Soumissions en attente</h3>
+      <h3>Soumissions en attente (Approbation & Mise en ligne)</h3>
       <div class="panel table-wrap">
         <table>
           <thead>
             <tr>
+              <th>Pochette</th>
               <th>Artiste</th>
               <th>Titre</th>
               <th>Libertis / WhatsApp</th>
@@ -185,10 +186,10 @@
           <label>Titre du son *
             <input type="text" id="dirTitle" required placeholder="Titre du morceau" />
           </label>
-          <label>Fichier audio (MP3 léger) *
+          <label>Fichier audio (max 20 Mo) *
             <input type="file" id="dirAudio" accept="audio/*" required />
           </label>
-          <label>Pochette (image légère)
+          <label>Pochette (max 20 Mo)
             <input type="file" id="dirCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
@@ -264,18 +265,23 @@
 
   <script>
     const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
+    const CACHE_KEY = "gabmusic_fast_cache_v2";
+    const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
     const CREATOR_CODE = "1990";
     const DOWNLOAD_PRICE = 100;
     const ARTIST_SHARE = 50;
     const PLATFORM_SHARE = 50;
     const UPLOAD_FEE = 1000;
     const MIN_WITHDRAWAL = 10000;
+    const MAX_AUDIO_MB = 20;
+    const MAX_COVER_MB = 20;
 
-    let creatorUnlocked = false;
+    let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
+    let activeTab = "discover";
     let state = {
       songs: [],
       submissions: [],
-      artistBalances: {}, // key: artistName -> { artist, phone, balance }
+      artistBalances: {},
       counts: { publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 },
       revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
       transactions: [],
@@ -291,7 +297,24 @@
       window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
+    function updateLockUi() {
+      const btn = document.getElementById("lockBtn");
+      if (creatorUnlocked) {
+        btn.classList.add("unlocked");
+        btn.textContent = "🔓";
+      } else {
+        btn.classList.remove("unlocked");
+        btn.textContent = "🔒";
+      }
+    }
+
     function showTab(tab) {
+      if (tab === "creator" && !creatorUnlocked) {
+        openPinModal();
+        return;
+      }
+
+      activeTab = tab;
       document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
       document.getElementById("tabDiscover").classList.remove("primary");
       document.getElementById("tabArtist").classList.remove("primary");
@@ -303,16 +326,16 @@
         document.getElementById("secArtist").classList.add("active");
         document.getElementById("tabArtist").classList.add("primary");
       } else if (tab === "creator") {
-        if (!creatorUnlocked) {
-          openPinModal();
-          return;
-        }
         document.getElementById("secCreator").classList.add("active");
       }
       renderAll();
     }
 
     function openPinModal() {
+      if (creatorUnlocked) {
+        showTab("creator");
+        return;
+      }
       document.getElementById("pinInput").value = "";
       document.getElementById("pinModal").classList.add("open");
       setTimeout(() => document.getElementById("pinInput").focus(), 50);
@@ -326,11 +349,11 @@
       const val = document.getElementById("pinInput").value.trim();
       if (val === CREATOR_CODE) {
         creatorUnlocked = true;
-        document.getElementById("lockBtn").classList.add("unlocked");
-        document.getElementById("lockBtn").textContent = "🔓";
+        localStorage.setItem(CREATOR_SESSION_KEY, "1");
+        updateLockUi();
         closePinModal();
         showTab("creator");
-        showToast("Espace Créateur ouvert");
+        showToast("Espace Créateur ouvert (reste actif jusqu'à verrouillage)");
       } else {
         showToast("Code invalide");
       }
@@ -338,8 +361,8 @@
 
     function lockCreator() {
       creatorUnlocked = false;
-      document.getElementById("lockBtn").classList.remove("unlocked");
-      document.getElementById("lockBtn").textContent = "🔒";
+      localStorage.removeItem(CREATOR_SESSION_KEY);
+      updateLockUi();
       showTab("discover");
       showToast("Espace Créateur verrouillé");
     }
@@ -366,19 +389,61 @@
       return { songs, submissions, artistBalances, counts, revenue, transactions, depositConfirmations, ownerWhatsapp };
     }
 
+    function writeFastCache() {
+      try {
+        const lightweight = {
+          songs: state.songs.map(s => ({
+            id: s.id,
+            artist: s.artist,
+            title: s.title,
+            coverData: s.coverData || "",
+            downloads: s.downloads || 0,
+            isDirect: !!s.isDirect
+          })),
+          submissionsMeta: state.submissions.map(s => ({
+            id: s.id,
+            artist: s.artist,
+            title: s.title,
+            phone: s.phone,
+            fee: s.fee || UPLOAD_FEE,
+            status: s.status || "pending"
+          }))
+        };
+        localStorage.setItem(CACHE_KEY, JSON.stringify(lightweight));
+      } catch (_) {}
+    }
+
+    function applyFastCacheIfAvailable() {
+      try {
+        const raw = localStorage.getItem(CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.songs) && parsed.songs.length && !state.songs.length) {
+          state.songs = parsed.songs;
+        }
+        if (Array.isArray(parsed.submissionsMeta) && parsed.submissionsMeta.length && !state.submissions.length) {
+          state.submissions = parsed.submissionsMeta;
+        }
+        renderAll();
+      } catch (_) {}
+    }
+
     async function loadFromFirebase() {
+      applyFastCacheIfAvailable();
       try {
         const res = await fetch(`${DB_ROOT_URL}.json?t=${Date.now()}`);
         if (!res.ok) throw new Error("Erreur réseau Firebase");
         const json = await res.json();
-        state = normalizeState(json);
         if (json === null) {
           await saveToFirebase();
+        } else {
+          state = normalizeState(json);
+          writeFastCache();
         }
         renderAll();
       } catch (err) {
         console.error(err);
-        showToast("Impossible de charger la base Firebase");
+        showToast("Synchronisation Firebase en cours...");
       }
     }
 
@@ -392,6 +457,7 @@
       if (!res.ok) {
         throw new Error("Échec d'enregistrement dans Realtime Database");
       }
+      writeFastCache();
     }
 
     function readFileAsDataUrl(file) {
@@ -408,7 +474,7 @@
       if (!file) return true;
       const limitBytes = maxMb * 1024 * 1024;
       if (file.size > limitBytes) {
-        showToast(`${label} trop lourd (max ${maxMb} Mo pour Realtime Database)`);
+        showToast(`${label} trop lourd (max ${maxMb} Mo)`);
         return false;
       }
       return true;
@@ -423,7 +489,7 @@
       const coverFile = document.getElementById("subCover").files[0];
 
       if (!artist || !title || !phone || !audioFile) return;
-      if (!checkFileSize(audioFile, 3, "Audio") || !checkFileSize(coverFile, 1, "Pochette")) return;
+      if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
 
       try {
         showToast("Envoi de la soumission...");
@@ -473,20 +539,45 @@
       }
     }
 
+    async function previewSubmissionAudio(subId) {
+      let sub = state.submissions.find(s => s.id === subId);
+      if (!sub) return;
+      if (!sub.audioData) {
+        await loadFromFirebase();
+        sub = state.submissions.find(s => s.id === subId);
+      }
+      if (!sub || !sub.audioData) {
+        showToast("Audio indisponible pour écoute");
+        return;
+      }
+      const player = document.getElementById("audioPlayer");
+      player.src = sub.audioData;
+      player.play().catch(() => {});
+      document.getElementById("playerTitle").textContent = `[Aperçu] ${sub.title}`;
+      document.getElementById("playerArtist").textContent = sub.artist;
+    }
+
     async function approveSubmission(subId) {
-      const idx = state.submissions.findIndex(s => s.id === subId);
+      let idx = state.submissions.findIndex(s => s.id === subId);
       if (idx === -1) return;
-      const sub = state.submissions[idx];
+      let sub = state.submissions[idx];
+
+      if (!sub.audioData) {
+        await loadFromFirebase();
+        idx = state.submissions.findIndex(s => s.id === subId);
+        if (idx === -1) return;
+        sub = state.submissions[idx];
+      }
 
       try {
         const song = {
           id: "song_" + Date.now(),
           artist: sub.artist,
           title: sub.title,
-          phone: sub.phone,
-          isDirect: false, // 50 FCFA artiste / 50 FCFA GabMusic sur téléchargement à 100 FCFA
-          audioData: sub.audioData,
-          coverData: sub.coverData,
+          phone: sub.phone || "",
+          isDirect: false,
+          audioData: sub.audioData || "",
+          coverData: sub.coverData || "",
           downloads: 0,
           createdAt: Date.now()
         };
@@ -494,10 +585,10 @@
         state.songs.unshift(song);
         state.submissions.splice(idx, 1);
         state.counts.publishCount = (state.counts.publishCount || 0) + 1;
-        state.revenue.publishFees = (state.revenue.publishFees || 0) + UPLOAD_FEE;
+        state.revenue.publishFees = (state.revenue.publishFees || 0) + (sub.fee || UPLOAD_FEE);
 
         if (!state.artistBalances[sub.artist]) {
-          state.artistBalances[sub.artist] = { artist: sub.artist, phone: sub.phone, balance: 0 };
+          state.artistBalances[sub.artist] = { artist: sub.artist, phone: sub.phone || "", balance: 0 };
         } else if (sub.phone) {
           state.artistBalances[sub.artist].phone = sub.phone;
         }
@@ -507,17 +598,17 @@
           type: "upload_fee",
           artist: sub.artist,
           title: sub.title,
-          amount: UPLOAD_FEE,
+          amount: sub.fee || UPLOAD_FEE,
           method: "Libertis",
           createdAt: Date.now()
         });
 
         await saveToFirebase();
         renderAll();
-        showToast(`Son "${sub.title}" validé et publié`);
+        showToast(`Son "${sub.title}" approuvé et mis en ligne`);
       } catch (err) {
         console.error(err);
-        showToast("Erreur lors de la validation");
+        showToast("Erreur lors de la mise en ligne");
       }
     }
 
@@ -543,7 +634,7 @@
       const coverFile = document.getElementById("dirCover").files[0];
 
       if (!artist || !title || !audioFile) return;
-      if (!checkFileSize(audioFile, 3, "Audio") || !checkFileSize(coverFile, 1, "Pochette")) return;
+      if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
 
       try {
         showToast("Publication en cours...");
@@ -555,7 +646,7 @@
           artist,
           title,
           phone: "",
-          isDirect: true, // 100 % GabMusic sur téléchargement à 100 FCFA
+          isDirect: true,
           audioData,
           coverData,
           downloads: 0,
@@ -588,8 +679,13 @@
       }
     }
 
-    function playSong(songId) {
-      const song = state.songs.find(s => s.id === songId);
+    async function playSong(songId) {
+      let song = state.songs.find(s => s.id === songId);
+      if (!song) return;
+      if (!song.audioData) {
+        await loadFromFirebase();
+        song = state.songs.find(s => s.id === songId);
+      }
       if (!song || !song.audioData) {
         showToast("Audio indisponible");
         return;
@@ -602,7 +698,7 @@
     }
 
     async function handlePaidDownload(songId) {
-      const song = state.songs.find(s => s.id === songId);
+      let song = state.songs.find(s => s.id === songId);
       if (!song) return;
 
       const phone = prompt(`Paiement Libertis de ${DOWNLOAD_PRICE} FCFA pour télécharger "${song.title}". Entrez votre numéro Libertis :`);
@@ -612,6 +708,11 @@
       }
 
       try {
+        if (!song.audioData) {
+          await loadFromFirebase();
+          song = state.songs.find(s => s.id === songId) || song;
+        }
+
         song.downloads = (song.downloads || 0) + 1;
 
         if (song.isDirect) {
@@ -734,18 +835,20 @@
       document.getElementById("statArtistDue").textContent = `${(state.revenue.artistCommission || 0).toLocaleString("fr-FR")} FCFA`;
       document.getElementById("ownerWhatsappInput").value = state.ownerWhatsapp || "";
 
-      const pending = state.submissions.filter(s => s.status === "pending");
+      const pending = state.submissions.filter(s => (s.status || "pending") === "pending");
       const subBody = document.getElementById("submissionsBody");
       if (!pending.length) {
-        subBody.innerHTML = `<tr><td colspan="5" class="empty">Aucune soumission en attente.</td></tr>`;
+        subBody.innerHTML = `<tr><td colspan="6" class="empty">Aucune soumission en attente.</td></tr>`;
       } else {
         subBody.innerHTML = pending.map(s => `
           <tr>
+            <td>${s.coverData ? `<img src="${s.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
             <td>${escapeHtml(s.artist)}</td>
             <td>${escapeHtml(s.title)}</td>
-            <td>${escapeHtml(s.phone)}</td>
-            <td>${UPLOAD_FEE.toLocaleString("fr-FR")} F</td>
-            <td style="display:flex;gap:6px;">
+            <td>${escapeHtml(s.phone || "—")}</td>
+            <td>${(s.fee || UPLOAD_FEE).toLocaleString("fr-FR")} F</td>
+            <td style="display:flex;gap:6px;flex-wrap:wrap;">
+              <button onclick="previewSubmissionAudio('${escapeHtml(s.id)}')">▶ Écouter</button>
               <button class="primary" onclick="approveSubmission('${escapeHtml(s.id)}')">Valider</button>
               <button class="danger" onclick="rejectSubmission('${escapeHtml(s.id)}')">Refuser</button>
             </td>
@@ -800,7 +903,13 @@
       if (e.key === "Enter") verifyPin();
     });
 
+    updateLockUi();
+    if (creatorUnlocked) {
+      activeTab = "creator";
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("secCreator").classList.add("active");
+    }
     loadFromFirebase();
   </script>
 </body>
-</html>
+</html
