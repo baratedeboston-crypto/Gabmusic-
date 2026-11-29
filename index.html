@@ -1,1603 +1,806 @@
 <!DOCTYPE html>
-<html lang="fr" class="dark">
+<html lang="fr">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GabMusic — Streaming &amp; Téléchargement</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script>
-    tailwind.config = {
-      darkMode: 'class',
-      theme: {
-        extend: {
-          fontFamily: {
-            sans: ['Inter', 'system-ui', 'sans-serif']
-          },
-          colors: {
-            slatebase: '#080a12',
-            slatesurf: '#101423',
-            slatecard: '#161c30',
-            slateedge: '#262f4d',
-            violetmain: '#7c3aed',
-            violetglow: '#a78bfa'
-          }
-        }
-      }
-    };
-  </script>
+  <title>GabMusic — Streaming & Téléchargement</title>
   <style>
-    * { box-sizing: border-box; }
-    body {
-      font-family: 'Inter', system-ui, sans-serif;
-      background-color: #080a12;
-      color: #f8fafc;
-      margin: 0;
-      padding-bottom: 108px;
-      overflow-x: hidden;
+    :root {
+      --bg: #0b0d12;
+      --surface: #141821;
+      --surface-2: #1c2230;
+      --text: #f3f5f8;
+      --muted: #9aa3b2;
+      --accent: #1ed760;
+      --accent-2: #3b82f6;
+      --danger: #ef4444;
+      --border: rgba(255,255,255,0.09);
     }
-    .slim-slider {
-      -webkit-appearance: none;
-      appearance: none;
-      height: 4px;
-      border-radius: 9999px;
-      background: #262f4d;
-      outline: none;
-      cursor: pointer;
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: var(--bg); color: var(--text); padding-bottom: 92px; }
+    header {
+      position: sticky; top: 0; z-index: 40;
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 12px 16px;
+      background: rgba(11,13,18,0.92); backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
     }
-    .slim-slider::-webkit-slider-thumb {
-      -webkit-appearance: none;
-      appearance: none;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #8b5cf6;
-      cursor: pointer;
+    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.4px; color: var(--accent); }
+    .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+    button {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.9rem; font-weight: 600;
     }
-    .slim-slider::-moz-range-thumb {
-      width: 12px;
-      height: 12px;
-      border: none;
-      border-radius: 50%;
-      background: #8b5cf6;
-      cursor: pointer;
+    button:hover { border-color: rgba(255,255,255,0.25); }
+    button.primary { background: var(--accent); color: #07130b; border: none; }
+    button.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+    .lock-btn.unlocked { border-color: var(--accent); color: var(--accent); }
+    main { max-width: 1080px; margin: 0 auto; padding: 18px 16px; }
+    .section { display: none; }
+    .section.active { display: block; }
+    h2 { font-size: 1.2rem; margin-bottom: 12px; }
+    h3 { font-size: 1rem; margin: 18px 0 10px; }
+    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(175px, 1fr)); gap: 14px; }
+    .card {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
     }
+    .cover {
+      width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover;
+      background: var(--surface-2); display: flex; align-items: center; justify-content: center;
+      color: var(--muted); font-size: 0.8rem; overflow: hidden;
+    }
+    .cover img { width: 100%; height: 100%; object-fit: cover; }
+    .title { font-weight: 700; font-size: 0.95rem; }
+    .artist { color: var(--muted); font-size: 0.84rem; }
+    .card-actions { display: flex; gap: 6px; margin-top: auto; }
+    .card-actions button { flex: 1; padding: 7px 8px; font-size: 0.8rem; }
+    .panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 14px; margin-bottom: 16px;
+    }
+    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
+    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+    input, select {
+      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 8px; padding: 9px 10px; font-size: 0.9rem;
+    }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
+    .stat { background: var(--surface-2); border-radius: 10px; padding: 12px; }
+    .stat .val { font-size: 1.15rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
+    table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
+    .table-wrap { overflow-x: auto; }
+    .badge {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
+      background: rgba(59,130,246,0.18); color: #93c5fd;
+    }
+    .player {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
+      background: var(--surface); border-top: 1px solid var(--border);
+      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    }
+    .player-info { min-width: 0; }
+    .player-info .title, .player-info .artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .toast {
+      position: fixed; top: 68px; right: 16px; z-index: 70;
+      background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
+      padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; display: none;
+    }
+    .modal-bg {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.72); z-index: 60;
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-bg.open { display: flex; }
+    .modal {
+      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+      padding: 18px; width: 100%; max-width: 360px; display: flex; flex-direction: column; gap: 12px;
+    }
+    .empty { color: var(--muted); padding: 18px 0; font-size: 0.92rem; }
   </style>
 </head>
-<body class="min-h-screen bg-slatebase text-slate-100">
-
-  <!-- Notification Toast -->
-  <div id="toastBar" class="hidden fixed top-4 right-4 z-[80] max-w-sm w-[calc(100%-2rem)] rounded-2xl bg-slatecard border border-violet-500/40 shadow-2xl px-4 py-3 text-xs text-slate-100 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 min-w-0">
-      <span class="w-2.5 h-2.5 rounded-full bg-violet-400 shrink-0"></span>
-      <span id="toastMessage" class="font-medium break-words"></span>
-    </div>
-    <button type="button" onclick="dismissToast()" aria-label="Fermer" class="text-slate-400 hover:text-white font-bold px-1">✕</button>
-  </div>
-
-  <!-- Compact Header -->
-  <header class="sticky top-0 z-30 bg-slatesurf/95 backdrop-blur-md border-b border-slateedge">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3 min-w-0 cursor-pointer" onclick="openTab('discover')">
-        <img id="brandAvatarImg" src="" alt="GabMusic"
-          class="w-10 h-10 rounded-2xl object-cover border border-violet-500/40 bg-slatecard shrink-0" />
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <span class="text-lg sm:text-xl font-extrabold tracking-tight text-white truncate">GabMusic</span>
-            <span class="hidden sm:inline-flex px-2.5 py-0.5 rounded-full text-[10px] font-bold bg-violet-500/15 text-violetglow border border-violet-500/30">
-              Streaming &amp; Téléchargement
-            </span>
-          </div>
-          <p class="text-[11px] text-slate-400 truncate">Écoute gratuite • Téléchargement 100 FCFA</p>
-        </div>
-      </div>
-
-      <nav class="flex items-center gap-2 flex-wrap">
-        <button id="btnTabDiscover" type="button" onclick="openTab('discover')"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white transition">
-          Découvrir
-        </button>
-        <button id="btnTabArtist" type="button" onclick="openTab('artist')"
-          class="px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatecard hover:bg-violet-950/60 text-slate-200 border border-slateedge transition">
-          Espace Artiste
-        </button>
-        <button id="btnCreatorLock" type="button" onclick="handleCreatorLockClick()" aria-label="Accès" title="Accès"
-          class="p-2.5 rounded-xl bg-slatecard/80 hover:bg-slatecard text-slate-400 hover:text-violet-300 border border-slateedge transition">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
-        </button>
-      </nav>
-    </div>
-
-    <!-- Category Pills Bar -->
-    <div class="border-t border-slateedge/70 bg-slatebase/80">
-      <div id="categoryPillsContainer" class="max-w-7xl mx-auto px-4 sm:px-6 py-2.5 flex items-center gap-2 overflow-x-auto"></div>
+<body>
+  <header>
+    <div class="brand">GABMUSIC</div>
+    <div class="nav">
+      <button id="tabDiscover" class="primary" onclick="showTab('discover')">Découvrir</button>
+      <button id="tabArtist" onclick="showTab('artist')">Espace Artiste</button>
+      <button id="lockBtn" class="lock-btn" onclick="openPinModal()" title="Accès Créateur">🔒</button>
     </div>
   </header>
 
-  <!-- Main Content -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <div id="toast" class="toast"></div>
 
-    <!-- DISCOVER TAB -->
-    <section id="sectionDiscover" class="space-y-6">
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-4 sm:p-6 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold text-white">Découvrir sur GabMusic</h1>
-          <p class="text-xs sm:text-sm text-slate-400 mt-0.5">
-            Écoutez gratuitement, abonnez-vous aux artistes, partagez un lien direct ou téléchargez pour 100 FCFA.
-          </p>
-        </div>
-        <div class="w-full md:w-80">
-          <input id="searchCatalogInput" type="text" oninput="renderDiscoverCatalog()" placeholder="Rechercher un titre ou un artiste..."
-            class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-500" />
-        </div>
-      </div>
+  <main>
+    <!-- DÉCOUVRIR -->
+    <section id="secDiscover" class="section active">
+      <h2>Sons disponibles</h2>
+      <div id="songsGrid" class="grid"></div>
+    </section>
 
-      <div id="discoverCardsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
-
-      <div id="discoverEmptyBanner" class="hidden rounded-2xl bg-slatesurf border border-dashed border-slateedge p-10 text-center space-y-3">
-        <h2 class="text-base font-bold text-white">Aucun son disponible pour le moment</h2>
-        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
-          La plateforme démarre vide (0 son, 0 soumission). Rendez-vous dans l'Espace Artiste pour soumettre un morceau ou dans l'Espace Créateur pour publier.
-        </p>
-        <button type="button" onclick="openTab('artist')"
-          class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold transition">
-          Aller à l'Espace Artiste
-        </button>
+    <!-- ESPACE ARTISTE -->
+    <section id="secArtist" class="section">
+      <h2>Soumettre un son (1 000 FCFA — Libertis)</h2>
+      <div class="panel">
+        <form id="submissionForm" class="form-grid" onsubmit="handleSubmission(event)">
+          <label>Nom de l'artiste *
+            <input type="text" id="subArtist" required placeholder="Ex. Falaman Star Boy" />
+          </label>
+          <label>Titre du son *
+            <input type="text" id="subTitle" required placeholder="Ex. Celebration" />
+          </label>
+          <label>Numéro Libertis / WhatsApp *
+            <input type="tel" id="subPhone" required placeholder="Ex. 066000000" />
+          </label>
+          <label>Fichier audio (MP3 léger) *
+            <input type="file" id="subAudio" accept="audio/*" required />
+          </label>
+          <label>Pochette (image légère)
+            <input type="file" id="subCover" accept="image/*" />
+          </label>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="primary" style="width:100%;">Payer 1 000 FCFA & Envoyer sur WhatsApp</button>
+          </div>
+        </form>
       </div>
     </section>
 
-    <!-- ARTIST SPACE TAB -->
-    <section id="sectionArtist" class="hidden space-y-6">
-      <!-- Notifications -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-3">
-        <div class="flex items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-white">Notifications</h2>
-          <span id="artistSubBadge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-            0 abonné
-          </span>
-        </div>
-        <div id="artistNotificationsBox" class="space-y-2">
-          <p class="text-xs text-slate-400">Aucune notification pour le moment.</p>
-        </div>
+    <!-- ESPACE CRÉATEUR -->
+    <section id="secCreator" class="section">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
+        <h2>Tableau de Bord GabMusic <span class="badge">ESPACE CRÉATEUR</span></h2>
+        <button onclick="lockCreator()">Verrouiller</button>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <!-- Artist Profile -->
-        <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-          <h2 class="text-base font-extrabold text-white">Profil Artiste</h2>
-          <form onsubmit="handleSaveArtistProfile(event)" class="space-y-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nom de scène / Artiste *</label>
-              <input id="profileStageName" type="text" required placeholder="Ex. Falaman Star Boy"
-                class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro WhatsApp / Libertis *</label>
-              <input id="profilePhoneInput" type="tel" required placeholder="Ex. 066000000"
-                class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Biographie courte</label>
-              <input id="profileBioInput" type="text" placeholder="Style musical, ville..."
-                class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-            <button type="submit"
-              class="w-full py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold transition">
-              Enregistrer le profil
-            </button>
-          </form>
-        </div>
-
-        <!-- Song Submission Form (1,000 FCFA Libertis WhatsApp) -->
-        <div class="lg:col-span-2 rounded-2xl bg-slatesurf border border-slateedge p-5 sm:p-6 space-y-4">
-          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slateedge pb-3">
-            <div>
-              <h2 class="text-base sm:text-lg font-extrabold text-white">Soumettre un son (1 000 FCFA)</h2>
-              <p class="text-xs text-slate-400">
-                Paiement des frais de mise en ligne de 1 000 FCFA via Libertis / WhatsApp et validation avant publication.
-              </p>
-            </div>
-            <span class="px-3 py-1 rounded-full text-xs font-bold bg-violet-500/15 text-violetglow border border-violet-500/30">
-              1 000 FCFA • Libertis WhatsApp
-            </span>
-          </div>
-
-          <form id="artistSubmitForm" onsubmit="handleArtistSubmitSong(event)" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Nom de l'artiste *</label>
-              <input id="subArtistInput" type="text" required placeholder="Nom de l'artiste"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Titre du son *</label>
-              <input id="subTitleInput" type="text" required placeholder="Titre du morceau"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Catégorie *</label>
-              <select id="subCategorySelect" required
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500"></select>
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro WhatsApp / Libertis *</label>
-              <input id="subWhatsappInput" type="tel" required placeholder="Numéro WhatsApp / Libertis"
-                class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio *</label>
-              <input id="subAudioFile" type="file" accept="audio/*" required
-                class="w-full text-xs text-slate-300 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-violet-600 file:text-white bg-slatebase border border-slateedge rounded-xl p-1" />
-            </div>
-
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Pochette (Image) *</label>
-              <input id="subCoverFile" type="file" accept="image/*" required
-                class="w-full text-xs text-slate-300 file:mr-2.5 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatecard file:text-white bg-slatebase border border-slateedge rounded-xl p-1" />
-            </div>
-
-            <div class="sm:col-span-2 pt-1 flex justify-end">
-              <button type="submit"
-                class="px-5 py-2.5 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-extrabold transition">
-                Payer 1 000 FCFA &amp; Envoyer sur WhatsApp
-              </button>
-            </div>
-          </form>
-        </div>
+      <div class="stats">
+        <div class="stat"><div>Sons publiés</div><div id="statPublishCount" class="val">0</div></div>
+        <div class="stat"><div>Frais publication (1 000 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
+        <div class="stat"><div>Part GabMusic téléchargements</div><div id="statPlatformDl" class="val">0 FCFA</div></div>
+        <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
       </div>
 
-      <!-- Submissions Status / Views / Share Table -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-        <h2 class="text-base font-extrabold text-white">Mes soumissions</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slateedge text-slate-400 text-xs">
-                <th class="py-2.5 pr-3">Titre</th>
-                <th class="py-2.5 px-3">Catégorie</th>
-                <th class="py-2.5 px-3">Vues</th>
-                <th class="py-2.5 px-3">Statut</th>
-                <th class="py-2.5 pl-3">Lien</th>
-              </tr>
-            </thead>
-            <tbody id="artistSubmissionsTableBody">
-              <tr><td colspan="5" class="py-4 text-slate-400">Aucune soumission pour le moment.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-    </section>
-
-    <!-- CREATOR SPACE TAB (Passcode 1990) -->
-    <section id="sectionCreator" class="hidden space-y-6">
-      <div class="rounded-2xl bg-slatesurf border border-violet-500/40 p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <div>
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-violet-500/20 text-violetglow border border-violet-500/40">
-            ESPACE CRÉATEUR
-          </span>
-          <h1 class="text-xl font-extrabold text-white mt-1">Tableau de Bord GabMusic</h1>
-        </div>
-        <button type="button" onclick="lockCreatorSpace()"
-          class="px-4 py-2.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
-          Verrouiller
-        </button>
+      <h3>Soumissions en attente</h3>
+      <div class="panel table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artiste</th>
+              <th>Titre</th>
+              <th>Libertis / WhatsApp</th>
+              <th>Frais</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="submissionsBody"></tbody>
+        </table>
       </div>
 
-      <!-- KPI Cards -->
-      <div id="creatorKpiGrid" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3.5"></div>
-
-      <!-- Canvas Bar Chart & SVG Pie Chart -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">Vues &amp; Téléchargements</h2>
-            <span class="text-[11px] text-slate-400">Canvas</span>
-          </div>
-          <div class="rounded-xl bg-slatebase border border-slateedge p-2">
-            <canvas id="creatorBarCanvas" width="480" height="210" class="w-full h-52 block"></canvas>
-          </div>
-        </div>
-
-        <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-3">
-          <div class="flex items-center justify-between">
-            <h2 class="text-sm font-extrabold text-white">Répartition des revenus (FCFA)</h2>
-            <span class="text-[11px] text-slate-400">SVG</span>
-          </div>
-          <div class="rounded-xl bg-slatebase border border-slateedge p-2 flex items-center justify-center">
-            <svg id="creatorPieSvg" viewBox="0 0 320 210" class="w-full h-52"></svg>
-          </div>
-        </div>
-      </div>
-
-      <!-- Pending Approvals / Rejections -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-        <h2 class="text-base font-extrabold text-white">Soumissions en attente</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slateedge text-slate-400 text-xs">
-                <th class="py-2.5 pr-3">Artiste</th>
-                <th class="py-2.5 px-3">Titre</th>
-                <th class="py-2.5 px-3">Catégorie</th>
-                <th class="py-2.5 px-3">WhatsApp / Libertis</th>
-                <th class="py-2.5 px-3">Fichiers</th>
-                <th class="py-2.5 pl-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="creatorPendingBody">
-              <tr><td colspan="6" class="py-4 text-slate-400">Aucune soumission en attente.</td></tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Direct Owner Upload (100% Platform) -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 sm:p-6 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-white">Publication directe (100% Plateforme)</h2>
-          <span class="text-xs font-semibold text-emerald-400">100% GabMusic sur téléchargements à 100 FCFA</span>
-        </div>
-        <form id="creatorDirectForm" onsubmit="handleCreatorDirectPublish(event)" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Nom de l'artiste *</label>
-            <input id="dirArtistInput" type="text" required placeholder="Ex. GabMusic"
-              class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Titre du son *</label>
-            <input id="dirTitleInput" type="text" required placeholder="Titre"
-              class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Catégorie *</label>
-            <select id="dirCategorySelect" required
-              class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500"></select>
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio *</label>
-            <input id="dirAudioFile" type="file" accept="audio/*" required
-              class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-violet-600 file:text-white bg-slatebase border border-slateedge rounded-xl p-1" />
-          </div>
-          <div>
-            <label class="block text-xs font-semibold text-slate-300 mb-1">Pochette *</label>
-            <input id="dirCoverFile" type="file" accept="image/*" required
-              class="w-full text-xs text-slate-300 file:mr-2 file:py-1.5 file:px-2.5 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatecard file:text-white bg-slatebase border border-slateedge rounded-xl p-1" />
-          </div>
-          <div class="flex items-end">
-            <button type="submit"
-              class="w-full py-2.5 px-4 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs sm:text-sm font-extrabold transition">
-              Publier maintenant
-            </button>
+      <h3>Publication directe (100 % GabMusic sur téléchargements)</h3>
+      <div class="panel">
+        <form id="directPublishForm" class="form-grid" onsubmit="handleDirectPublish(event)">
+          <label>Artiste *
+            <input type="text" id="dirArtist" required placeholder="Nom de l'artiste" />
+          </label>
+          <label>Titre du son *
+            <input type="text" id="dirTitle" required placeholder="Titre du morceau" />
+          </label>
+          <label>Fichier audio (MP3 léger) *
+            <input type="file" id="dirAudio" accept="audio/*" required />
+          </label>
+          <label>Pochette (image légère)
+            <input type="file" id="dirCover" accept="image/*" />
+          </label>
+          <div style="display:flex;align-items:flex-end;">
+            <button type="submit" class="primary" style="width:100%;">Publier directement</button>
           </div>
         </form>
       </div>
 
-      <!-- Published Archives -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-        <h2 class="text-base font-extrabold text-white">Archives des sons publiés</h2>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slateedge text-slate-400 text-xs">
-                <th class="py-2.5 pr-3">Titre</th>
-                <th class="py-2.5 px-3">Artiste</th>
-                <th class="py-2.5 px-3">Vues</th>
-                <th class="py-2.5 px-3">Téléch.</th>
-                <th class="py-2.5 px-3">GabMusic</th>
-                <th class="py-2.5 px-3">Artiste</th>
-                <th class="py-2.5 pl-3">Actions</th>
-              </tr>
-            </thead>
-            <tbody id="creatorArchivesBody">
-              <tr><td colspan="7" class="py-4 text-slate-400">Aucun son publié.</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <h3>Archives des sons publiés</h3>
+      <div class="panel table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Pochette</th>
+              <th>Titre</th>
+              <th>Artiste</th>
+              <th>Type</th>
+              <th>Téléchargements</th>
+              <th>Action</th>
+            </tr>
+          </thead>
+          <tbody id="publishedBody"></tbody>
+        </table>
       </div>
 
-      <!-- Artist Balances (10,000 FCFA Minimum Withdrawal Threshold) -->
-      <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <h2 class="text-base font-extrabold text-white">Soldes Artistes</h2>
-          <span class="text-xs font-semibold text-amber-300">Seuil minimum de retrait : 10 000 FCFA</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-xs sm:text-sm">
-            <thead>
-              <tr class="border-b border-slateedge text-slate-400 text-xs">
-                <th class="py-2.5 pr-3">Artiste</th>
-                <th class="py-2.5 px-3">WhatsApp / Libertis</th>
-                <th class="py-2.5 px-3">Abonnés</th>
-                <th class="py-2.5 px-3">Solde</th>
-                <th class="py-2.5 pl-3">Retrait</th>
-              </tr>
-            </thead>
-            <tbody id="creatorArtistsBody">
-              <tr><td colspan="5" class="py-4 text-slate-400">Aucun artiste inscrit.</td></tr>
-            </tbody>
-          </table>
-        </div>
+      <h3>Soldes Artistes (Retrait minimum : 10 000 FCFA — 50 FCFA / téléchargement)</h3>
+      <div class="panel table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Artiste</th>
+              <th>Libertis / WhatsApp</th>
+              <th>Solde en attente</th>
+              <th>Retrait</th>
+            </tr>
+          </thead>
+          <tbody id="balancesBody"></tbody>
+        </table>
       </div>
 
-      <!-- Category Manager & Settings / Storage -->
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-          <h2 class="text-base font-extrabold text-white">Gestion des catégories</h2>
-          <div class="flex gap-2">
-            <input id="newCategoryNameInput" type="text" placeholder="Nouvelle catégorie..."
-              class="flex-1 px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            <button type="button" onclick="handleCreateCategory()"
-              class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold transition">
-              Ajouter
-            </button>
+      <h3>Réglages</h3>
+      <div class="panel">
+        <label style="max-width:340px;">Numéro WhatsApp de réception des paiements Libertis
+          <div style="display:flex;gap:8px;margin-top:4px;">
+            <input type="tel" id="ownerWhatsappInput" placeholder="Ex. 241066000000" />
+            <button type="button" class="primary" onclick="saveOwnerWhatsapp()">Enregistrer</button>
           </div>
-          <div id="creatorCategoriesChips" class="flex flex-wrap gap-2"></div>
-        </div>
-
-        <div class="rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-          <h2 class="text-base font-extrabold text-white">Réglages, Photo de profil &amp; Stockage</h2>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Numéro WhatsApp Libertis</label>
-              <input id="cfgOwnerWhatsapp" type="tel" placeholder="Ex. 241066000000"
-                class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Code d'accès créateur</label>
-              <input id="cfgCreatorCode" type="text" placeholder="1990"
-                class="w-full px-3.5 py-2 rounded-xl bg-slatebase border border-slateedge text-sm text-white focus:outline-none focus:border-violet-500" />
-            </div>
-            <div class="sm:col-span-2">
-              <label class="block text-xs font-semibold text-slate-300 mb-1">Photo de profil (SVG / Image)</label>
-              <input id="cfgAvatarInput" type="file" accept="image/*" onchange="handleBrandAvatarChange(event)"
-                class="w-full text-xs text-slate-300 file:mr-2.5 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-slatecard file:text-white bg-slatebase border border-slateedge rounded-xl p-1" />
-            </div>
-          </div>
-
-          <div class="flex flex-wrap gap-2 pt-1">
-            <button type="button" onclick="saveCreatorSettings()"
-              class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold transition">
-              Enregistrer
-            </button>
-            <button type="button" onclick="exportPlatformJson()"
-              class="px-4 py-2 rounded-xl bg-slatecard hover:bg-violet-950/60 text-white text-xs font-bold border border-slateedge transition">
-              Exporter JSON
-            </button>
-            <label class="px-4 py-2 rounded-xl bg-slatecard hover:bg-violet-950/60 text-violetglow text-xs font-bold border border-slateedge cursor-pointer transition">
-              Importer JSON
-              <input type="file" accept=".json,application/json" onchange="importPlatformJson(event)" class="hidden" />
-            </label>
-            <button type="button" onclick="resetPlatformStore()"
-              class="px-4 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold transition">
-              Réinitialiser
-            </button>
-          </div>
-        </div>
+        </label>
       </div>
     </section>
   </main>
 
-  <!-- Compact Fixed Bottom Audio Player -->
-  <div id="fixedBottomPlayer" class="fixed bottom-8 inset-x-0 h-16 bg-slatesurf/95 backdrop-blur-md border-t border-slateedge z-40 px-3 sm:px-6 flex items-center justify-between gap-3">
-    <div class="flex items-center gap-2.5 min-w-0 w-1/3 sm:w-1/4">
-      <img id="miniPlayerCover" src="" alt="Pochette"
-        class="w-10 h-10 rounded-lg object-cover border border-slateedge bg-slatecard shrink-0" />
-      <div class="min-w-0">
-        <div id="miniPlayerTitle" class="text-xs font-bold text-white truncate">Aucun son en lecture</div>
-        <div id="miniPlayerArtist" class="text-[11px] text-slate-400 truncate">GabMusic</div>
+  <!-- MODAL CODE CRÉATEUR -->
+  <div id="pinModal" class="modal-bg">
+    <div class="modal">
+      <h3>Code d'accès Créateur</h3>
+      <input type="password" id="pinInput" placeholder="Entrez le code créateur" />
+      <div style="display:flex;gap:8px;justify-content:flex-end;">
+        <button type="button" onclick="closePinModal()">Annuler</button>
+        <button type="button" class="primary" onclick="verifyPin()">Valider</button>
       </div>
-    </div>
-
-    <div class="flex-1 max-w-lg flex items-center gap-2.5">
-      <button id="miniPlayPauseBtn" type="button" onclick="togglePlayerPlayPause()"
-        class="w-8 h-8 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-xs font-bold flex items-center justify-center shrink-0 transition">
-        ▶
-      </button>
-      <input id="miniSeekSlider" type="range" min="0" max="100" value="0" step="0.2" oninput="seekPlayer(this.value)"
-        class="slim-slider flex-1" />
-    </div>
-
-    <div class="hidden sm:flex items-center justify-end gap-2 w-24">
-      <input id="miniVolumeSlider" type="range" min="0" max="1" step="0.05" value="0.85" oninput="setPlayerVolume(this.value)"
-        class="slim-slider w-20" />
     </div>
   </div>
 
-  <audio id="gabAudioEngine" preload="metadata"></audio>
-
-  <!-- Bottom Stats Strip -->
-  <footer class="fixed bottom-0 inset-x-0 h-8 bg-slatebase/95 backdrop-blur-md border-t border-slateedge z-40 px-4 flex items-center justify-center gap-6 text-xs text-slate-400 tabular-nums">
-    <span>Écoutes : <strong id="footerStatListens" class="text-cyan-300">0</strong></span>
-    <span>Visites : <strong id="footerStatVisits" class="text-violet-300">0</strong></span>
-    <span>Abonnés : <strong id="footerStatSubs" class="text-amber-300">0</strong></span>
-  </footer>
-
-  <!-- Creator Passcode Modal (1990) -->
-  <div id="creatorPasscodeModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="w-full max-w-sm rounded-2xl bg-slatesurf border border-slateedge p-5 space-y-4">
-      <div class="flex items-center justify-between">
-        <h2 class="text-sm font-extrabold text-white">Code d'accès</h2>
-        <button type="button" onclick="closeCreatorPasscodeModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
-      </div>
-      <form onsubmit="submitCreatorPasscode(event)" class="space-y-3">
-        <input id="creatorPasscodeInput" type="password" required autocomplete="off" placeholder="••••"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-slatebase border border-slateedge text-sm text-white tracking-widest focus:outline-none focus:border-violet-500" />
-        <div class="flex justify-end gap-2 pt-1">
-          <button type="button" onclick="closeCreatorPasscodeModal()" class="px-4 py-2 rounded-xl bg-slatecard text-slate-300 text-xs font-bold">
-            Annuler
-          </button>
-          <button type="submit" class="px-4 py-2 rounded-xl bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold">
-            Valider
-          </button>
-        </div>
-      </form>
+  <!-- LECTEUR AUDIO -->
+  <div class="player">
+    <div class="player-info">
+      <div id="playerTitle" class="title">Aucun son en lecture</div>
+      <div id="playerArtist" class="artist">GabMusic</div>
     </div>
+    <audio id="audioPlayer" controls style="max-width:320px;width:100%;"></audio>
   </div>
-
-  <!-- Firebase Realtime Database Module (sans Storage / sans Blaze) -->
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
-      authDomain: "gabmusic-13ef1.firebaseapp.com",
-      databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
-      projectId: "gabmusic-13ef1",
-      storageBucket: "gabmusic-13ef1.firebasestorage.app",
-      messagingSenderId: "325768199482",
-      appId: "1:325768199482:web:96fafa50484c324276a403",
-      measurementId: "G-XB7212M67K"
-    };
-
-    const fbApp = initializeApp(firebaseConfig);
-    const db = getDatabase(fbApp);
-
-    window.saveGabMusicCloud = function(stateObj) {
-      const cleanState = { ...stateObj, creatorUnlocked: false };
-      return set(ref(db, "gabmusic"), cleanState);
-    };
-
-    window.syncGabMusicCloud = function(onCloudData) {
-      onValue(ref(db, "gabmusic"), (snap) => {
-        if (snap.exists()) onCloudData(snap.val());
-      });
-    };
-  </script>
 
   <script>
-    const SVG_PROFILE_AVATAR = 'data:image/svg+xml;utf8,' + encodeURIComponent(
-      `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 128 128">
-        <defs>
-          <linearGradient id="gbm" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#7c3aed"/>
-            <stop offset="100%" stop-color="#4c1d95"/>
-          </linearGradient>
-        </defs>
-        <rect width="128" height="128" rx="30" fill="#161c30"/>
-        <circle cx="64" cy="64" r="42" fill="url(#gbm)" opacity="0.35"/>
-        <path d="M51 44v35a10 10 0 1 0 6 9V55l23-5v23a10 10 0 1 0 6 9V41z" fill="#f8fafc"/>
-      </svg>`
-    );
-
-    const STORAGE_KEY = 'GABMUSIC_STANDALONE_V3';
-    const DEFAULT_CODE = '1990';
+    const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
+    const CREATOR_CODE = "1990";
+    const DOWNLOAD_PRICE = 100;
+    const ARTIST_SHARE = 50;
+    const PLATFORM_SHARE = 50;
+    const UPLOAD_FEE = 1000;
     const MIN_WITHDRAWAL = 10000;
-    const DEFAULT_CATEGORIES = ['Afrobeat', 'Rap', 'R&B', 'Gospel', 'Urbain'];
 
-    function createCleanState() {
-      return {
-        creatorCode: DEFAULT_CODE,
-        ownerWhatsapp: '241066000000',
-        appAvatar: SVG_PROFILE_AVATAR,
-        categories: [...DEFAULT_CATEGORIES],
-        selectedCategory: 'Tous',
-        songs: [],
-        submissions: [],
-        artists: [],
-        subscriptions: {},
-        notifications: [],
-        totalListens: 0,
-        totalVisits: 0,
-        creatorUnlocked: false
-      };
-    }
-
-    let appState = loadPlatformState();
-    let currentPlayingId = null;
-    let toastTimerId = null;
-
-    function loadPlatformState() {
-      const base = createCleanState();
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(base));
-          return base;
-        }
-        const parsed = JSON.parse(raw);
-        return {
-          ...base,
-          ...parsed,
-          creatorCode: parsed.creatorCode ? String(parsed.creatorCode) : DEFAULT_CODE,
-          categories: Array.isArray(parsed.categories) && parsed.categories.length
-            ? parsed.categories
-            : [...DEFAULT_CATEGORIES],
-          songs: Array.isArray(parsed.songs) ? parsed.songs : [],
-          submissions: Array.isArray(parsed.submissions) ? parsed.submissions : [],
-          artists: Array.isArray(parsed.artists) ? parsed.artists : [],
-          subscriptions: parsed.subscriptions && typeof parsed.subscriptions === 'object' ? parsed.subscriptions : {},
-          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : []
-        };
-      } catch (err) {
-        console.error('Erreur chargement :', err);
-        return base;
-      }
-    }
-
-    function persistPlatformState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-      } catch (err) {
-        console.warn('Stockage local saturé, sauvegarde Realtime Database utilisée.');
-      }
-      if (typeof window.saveGabMusicCloud === 'function') {
-        window.saveGabMusicCloud(appState).catch((err) => {
-          console.error('Erreur Realtime Database :', err);
-          showToast('Vérifiez les règles de Realtime Database dans Firebase');
-        });
-      }
-      renderPlatform();
-    }
+    let creatorUnlocked = false;
+    let state = {
+      songs: [],
+      submissions: [],
+      artistBalances: {}, // key: artistName -> { artist, phone, balance }
+      counts: { publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 },
+      revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
+      transactions: [],
+      depositConfirmations: [],
+      ownerWhatsapp: ""
+    };
 
     function showToast(msg) {
-      const bar = document.getElementById('toastBar');
-      const txt = document.getElementById('toastMessage');
-      if (!bar || !txt) return;
-      txt.textContent = msg;
-      bar.classList.remove('hidden');
-      clearTimeout(toastTimerId);
-      toastTimerId = setTimeout(() => bar.classList.add('hidden'), 3600);
+      const el = document.getElementById("toast");
+      el.textContent = msg;
+      el.style.display = "block";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
     }
 
-    function dismissToast() {
-      const bar = document.getElementById('toastBar');
-      if (bar) bar.classList.add('hidden');
+    function showTab(tab) {
+      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
+      document.getElementById("tabDiscover").classList.remove("primary");
+      document.getElementById("tabArtist").classList.remove("primary");
+
+      if (tab === "discover") {
+        document.getElementById("secDiscover").classList.add("active");
+        document.getElementById("tabDiscover").classList.add("primary");
+      } else if (tab === "artist") {
+        document.getElementById("secArtist").classList.add("active");
+        document.getElementById("tabArtist").classList.add("primary");
+      } else if (tab === "creator") {
+        if (!creatorUnlocked) {
+          openPinModal();
+          return;
+        }
+        document.getElementById("secCreator").classList.add("active");
+      }
+      renderAll();
     }
 
-    function escapeHtml(val) {
-      return String(val || '')
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
+    function openPinModal() {
+      document.getElementById("pinInput").value = "";
+      document.getElementById("pinModal").classList.add("open");
+      setTimeout(() => document.getElementById("pinInput").focus(), 50);
     }
 
-    function readUploadedFile(file) {
+    function closePinModal() {
+      document.getElementById("pinModal").classList.remove("open");
+    }
+
+    function verifyPin() {
+      const val = document.getElementById("pinInput").value.trim();
+      if (val === CREATOR_CODE) {
+        creatorUnlocked = true;
+        document.getElementById("lockBtn").classList.add("unlocked");
+        document.getElementById("lockBtn").textContent = "🔓";
+        closePinModal();
+        showTab("creator");
+        showToast("Espace Créateur ouvert");
+      } else {
+        showToast("Code invalide");
+      }
+    }
+
+    function lockCreator() {
+      creatorUnlocked = false;
+      document.getElementById("lockBtn").classList.remove("unlocked");
+      document.getElementById("lockBtn").textContent = "🔒";
+      showTab("discover");
+      showToast("Espace Créateur verrouillé");
+    }
+
+    function normalizeState(raw) {
+      const data = raw && typeof raw === "object" ? raw : {};
+      const songs = Array.isArray(data.songs)
+        ? data.songs.filter(Boolean)
+        : Array.isArray(data.tracks)
+        ? data.tracks.filter(Boolean)
+        : [];
+      const submissions = Array.isArray(data.submissions) ? data.submissions.filter(Boolean) : [];
+      const artistBalances = data.artistBalances && typeof data.artistBalances === "object" ? data.artistBalances : {};
+      const counts = Object.assign({ publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 }, data.counts || {});
+      const revenue = Object.assign(
+        { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
+        data.revenue || {}
+      );
+      const transactions = Array.isArray(data.transactions) ? data.transactions.filter(Boolean) : [];
+      const depositConfirmations = Array.isArray(data.depositConfirmations)
+        ? data.depositConfirmations.filter(Boolean)
+        : [];
+      const ownerWhatsapp = typeof data.ownerWhatsapp === "string" ? data.ownerWhatsapp : "";
+      return { songs, submissions, artistBalances, counts, revenue, transactions, depositConfirmations, ownerWhatsapp };
+    }
+
+    async function loadFromFirebase() {
+      try {
+        const res = await fetch(`${DB_ROOT_URL}.json?t=${Date.now()}`);
+        if (!res.ok) throw new Error("Erreur réseau Firebase");
+        const json = await res.json();
+        state = normalizeState(json);
+        if (json === null) {
+          await saveToFirebase();
+        }
+        renderAll();
+      } catch (err) {
+        console.error(err);
+        showToast("Impossible de charger la base Firebase");
+      }
+    }
+
+    async function saveToFirebase() {
+      state.updatedAt = Date.now();
+      const res = await fetch(`${DB_ROOT_URL}.json`, {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(state)
+      });
+      if (!res.ok) {
+        throw new Error("Échec d'enregistrement dans Realtime Database");
+      }
+    }
+
+    function readFileAsDataUrl(file) {
       return new Promise((resolve, reject) => {
-        if (!file) return resolve(null);
+        if (!file) return resolve("");
         const reader = new FileReader();
-        reader.onload = () => resolve(reader.result);
-        reader.onerror = reject;
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("Lecture du fichier impossible"));
         reader.readAsDataURL(file);
       });
     }
 
-    function openTab(tabName) {
-      if (tabName === 'creator' && !appState.creatorUnlocked) {
-        openCreatorPasscodeModal();
-        return;
+    function checkFileSize(file, maxMb, label) {
+      if (!file) return true;
+      const limitBytes = maxMb * 1024 * 1024;
+      if (file.size > limitBytes) {
+        showToast(`${label} trop lourd (max ${maxMb} Mo pour Realtime Database)`);
+        return false;
       }
-
-      document.getElementById('sectionDiscover').classList.toggle('hidden', tabName !== 'discover');
-      document.getElementById('sectionArtist').classList.toggle('hidden', tabName !== 'artist');
-      document.getElementById('sectionCreator').classList.toggle('hidden', tabName !== 'creator');
-
-      document.getElementById('btnTabDiscover').className = tabName === 'discover'
-        ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white transition'
-        : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatecard hover:bg-violet-950/60 text-slate-200 border border-slateedge transition';
-
-      document.getElementById('btnTabArtist').className = tabName === 'artist'
-        ? 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-violet-600 hover:bg-violet-500 text-white transition'
-        : 'px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slatecard hover:bg-violet-950/60 text-slate-200 border border-slateedge transition';
-
-      document.getElementById('btnCreatorLock').className = tabName === 'creator'
-        ? 'p-2.5 rounded-xl bg-violet-600 text-white border border-violet-400/50 transition'
-        : 'p-2.5 rounded-xl bg-slatecard/80 hover:bg-slatecard text-slate-400 hover:text-violet-300 border border-slateedge transition';
-
-      if (tabName === 'creator') {
-        renderCreatorCharts();
-      }
+      return true;
     }
 
-    function handleCreatorLockClick() {
-      if (appState.creatorUnlocked) {
-        const isOpen = !document.getElementById('sectionCreator').classList.contains('hidden');
-        openTab(isOpen ? 'discover' : 'creator');
-      } else {
-        openCreatorPasscodeModal();
-      }
-    }
-
-    function openCreatorPasscodeModal() {
-      const inp = document.getElementById('creatorPasscodeInput');
-      inp.value = '';
-      document.getElementById('creatorPasscodeModal').classList.remove('hidden');
-      setTimeout(() => inp.focus(), 50);
-    }
-
-    function closeCreatorPasscodeModal() {
-      document.getElementById('creatorPasscodeModal').classList.add('hidden');
-    }
-
-    function submitCreatorPasscode(e) {
+    async function handleSubmission(e) {
       e.preventDefault();
-      const code = (document.getElementById('creatorPasscodeInput').value || '').trim();
-      if (code === String(appState.creatorCode || DEFAULT_CODE).trim()) {
-        appState.creatorUnlocked = true;
-        closeCreatorPasscodeModal();
-        persistPlatformState();
-        openTab('creator');
-        showToast('Espace Créateur déverrouillé');
-      } else {
-        showToast('Code invalide');
-      }
-    }
+      const artist = document.getElementById("subArtist").value.trim();
+      const title = document.getElementById("subTitle").value.trim();
+      const phone = document.getElementById("subPhone").value.trim();
+      const audioFile = document.getElementById("subAudio").files[0];
+      const coverFile = document.getElementById("subCover").files[0];
 
-    function lockCreatorSpace() {
-      appState.creatorUnlocked = false;
-      persistPlatformState();
-      openTab('discover');
-      showToast('Espace Créateur verrouillé');
-    }
-
-    function getArtistSubCount(name) {
-      const key = (name || '').trim().toLowerCase();
-      return Number(appState.subscriptions[key] || 0);
-    }
-
-    function getTotalSubscribersCount() {
-      return Object.values(appState.subscriptions || {}).reduce((acc, n) => acc + Number(n || 0), 0);
-    }
-
-    function toggleArtistSubscription(artistName) {
-      const clean = (artistName || '').trim();
-      if (!clean) return;
-      const key = clean.toLowerCase();
-      const localFlag = 'gm_sub_' + key;
-      const active = localStorage.getItem(localFlag) === '1';
-      const current = Number(appState.subscriptions[key] || 0);
-
-      if (active) {
-        localStorage.removeItem(localFlag);
-        appState.subscriptions[key] = Math.max(0, current - 1);
-        showToast('Abonnement retiré pour ' + clean);
-      } else {
-        localStorage.setItem(localFlag, '1');
-        appState.subscriptions[key] = current + 1;
-        showToast('Abonné à ' + clean);
-      }
-      persistPlatformState();
-    }
-
-    const audioEngine = document.getElementById('gabAudioEngine');
-
-    function playSongTrack(songId) {
-      const song = appState.songs.find(s => s.id === songId);
-      if (!song) return;
-
-      if (currentPlayingId !== songId || !audioEngine.src) {
-        currentPlayingId = songId;
-        song.views = Number(song.views || 0) + 1;
-        appState.totalListens = Number(appState.totalListens || 0) + 1;
-        audioEngine.src = song.audioData;
-        audioEngine.play().catch(() => {});
-        persistPlatformState();
-      } else {
-        togglePlayerPlayPause();
-      }
-
-      document.getElementById('miniPlayerCover').src = song.coverData || SVG_PROFILE_AVATAR;
-      document.getElementById('miniPlayerTitle').textContent = song.title;
-      document.getElementById('miniPlayerArtist').textContent = song.artist;
-      document.getElementById('miniPlayPauseBtn').textContent = audioEngine.paused ? '▶' : '❚❚';
-    }
-
-    function togglePlayerPlayPause() {
-      if (!audioEngine.src) return;
-      if (audioEngine.paused) {
-        audioEngine.play().catch(() => {});
-        document.getElementById('miniPlayPauseBtn').textContent = '❚❚';
-      } else {
-        audioEngine.pause();
-        document.getElementById('miniPlayPauseBtn').textContent = '▶';
-      }
-    }
-
-    function seekPlayer(val) {
-      if (!audioEngine.duration) return;
-      audioEngine.currentTime = (Number(val) / 100) * audioEngine.duration;
-    }
-
-    function setPlayerVolume(val) {
-      audioEngine.volume = Number(val);
-    }
-
-    audioEngine.addEventListener('play', () => {
-      document.getElementById('miniPlayPauseBtn').textContent = '❚❚';
-      renderDiscoverCatalog();
-    });
-
-    audioEngine.addEventListener('pause', () => {
-      document.getElementById('miniPlayPauseBtn').textContent = '▶';
-      renderDiscoverCatalog();
-    });
-
-    audioEngine.addEventListener('timeupdate', () => {
-      if (!audioEngine.duration) return;
-      document.getElementById('miniSeekSlider').value = (audioEngine.currentTime / audioEngine.duration) * 100;
-    });
-
-    audioEngine.addEventListener('ended', () => {
-      document.getElementById('miniPlayPauseBtn').textContent = '▶';
-      document.getElementById('miniSeekSlider').value = 0;
-      renderDiscoverCatalog();
-    });
-
-    function buildWhatsAppLink(text) {
-      const digits = String(appState.ownerWhatsapp || '').replace(/[^\d]/g, '');
-      const encoded = encodeURIComponent(text);
-      return digits ? `https://wa.me/${digits}?text=${encoded}` : `https://wa.me/?text=${encoded}`;
-    }
-
-    function downloadTrack100Fcfa(songId) {
-      const song = appState.songs.find(s => s.id === songId);
-      if (!song) return;
-
-      const isDirectOwner = Boolean(song.isOwnerDirect);
-      const artistShare = isDirectOwner ? 0 : 50;
-      const platformShare = isDirectOwner ? 100 : 50;
-
-      song.downloads = Number(song.downloads || 0) + 1;
-      song.platformEarned = Number(song.platformEarned || 0) + platformShare;
-      song.artistEarned = Number(song.artistEarned || 0) + artistShare;
-
-      if (!isDirectOwner) {
-        const rec = ensureArtistEntry(song.artist, song.whatsapp || '');
-        rec.balance = Number(rec.balance || 0) + artistShare;
-      }
-
-      const waUrl = buildWhatsAppLink([
-        'Bonjour GabMusic (Libertis),',
-        'Téléchargement (100 FCFA) :',
-        `Titre : ${song.title}`,
-        `Artiste : ${song.artist}`
-      ].join('\n'));
-      window.open(waUrl, '_blank', 'noopener,noreferrer');
-
-      if (song.audioData) {
-        const link = document.createElement('a');
-        link.href = song.audioData;
-        link.download = song.audioName || `${song.title}.mp3`;
-        link.target = '_blank';
-        link.rel = 'noopener noreferrer';
-        document.body.appendChild(link);
-        link.click();
-        document.body.removeChild(link);
-      }
-
-      persistPlatformState();
-      showToast('Téléchargement (100 FCFA) lancé');
-    }
-
-    function shareTrackUrl(songId) {
-      const url = new URL(window.location.href);
-      url.searchParams.set('song', songId);
-      const shareUrl = url.toString();
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(shareUrl)
-          .then(() => showToast('Lien copié : ' + shareUrl))
-          .catch(() => showToast('Lien : ' + shareUrl));
-      } else {
-        showToast('Lien : ' + shareUrl);
-      }
-    }
-
-    function ensureArtistEntry(name, phone) {
-      const cleanName = (name || '').trim() || 'Artiste';
-      const key = cleanName.toLowerCase();
-      let entry = appState.artists.find(a => a.name.toLowerCase() === key);
-      if (!entry) {
-        entry = {
-          id: 'art_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
-          name: cleanName,
-          phone: phone || '',
-          bio: '',
-          balance: 0,
-          withdrawn: 0
-        };
-        appState.artists.push(entry);
-      } else if (phone) {
-        entry.phone = phone;
-      }
-      return entry;
-    }
-
-    function handleSaveArtistProfile(e) {
-      e.preventDefault();
-      const name = document.getElementById('profileStageName').value.trim();
-      const phone = document.getElementById('profilePhoneInput').value.trim();
-      const bio = document.getElementById('profileBioInput').value.trim();
-      if (!name) return;
-
-      const entry = ensureArtistEntry(name, phone);
-      entry.bio = bio;
-      localStorage.setItem('gm_active_artist_v3', entry.name);
-      document.getElementById('subArtistInput').value = entry.name;
-      document.getElementById('subWhatsappInput').value = entry.phone || '';
-      persistPlatformState();
-      showToast('Profil artiste enregistré');
-    }
-
-    async function handleArtistSubmitSong(e) {
-      e.preventDefault();
-      const artist = document.getElementById('subArtistInput').value.trim();
-      const title = document.getElementById('subTitleInput').value.trim();
-      const category = document.getElementById('subCategorySelect').value;
-      const whatsapp = document.getElementById('subWhatsappInput').value.trim();
-      const audioFile = document.getElementById('subAudioFile').files[0];
-      const coverFile = document.getElementById('subCoverFile').files[0];
-      if (!artist || !title || !category || !whatsapp || !audioFile || !coverFile) return;
+      if (!artist || !title || !phone || !audioFile) return;
+      if (!checkFileSize(audioFile, 3, "Audio") || !checkFileSize(coverFile, 1, "Pochette")) return;
 
       try {
-        const [audioData, coverData] = await Promise.all([
-          readUploadedFile(audioFile),
-          readUploadedFile(coverFile)
-        ]);
+        showToast("Envoi de la soumission...");
+        const audioData = await readFileAsDataUrl(audioFile);
+        const coverData = await readFileAsDataUrl(coverFile);
 
-        const subId = 'sub_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5);
-        appState.submissions.unshift({
+        const subId = "sub_" + Date.now();
+        const submission = {
           id: subId,
           artist,
           title,
-          category,
-          whatsapp,
-          audioName: audioFile.name,
-          coverName: coverFile.name,
+          phone,
+          fee: UPLOAD_FEE,
+          paymentMethod: "Libertis",
+          status: "pending",
           audioData,
           coverData,
-          amount: 1000,
-          status: 'pending'
-        });
+          createdAt: Date.now()
+        };
 
-        ensureArtistEntry(artist, whatsapp);
-        localStorage.setItem('gm_active_artist_v3', artist);
-
-        appState.notifications.unshift({
-          id: 'ntf_' + Date.now(),
-          target: 'artist',
+        state.submissions.push(submission);
+        state.depositConfirmations.push({
+          id: "dep_" + Date.now(),
           artist,
-          text: `Soumission "${title}" enregistrée (1 000 FCFA Libertis) — en attente de validation.`
+          title,
+          phone,
+          amount: UPLOAD_FEE,
+          method: "Libertis",
+          createdAt: Date.now()
         });
 
-        const waUrl = buildWhatsAppLink([
-          'Bonjour GabMusic (Paiement Libertis — 1 000 FCFA),',
-          `Artiste : ${artist}`,
-          `Titre : ${title}`,
-          `Catégorie : ${category}`,
-          `Numéro : ${whatsapp}`,
-          `Audio : ${audioFile.name}`,
-          `Pochette : ${coverFile.name}`,
-          'Montant : 1 000 FCFA'
-        ].join('\n'));
-        window.open(waUrl, '_blank', 'noopener,noreferrer');
+        await saveToFirebase();
+        document.getElementById("submissionForm").reset();
+        renderAll();
+        showToast("Soumission envoyée — en attente de validation");
 
-        document.getElementById('artistSubmitForm').reset();
-        document.getElementById('subArtistInput').value = artist;
-        document.getElementById('subWhatsappInput').value = whatsapp;
-        persistPlatformState();
-        showToast('Soumission envoyée — en attente de validation');
+        const ownerWa = (state.ownerWhatsapp || "").replace(/\D/g, "");
+        const msg = encodeURIComponent(
+          `Bonjour GabMusic, paiement Libertis de ${UPLOAD_FEE} FCFA effectué pour le son "${title}" par ${artist} (Tél: ${phone}).`
+        );
+        if (ownerWa) {
+          window.open(`https://wa.me/${ownerWa}?text=${msg}`, "_blank");
+        }
       } catch (err) {
         console.error(err);
-        showToast('Erreur de lecture des fichiers');
+        showToast("Erreur lors de l'envoi de la soumission");
       }
     }
 
-    function approveSubmissionItem(subId) {
-      const sub = appState.submissions.find(s => s.id === subId);
-      if (!sub) return;
-      sub.status = 'approved';
-
-      appState.songs.unshift({
-        id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-        title: sub.title,
-        artist: sub.artist,
-        category: sub.category,
-        whatsapp: sub.whatsapp,
-        audioName: sub.audioName,
-        audioData: sub.audioData,
-        coverData: sub.coverData,
-        views: 0,
-        downloads: 0,
-        platformEarned: 0,
-        artistEarned: 0,
-        isOwnerDirect: false
-      });
-
-      appState.notifications.unshift({
-        id: 'ntf_' + Date.now(),
-        target: 'artist',
-        artist: sub.artist,
-        text: `Validation reçue : votre son "${sub.title}" est maintenant en ligne.`
-      });
-
-      persistPlatformState();
-      showToast('Son approuvé et publié');
-    }
-
-    function rejectSubmissionItem(subId) {
-      const sub = appState.submissions.find(s => s.id === subId);
-      if (!sub) return;
-      sub.status = 'rejected';
-
-      appState.notifications.unshift({
-        id: 'ntf_' + Date.now(),
-        target: 'artist',
-        artist: sub.artist,
-        text: `Votre soumission "${sub.title}" a été refusée.`
-      });
-
-      persistPlatformState();
-      showToast('Soumission refusée');
-    }
-
-    async function handleCreatorDirectPublish(e) {
-      e.preventDefault();
-      const artist = document.getElementById('dirArtistInput').value.trim();
-      const title = document.getElementById('dirTitleInput').value.trim();
-      const category = document.getElementById('dirCategorySelect').value;
-      const audioFile = document.getElementById('dirAudioFile').files[0];
-      const coverFile = document.getElementById('dirCoverFile').files[0];
-      if (!artist || !title || !category || !audioFile || !coverFile) return;
+    async function approveSubmission(subId) {
+      const idx = state.submissions.findIndex(s => s.id === subId);
+      if (idx === -1) return;
+      const sub = state.submissions[idx];
 
       try {
-        const [audioData, coverData] = await Promise.all([
-          readUploadedFile(audioFile),
-          readUploadedFile(coverFile)
-        ]);
-
-        appState.songs.unshift({
-          id: 'trk_' + Date.now() + '_' + Math.random().toString(36).slice(2, 5),
-          title,
-          artist,
-          category,
-          whatsapp: appState.ownerWhatsapp,
-          audioName: audioFile.name,
-          audioData,
-          coverData,
-          views: 0,
+        const song = {
+          id: "song_" + Date.now(),
+          artist: sub.artist,
+          title: sub.title,
+          phone: sub.phone,
+          isDirect: false, // 50 FCFA artiste / 50 FCFA GabMusic sur téléchargement à 100 FCFA
+          audioData: sub.audioData,
+          coverData: sub.coverData,
           downloads: 0,
-          platformEarned: 0,
-          artistEarned: 0,
-          isOwnerDirect: true
+          createdAt: Date.now()
+        };
+
+        state.songs.unshift(song);
+        state.submissions.splice(idx, 1);
+        state.counts.publishCount = (state.counts.publishCount || 0) + 1;
+        state.revenue.publishFees = (state.revenue.publishFees || 0) + UPLOAD_FEE;
+
+        if (!state.artistBalances[sub.artist]) {
+          state.artistBalances[sub.artist] = { artist: sub.artist, phone: sub.phone, balance: 0 };
+        } else if (sub.phone) {
+          state.artistBalances[sub.artist].phone = sub.phone;
+        }
+
+        state.transactions.push({
+          id: "tx_" + Date.now(),
+          type: "upload_fee",
+          artist: sub.artist,
+          title: sub.title,
+          amount: UPLOAD_FEE,
+          method: "Libertis",
+          createdAt: Date.now()
         });
 
-        document.getElementById('creatorDirectForm').reset();
-        persistPlatformState();
-        showToast('Son publié (100% Plateforme)');
+        await saveToFirebase();
+        renderAll();
+        showToast(`Son "${sub.title}" validé et publié`);
       } catch (err) {
         console.error(err);
-        showToast('Erreur de lecture des fichiers');
+        showToast("Erreur lors de la validation");
       }
     }
 
-    function deleteSongItem(songId) {
-      appState.songs = appState.songs.filter(s => s.id !== songId);
-      if (currentPlayingId === songId) {
-        currentPlayingId = null;
-        audioEngine.pause();
-        audioEngine.removeAttribute('src');
-        document.getElementById('miniPlayerTitle').textContent = 'Aucun son en lecture';
-        document.getElementById('miniPlayerArtist').textContent = 'GabMusic';
-        document.getElementById('miniPlayPauseBtn').textContent = '▶';
-      }
-      persistPlatformState();
-      showToast('Son supprimé');
-    }
-
-    function withdrawArtistBalance(artistId) {
-      const artist = appState.artists.find(a => a.id === artistId);
-      if (!artist) return;
-      const bal = Number(artist.balance || 0);
-      if (bal < MIN_WITHDRAWAL) {
-        showToast('Retrait impossible : minimum 10 000 FCFA requis');
-        return;
-      }
-      artist.withdrawn = Number(artist.withdrawn || 0) + bal;
-      artist.balance = 0;
-      persistPlatformState();
-      showToast(`Retrait de ${bal.toLocaleString('fr-FR')} FCFA validé pour ${artist.name}`);
-    }
-
-    function handleCreateCategory() {
-      const input = document.getElementById('newCategoryNameInput');
-      const val = (input.value || '').trim();
-      if (!val) return;
-      if (!appState.categories.some(c => c.toLowerCase() === val.toLowerCase())) {
-        appState.categories.push(val);
-        input.value = '';
-        persistPlatformState();
-        showToast('Catégorie ajoutée');
+    async function rejectSubmission(subId) {
+      const idx = state.submissions.findIndex(s => s.id === subId);
+      if (idx === -1) return;
+      try {
+        state.submissions.splice(idx, 1);
+        await saveToFirebase();
+        renderAll();
+        showToast("Demande refusée");
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors du refus");
       }
     }
 
-    function deleteCategoryItem(cat) {
-      if (appState.categories.length <= 1) {
-        showToast('Conservez au moins une catégorie');
-        return;
-      }
-      appState.categories = appState.categories.filter(c => c !== cat);
-      if (appState.selectedCategory === cat) appState.selectedCategory = 'Tous';
-      persistPlatformState();
-    }
+    async function handleDirectPublish(e) {
+      e.preventDefault();
+      const artist = document.getElementById("dirArtist").value.trim();
+      const title = document.getElementById("dirTitle").value.trim();
+      const audioFile = document.getElementById("dirAudio").files[0];
+      const coverFile = document.getElementById("dirCover").files[0];
 
-    function saveCreatorSettings() {
-      const wa = (document.getElementById('cfgOwnerWhatsapp').value || '').trim();
-      const code = (document.getElementById('cfgCreatorCode').value || '').trim();
-      if (wa) appState.ownerWhatsapp = wa;
-      if (code) appState.creatorCode = code;
-      persistPlatformState();
-      showToast('Réglages enregistrés');
-    }
+      if (!artist || !title || !audioFile) return;
+      if (!checkFileSize(audioFile, 3, "Audio") || !checkFileSize(coverFile, 1, "Pochette")) return;
 
-    async function handleBrandAvatarChange(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const dataUrl = await readUploadedFile(file);
-      if (dataUrl) {
-        appState.appAvatar = dataUrl;
-        persistPlatformState();
-        showToast('Photo de profil mise à jour');
-      }
-    }
+      try {
+        showToast("Publication en cours...");
+        const audioData = await readFileAsDataUrl(audioFile);
+        const coverData = await readFileAsDataUrl(coverFile);
 
-    function exportPlatformJson() {
-      const blob = new Blob([JSON.stringify(appState, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = 'gabmusic-sauvegarde.json';
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-      showToast('Export JSON téléchargé');
-    }
-
-    function importPlatformJson(e) {
-      const file = e.target.files[0];
-      if (!file) return;
-      const reader = new FileReader();
-      reader.onload = () => {
-        try {
-          const parsed = JSON.parse(reader.result);
-          const fresh = createCleanState();
-          appState = {
-            ...fresh,
-            ...parsed,
-            categories: Array.isArray(parsed.categories) && parsed.categories.length
-              ? parsed.categories
-              : [...DEFAULT_CATEGORIES]
-          };
-          persistPlatformState();
-          showToast('Données JSON importées');
-        } catch (_) {
-          showToast('Fichier JSON invalide');
-        }
-      };
-      reader.readAsText(file);
-      e.target.value = '';
-    }
-
-    function resetPlatformStore() {
-      const fresh = createCleanState();
-      fresh.totalVisits = 1;
-      fresh.creatorUnlocked = true;
-      appState = fresh;
-      persistPlatformState();
-      showToast('Plateforme réinitialisée');
-    }
-
-    function renderCategoryPills() {
-      const container = document.getElementById('categoryPillsContainer');
-      const pills = ['Tous', ...appState.categories];
-      container.innerHTML = pills.map(cat => {
-        const active = appState.selectedCategory === cat;
-        const cls = active
-          ? 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-violet-600 text-white shrink-0 transition'
-          : 'px-3.5 py-1.5 rounded-full text-xs font-semibold bg-slatecard hover:bg-violet-950/60 text-slate-300 border border-slateedge shrink-0 transition';
-        return `<button type="button" onclick="selectCategoryPill('${escapeHtml(cat)}')" class="${cls}">${escapeHtml(cat)}</button>`;
-      }).join('');
-
-      const opts = appState.categories.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
-      document.getElementById('subCategorySelect').innerHTML = opts;
-      document.getElementById('dirCategorySelect').innerHTML = opts;
-    }
-
-    function selectCategoryPill(cat) {
-      appState.selectedCategory = cat;
-      renderCategoryPills();
-      renderDiscoverCatalog();
-    }
-
-    function renderDiscoverCatalog() {
-      const grid = document.getElementById('discoverCardsGrid');
-      const emptyBanner = document.getElementById('discoverEmptyBanner');
-      const search = (document.getElementById('searchCatalogInput')?.value || '').trim().toLowerCase();
-
-      const items = appState.songs.filter(s => {
-        if (appState.selectedCategory !== 'Tous' && s.category !== appState.selectedCategory) return false;
-        if (search) {
-          return (s.title || '').toLowerCase().includes(search)
-            || (s.artist || '').toLowerCase().includes(search)
-            || (s.category || '').toLowerCase().includes(search);
-        }
-        return true;
-      });
-
-      if (!items.length) {
-        grid.innerHTML = '';
-        emptyBanner.classList.remove('hidden');
-        return;
-      }
-
-      emptyBanner.classList.add('hidden');
-      grid.innerHTML = items.map(song => {
-        const subs = getArtistSubCount(song.artist);
-        const isSub = localStorage.getItem('gm_sub_' + song.artist.trim().toLowerCase()) === '1';
-        const isPlaying = currentPlayingId === song.id && !audioEngine.paused;
-
-        return `
-          <article class="rounded-2xl bg-slatesurf border border-slateedge overflow-hidden flex flex-col hover:border-violet-500/50 transition">
-            <div class="relative aspect-square bg-slatebase overflow-hidden">
-              <img src="${song.coverData || SVG_PROFILE_AVATAR}" alt="${escapeHtml(song.title)}"
-                class="w-full h-full object-cover" />
-              <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-black/75 text-violetglow border border-white/10">
-                ${escapeHtml(song.category || 'Musique')}
-              </span>
-              <button type="button" onclick="playSongTrack('${song.id}')" aria-label="Lire"
-                class="absolute bottom-3 right-3 w-11 h-11 rounded-full bg-violet-600 hover:bg-violet-500 text-white text-xs font-extrabold flex items-center justify-center shadow-lg transition">
-                ${isPlaying ? '❚❚' : '▶'}
-              </button>
-            </div>
-            <div class="p-3.5 flex-1 flex flex-col gap-2">
-              <div class="text-sm font-extrabold text-white truncate">${escapeHtml(song.title)}</div>
-              <div class="flex items-center justify-between gap-2 text-xs text-slate-400">
-                <span class="truncate">${escapeHtml(song.artist)} · ${subs} abonné(s)</span>
-                <button type="button" onclick="toggleArtistSubscription('${escapeHtml(song.artist)}')"
-                  class="px-2.5 py-1 rounded-full text-[11px] font-bold border shrink-0 ${
-                    isSub
-                      ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                      : 'bg-slatecard text-slate-200 border-slateedge'
-                  }">
-                  ${isSub ? 'Abonné' : 'S\'abonner'}
-                </button>
-              </div>
-              <div class="flex items-center justify-between text-[11px] text-slate-400 tabular-nums">
-                <span>${song.views || 0} vue(s)</span>
-                <span>${song.downloads || 0} téléch.</span>
-              </div>
-              <div class="grid grid-cols-[1fr_auto] gap-2 pt-1 mt-auto">
-                <button type="button" onclick="downloadTrack100Fcfa('${song.id}')"
-                  class="py-2 px-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/35 text-xs font-extrabold transition">
-                  Télécharger · 100 FCFA
-                </button>
-                <button type="button" onclick="shareTrackUrl('${song.id}')"
-                  class="py-2 px-3 rounded-xl bg-slatecard hover:bg-violet-950/60 text-white border border-slateedge text-xs font-bold transition">
-                  Lien
-                </button>
-              </div>
-            </div>
-          </article>
-        `;
-      }).join('');
-    }
-
-    function renderArtistSpace() {
-      const currentArtist = localStorage.getItem('gm_active_artist_v3') || '';
-      const entry = appState.artists.find(a => a.name.toLowerCase() === currentArtist.toLowerCase());
-      if (entry && !document.getElementById('profileStageName').value) {
-        document.getElementById('profileStageName').value = entry.name;
-        document.getElementById('profilePhoneInput').value = entry.phone || '';
-        document.getElementById('profileBioInput').value = entry.bio || '';
-        if (!document.getElementById('subArtistInput').value) document.getElementById('subArtistInput').value = entry.name;
-        if (!document.getElementById('subWhatsappInput').value) document.getElementById('subWhatsappInput').value = entry.phone || '';
-      }
-
-      const subCount = getArtistSubCount(entry ? entry.name : currentArtist);
-      document.getElementById('artistSubBadge').textContent = `${subCount} abonné(s)`;
-
-      const notifs = appState.notifications.filter(n =>
-        n.target === 'artist' && (!currentArtist || n.artist.toLowerCase() === currentArtist.toLowerCase())
-      );
-      document.getElementById('artistNotificationsBox').innerHTML = notifs.length
-        ? notifs.map(n => `<div class="rounded-xl bg-slatebase border border-slateedge p-3 text-xs text-slate-200">${escapeHtml(n.text)}</div>`).join('')
-        : `<p class="text-xs text-slate-400">Aucune notification pour le moment.</p>`;
-
-      const mine = appState.submissions.filter(s =>
-        !currentArtist || s.artist.toLowerCase() === currentArtist.toLowerCase()
-      );
-      document.getElementById('artistSubmissionsTableBody').innerHTML = mine.length
-        ? mine.map(sub => {
-            const live = appState.songs.find(s => s.title === sub.title && s.artist === sub.artist);
-            const views = live ? Number(live.views || 0) : 0;
-            const badge = sub.status === 'approved'
-              ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/20 text-emerald-300">En ligne</span>'
-              : sub.status === 'rejected'
-                ? '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/20 text-rose-300">Refusé</span>'
-                : '<span class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/20 text-amber-300">En attente</span>';
-            const linkBtn = live
-              ? `<button type="button" onclick="shareTrackUrl('${live.id}')" class="px-3 py-1 rounded-lg bg-slatecard hover:bg-violet-950/60 text-white text-xs font-bold border border-slateedge">Lien</button>`
-              : '<span class="text-slate-500 text-xs">—</span>';
-
-            return `
-              <tr class="border-b border-slateedge/60">
-                <td class="py-2.5 pr-3 font-bold text-white">${escapeHtml(sub.title)}</td>
-                <td class="py-2.5 px-3 text-slate-300">${escapeHtml(sub.category)}</td>
-                <td class="py-2.5 px-3 text-cyan-300 tabular-nums">${views}</td>
-                <td class="py-2.5 px-3">${badge}</td>
-                <td class="py-2.5 pl-3">${linkBtn}</td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="5" class="py-4 text-slate-400">Aucune soumission pour le moment.</td></tr>`;
-    }
-
-    function renderCreatorSpace() {
-      if (!appState.creatorUnlocked) return;
-
-      const totalViews = appState.songs.reduce((a, s) => a + Number(s.views || 0), 0);
-      const totalDownloads = appState.songs.reduce((a, s) => a + Number(s.downloads || 0), 0);
-      const uploadRev = appState.submissions.filter(s => s.status === 'approved').length * 1000;
-      const dlPlatformRev = appState.songs.reduce((a, s) => a + Number(s.platformEarned || 0), 0);
-      const artistRev = appState.songs.reduce((a, s) => a + Number(s.artistEarned || 0), 0);
-      const pending = appState.submissions.filter(s => s.status === 'pending');
-
-      document.getElementById('creatorKpiGrid').innerHTML = `
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">Sons publiés</div>
-          <div class="text-xl font-extrabold text-white mt-1 tabular-nums">${appState.songs.length}</div>
-        </div>
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">En attente</div>
-          <div class="text-xl font-extrabold text-amber-300 mt-1 tabular-nums">${pending.length}</div>
-        </div>
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">Vues totales</div>
-          <div class="text-xl font-extrabold text-cyan-400 mt-1 tabular-nums">${totalViews}</div>
-        </div>
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">Téléchargements</div>
-          <div class="text-xl font-extrabold text-pink-400 mt-1 tabular-nums">${totalDownloads}</div>
-        </div>
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">Revenus GabMusic</div>
-          <div class="text-lg font-extrabold text-violetglow mt-1 tabular-nums">${(uploadRev + dlPlatformRev).toLocaleString('fr-FR')} FCFA</div>
-        </div>
-        <div class="rounded-2xl bg-slatebase border border-slateedge p-4">
-          <div class="text-[11px] text-slate-400">Part Artistes</div>
-          <div class="text-lg font-extrabold text-emerald-400 mt-1 tabular-nums">${artistRev.toLocaleString('fr-FR')} FCFA</div>
-        </div>
-      `;
-
-      document.getElementById('creatorPendingBody').innerHTML = pending.length
-        ? pending.map(sub => `
-            <tr class="border-b border-slateedge/60">
-              <td class="py-2.5 pr-3 font-bold text-white">${escapeHtml(sub.artist)}</td>
-              <td class="py-2.5 px-3 text-slate-200">${escapeHtml(sub.title)}</td>
-              <td class="py-2.5 px-3 text-slate-300">${escapeHtml(sub.category)}</td>
-              <td class="py-2.5 px-3 text-slate-300">${escapeHtml(sub.whatsapp || '—')}</td>
-              <td class="py-2.5 px-3 text-xs text-slate-400">${escapeHtml(sub.audioName || '')} / ${escapeHtml(sub.coverName || '')}</td>
-              <td class="py-2.5 pl-3 flex gap-2">
-                <button type="button" onclick="approveSubmissionItem('${sub.id}')" class="px-3 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-bold">Valider</button>
-                <button type="button" onclick="rejectSubmissionItem('${sub.id}')" class="px-3 py-1 rounded-lg bg-rose-500/20 text-rose-300 border border-rose-500/40 text-xs font-bold">Refuser</button>
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="6" class="py-4 text-slate-400">Aucune soumission en attente.</td></tr>`;
-
-      document.getElementById('creatorArchivesBody').innerHTML = appState.songs.length
-        ? appState.songs.map(s => `
-            <tr class="border-b border-slateedge/60">
-              <td class="py-2.5 pr-3 font-bold text-white">${escapeHtml(s.title)}</td>
-              <td class="py-2.5 px-3 text-slate-300">${escapeHtml(s.artist)}</td>
-              <td class="py-2.5 px-3 text-cyan-300 tabular-nums">${s.views || 0}</td>
-              <td class="py-2.5 px-3 text-pink-300 tabular-nums">${s.downloads || 0}</td>
-              <td class="py-2.5 px-3 text-violetglow tabular-nums">${Number(s.platformEarned || 0).toLocaleString('fr-FR')} FCFA</td>
-              <td class="py-2.5 px-3 text-emerald-400 tabular-nums">${Number(s.artistEarned || 0).toLocaleString('fr-FR')} FCFA</td>
-              <td class="py-2.5 pl-3 flex gap-2">
-                <button type="button" onclick="shareTrackUrl('${s.id}')" class="px-2.5 py-1 rounded-lg bg-slatecard text-white text-xs font-bold border border-slateedge">Lien</button>
-                <button type="button" onclick="deleteSongItem('${s.id}')" class="px-2.5 py-1 rounded-lg bg-rose-500/15 text-rose-300 text-xs font-bold">Suppr.</button>
-              </td>
-            </tr>
-          `).join('')
-        : `<tr><td colspan="7" class="py-4 text-slate-400">Aucun son publié.</td></tr>`;
-
-      document.getElementById('creatorArtistsBody').innerHTML = appState.artists.length
-        ? appState.artists.map(art => {
-            const subs = getArtistSubCount(art.name);
-            const bal = Number(art.balance || 0);
-            const ok = bal >= MIN_WITHDRAWAL;
-            return `
-              <tr class="border-b border-slateedge/60">
-                <td class="py-2.5 pr-3 font-bold text-white">${escapeHtml(art.name)}</td>
-                <td class="py-2.5 px-3 text-slate-300">${escapeHtml(art.phone || '—')}</td>
-                <td class="py-2.5 px-3 text-slate-300 tabular-nums">${subs}</td>
-                <td class="py-2.5 px-3 text-emerald-400 font-bold tabular-nums">${bal.toLocaleString('fr-FR')} FCFA</td>
-                <td class="py-2.5 pl-3">
-                  <button type="button" onclick="withdrawArtistBalance('${art.id}')"
-                    class="px-3 py-1 rounded-lg text-xs font-extrabold ${
-                      ok ? 'bg-emerald-500 text-slate-950 hover:bg-emerald-400' : 'bg-slatecard text-slate-500 border border-slateedge'
-                    }">
-                    Retirer
-                  </button>
-                </td>
-              </tr>
-            `;
-          }).join('')
-        : `<tr><td colspan="5" class="py-4 text-slate-400">Aucun artiste inscrit.</td></tr>`;
-
-      document.getElementById('creatorCategoriesChips').innerHTML = appState.categories.map(cat => `
-        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-slatebase border border-slateedge text-xs font-bold text-slate-200">
-          ${escapeHtml(cat)}
-          <button type="button" onclick="deleteCategoryItem('${escapeHtml(cat)}')" class="text-rose-400 hover:text-rose-300">✕</button>
-        </span>
-      `).join('');
-
-      document.getElementById('cfgOwnerWhatsapp').value = appState.ownerWhatsapp || '';
-      document.getElementById('cfgCreatorCode').value = appState.creatorCode || DEFAULT_CODE;
-
-      renderCreatorCharts();
-    }
-
-    function renderCreatorCharts() {
-      const canvas = document.getElementById('creatorBarCanvas');
-      if (canvas) {
-        const ctx = canvas.getContext('2d');
-        const w = canvas.width;
-        const h = canvas.height;
-        ctx.clearRect(0, 0, w, h);
-
-        const top = appState.songs.slice(0, 5);
-        if (!top.length) {
-          ctx.fillStyle = '#94a3b8';
-          ctx.font = '13px Inter, sans-serif';
-          ctx.fillText('Aucune donnée de morceau à afficher.', 18, h / 2);
-        } else {
-          const maxVal = Math.max(1, ...top.map(s => Math.max(s.views || 0, s.downloads || 0)));
-          const padBottom = 32;
-          const padTop = 18;
-          const chartH = h - padBottom - padTop;
-          const slotW = (w - 36) / top.length;
-
-          top.forEach((s, idx) => {
-            const x = 20 + idx * slotW;
-            const vH = ((s.views || 0) / maxVal) * chartH;
-            const dH = ((s.downloads || 0) / maxVal) * chartH;
-
-            ctx.fillStyle = '#7c3aed';
-            ctx.fillRect(x, padTop + (chartH - vH), slotW * 0.34, vH);
-
-            ctx.fillStyle = '#10b981';
-            ctx.fillRect(x + slotW * 0.38, padTop + (chartH - dH), slotW * 0.34, dH);
-
-            ctx.fillStyle = '#94a3b8';
-            ctx.font = '11px Inter, sans-serif';
-            ctx.fillText(String(s.title || '').slice(0, 9), x, h - 10);
-          });
-        }
-      }
-
-      const svg = document.getElementById('creatorPieSvg');
-      if (svg) {
-        const uploadRev = appState.submissions.filter(s => s.status === 'approved').length * 1000;
-        const dlRev = appState.songs.reduce((a, s) => a + Number(s.platformEarned || 0), 0);
-        const artRev = appState.songs.reduce((a, s) => a + Number(s.artistEarned || 0), 0);
-        const gabTotal = uploadRev + dlRev;
-        const total = gabTotal + artRev;
-
-        if (!total) {
-          svg.innerHTML = `<text x="160" y="110" text-anchor="middle" fill="#94a3b8" font-size="13">Aucun revenu enregistré</text>`;
-        } else {
-          const angle = (gabTotal / total) * Math.PI * 2;
-          const cx = 96, cy = 105, r = 64;
-          const x1 = cx + r * Math.cos(-Math.PI / 2);
-          const y1 = cy + r * Math.sin(-Math.PI / 2);
-          const x2 = cx + r * Math.cos(-Math.PI / 2 + angle);
-          const y2 = cy + r * Math.sin(-Math.PI / 2 + angle);
-          const largeArc = angle > Math.PI ? 1 : 0;
-
-          svg.innerHTML = `
-            <circle cx="${cx}" cy="${cy}" r="${r}" fill="#10b981" />
-            <path d="M ${cx} ${cy} L ${x1} ${y1} A ${r} ${r} 0 ${largeArc} 1 ${x2} ${y2} Z" fill="#7c3aed" />
-            <rect x="184" y="72" width="12" height="12" rx="3" fill="#7c3aed" />
-            <text x="204" y="83" fill="#f8fafc" font-size="12">GabMusic (${gabTotal})</text>
-            <rect x="184" y="100" width="12" height="12" rx="3" fill="#10b981" />
-            <text x="204" y="111" fill="#f8fafc" font-size="12">Artistes (${artRev})</text>
-          `;
-        }
-      }
-    }
-
-    function renderBottomStats() {
-      document.getElementById('footerStatListens').textContent = Number(appState.totalListens || 0).toLocaleString('fr-FR');
-      document.getElementById('footerStatVisits').textContent = Number(appState.totalVisits || 0).toLocaleString('fr-FR');
-      document.getElementById('footerStatSubs').textContent = Number(getTotalSubscribersCount()).toLocaleString('fr-FR');
-    }
-
-    function renderPlatform() {
-      const avatarSrc = appState.appAvatar || SVG_PROFILE_AVATAR;
-      const headerImg = document.getElementById('brandAvatarImg');
-      if (headerImg) headerImg.src = avatarSrc;
-
-      const miniCover = document.getElementById('miniPlayerCover');
-      if (miniCover && !currentPlayingId) miniCover.src = avatarSrc;
-
-      document.getElementById('btnCreatorLock').classList.toggle('text-emerald-400', Boolean(appState.creatorUnlocked));
-      renderCategoryPills();
-      renderDiscoverCatalog();
-      renderArtistSpace();
-      renderCreatorSpace();
-      renderBottomStats();
-    }
-
-    function startFirebaseRealtimeSync() {
-      if (typeof window.syncGabMusicCloud !== 'function') return;
-      window.syncGabMusicCloud((cloudData) => {
-        const fresh = createCleanState();
-        appState = {
-          ...fresh,
-          ...cloudData,
-          creatorUnlocked: appState.creatorUnlocked,
-          categories: Array.isArray(cloudData.categories) && cloudData.categories.length
-            ? cloudData.categories
-            : [...DEFAULT_CATEGORIES],
-          songs: Array.isArray(cloudData.songs) ? cloudData.songs : [],
-          submissions: Array.isArray(cloudData.submissions) ? cloudData.submissions : [],
-          artists: Array.isArray(cloudData.artists) ? cloudData.artists : [],
-          subscriptions: cloudData.subscriptions && typeof cloudData.subscriptions === 'object'
-            ? cloudData.subscriptions
-            : {},
-          notifications: Array.isArray(cloudData.notifications) ? cloudData.notifications : []
+        const song = {
+          id: "song_" + Date.now(),
+          artist,
+          title,
+          phone: "",
+          isDirect: true, // 100 % GabMusic sur téléchargement à 100 FCFA
+          audioData,
+          coverData,
+          downloads: 0,
+          createdAt: Date.now()
         };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(appState));
-        } catch (_) {}
-        renderPlatform();
-      });
+
+        state.songs.unshift(song);
+        state.counts.publishCount = (state.counts.publishCount || 0) + 1;
+        await saveToFirebase();
+        document.getElementById("directPublishForm").reset();
+        renderAll();
+        showToast(`"${title}" publié directement`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors de la publication directe");
+      }
     }
 
-    window.addEventListener('DOMContentLoaded', () => {
-      appState.totalVisits = Number(appState.totalVisits || 0) + 1;
-      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(appState)); } catch (_) {}
-      renderPlatform();
-      startFirebaseRealtimeSync();
-
-      const sharedId = new URLSearchParams(window.location.search).get('song');
-      if (sharedId && appState.songs.some(s => s.id === sharedId)) {
-        openTab('discover');
-        playSongTrack(sharedId);
+    async function deleteSong(songId) {
+      const idx = state.songs.findIndex(s => s.id === songId);
+      if (idx === -1) return;
+      try {
+        state.songs.splice(idx, 1);
+        await saveToFirebase();
+        renderAll();
+        showToast("Son supprimé");
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors de la suppression");
       }
+    }
+
+    function playSong(songId) {
+      const song = state.songs.find(s => s.id === songId);
+      if (!song || !song.audioData) {
+        showToast("Audio indisponible");
+        return;
+      }
+      const player = document.getElementById("audioPlayer");
+      player.src = song.audioData;
+      player.play().catch(() => {});
+      document.getElementById("playerTitle").textContent = song.title;
+      document.getElementById("playerArtist").textContent = song.artist;
+    }
+
+    async function handlePaidDownload(songId) {
+      const song = state.songs.find(s => s.id === songId);
+      if (!song) return;
+
+      const phone = prompt(`Paiement Libertis de ${DOWNLOAD_PRICE} FCFA pour télécharger "${song.title}". Entrez votre numéro Libertis :`);
+      if (!phone || !phone.trim()) {
+        showToast("Téléchargement annulé");
+        return;
+      }
+
+      try {
+        song.downloads = (song.downloads || 0) + 1;
+
+        if (song.isDirect) {
+          state.counts.labelDownloadCount = (state.counts.labelDownloadCount || 0) + 1;
+          state.revenue.labelDownloads = (state.revenue.labelDownloads || 0) + DOWNLOAD_PRICE;
+        } else {
+          state.counts.artistSalesCount = (state.counts.artistSalesCount || 0) + 1;
+          state.revenue.artistCommission = (state.revenue.artistCommission || 0) + ARTIST_SHARE;
+          state.revenue.artistsSalesNet = (state.revenue.artistsSalesNet || 0) + PLATFORM_SHARE;
+
+          if (!state.artistBalances[song.artist]) {
+            state.artistBalances[song.artist] = { artist: song.artist, phone: song.phone || "", balance: 0 };
+          }
+          state.artistBalances[song.artist].balance = (state.artistBalances[song.artist].balance || 0) + ARTIST_SHARE;
+        }
+
+        state.transactions.push({
+          id: "tx_" + Date.now(),
+          type: "download",
+          songId: song.id,
+          title: song.title,
+          artist: song.artist,
+          buyerPhone: phone.trim(),
+          amount: DOWNLOAD_PRICE,
+          method: "Libertis",
+          createdAt: Date.now()
+        });
+
+        await saveToFirebase();
+        renderAll();
+
+        if (song.audioData) {
+          const a = document.createElement("a");
+          a.href = song.audioData;
+          a.download = `${song.artist} - ${song.title}.mp3`;
+          document.body.appendChild(a);
+          a.click();
+          document.body.removeChild(a);
+        }
+        showToast(`Téléchargement confirmé (${DOWNLOAD_PRICE} FCFA Libertis)`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors de l'enregistrement du téléchargement");
+      }
+    }
+
+    async function withdrawArtist(artistKey) {
+      const entry = state.artistBalances[artistKey];
+      if (!entry || (entry.balance || 0) < MIN_WITHDRAWAL) {
+        showToast(`Minimum de retrait : ${MIN_WITHDRAWAL.toLocaleString("fr-FR")} FCFA`);
+        return;
+      }
+      const paidAmount = entry.balance;
+      try {
+        entry.balance = 0;
+        state.transactions.push({
+          id: "tx_" + Date.now(),
+          type: "artist_payout",
+          artist: entry.artist,
+          phone: entry.phone || "",
+          amount: paidAmount,
+          method: "Libertis",
+          createdAt: Date.now()
+        });
+        await saveToFirebase();
+        renderAll();
+        showToast(`Retrait de ${paidAmount.toLocaleString("fr-FR")} FCFA enregistré pour ${entry.artist}`);
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur lors du retrait");
+      }
+    }
+
+    async function saveOwnerWhatsapp() {
+      const val = document.getElementById("ownerWhatsappInput").value.trim();
+      try {
+        state.ownerWhatsapp = val;
+        await saveToFirebase();
+        showToast("Numéro WhatsApp enregistré");
+      } catch (err) {
+        console.error(err);
+        showToast("Erreur d'enregistrement");
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str || "").replace(/[&<>"']/g, m => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[m]));
+    }
+
+    function renderDiscover() {
+      const grid = document.getElementById("songsGrid");
+      if (!state.songs.length) {
+        grid.innerHTML = `<div class="empty">Aucun son publié pour le moment.</div>`;
+        return;
+      }
+      grid.innerHTML = state.songs.map(song => `
+        <div class="card">
+          <div class="cover">
+            ${song.coverData ? `<img src="${song.coverData}" alt="${escapeHtml(song.title)}" />` : "GabMusic"}
+          </div>
+          <div class="title">${escapeHtml(song.title)}</div>
+          <div class="artist">${escapeHtml(song.artist)}</div>
+          <div class="card-actions">
+            <button class="primary" onclick="playSong('${escapeHtml(song.id)}')">▶ Lire</button>
+            <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ 100 F</button>
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderCreator() {
+      if (!creatorUnlocked) return;
+
+      document.getElementById("statPublishCount").textContent = String(state.counts.publishCount || 0);
+      document.getElementById("statPublishFees").textContent = `${(state.revenue.publishFees || 0).toLocaleString("fr-FR")} FCFA`;
+      const platformDlTotal = (state.revenue.labelDownloads || 0) + (state.revenue.artistsSalesNet || 0);
+      document.getElementById("statPlatformDl").textContent = `${platformDlTotal.toLocaleString("fr-FR")} FCFA`;
+      document.getElementById("statArtistDue").textContent = `${(state.revenue.artistCommission || 0).toLocaleString("fr-FR")} FCFA`;
+      document.getElementById("ownerWhatsappInput").value = state.ownerWhatsapp || "";
+
+      const pending = state.submissions.filter(s => s.status === "pending");
+      const subBody = document.getElementById("submissionsBody");
+      if (!pending.length) {
+        subBody.innerHTML = `<tr><td colspan="5" class="empty">Aucune soumission en attente.</td></tr>`;
+      } else {
+        subBody.innerHTML = pending.map(s => `
+          <tr>
+            <td>${escapeHtml(s.artist)}</td>
+            <td>${escapeHtml(s.title)}</td>
+            <td>${escapeHtml(s.phone)}</td>
+            <td>${UPLOAD_FEE.toLocaleString("fr-FR")} F</td>
+            <td style="display:flex;gap:6px;">
+              <button class="primary" onclick="approveSubmission('${escapeHtml(s.id)}')">Valider</button>
+              <button class="danger" onclick="rejectSubmission('${escapeHtml(s.id)}')">Refuser</button>
+            </td>
+          </tr>
+        `).join("");
+      }
+
+      const pubBody = document.getElementById("publishedBody");
+      if (!state.songs.length) {
+        pubBody.innerHTML = `<tr><td colspan="6" class="empty">Aucun son publié.</td></tr>`;
+      } else {
+        pubBody.innerHTML = state.songs.map(song => `
+          <tr>
+            <td>${song.coverData ? `<img src="${song.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
+            <td>${escapeHtml(song.title)}</td>
+            <td>${escapeHtml(song.artist)}</td>
+            <td>${song.isDirect ? "Direct (100 %)" : "Artiste (50/50)"}</td>
+            <td>${song.downloads || 0}</td>
+            <td><button class="danger" onclick="deleteSong('${escapeHtml(song.id)}')">Supprimer</button></td>
+          </tr>
+        `).join("");
+      }
+
+      const balBody = document.getElementById("balancesBody");
+      const entries = Object.entries(state.artistBalances || {});
+      if (!entries.length) {
+        balBody.innerHTML = `<tr><td colspan="4" class="empty">Aucun solde artiste enregistré.</td></tr>`;
+      } else {
+        balBody.innerHTML = entries.map(([key, info]) => {
+          const bal = info.balance || 0;
+          const canWithdraw = bal >= MIN_WITHDRAWAL;
+          return `
+            <tr>
+              <td>${escapeHtml(info.artist || key)}</td>
+              <td>${escapeHtml(info.phone || "—")}</td>
+              <td>${bal.toLocaleString("fr-FR")} FCFA</td>
+              <td>
+                <button class="primary" ${canWithdraw ? "" : "disabled"} onclick="withdrawArtist('${escapeHtml(key)}')">Retirer</button>
+              </td>
+            </tr>
+          `;
+        }).join("");
+      }
+    }
+
+    function renderAll() {
+      renderDiscover();
+      renderCreator();
+    }
+
+    document.getElementById("pinInput").addEventListener("keydown", e => {
+      if (e.key === "Enter") verifyPin();
     });
+
+    loadFromFirebase();
   </script>
 </body>
 </html>
