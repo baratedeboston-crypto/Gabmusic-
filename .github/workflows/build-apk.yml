@@ -28,7 +28,7 @@ jobs:
           mkdir -p www
           cp index.html www/index.html
           npm init -y
-          npm install --no-audit --no-fund @capacitor/core @capacitor/cli @capacitor/android
+          npm install --no-audit --no-fund @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "GabMusic" "com.gabmusic.app" --web-dir www
           npx cap add android
           npx cap sync android
@@ -37,7 +37,7 @@ jobs:
         run: |
           cd android
           chmod +x gradlew
-          ./gradlew assembleDebug --no-daemon --stacktrace
+          ./gradlew assembleDebug --no-daemon --warning-mode=none
 
       - name: Publier l'APK téléchargeable
         uses: actions/upload-artifact@v4
