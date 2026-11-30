@@ -1,1545 +1,2140 @@
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GabMusic — Univers Audio, Artistes, Concours & Votes</title>
+  <title>GABMUSIC — MELODIE D'AFRIQUE</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #070a10;
-      --surface: #101622;
-      --surface-2: #172032;
-      --surface-3: #1e2940;
-      --text: #f6f8fc;
-      --muted: #98a2b3;
-      --accent: #f59e0b;
-      --accent-2: #38bdf8;
-      --purple: #a855f7;
-      --success: #10b981;
-      --danger: #ef4444;
-      --border: rgba(255, 255, 255, 0.09);
+      color-scheme: dark;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    }
-
     body {
-      background:
-        radial-gradient(circle at 12% 0%, rgba(245, 158, 11, 0.14), transparent 36%),
-        radial-gradient(circle at 88% 8%, rgba(56, 189, 248, 0.12), transparent 38%),
-        var(--bg);
-      color: var(--text);
-      min-height: 100vh;
-      padding-bottom: 152px;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #09090e;
+      color: #f8fafc;
+      overflow-x: hidden;
     }
 
-    /* Connexion */
-    #authView {
-      min-height: 100vh;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
+    /* Animated 3D Bank Card */
+    .card-scene {
+      perspective: 1000px;
+    }
+    .bank-card-3d {
+      transform-style: preserve-3d;
+      transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .bank-card-3d.is-flipped {
+      transform: rotateY(180deg);
+    }
+    .card-face {
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+    .card-face-back {
+      transform: rotateY(180deg);
     }
 
-    .auth-box {
-      width: 100%;
-      max-width: 430px;
-      background: linear-gradient(180deg, rgba(23, 32, 50, 0.96), rgba(16, 22, 34, 0.98));
-      border: 1px solid var(--border);
-      border-radius: 22px;
-      padding: 24px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+    @keyframes pulseGlow {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(245, 158, 11, 0.35); }
+      50% { box-shadow: 0 0 28px 6px rgba(245, 158, 11, 0.16); }
+    }
+    .splash-glow {
+      animation: pulseGlow 2.8s infinite ease-in-out;
     }
 
-    #mainApp {
-      display: none;
-    }
-
-    #mainApp.visible {
-      display: block;
-    }
-
-    /* Logo & En-tête */
-    .brand-lockup {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      cursor: pointer;
-      user-select: none;
-    }
-
-    .brand-title {
-      font-size: 1.25rem;
-      font-weight: 900;
-      letter-spacing: 0.6px;
-      background: linear-gradient(90deg, #fbbf24, #fb7185, #38bdf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .brand-tag {
-      font-size: 0.72rem;
-      color: var(--muted);
-    }
-
-    header {
-      position: sticky;
-      top: 0;
-      z-index: 40;
-      background: rgba(7, 10, 16, 0.9);
-      backdrop-filter: blur(14px);
-      border-bottom: 1px solid var(--border);
-      padding: 10px 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .header-right {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    button {
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 8px 12px;
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, border-color 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    button.primary {
-      background: linear-gradient(90deg, #f59e0b, #ea580c);
-      color: #080b10;
-      border: none;
-    }
-
-    button.google-btn {
-      background: #ffffff;
-      color: #0f172a;
-      border: none;
-      padding: 11px 14px;
-      font-weight: 800;
-    }
-
-    button.follow-btn.active {
-      background: rgba(16, 185, 129, 0.18);
-      border-color: rgba(16, 185, 129, 0.55);
-      color: #6ee7b7;
-    }
-
-    main {
-      max-width: 1120px;
-      margin: 0 auto;
-      padding: 16px;
-    }
-
-    .universe-panel {
-      display: none;
-    }
-
-    .universe-panel.active {
-      display: block;
-      animation: fadeUp 0.22s ease;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(6px); }
+    @keyframes slideUpFade {
+      from { opacity: 0; transform: translateY(10px); }
       to { opacity: 1; transform: translateY(0); }
     }
-
-    .hero-banner {
-      border-radius: 18px;
-      padding: 18px;
-      border: 1px solid var(--border);
-      margin-bottom: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
-    .hero-music {
-      background: linear-gradient(135deg, rgba(245, 158, 11, 0.18), rgba(56, 189, 248, 0.08), var(--surface));
-    }
-
-    .hero-artists {
-      background: linear-gradient(135deg, rgba(168, 85, 247, 0.18), rgba(16, 22, 34, 0.96));
-    }
-
-    .hero-contests {
-      background: linear-gradient(135deg, rgba(16, 185, 129, 0.18), rgba(16, 22, 34, 0.96));
-    }
-
-    .hero-owner {
-      background: linear-gradient(135deg, rgba(239, 68, 68, 0.18), rgba(16, 22, 34, 0.96));
-    }
-
-    /* Recherche globale */
-    .search-bar-box {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 14px;
-      margin-bottom: 16px;
-    }
-
-    .search-input-wrap {
-      display: flex;
-      gap: 8px;
-      align-items: center;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      background: var(--surface-2);
-      color: var(--text);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 0.9rem;
-    }
-
-    label {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    /* Résultats de recherche */
-    .search-results-card {
-      margin-top: 12px;
-      background: var(--surface-2);
-      border: 1px solid rgba(245, 158, 11, 0.35);
-      border-radius: 14px;
-      padding: 14px;
-      display: none;
-    }
-
-    .search-results-card.open {
-      display: block;
-    }
-
-    /* Catégories & Univers séparés */
-    .category-pills {
-      display: flex;
-      gap: 8px;
-      overflow-x: auto;
-      padding-bottom: 8px;
-      margin-bottom: 12px;
-    }
-
-    .cat-pill {
-      white-space: nowrap;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 0.8rem;
-      background: var(--surface);
-      color: var(--muted);
-    }
-
-    .cat-pill.active {
-      background: var(--accent);
-      color: #080b10;
-      border-color: var(--accent);
-    }
-
-    .category-stage {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .tracks-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(225px, 1fr));
-      gap: 14px;
-      margin-top: 12px;
-    }
-
-    .track-card {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 15px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .track-cover {
-      width: 100%;
-      aspect-ratio: 1 / 1;
-      background: #0b1019;
-      overflow: hidden;
-    }
-
-    .track-cover img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
-    .track-body {
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      flex: 1;
-    }
-
-    .track-cat {
-      font-size: 0.7rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      color: var(--accent);
-      letter-spacing: 0.4px;
-    }
-
-    .track-title {
-      font-weight: 800;
-      font-size: 0.98rem;
-    }
-
-    .track-artist-link {
-      font-size: 0.82rem;
-      color: var(--accent-2);
-      cursor: pointer;
-      width: fit-content;
-    }
-
-    .track-meta {
-      font-size: 0.75rem;
-      color: var(--muted);
-    }
-
-    .track-actions {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-      margin-top: auto;
-      padding-top: 6px;
-    }
-
-    /* Profils artistes & Côté personnel */
-    .artists-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .artist-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .artist-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .artist-photo {
-      width: 62px;
-      height: 62px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid var(--accent);
-      background: var(--surface-2);
-      flex-shrink: 0;
-    }
-
-    .artist-bio {
-      font-size: 0.84rem;
-      color: var(--muted);
-      line-height: 1.45;
-    }
-
-    .metrics-grid {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 6px;
-      background: var(--surface-2);
-      border-radius: 11px;
-      padding: 8px;
-      text-align: center;
-      font-size: 0.74rem;
-    }
-
-    .metrics-grid strong {
-      display: block;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
-    .artist-track-list {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
-    }
-
-    .artist-track-line {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.82rem;
-    }
-
-    .panel {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      margin-bottom: 16px;
-    }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    /* Concours & Votes */
-    .contest-list {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
-      gap: 14px;
-      margin-bottom: 18px;
-    }
-
-    .contest-card {
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
-    }
-
-    .vote-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      background: var(--surface-2);
-      padding: 8px 10px;
-      border-radius: 10px;
-      font-size: 0.83rem;
-    }
-
-    /* Paiement & Modales */
-    .pay-method-switch {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-    }
-
-    .pay-choice.active {
-      border-color: var(--accent);
-      background: rgba(245, 158, 11, 0.16);
-      color: var(--accent);
-    }
-
-    .privacy-box {
-      background: var(--surface-2);
-      border: 1px solid var(--border);
-      border-radius: 11px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      color: var(--muted);
-      line-height: 1.4;
-    }
-
-    .mini-player {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 62px;
-      z-index: 35;
-      background: rgba(16, 22, 34, 0.96);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 8px 14px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .player-meta {
-      min-width: 0;
-      flex: 1;
-    }
-
-    .player-title {
-      font-size: 0.86rem;
-      font-weight: 800;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .player-sub {
-      font-size: 0.74rem;
-      color: var(--muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .bottom-nav {
-      position: fixed;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      z-index: 40;
-      height: 62px;
-      background: #090d14;
-      border-top: 1px solid var(--border);
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-    }
-
-    .nav-item {
-      border: none;
-      border-radius: 0;
-      background: transparent;
-      color: var(--muted);
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 2px;
-      font-size: 0.75rem;
-      padding: 6px 4px;
-    }
-
-    .nav-item.active {
-      color: var(--accent);
-      background: rgba(245, 158, 11, 0.08);
-    }
-
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      z-index: 60;
-      background: rgba(0, 0, 0, 0.76);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-
-    .modal-overlay.open {
-      display: flex;
-    }
-
-    .modal-panel {
-      width: 100%;
-      max-width: 440px;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 18px;
-      padding: 18px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .feedback-ok {
-      font-size: 0.82rem;
-      color: var(--success);
-    }
-
-    .feedback-err {
-      font-size: 0.82rem;
-      color: var(--danger);
+    .animate-in {
+      animation: slideUpFade 0.25s ease-out forwards;
     }
   </style>
 </head>
-<body>
-  <!-- LOGO GRAPHIQUE GABMUSIC -->
-  <template id="logoGraphicTpl">
-    <div class="brand-lockup" onclick="triggerSecretAccess()">
-      <svg width="44" height="44" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect width="48" height="48" rx="14" fill="url(#gmLogoGrad)"/>
-        <path d="M16 32V17L33 13.5V28.5" stroke="#070a10" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="13.5" cy="32" r="4" fill="#070a10"/>
-        <circle cx="30.5" cy="28.5" r="4" fill="#070a10"/>
-        <path d="M21 22L28 20.5" stroke="#070a10" stroke-width="2.4" stroke-linecap="round"/>
-        <defs>
-          <linearGradient id="gmLogoGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
-            <stop stop-color="#FBBF24"/>
-            <stop offset="0.55" stop-color="#FB7185"/>
-            <stop offset="1" stop-color="#38BDF8"/>
-          </linearGradient>
-        </defs>
-      </svg>
-      <div>
-        <div class="brand-title">GABMUSIC</div>
-        <div class="brand-tag">Univers Audio • Artistes • Concours</div>
-      </div>
-    </div>
-  </template>
+<body class="min-h-screen bg-[#09090e] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
 
-  <!-- ÉCRAN DE CONNEXION (GOOGLE OU E-MAIL) -->
-  <section id="authView">
-    <div class="auth-box">
-      <div id="authLogoMount"></div>
-      <p style="font-size:0.86rem;color:var(--muted);line-height:1.45;">
-        Connecte-toi avec ton compte Google ou ton adresse e-mail pour accéder à l'application.
-      </p>
+  <!-- Toast / Status Banner (replaces alert/confirm) -->
+  <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
-      <button type="button" class="google-btn" onclick="loginGoogle()">
-        Continuer avec Google
+  <!-- ===================================================================== -->
+  <!-- PARTIE 1 : ÉCRAN ICÔNE GABMUSIC — MELODIE D'AFRIQUE                   -->
+  <!-- ===================================================================== -->
+  <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden">
+    <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.14),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.10),transparent_45%)] pointer-events-none"></div>
+
+    <div class="relative z-10 max-w-xl w-full text-center space-y-6 animate-in">
+      <!-- App Icon -->
+      <button
+        type="button"
+        onclick="openAuthFromSplash()"
+        aria-label="Ouvrir GABMUSIC"
+        class="mx-auto w-28 h-28 sm:w-32 sm:h-32 rounded-[2rem] bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-600 p-[3px] splash-glow cursor-pointer transition-transform duration-200 hover:scale-105 active:scale-95 block"
+      >
+        <div class="w-full h-full rounded-[1.85rem] bg-[#0e0e16] flex flex-col items-center justify-center relative overflow-hidden">
+          <svg class="w-12 h-12 sm:w-14 sm:h-14 text-amber-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M22 44V18L46 13V39" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="16" cy="44" r="6" fill="#10B981"/>
+            <circle cx="40" cy="39" r="6" fill="#F59E0B"/>
+            <path d="M10 12C15 8 22 8 27 12" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" opacity="0.7"/>
+          </svg>
+          <span class="text-[10px] font-black tracking-[0.22em] text-amber-300 mt-1">GABMUSIC</span>
+        </div>
       </button>
 
-      <div style="text-align:center;font-size:0.74rem;color:var(--muted);">ou avec une adresse e-mail</div>
+      <!-- App Title & Subtitle -->
+      <div class="space-y-2">
+        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-amber-300">
+          <span>Plateforme Musicale Africaine</span>
+        </div>
+        <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
+          GAB<span class="text-amber-400">MUSIC</span>
+        </h1>
+        <p class="text-sm sm:text-base font-extrabold tracking-[0.24em] text-emerald-400 uppercase">
+          MELODIE D'AFRIQUE
+        </p>
+        <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto leading-relaxed pt-1">
+          Publiez vos sons, validez vos écoutes à 30s, suivez vos artistes préférés, mettez vos titres à la une et percevez 90% de vos ventes (10% plateforme).
+        </p>
+      </div>
 
-      <form id="emailLoginForm" onsubmit="loginEmail(event)" style="display:flex;flex-direction:column;gap:10px;">
-        <label>
-          Adresse e-mail
-          <input id="loginEmail" type="email" required placeholder="exemple@domaine.com" />
-        </label>
-        <label>
-          Nom ou nom d'artiste (optionnel)
-          <input id="loginName" type="text" placeholder="Ton nom" />
-        </label>
-        <button type="submit" class="primary">Connexion par e-mail</button>
-      </form>
-      <div id="authMessage" class="feedback-err"></div>
+      <!-- Primary Entry Actions -->
+      <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
+        <button
+          type="button"
+          onclick="openAuthFromSplash()"
+          class="w-full sm:w-auto px-7 py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer"
+        >
+          Créer un compte / Connexion →
+        </button>
+        <button
+          type="button"
+          onclick="quickDemoEntry()"
+          class="w-full sm:w-auto px-6 py-3.5 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-sm transition cursor-pointer"
+        >
+          Accès rapide visiteur démo
+        </button>
+      </div>
+
+      <p class="text-[11px] text-slate-500">
+        Assistance : WhatsApp <span class="text-slate-300 font-semibold">065310969</span> • Gmail <span class="text-slate-300 font-semibold">baratedebostongmail.com</span>
+      </p>
     </div>
   </section>
 
-  <!-- APPLICATION PRINCIPALE -->
-  <div id="mainApp">
-    <header>
-      <div id="headerLogoMount"></div>
-      <div class="header-right">
-        <span id="sessionUserBadge">Membre</span>
-        <button type="button" onclick="logoutSession()">Déconnexion</button>
+  <!-- ===================================================================== -->
+  <!-- PARTIE 2 : INSCRIPTION OBLIGATOIRE, CONNEXION & RÉINITIALISATION      -->
+  <!-- ===================================================================== -->
+  <section id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
+    <div class="max-w-xl w-full rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 shadow-2xl animate-in space-y-6">
+      <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
+        <div class="flex items-center gap-3">
+          <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black text-lg">
+            ♪
+          </div>
+          <div>
+            <h2 class="text-xl font-black text-white">GABMUSIC</h2>
+            <p class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">MELODIE D'AFRIQUE • Compte obligatoire</p>
+          </div>
+        </div>
+        <button
+          type="button"
+          onclick="backToSplash()"
+          class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-semibold cursor-pointer"
+        >
+          Icône
+        </button>
+      </div>
+
+      <!-- Mode Switcher -->
+      <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-[#09090e] border border-white/10 text-xs font-bold">
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 transition cursor-pointer">
+          Inscription
+        </button>
+        <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
+          Connexion
+        </button>
+        <button id="tab-reset" type="button" onclick="switchAuthTab('reset')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
+          Mot de passe oublié
+        </button>
+      </div>
+
+      <!-- 1. FORMULAIRE D'INSCRIPTION OBLIGATOIRE -->
+      <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-xs text-slate-400">Tous les champs marqués <span class="text-rose-400">*</span> sont obligatoires.</span>
+          <button
+            type="button"
+            onclick="fillSampleAccount()"
+            class="text-xs font-bold text-amber-300 hover:text-amber-200 underline cursor-pointer"
+          >
+            Remplir exemple
+          </button>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-nom" class="block text-xs font-semibold text-slate-300 mb-1">Nom <span class="text-rose-400">*</span></label>
+            <input id="reg-nom" type="text" required placeholder="Ex: Ndong" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="reg-prenom" class="block text-xs font-semibold text-slate-300 mb-1">Prénom <span class="text-rose-400">*</span></label>
+            <input id="reg-prenom" type="text" required placeholder="Ex: Junior" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label for="reg-ville" class="block text-xs font-semibold text-slate-300 mb-1">Ville de résidence <span class="text-rose-400">*</span></label>
+            <input id="reg-ville" type="text" list="cities-datalist" required placeholder="Ex: Libreville" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <datalist id="cities-datalist">
+              <option value="Libreville"></option>
+              <option value="Port-Gentil"></option>
+              <option value="Franceville"></option>
+              <option value="Oyem"></option>
+              <option value="Douala"></option>
+              <option value="Abidjan"></option>
+              <option value="Dakar"></option>
+              <option value="Brazzaville"></option>
+            </datalist>
+          </div>
+          <div>
+            <label for="reg-numero" class="block text-xs font-semibold text-slate-300 mb-1">Numéro <span class="text-rose-400">*</span></label>
+            <input id="reg-numero" type="tel" required placeholder="Ex: 065310969" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          </div>
+        </div>
+
+        <div>
+          <label for="reg-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail <span class="text-rose-400">*</span></label>
+          <input id="reg-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <div>
+          <label for="reg-password" class="block text-xs font-semibold text-slate-300 mb-1">Créer un mot de passe individuel <span class="text-rose-400">*</span></label>
+          <input id="reg-password" type="password" required minlength="6" placeholder="Minimum 6 caractères" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+          Valider mon inscription et entrer
+        </button>
+      </form>
+
+      <!-- 2. FORMULAIRE DE CONNEXION -->
+      <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4">
+        <div>
+          <label for="login-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail</label>
+          <input id="login-gmail" type="email" required placeholder="votre.compte@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">Mot de passe individuel</label>
+          <input id="login-password" type="password" required placeholder="Votre mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="flex items-center justify-between text-xs">
+          <button type="button" onclick="switchAuthTab('reset')" class="text-amber-300 hover:underline font-semibold cursor-pointer">
+            Mot de passe oublié ? Réinitialiser
+          </button>
+          <button type="button" onclick="quickDemoEntry()" class="text-emerald-400 hover:underline font-semibold cursor-pointer">
+            Entrée rapide démo
+          </button>
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition cursor-pointer">
+          Se connecter
+        </button>
+      </form>
+
+      <!-- 3. RÉINITIALISATION MOT DE PASSE -->
+      <form id="form-reset" onsubmit="handleResetPassword(event)" class="hidden space-y-4">
+        <p class="text-xs text-slate-300 leading-relaxed">
+          Saisissez votre adresse Gmail inscrite et votre nouveau mot de passe individuel pour réinitialiser l'accès à votre compte.
+        </p>
+        <div>
+          <label for="reset-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail du compte</label>
+          <input id="reset-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="reset-new-password" class="block text-xs font-semibold text-slate-300 mb-1">Nouveau mot de passe</label>
+          <input id="reset-new-password" type="password" required minlength="6" placeholder="Nouveau mot de passe (min. 6 car.)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+        </div>
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+          Réinitialiser le mot de passe
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ===================================================================== -->
+  <!-- APPLICATION PRINCIPALE GABMUSIC                                       -->
+  <!-- ===================================================================== -->
+  <div id="main-app" class="hidden min-h-screen pb-24">
+    <!-- Top Header -->
+    <header class="sticky top-0 z-40 bg-[#09090e]/90 backdrop-blur-xl border-b border-white/10">
+      <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+        <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm">
+            ♪
+          </div>
+          <div>
+            <div class="text-sm font-black tracking-tight text-white leading-none">GABMUSIC</div>
+            <div class="text-[9px] font-bold tracking-[0.18em] text-emerald-400 uppercase mt-0.5">MELODIE D'AFRIQUE</div>
+          </div>
+        </button>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden lg:flex items-center gap-1">
+          <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Accueil</button>
+          <button data-nav="publish" type="button" onclick="navigateTo('publish')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Publier (500)</button>
+          <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Profil Artiste</button>
+          <button data-nav="promo" type="button" onclick="navigateTo('promo')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Publicité</button>
+          <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Revenus (-10%)</button>
+          <button data-nav="notifications" type="button" onclick="navigateTo('notifications')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer relative">
+            Notifications
+            <span id="notif-badge-dot" class="hidden ml-1 inline-block w-2 h-2 rounded-full bg-amber-400"></span>
+          </button>
+          <button data-nav="help" type="button" onclick="navigateTo('help')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Service Aide</button>
+        </nav>
+
+        <!-- Right User Pill & Logout -->
+        <div class="flex items-center gap-2 shrink-0">
+          <div id="header-user-pill" class="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs">
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="header-user-name" class="font-bold text-white truncate max-w-[140px]">Visiteur</span>
+          </div>
+          <button
+            type="button"
+            onclick="logoutUser()"
+            class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-rose-500/20 border border-white/10 text-xs font-semibold text-slate-300 hover:text-rose-300 transition cursor-pointer"
+          >
+            Quitter
+          </button>
+        </div>
+      </div>
+
+      <!-- Mobile / Tablet Navigation Bar -->
+      <div class="lg:hidden flex items-center gap-1.5 px-3 py-2 overflow-x-auto border-t border-white/5 bg-[#0c0c14]">
+        <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Accueil</button>
+        <button data-nav="publish" type="button" onclick="navigateTo('publish')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publier (500)</button>
+        <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Profil Artiste</button>
+        <button data-nav="promo" type="button" onclick="navigateTo('promo')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publicité</button>
+        <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Revenus</button>
+        <button data-nav="notifications" type="button" onclick="navigateTo('notifications')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Notifications</button>
+        <button data-nav="help" type="button" onclick="navigateTo('help')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Service Aide</button>
       </div>
     </header>
 
-    <main>
-      <!-- BARRE DE RECHERCHE INSTANTANÉE -->
-      <div class="search-bar-box">
-        <div class="search-input-wrap">
-          <input
-            id="globalSearchInput"
-            type="search"
-            placeholder="Rechercher un artiste (ex. Falamas Star Boy), un son ou une catégorie..."
-            oninput="runGlobalSearch()"
-          />
-          <button type="button" onclick="clearSearch()">Effacer</button>
-        </div>
-        <div id="searchResultsBox" class="search-results-card"></div>
-      </div>
+    <!-- Main Container -->
+    <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
 
-      <!-- UNIVERS 1 : MUSIQUE & CATÉGORIES SÉPARÉES -->
-      <section id="universe-music" class="universe-panel active">
-        <div class="hero-banner hero-music">
-          <h2 style="font-size:1.15rem;">Univers Musique</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">
-            Chaque catégorie a son espace propre. Téléchargement : 100 FCFA.
-          </p>
-        </div>
-
-        <div id="categoryPills" class="category-pills"></div>
-
-        <div class="category-stage">
-          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
-            <div>
-              <div class="track-cat">Catégorie active</div>
-              <h3 id="currentCategoryHeading" style="font-size:1.08rem;">Rap / Hip-Hop</h3>
+      <!-- ================================================================= -->
+      <!-- PARTIE A : ACCUEIL                                                -->
+      <!-- ================================================================= -->
+      <section id="view-home" class="app-view space-y-7 animate-in">
+        <!-- Hero Banner -->
+        <div class="rounded-3xl bg-gradient-to-br from-[#181524] via-[#121622] to-[#0f2120] border border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
+          <div class="space-y-2 max-w-2xl">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
+              <span>MELODIE D'AFRIQUE</span>
+              <span>•</span>
+              <span>Découverte &amp; À la une</span>
             </div>
-            <span id="currentCategoryCount" style="font-size:0.82rem;color:var(--muted);">0 son</span>
+            <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight">
+              Les sons qui font vibrer l'Afrique sur <span class="text-amber-400">GABMUSIC</span>
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Parcourez les catégories, lancez la lecture avec le lecteur discret en bas à droite et copiez le lien de partage directement à côté de chaque titre.
+            </p>
           </div>
-          <div id="categoryTracksGrid" class="tracks-grid"></div>
+          <div class="flex flex-wrap gap-3 shrink-0">
+            <button type="button" onclick="navigateTo('publish')" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
+              + Publier un son (500)
+            </button>
+            <button type="button" onclick="loadSampleTrack()" class="px-5 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
+              Charger un son test (Muse - Center)
+            </button>
+          </div>
+        </div>
+
+        <!-- À la une (Featured Tracks) -->
+        <div class="space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg font-black text-white flex items-center gap-2">
+              <span class="px-2.5 py-0.5 rounded-lg bg-amber-400 text-slate-950 text-xs font-black">À LA UNE</span>
+              <span>Sélection mise en avant</span>
+            </h3>
+            <button type="button" onclick="navigateTo('promo')" class="text-xs font-bold text-amber-300 hover:underline cursor-pointer">
+              Promouvoir un son →
+            </button>
+          </div>
+          <div id="featured-tracks-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Catégories + Artistes + Tous les titres -->
+        <div class="space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <h3 class="text-lg font-black text-white">Catégories &amp; Catalogue</h3>
+            <input
+              id="home-search-input"
+              type="search"
+              oninput="renderHomeFeed()"
+              placeholder="Rechercher un artiste ou un titre..."
+              class="w-full sm:w-72 px-3.5 py-2 rounded-xl bg-[#13131d] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+            />
+          </div>
+
+          <div id="category-pills" class="flex items-center gap-2 overflow-x-auto pb-2"></div>
+
+          <div id="home-tracks-container" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
         </div>
       </section>
 
-      <!-- UNIVERS 2 : PROFILS ARTISTES & CÔTÉ PERSONNEL ARTISTE -->
-      <section id="universe-artists" class="universe-panel">
-        <div class="hero-banner hero-artists">
-          <h2 style="font-size:1.15rem;">Univers Artistes</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">
-            Profils publics (photo, bio, sons, abonnés, écoutes, téléchargements, partage) et côté personnel pour publier.
-          </p>
-        </div>
-
-        <div id="artistsCardsGrid" class="artists-grid"></div>
-
-        <div class="panel">
-          <h3 style="margin-bottom:6px;">Côté personnel de l'artiste — Publier un son (1 000 FCFA)</h3>
-          <p style="font-size:0.82rem;color:var(--muted);">
-            Renseigne ton profil et mets ton son dans sa catégorie.
-          </p>
-          <form id="artistPublishForm" onsubmit="submitArtistTrack(event)">
-            <div class="form-grid">
-              <label>
-                Nom d'artiste
-                <input id="artNameField" type="text" required placeholder="Ex. Falamas Star Boy" />
-              </label>
-              <label>
-                Catégorie du son
-                <select id="artCategoryField" required>
-                  <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
-                  <option value="Trap">Trap</option>
-                  <option value="Afro">Afro</option>
-                  <option value="Drill">Drill</option>
-                  <option value="R&B">R&B</option>
-                  <option value="Afrobeats">Afrobeats</option>
-                </select>
-              </label>
-              <label>
-                Titre du son
-                <input id="artTitleField" type="text" required placeholder="Titre du morceau" />
-              </label>
-              <label>
-                Lien audio (MP3 / URL)
-                <input id="artAudioField" type="text" required placeholder="https://..." />
-              </label>
-              <label>
-                Photo de profil artiste (URL)
-                <input id="artAvatarField" type="text" placeholder="https://... (optionnel)" />
-              </label>
-              <label>
-                Pochette du son (URL)
-                <input id="artCoverField" type="text" placeholder="https://... (optionnel)" />
-              </label>
-              <label style="grid-column:1/-1;">
-                Biographie de l'artiste
-                <textarea id="artBioField" rows="2" placeholder="Biographie, univers musical, liens..."></textarea>
-              </label>
+      <!-- ================================================================= -->
+      <!-- PARTIE B : PUBLICATION (500 PAR CARTE BANCAIRE + ALGO CATÉGORIE)   -->
+      <!-- ================================================================= -->
+      <section id="view-publish" class="app-view hidden max-w-3xl mx-auto space-y-6 animate-in">
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+          <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Partie B • Mise en ligne</span>
+              <h2 class="text-2xl font-black text-white mt-0.5">Publier un son sur GABMUSIC</h2>
             </div>
-            <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
-              <button type="submit" class="primary">Payer 1 000 FCFA & Publier</button>
-              <span id="artistPublishFeedback" class="feedback-ok"></span>
+            <span class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black">
+              Frais de publication : 500 (Carte bancaire)
+            </span>
+          </div>
+
+          <form id="publish-form" onsubmit="handlePublishSubmit(event)" class="space-y-5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="pub-artist" class="block text-xs font-semibold text-slate-300 mb-1">Nom de l'artiste <span class="text-rose-400">*</span></label>
+                <input
+                  id="pub-artist"
+                  type="text"
+                  required
+                  oninput="runCategoryAlgorithm()"
+                  placeholder="Ex: Muse"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
+              <div>
+                <label for="pub-title" class="block text-xs font-semibold text-slate-300 mb-1">Titre du song <span class="text-rose-400">*</span></label>
+                <input
+                  id="pub-title"
+                  type="text"
+                  required
+                  oninput="runCategoryAlgorithm()"
+                  placeholder="Ex: Center"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                />
+              </div>
             </div>
+
+            <!-- Algorithme de suggestion de catégorie -->
+            <div class="rounded-2xl bg-[#161622] border border-amber-400/20 p-4 space-y-3">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <label for="pub-category" class="text-xs font-bold text-amber-300">
+                  Catégorie (L'algorithme vous propose la catégorie) <span class="text-rose-400">*</span>
+                </label>
+                <button
+                  type="button"
+                  onclick="runCategoryAlgorithm(true)"
+                  class="px-2.5 py-1 rounded-lg bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 text-[11px] font-bold cursor-pointer"
+                >
+                  Relancer l'algo
+                </button>
+              </div>
+              <select id="pub-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0e0e16] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+              <p id="algo-suggestion-text" class="text-xs text-emerald-300 font-medium">
+                Algorithme prêt : saisissez le titre ou le style pour obtenir une suggestion automatique.
+              </p>
+            </div>
+
+            <!-- Pochette (Obligatoire) -->
+            <div class="space-y-2">
+              <label class="block text-xs font-semibold text-slate-300">Pochette du song <span class="text-rose-400">*</span></label>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
+                <div class="space-y-2">
+                  <input
+                    id="pub-cover-file"
+                    type="file"
+                    accept="image/*"
+                    onchange="handleCoverUpload(event)"
+                    class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer"
+                  />
+                  <button
+                    type="button"
+                    onclick="generateGraphicCover()"
+                    class="w-full py-2 px-3 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-amber-300 transition cursor-pointer"
+                  >
+                    Générer une pochette graphique automatique
+                  </button>
+                </div>
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#181824] border border-white/10">
+                  <img id="pub-cover-preview" src="" alt="Aperçu pochette" class="w-16 h-16 rounded-xl object-cover bg-white/5 shrink-0" />
+                  <div class="text-xs">
+                    <div id="pub-cover-status" class="font-bold text-slate-200">Aucune pochette sélectionnée</div>
+                    <div class="text-[11px] text-slate-400">Importez une image ou générez-en une.</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fichier audio optionnel + Prix du song (10% commission) -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label for="pub-audio-file" class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio (optionnel • démo auto si absent)</label>
+                <input
+                  id="pub-audio-file"
+                  type="file"
+                  accept="audio/*"
+                  class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer"
+                />
+              </div>
+              <div>
+                <label for="pub-price" class="block text-xs font-semibold text-slate-300 mb-1">Prix du song (plateforme prend 10%)</label>
+                <input
+                  id="pub-price"
+                  type="number"
+                  min="0"
+                  step="50"
+                  value="1000"
+                  oninput="updatePublishCommissionPreview()"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"
+                />
+                <p id="pub-commission-preview" class="text-[11px] text-emerald-300 mt-1">
+                  Artiste reçoit : 900 • Commission plateforme (10%) : 100
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="submit"
+              class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer"
+            >
+              Payer 500 par carte bancaire &amp; Publier le son
+            </button>
           </form>
         </div>
       </section>
 
-      <!-- UNIVERS 3 : CONCOURS & VOTES -->
-      <section id="universe-contests" class="universe-panel">
-        <div class="hero-banner hero-contests">
-          <h2 style="font-size:1.15rem;">Univers Concours & Votes</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">
-            Découvre les concours actifs, vote pour les sons en compétition et crée un concours.
-          </p>
-        </div>
+      <!-- ================================================================= -->
+      <!-- PARTIE B2 : PROFIL ARTISTE                                        -->
+      <!-- ================================================================= -->
+      <section id="view-artist" class="app-view hidden space-y-6 animate-in">
+        <!-- Artist Selector Pills -->
+        <div id="artist-switcher" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
 
-        <div id="contestsGrid" class="contest-list"></div>
+        <div id="artist-profile-card" class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6"></div>
 
-        <div class="panel">
-          <h3 style="margin-bottom:8px;">Lancer un concours</h3>
-          <form id="createContestForm" onsubmit="createContest(event)" class="form-grid">
-            <label>
-              Nom du concours
-              <input id="contestTitleInput" type="text" required placeholder="Ex. Top Rap GabMusic" />
-            </label>
-            <label>
-              Catégorie concernée
-              <select id="contestCatInput">
-                <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
-                <option value="Trap">Trap</option>
-                <option value="Afro">Afro</option>
-                <option value="Drill">Drill</option>
-                <option value="R&B">R&B</option>
-                <option value="Afrobeats">Afrobeats</option>
-              </select>
-            </label>
-            <div style="grid-column:1/-1;">
-              <button type="submit" class="primary">Créer le concours</button>
-            </div>
-          </form>
+        <!-- Liste des différents sons disponibles de l'artiste avec liens -->
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-lg font-black text-white">Sons disponibles sur la plateforme &amp; liens directs</h3>
+            <span id="artist-tracks-count" class="text-xs font-bold text-amber-300"></span>
+          </div>
+          <div id="artist-tracks-list" class="space-y-3"></div>
         </div>
       </section>
 
-      <!-- ESPACE PROPRIÉTAIRE (ACCÈS SÉPARÉ PAR CODE SECRET) -->
-      <section id="universe-owner" class="universe-panel">
-        <div class="hero-banner hero-owner">
-          <h2 style="font-size:1.15rem;">Activité de la plateforme</h2>
-          <p style="font-size:0.85rem;color:var(--muted);">
-            Suivi global des sons, profils artistes, votes de concours et opérations enregistrées.
-          </p>
+      <!-- ================================================================= -->
+      <!-- PARTIE C : PUBLICITÉ ("À LA UNE" : 1000 / 7 JOURS - 500 / 3 JOURS)-->
+      <!-- ================================================================= -->
+      <section id="view-promo" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Partie C • Mise en avant</span>
+            <h2 class="text-2xl font-black text-white mt-0.5">Publicité — Mettre un son À la une</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              L'algorithme GABMUSIC met votre titre en valeur en tête de l'Accueil : <strong class="text-amber-300">1000 pendant 7 jours</strong> ou <strong class="text-emerald-300">500 pendant 3 jours</strong> (paiement par carte bancaire).
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="p-5 rounded-2xl bg-[#171723] border border-amber-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-amber-300">Pack 7 Jours</span>
+                <span class="text-lg font-black text-white">1000</span>
+              </div>
+              <p class="text-xs text-slate-300">Mise en valeur prioritaire pendant 7 jours sur l'Accueil et les recommandations.</p>
+            </div>
+            <div class="p-5 rounded-2xl bg-[#171723] border border-emerald-400/30 space-y-2">
+              <div class="flex items-center justify-between">
+                <span class="text-xs font-black uppercase text-emerald-300">Pack 3 Jours</span>
+                <span class="text-lg font-black text-white">500</span>
+              </div>
+              <p class="text-xs text-slate-300">Boost express pendant 3 jours dans le carrousel « À la une ».</p>
+            </div>
+          </div>
+
+          <div id="promo-tracks-list" class="space-y-3"></div>
         </div>
-        <div id="ownerStatsPanel" class="panel"></div>
-        <button type="button" onclick="switchUniverse('music')">Retour à Musique</button>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- PARTIE E : REVENUS (PRIX DE L'ARTISTE - 10% PLATEFORME)           -->
+      <!-- ================================================================= -->
+      <section id="view-revenue" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Partie E • Monétisation</span>
+            <h2 class="text-2xl font-black text-white mt-0.5">Revenus artiste (Commission plateforme : 10%)</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Fixez le prix de chaque son publié : la plateforme prélève uniquement <strong class="text-amber-300">10%</strong> et vous conservez <strong class="text-emerald-300">90%</strong>.
+            </p>
+          </div>
+
+          <div id="revenue-summary-cards" class="grid grid-cols-1 sm:grid-cols-3 gap-4"></div>
+          <div id="revenue-tracks-list" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- NOTIFICATIONS                                                     -->
+      <!-- ================================================================= -->
+      <section id="view-notifications" class="app-view hidden max-w-3xl mx-auto space-y-6 animate-in">
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-4">
+            <div>
+              <h2 class="text-2xl font-black text-white">Notifications</h2>
+              <p class="text-xs text-slate-400 mt-0.5">
+                Recevez une alerte chaque fois qu'un artiste que vous suivez met un nouveau son en ligne.
+              </p>
+            </div>
+            <button
+              id="toggle-notif-btn"
+              type="button"
+              onclick="toggleNotificationsEnabled()"
+              class="px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer"
+            ></button>
+          </div>
+
+          <div id="notifications-feed" class="space-y-3"></div>
+        </div>
+      </section>
+
+      <!-- ================================================================= -->
+      <!-- SERVICE AIDE                                                      -->
+      <!-- ================================================================= -->
+      <section id="view-help" class="app-view hidden max-w-3xl mx-auto space-y-6 animate-in">
+        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Support officiel</span>
+            <h2 class="text-2xl font-black text-white mt-0.5">Service Aide — GABMUSIC</h2>
+            <p class="text-xs sm:text-sm text-slate-400 mt-1">
+              Besoin d'aide pour une publication, une promotion, un paiement ou votre compte ? Contactez directement notre équipe :
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <a
+              href="https://wa.me/241065310969"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="p-5 rounded-2xl bg-emerald-500/10 hover:bg-emerald-500/15 border border-emerald-500/30 transition block space-y-2"
+            >
+              <div class="text-xs font-black uppercase text-emerald-300">WhatsApp</div>
+              <div class="text-xl font-black text-white">065310969</div>
+              <p class="text-xs text-slate-300">Discuter instantanément sur WhatsApp →</p>
+            </a>
+
+            <a
+              href="mailto:baratedebostongmail.com"
+              class="p-5 rounded-2xl bg-amber-400/10 hover:bg-amber-400/15 border border-amber-400/30 transition block space-y-2"
+            >
+              <div class="text-xs font-black uppercase text-amber-300">Gmail</div>
+              <div class="text-base sm:text-lg font-black text-white break-all">baratedebostongmail.com</div>
+              <p class="text-xs text-slate-300">Envoyer un e-mail au support GABMUSIC →</p>
+            </a>
+          </div>
+        </div>
       </section>
     </main>
 
-    <!-- LECTEUR COMPACT -->
-    <div class="mini-player">
-      <div class="player-meta">
-        <div id="miniTitle" class="player-title">Aucun son en lecture</div>
-        <div id="miniSub" class="player-sub">Choisis un morceau pour lancer la lecture</div>
+    <!-- =================================================================== -->
+    <!-- LECTEUR AUDIO DISCRET & COMPACT                                     -->
+    <!-- =================================================================== -->
+    <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#12121c]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 transition-all">
+      <!-- Panneau détaillé masqué par défaut pour rester discret -->
+      <div id="player-details" class="hidden pb-2.5 mb-2 border-b border-white/10 space-y-2">
+        <div class="flex items-center justify-between text-[11px]">
+          <span id="player-cat-tag" class="px-2 py-0.5 rounded-full bg-amber-400/15 text-amber-300 font-bold">Catégorie</span>
+          <div class="flex items-center gap-2">
+            <span id="player-30s-status" class="font-bold text-amber-300">30s : 0/30s</span>
+            <button type="button" onclick="fastValidate30s()" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 hover:bg-emerald-500/30 text-[10px] font-bold cursor-pointer">
+              +30s
+            </button>
+          </div>
+        </div>
+        <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
+          <span id="player-elapsed">00:00</span>
+          <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
+            <div id="player-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-200"></div>
+          </div>
+          <span id="player-duration">00:45</span>
+        </div>
       </div>
-      <button id="miniPlayBtn" type="button" class="primary" onclick="togglePlay()">Lecture</button>
-      <audio id="audioEl" onended="onAudioEnd()"></audio>
-    </div>
 
-    <!-- NAVIGATION PAR UNIVERS -->
-    <nav class="bottom-nav">
-      <button id="nav-music" class="nav-item active" type="button" onclick="switchUniverse('music')">
-        <span>🎵</span>
-        <span>Musique</span>
-      </button>
-      <button id="nav-artists" class="nav-item" type="button" onclick="switchUniverse('artists')">
-        <span>🎤</span>
-        <span>Artistes</span>
-      </button>
-      <button id="nav-contests" class="nav-item" type="button" onclick="switchUniverse('contests')">
-        <span>🏆</span>
-        <span>Concours</span>
-      </button>
-    </nav>
+      <!-- Barre compacte principale -->
+      <div class="flex items-center justify-between gap-2">
+        <div class="flex items-center gap-2.5 min-w-0 flex-1">
+          <img id="player-thumb" src="" alt="Pochette" class="w-9 h-9 rounded-xl object-cover bg-white/10 shrink-0" />
+          <div class="min-w-0">
+            <div id="player-track-title" class="text-xs font-extrabold text-white truncate">Lecteur GABMUSIC</div>
+            <div id="player-track-artist" class="text-[11px] text-slate-400 truncate">Sélectionnez un titre</div>
+          </div>
+        </div>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            id="player-toggle-btn"
+            type="button"
+            onclick="togglePlayPause()"
+            aria-label="Lecture ou pause"
+            class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center transition cursor-pointer"
+          >
+            ▶
+          </button>
+          <button
+            type="button"
+            onclick="shareCurrentTrack()"
+            title="Partager le lien"
+            class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-amber-300 cursor-pointer"
+          >
+            Lien
+          </button>
+          <button
+            id="player-expand-btn"
+            type="button"
+            onclick="togglePlayerDetails()"
+            title="Déplier ou réduire"
+            class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 cursor-pointer"
+          >
+            ⌃
+          </button>
+        </div>
+      </div>
+    </div>
   </div>
 
-  <!-- MODALE PAIEMENT (LIBERTIS & CARTE BANCAIRE — COORDONNÉES MASQUÉES) -->
-  <div id="paymentModal" class="modal-overlay">
-    <div class="modal-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3 id="paymentModalTitle">Paiement</h3>
-        <button type="button" onclick="closePaymentModal()">✕</button>
-      </div>
-      <p id="paymentModalDesc" style="font-size:0.84rem;color:var(--muted);"></p>
-
-      <div class="pay-method-switch">
-        <button id="choiceLibertis" type="button" class="pay-choice active" onclick="setPaymentMethod('libertis')">Libertis</button>
-        <button id="choiceCard" type="button" class="pay-choice" onclick="setPaymentMethod('card')">Carte bancaire</button>
-      </div>
-
-      <div class="privacy-box">
-        Renseigne uniquement tes propres informations d'envoi. Les coordonnées de réception sont masquées.
+  <!-- ===================================================================== -->
+  <!-- MODALE PAIEMENT UNIQUEMENT PAR CARTE BANCAIRE (ANIMATION 3D)          -->
+  <!-- ===================================================================== -->
+  <div id="card-payment-modal" class="hidden fixed inset-0 z-[70] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
+    <div class="max-w-md w-full rounded-3xl bg-[#12121c] border border-white/15 p-6 space-y-5 shadow-2xl animate-in">
+      <div class="flex items-center justify-between">
+        <div>
+          <span class="text-[10px] font-black uppercase tracking-widest text-amber-400">Paiement sécurisé • Carte bancaire uniquement</span>
+          <h3 id="card-modal-title" class="text-lg font-black text-white">Régler par carte bancaire</h3>
+        </div>
+        <button type="button" onclick="closeCardPaymentModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 font-bold text-xs cursor-pointer">
+          ✕
+        </button>
       </div>
 
-      <form id="paymentForm" onsubmit="confirmPayment(event)" style="display:flex;flex-direction:column;gap:10px;">
-        <div id="paymentInputs"></div>
-        <button type="submit" class="primary">Valider le paiement</button>
+      <!-- Animated 3D Bank Card -->
+      <div class="card-scene h-44 w-full">
+        <div id="bank-card-visual" class="bank-card-3d relative w-full h-full rounded-2xl">
+          <!-- Front -->
+          <div class="card-face absolute inset-0 rounded-2xl bg-gradient-to-br from-slate-800 via-[#1d1930] to-amber-950/90 border border-amber-400/30 p-5 flex flex-col justify-between shadow-xl">
+            <div class="flex items-center justify-between">
+              <div class="w-9 h-7 rounded-md bg-gradient-to-br from-amber-300 to-amber-500/80 opacity-90"></div>
+              <span class="text-xs font-black tracking-widest text-amber-300">CARTE BANCAIRE</span>
+            </div>
+            <div id="card-preview-number" class="font-mono text-base sm:text-lg tracking-[0.2em] text-white font-bold">
+              •••• •••• •••• ••••
+            </div>
+            <div class="flex items-end justify-between text-xs">
+              <div>
+                <div class="text-[9px] uppercase text-slate-400">Titulaire</div>
+                <div id="card-preview-holder" class="font-bold text-slate-100 uppercase tracking-wider truncate max-w-[180px]">NOM DU TITULAIRE</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[9px] uppercase text-slate-400">Expire</div>
+                <div id="card-preview-expiry" class="font-mono font-bold text-amber-300">MM/AA</div>
+              </div>
+            </div>
+          </div>
+          <!-- Back -->
+          <div class="card-face card-face-back absolute inset-0 rounded-2xl bg-gradient-to-br from-slate-900 via-[#191628] to-emerald-950/80 border border-white/15 flex flex-col justify-between overflow-hidden">
+            <div class="w-full h-9 bg-black/80 mt-5"></div>
+            <div class="px-5 pb-5 space-y-2">
+              <div class="text-[10px] text-slate-400 uppercase text-right">CVV</div>
+              <div class="h-8 rounded-lg bg-white text-slate-950 font-mono font-black text-sm flex items-center justify-end px-3">
+                <span id="card-preview-cvv">•••</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <form id="card-payment-form" onsubmit="submitCardPayment(event)" class="space-y-3.5">
+        <div>
+          <label for="card-holder" class="block text-xs font-semibold text-slate-300 mb-1">Nom sur la carte bancaire</label>
+          <input id="card-holder" type="text" required oninput="syncCardVisual()" placeholder="Ex: JUNIOR NDONG" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div>
+          <label for="card-number" class="block text-xs font-semibold text-slate-300 mb-1">Numéro de carte bancaire</label>
+          <input id="card-number" type="text" required maxlength="19" oninput="formatAndSyncCardNumber()" placeholder="4532 1234 5678 9010" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label for="card-expiry" class="block text-xs font-semibold text-slate-300 mb-1">Expiration (MM/AA)</label>
+            <input id="card-expiry" type="text" required maxlength="5" oninput="formatAndSyncExpiry()" placeholder="08/28" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-amber-400" />
+          </div>
+          <div>
+            <label for="card-cvv" class="block text-xs font-semibold text-slate-300 mb-1">CVV</label>
+            <input
+              id="card-cvv"
+              type="password"
+              required
+              maxlength="4"
+              onfocus="flipCard(true)"
+              onblur="flipCard(false)"
+              oninput="syncCardVisual()"
+              placeholder="123"
+              class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 font-mono text-sm text-white focus:outline-none focus:border-amber-400"
+            />
+          </div>
+        </div>
+
+        <button
+          id="card-submit-btn"
+          type="submit"
+          class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer"
+        >
+          Confirmer le paiement par carte
+        </button>
       </form>
-    </div>
-  </div>
-
-  <!-- MODALE CODE SECRET -->
-  <div id="secretModal" class="modal-overlay">
-    <div class="modal-panel">
-      <div style="display:flex;justify-content:space-between;align-items:center;">
-        <h3>Code d'accès</h3>
-        <button type="button" onclick="closeSecretModal()">✕</button>
-      </div>
-      <label>
-        Code
-        <input id="secretInput" type="password" placeholder="••••" />
-      </label>
-      <button type="button" class="primary" onclick="validateSecret()">Entrer</button>
-      <div id="secretFeedback" class="feedback-err"></div>
     </div>
   </div>
 
   <script>
-    const DB_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com";
-    const OWNER_CODE = "1990";
-    const CATEGORIES = ["Rap / Hip-Hop", "Trap", "Afro", "Drill", "R&B", "Afrobeats"];
+    const STORAGE_KEY = 'GABMUSIC_MELODIE_AFRIQUE_V1';
+    const CATEGORIES = [
+      'Afrobeats',
+      'Rumba / Afro-Pop',
+      'Amapiano',
+      'Trap / Urban',
+      'Gospel',
+      'Traditionnel'
+    ];
 
-    const FALLBACK_ART =
-      "data:image/svg+xml;utf8," +
-      encodeURIComponent(
-        `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">
-          <rect width="320" height="320" fill="#121a2a"/>
-          <circle cx="160" cy="142" r="58" fill="#f59e0b" fill-opacity="0.22"/>
-          <path d="M146 114 L196 142 L146 170 Z" fill="#f59e0b"/>
-          <text x="160" y="248" text-anchor="middle" fill="#f6f8fc" font-family="sans-serif" font-size="22" font-weight="bold">GABMUSIC</text>
-        </svg>`
-      );
+    function makeSvgCoverDataUrl(title, artist, category, paletteIndex = 0) {
+      const palettes = [
+        ['#1e162e', '#f59e0b', '#10b981'],
+        ['#0f2424', '#10b981', '#f59e0b'],
+        ['#26141d', '#fb7185', '#f59e0b'],
+        ['#141b2e', '#38bdf8', '#a78bfa']
+      ];
+      const [bg, accent1, accent2] = palettes[paletteIndex % palettes.length];
+      const safeT = String(title || 'GABMUSIC').slice(0, 22).replace(/[<>&"]/g, '');
+      const safeA = String(artist || "MELODIE D'AFRIQUE").slice(0, 24).replace(/[<>&"]/g, '');
+      const safeC = String(category || 'AFRIQUE').slice(0, 16).replace(/[<>&"]/g, '');
 
-    let state = {
-      user: null,
-      activeCategory: CATEGORIES[0],
-      paymentMethod: "libertis",
-      pendingPayment: null,
-      tracks: [],
-      artists: {},
-      contests: [
-        {
-          id: "contest-default-1",
-          title: "Concours GabMusic — Meilleur Son",
-          category: "Rap / Hip-Hop",
-          votes: {}
-        }
-      ],
-      activity: []
-    };
-
-    let secretTaps = 0;
-    let secretTimer = null;
-
-    function initLogos() {
-      const tpl = document.getElementById("logoGraphicTpl");
-      ["authLogoMount", "headerLogoMount"].forEach((id) => {
-        const mount = document.getElementById(id);
-        if (mount && tpl) {
-          mount.innerHTML = "";
-          mount.appendChild(tpl.content.cloneNode(true));
-        }
-      });
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
+        <defs>
+          <linearGradient id="g" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="${bg}"/>
+            <stop offset="100%" stop-color="#09090e"/>
+          </linearGradient>
+        </defs>
+        <rect width="400" height="400" fill="url(#g)"/>
+        <circle cx="320" cy="85" r="90" fill="${accent1}" opacity="0.18"/>
+        <circle cx="85" cy="320" r="110" fill="${accent2}" opacity="0.16"/>
+        <rect x="28" y="28" width="344" height="344" rx="28" fill="none" stroke="${accent1}" stroke-opacity="0.35" stroke-width="2"/>
+        <text x="48" y="76" fill="${accent1}" font-family="Inter,sans-serif" font-size="14" font-weight="800" letter-spacing="3">${safeC.toUpperCase()}</text>
+        <text x="48" y="210" fill="#ffffff" font-family="Inter,sans-serif" font-size="30" font-weight="900">${safeT}</text>
+        <text x="48" y="248" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="18" font-weight="600">${safeA}</text>
+        <text x="48" y="340" fill="${accent2}" font-family="Inter,sans-serif" font-size="12" font-weight="800" letter-spacing="3">GABMUSIC • MELODIE D'AFRIQUE</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
     }
 
-    function triggerSecretAccess() {
-      secretTaps += 1;
-      clearTimeout(secretTimer);
-      secretTimer = setTimeout(() => {
-        secretTaps = 0;
-      }, 1500);
-      if (secretTaps >= 5) {
-        secretTaps = 0;
-        document.getElementById("secretFeedback").textContent = "";
-        document.getElementById("secretInput").value = "";
-        document.getElementById("secretModal").classList.add("open");
-      }
-    }
-
-    function closeSecretModal() {
-      document.getElementById("secretModal").classList.remove("open");
-    }
-
-    function validateSecret() {
-      const code = document.getElementById("secretInput").value.trim();
-      if (code === OWNER_CODE) {
-        closeSecretModal();
-        if (!state.user) {
-          state.user = { email: "session@gabmusic", name: "Session", provider: "email" };
-          showMainApp();
-        }
-        switchUniverse("owner");
-      } else {
-        document.getElementById("secretFeedback").textContent = "Code incorrect.";
-      }
-    }
-
-    function loginGoogle() {
-      if (window.firebase && firebase.auth) {
-        const provider = new firebase.auth.GoogleAuthProvider();
-        firebase
-          .auth()
-          .signInWithPopup(provider)
-          .then((result) => {
-            const u = result.user;
-            state.user = {
-              email: u.email || "",
-              name: u.displayName || u.email || "Compte Google",
-              provider: "google"
-            };
-            showMainApp();
-          })
-          .catch(() => {
-            document.getElementById("authMessage").textContent =
-              "Active Google dans Firebase Auth ou utilise la connexion par e-mail.";
-          });
-      } else {
-        state.user = {
-          email: "google@gabmusic.app",
-          name: "Compte Google",
-          provider: "google"
-        };
-        showMainApp();
-      }
-    }
-
-    function loginEmail(e) {
-      e.preventDefault();
-      const email = document.getElementById("loginEmail").value.trim();
-      const name = document.getElementById("loginName").value.trim() || email.split("@")[0];
-      state.user = { email, name, provider: "email" };
-      showMainApp();
-    }
-
-    function logoutSession() {
-      state.user = null;
-      document.getElementById("mainApp").classList.remove("visible");
-      document.getElementById("authView").style.display = "flex";
-    }
-
-    function showMainApp() {
-      document.getElementById("authView").style.display = "none";
-      document.getElementById("mainApp").classList.add("visible");
-      document.getElementById("sessionUserBadge").textContent = state.user.name;
-      loadFromDb();
-    }
-
-    function switchUniverse(name) {
-      ["music", "artists", "contests", "owner"].forEach((u) => {
-        const sec = document.getElementById("universe-" + u);
-        if (sec) sec.classList.toggle("active", u === name);
-        const nav = document.getElementById("nav-" + u);
-        if (nav) nav.classList.toggle("active", u === name);
-      });
-      if (name === "owner") renderOwnerStats();
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    async function loadFromDb() {
-      try {
-        const resp = await fetch(`${DB_URL}/gabmusicFullPlatform.json`);
-        if (resp.ok) {
-          const data = await resp.json();
-          if (data) {
-            state.tracks = Array.isArray(data.tracks) ? data.tracks : [];
-            state.artists = data.artists && typeof data.artists === "object" ? data.artists : {};
-            if (Array.isArray(data.contests) && data.contests.length) {
-              state.contests = data.contests;
-            }
-            state.activity = Array.isArray(data.activity) ? data.activity : [];
+    function createInitialState() {
+      return {
+        stage: 'splash', // 'splash' | 'auth' | 'app'
+        currentUser: null,
+        accounts: [],
+        activeView: 'home',
+        selectedCategory: 'Toutes',
+        selectedArtistId: null,
+        notificationsEnabled: true,
+        subscribedArtistIds: [],
+        validatedStreamKeys: [],
+        artists: {},
+        tracks: [],
+        notifications: [
+          {
+            id: 'notif-welcome',
+            title: 'Bienvenue sur GABMUSIC — MELODIE D\'AFRIQUE',
+            body: 'Activez les notifications pour recevoir les nouveaux sons de vos artistes suivis.',
+            time: 'À l\'instant',
+            read: false
           }
-        }
-      } catch (err) {}
-      renderAll();
+        ]
+      };
     }
 
-    async function saveToDb() {
+    let state = loadState();
+    let pendingCardAction = null;
+    let uploadedCoverDataUrl = '';
+    let activeTrack = null;
+    let isPlaying = false;
+    let playerExpanded = false;
+    let elapsedSec = 0;
+    const totalSec = 45;
+    let timerId = null;
+    let audioCtx = null;
+    let synthInterval = null;
+    let htmlAudioEl = null;
+
+    function loadState() {
       try {
-        await fetch(`${DB_URL}/gabmusicFullPlatform.json`, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            tracks: state.tracks,
-            artists: state.artists,
-            contests: state.contests,
-            activity: state.activity
-          })
-        });
-      } catch (err) {}
-    }
-
-    function renderAll() {
-      renderCategories();
-      renderCategoryTracks();
-      renderArtists();
-      renderContests();
-      runGlobalSearch();
-    }
-
-    function renderCategories() {
-      const container = document.getElementById("categoryPills");
-      container.innerHTML = CATEGORIES.map(
-        (cat) =>
-          `<button type="button" class="cat-pill ${state.activeCategory === cat ? "active" : ""}" onclick="selectCat('${escJs(cat)}')">${escHtml(cat)}</button>`
-      ).join("");
-    }
-
-    function selectCat(cat) {
-      state.activeCategory = cat;
-      renderCategories();
-      renderCategoryTracks();
-    }
-
-    function renderCategoryTracks() {
-      const cat = state.activeCategory;
-      const tracks = state.tracks.filter((t) => t.category === cat);
-      document.getElementById("currentCategoryHeading").textContent = cat;
-      document.getElementById("currentCategoryCount").textContent = `${tracks.length} son${tracks.length > 1 ? "s" : ""}`;
-
-      const grid = document.getElementById("categoryTracksGrid");
-      if (!tracks.length) {
-        grid.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;margin-top:12px;">Aucun son publié dans cette catégorie pour le moment.</p>`;
-        return;
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return createInitialState();
+        const parsed = JSON.parse(raw);
+        return {
+          ...createInitialState(),
+          ...parsed,
+          tracks: Array.isArray(parsed.tracks) ? parsed.tracks : [],
+          artists: parsed.artists && typeof parsed.artists === 'object' ? parsed.artists : {},
+          subscribedArtistIds: Array.isArray(parsed.subscribedArtistIds) ? parsed.subscribedArtistIds : [],
+          validatedStreamKeys: Array.isArray(parsed.validatedStreamKeys) ? parsed.validatedStreamKeys : [],
+          notifications: Array.isArray(parsed.notifications) ? parsed.notifications : []
+        };
+      } catch (err) {
+        return createInitialState();
       }
-      grid.innerHTML = tracks.map(renderTrackCardHtml).join("");
     }
 
-    function renderTrackCardHtml(t) {
-      return `
-        <article class="track-card">
-          <div class="track-cover">
-            <img src="${escAttr(t.cover || FALLBACK_ART)}" alt="${escAttr(t.title)}" onerror="this.src='${FALLBACK_ART}'" />
-          </div>
-          <div class="track-body">
-            <div class="track-cat">${escHtml(t.category)}</div>
-            <div class="track-title">${escHtml(t.title)}</div>
-            <div class="track-artist-link" onclick="focusArtist('${escJs(t.artist)}')">${escHtml(t.artist)}</div>
-            <div class="track-meta">${t.plays || 0} écoutes • ${t.downloads || 0} téléchargements</div>
-            <div class="track-actions">
-              <button type="button" class="primary" onclick="playSong('${t.id}')">Écouter</button>
-              <button type="button" onclick="openPayModal('download', 100, 'Télécharger « ${escJs(t.title)} » (100 FCFA)', '${t.id}')">100 FCFA</button>
-              <button type="button" onclick="shareEntity('track', '${t.id}')">Partager</button>
-            </div>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderArtists() {
-      const grid = document.getElementById("artistsCardsGrid");
-      const names = Object.keys(state.artists);
-
-      if (!names.length) {
-        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;color:var(--muted);">Aucun profil artiste disponible pour l'instant. Utilise le formulaire ci-dessous pour publier un son et créer un profil.</div>`;
-        return;
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (err) {
+        showToast('Sauvegarde locale limitée : certains médias volumineux restent en mémoire.', 'info');
       }
-
-      const viewer = (state.user && state.user.email) || "guest";
-
-      grid.innerHTML = names
-        .map((artistName) => {
-          const prof = state.artists[artistName] || {};
-          const songs = state.tracks.filter((t) => t.artist === artistName);
-          const followers = Array.isArray(prof.followers) ? prof.followers : [];
-          const following = followers.includes(viewer);
-          const plays = songs.reduce((acc, s) => acc + (s.plays || 0), 0);
-          const downloads = songs.reduce((acc, s) => acc + (s.downloads || 0), 0);
-
-          return `
-            <div class="artist-card" id="artist-box-${escAttr(artistName)}">
-              <div class="artist-header">
-                <img class="artist-photo" src="${escAttr(prof.avatar || FALLBACK_ART)}" alt="${escAttr(artistName)}" onerror="this.src='${FALLBACK_ART}'" />
-                <div style="flex:1;">
-                  <div style="font-weight:800;font-size:1rem;">${escHtml(artistName)}</div>
-                  <button type="button" class="follow-btn ${following ? "active" : ""}" style="margin-top:6px;padding:6px 10px;font-size:0.78rem;" onclick="toggleArtistFollow('${escJs(artistName)}')">
-                    ${following ? "Abonné" : "S'abonner"}
-                  </button>
-                </div>
-              </div>
-
-              <p class="artist-bio">${escHtml(prof.bio || "Artiste sur GabMusic.")}</p>
-
-              <div class="metrics-grid">
-                <div><strong>${followers.length}</strong>Abonnés</div>
-                <div><strong>${plays}</strong>Écoutes</div>
-                <div><strong>${downloads}</strong>Téléch.</div>
-              </div>
-
-              <div class="artist-track-list">
-                ${
-                  songs.length
-                    ? songs
-                        .map(
-                          (s) => `
-                          <div class="artist-track-line">
-                            <span>${escHtml(s.title)} <small style="color:var(--accent);">(${escHtml(s.category)})</small></span>
-                            <div style="display:flex;gap:4px;">
-                              <button type="button" style="padding:4px 8px;font-size:0.74rem;" onclick="playSong('${s.id}')">Lire</button>
-                              <button type="button" style="padding:4px 8px;font-size:0.74rem;" onclick="shareEntity('track', '${s.id}')">Lien</button>
-                            </div>
-                          </div>
-                        `
-                        )
-                        .join("")
-                    : `<span style="font-size:0.8rem;color:var(--muted);">Aucun son publié.</span>`
-                }
-              </div>
-
-              <button type="button" style="margin-top:auto;" onclick="shareEntity('artist', '${escJs(artistName)}')">Partager le profil</button>
-            </div>
-          `;
-        })
-        .join("");
     }
 
-    function focusArtist(artistName) {
-      switchUniverse("artists");
-      document.getElementById("artNameField").value = artistName;
+    function escapeHtml(str) {
+      return String(str || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function formatTime(s) {
+      const n = Math.max(0, Math.floor(s));
+      const m = String(Math.floor(n / 60)).padStart(2, '0');
+      const sec = String(n % 60).padStart(2, '0');
+      return `${m}:${sec}`;
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toast-container');
+      if (!container) return;
+      const styles = {
+        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
+        info: 'bg-[#161622]/95 border-amber-400/40 text-amber-100'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-semibold shadow-xl animate-in ${styles[type] || styles.info}`;
+      el.textContent = message;
+      container.appendChild(el);
       setTimeout(() => {
-        const el = document.getElementById("artist-box-" + artistName);
-        if (el) el.scrollIntoView({ behavior: "smooth", block: "center" });
-      }, 100);
+        el.style.opacity = '0';
+        el.style.transition = 'opacity 0.25s ease';
+        setTimeout(() => el.remove(), 260);
+      }, 3400);
     }
 
-    async function toggleArtistFollow(artistName) {
-      const viewer = (state.user && state.user.email) || "guest";
-      const prof = state.artists[artistName];
-      if (!prof) return;
-      prof.followers = Array.isArray(prof.followers) ? prof.followers : [];
-      const pos = prof.followers.indexOf(viewer);
-      if (pos >= 0) {
-        prof.followers.splice(pos, 1);
+    // =====================================================================
+    // SPLASH, INSCRIPTION, CONNEXION & RÉINITIALISATION
+    // =====================================================================
+    function syncStageVisibility() {
+      const splash = document.getElementById('splash-screen');
+      const auth = document.getElementById('auth-screen');
+      const mainApp = document.getElementById('main-app');
+
+      splash.classList.add('hidden');
+      auth.classList.add('hidden');
+      mainApp.classList.add('hidden');
+
+      if (state.stage === 'splash') {
+        splash.classList.remove('hidden');
+      } else if (state.stage === 'auth') {
+        auth.classList.remove('hidden');
       } else {
-        prof.followers.push(viewer);
-        state.activity.unshift(`${viewer} s'est abonné à ${artistName}`);
+        mainApp.classList.remove('hidden');
+        updateHeaderUser();
+        renderActiveView();
+        updatePlayerUI();
       }
-      await saveToDb();
-      renderArtists();
-      runGlobalSearch();
     }
 
-    function renderContests() {
-      const grid = document.getElementById("contestsGrid");
-      const voter = (state.user && state.user.email) || "guest";
-
-      grid.innerHTML = state.contests
-        .map((c) => {
-          const votesMap = c.votes && typeof c.votes === "object" ? c.votes : {};
-          const entries = state.tracks.length
-            ? state.tracks
-            : [];
-
-          return `
-            <div class="contest-card">
-              <div class="track-cat">${escHtml(c.category || "Concours")}</div>
-              <h3>${escHtml(c.title)}</h3>
-              ${
-                entries.length
-                  ? entries
-                      .map((tr) => {
-                        const count = votesMap[tr.id] || 0;
-                        return `
-                          <div class="vote-row">
-                            <div>
-                              <strong>${escHtml(tr.title)}</strong>
-                              <div style="font-size:0.75rem;color:var(--muted);">${escHtml(tr.artist)} • ${count} vote(s)</div>
-                            </div>
-                            <button type="button" class="primary" style="padding:6px 10px;font-size:0.76rem;" onclick="castVote('${c.id}', '${tr.id}')">Voter</button>
-                          </div>
-                        `;
-                      })
-                      .join("")
-                  : `<p style="font-size:0.82rem;color:var(--muted);">Publie un son pour qu'il apparaisse dans la liste de vote.</p>`
-              }
-              <small style="color:var(--muted);">Connecté en tant que ${escHtml(voter)}</small>
-            </div>
-          `;
-        })
-        .join("");
+    function openAuthFromSplash() {
+      state.stage = 'auth';
+      saveState();
+      syncStageVisibility();
     }
 
-    async function castVote(contestId, trackId) {
-      const contest = state.contests.find((c) => c.id === contestId);
-      const track = state.tracks.find((t) => t.id === trackId);
-      if (!contest || !track) return;
-      contest.votes = contest.votes && typeof contest.votes === "object" ? contest.votes : {};
-      contest.votes[trackId] = (contest.votes[trackId] || 0) + 1;
-      state.activity.unshift(`Vote pour « ${track.title} » (${track.artist}) dans ${contest.title}`);
-      await saveToDb();
-      renderContests();
+    function backToSplash() {
+      state.stage = 'splash';
+      saveState();
+      syncStageVisibility();
     }
 
-    async function createContest(e) {
-      e.preventDefault();
-      const title = document.getElementById("contestTitleInput").value.trim();
-      const category = document.getElementById("contestCatInput").value;
-      state.contests.unshift({
-        id: "contest-" + Date.now(),
-        title,
-        category,
-        votes: {}
+    function quickDemoEntry() {
+      if (!state.currentUser) {
+        const demoUser = {
+          nom: 'Visiteur',
+          prenom: 'GABMUSIC',
+          ville: 'Libreville',
+          numero: '065310969',
+          gmail: 'visiteur.gabmusic@gmail.com',
+          password: 'demo-password'
+        };
+        state.currentUser = demoUser;
+        if (!state.accounts.some(a => a.gmail === demoUser.gmail)) {
+          state.accounts.push(demoUser);
+        }
+      }
+      state.stage = 'app';
+      state.activeView = 'home';
+      saveState();
+      syncStageVisibility();
+      showToast('Bienvenue sur GABMUSIC — MELODIE D\'AFRIQUE !', 'success');
+    }
+
+    function fillSampleAccount() {
+      document.getElementById('reg-nom').value = 'Ndong';
+      document.getElementById('reg-prenom').value = 'Junior';
+      document.getElementById('reg-ville').value = 'Libreville';
+      document.getElementById('reg-numero').value = '065310969';
+      document.getElementById('reg-gmail').value = 'junior.ndong@gmail.com';
+      document.getElementById('reg-password').value = 'gabmusic2026';
+      showToast('Champs d\'exemple pré-remplis.', 'info');
+    }
+
+    function switchAuthTab(tab) {
+      const tabs = ['register', 'login', 'reset'];
+      tabs.forEach(t => {
+        const btn = document.getElementById(`tab-${t}`);
+        const form = document.getElementById(`form-${t}`);
+        if (t === tab) {
+          btn.className = 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold transition cursor-pointer';
+          form.classList.remove('hidden');
+        } else {
+          btn.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white font-bold transition cursor-pointer';
+          form.classList.add('hidden');
+        }
       });
-      document.getElementById("createContestForm").reset();
-      await saveToDb();
-      renderContests();
     }
 
-    function runGlobalSearch() {
-      const q = document.getElementById("globalSearchInput").value.trim().toLowerCase();
-      const box = document.getElementById("searchResultsBox");
-      if (!q) {
-        box.classList.remove("open");
-        box.innerHTML = "";
+    function handleRegister(e) {
+      e.preventDefault();
+      const nom = document.getElementById('reg-nom').value.trim();
+      const prenom = document.getElementById('reg-prenom').value.trim();
+      const ville = document.getElementById('reg-ville').value.trim();
+      const numero = document.getElementById('reg-numero').value.trim();
+      const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
+      const password = document.getElementById('reg-password').value;
+
+      if (!nom || !prenom || !ville || !numero || !gmail || !password) {
+        showToast('Veuillez remplir tous les champs obligatoires.', 'error');
         return;
       }
 
-      const matchedArtists = Object.keys(state.artists).filter((name) => name.toLowerCase().includes(q));
-      const matchedTracks = state.tracks.filter(
-        (t) =>
-          t.title.toLowerCase().includes(q) ||
-          t.artist.toLowerCase().includes(q) ||
-          (t.category || "").toLowerCase().includes(q)
-      );
+      const account = { nom, prenom, ville, numero, gmail, password };
+      const idx = state.accounts.findIndex(a => a.gmail === gmail);
+      if (idx >= 0) {
+        state.accounts[idx] = account;
+      } else {
+        state.accounts.push(account);
+      }
+      state.currentUser = account;
+      state.stage = 'app';
+      state.activeView = 'home';
+      saveState();
+      syncStageVisibility();
+      showToast(`Compte créé pour ${prenom} ${nom} (${ville}).`, 'success');
+    }
 
-      let html = "";
+    function handleLogin(e) {
+      e.preventDefault();
+      const gmail = document.getElementById('login-gmail').value.trim().toLowerCase();
+      const password = document.getElementById('login-password').value;
 
-      if (matchedArtists.length) {
-        html += matchedArtists
-          .map((name) => {
-            const prof = state.artists[name] || {};
-            const songs = state.tracks.filter((t) => t.artist === name);
-            const followersCount = Array.isArray(prof.followers) ? prof.followers.length : 0;
-            const playsCount = songs.reduce((s, x) => s + (x.plays || 0), 0);
-            const downloadsCount = songs.reduce((s, x) => s + (x.downloads || 0), 0);
+      const found = state.accounts.find(a => a.gmail === gmail);
+      if (!found) {
+        showToast('Aucun compte trouvé avec cet e-mail. Inscrivez-vous ou utilisez l\'entrée rapide.', 'error');
+        return;
+      }
+      if (found.password !== password) {
+        showToast('Mot de passe incorrect. Utilisez « Mot de passe oublié » si besoin.', 'error');
+        return;
+      }
 
-            return `
-              <div style="margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid var(--border);">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:6px;">
-                  <img class="artist-photo" style="width:46px;height:46px;" src="${escAttr(prof.avatar || FALLBACK_ART)}" alt="${escAttr(name)}" />
-                  <div>
-                    <div style="font-weight:800;font-size:0.98rem;">${escHtml(name)}</div>
-                    <div style="font-size:0.78rem;color:var(--muted);">
-                      ${followersCount} abonné(s) • ${playsCount} écoute(s) • ${downloadsCount} téléchargement(s)
-                    </div>
-                  </div>
-                </div>
-                <p style="font-size:0.82rem;color:var(--muted);margin-bottom:8px;">${escHtml(prof.bio || "")}</p>
-                <div style="display:flex;flex-direction:column;gap:6px;">
-                  ${songs
-                    .map(
-                      (s) => `
-                      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:0.82rem;">
-                        <span>${escHtml(s.title)} <small style="color:var(--accent);">(${escHtml(s.category)})</small></span>
-                        <div style="display:flex;gap:6px;">
-                          <button type="button" style="padding:4px 8px;font-size:0.75rem;" onclick="playSong('${s.id}')">Lire</button>
-                          <button type="button" style="padding:4px 8px;font-size:0.75rem;" onclick="shareEntity('track', '${s.id}')">Lien</button>
-                        </div>
-                      </div>
-                    `
-                    )
-                    .join("")}
-                </div>
+      state.currentUser = found;
+      state.stage = 'app';
+      state.activeView = 'home';
+      saveState();
+      syncStageVisibility();
+      showToast(`Bon retour, ${found.prenom} !`, 'success');
+    }
+
+    function handleResetPassword(e) {
+      e.preventDefault();
+      const gmail = document.getElementById('reset-gmail').value.trim().toLowerCase();
+      const newPassword = document.getElementById('reset-new-password').value;
+
+      const found = state.accounts.find(a => a.gmail === gmail);
+      if (!found) {
+        showToast('Adresse Gmail non enregistrée sur GABMUSIC.', 'error');
+        return;
+      }
+
+      found.password = newPassword;
+      if (state.currentUser && state.currentUser.gmail === gmail) {
+        state.currentUser.password = newPassword;
+      }
+      saveState();
+      switchAuthTab('login');
+      document.getElementById('login-gmail').value = gmail;
+      showToast('Mot de passe individuel réinitialisé. Connectez-vous.', 'success');
+    }
+
+    function logoutUser() {
+      stopPlayback();
+      state.stage = 'auth';
+      saveState();
+      syncStageVisibility();
+    }
+
+    function updateHeaderUser() {
+      const nameEl = document.getElementById('header-user-name');
+      if (!nameEl) return;
+      if (state.currentUser) {
+        nameEl.textContent = `${state.currentUser.prenom} ${state.currentUser.nom}`;
+      } else {
+        nameEl.textContent = 'Visiteur';
+      }
+    }
+
+    // =====================================================================
+    // NAVIGATION DES VUES
+    // =====================================================================
+    function navigateTo(viewName) {
+      state.activeView = viewName;
+      saveState();
+      renderActiveView();
+    }
+
+    function renderActiveView() {
+      const views = ['home', 'publish', 'artist', 'promo', 'revenue', 'notifications', 'help'];
+      views.forEach(v => {
+        const el = document.getElementById(`view-${v}`);
+        if (el) el.classList.toggle('hidden', v !== state.activeView);
+      });
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const isCurrent = btn.getAttribute('data-nav') === state.activeView;
+        btn.className = isCurrent
+          ? 'nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition cursor-pointer'
+          : 'nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
+      });
+
+      const dot = document.getElementById('notif-badge-dot');
+      const unread = state.notifications.filter(n => !n.read).length;
+      if (dot) dot.classList.toggle('hidden', unread === 0);
+
+      if (state.activeView === 'home') renderHomeFeed();
+      if (state.activeView === 'publish') initPublishForm();
+      if (state.activeView === 'artist') renderArtistProfileView();
+      if (state.activeView === 'promo') renderPromoView();
+      if (state.activeView === 'revenue') renderRevenueView();
+      if (state.activeView === 'notifications') renderNotificationsView();
+    }
+
+    // =====================================================================
+    // PARTIE A : ACCUEIL & CARTES AVEC LECTEUR + LIEN DE PARTAGE À CÔTÉ
+    // =====================================================================
+    function getShareLink(track) {
+      const base = window.location.href.split('#')[0];
+      return `${base}#track=${encodeURIComponent(track.id)}`;
+    }
+
+    function copyTrackLink(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      const link = getShareLink(track);
+      const temp = document.createElement('textarea');
+      temp.value = link;
+      document.body.appendChild(temp);
+      temp.select();
+      try {
+        document.execCommand('copy');
+        showToast(`Lien copié : ${track.title} — ${track.artistName}`, 'success');
+      } catch (err) {
+        showToast(`Lien : ${link}`, 'info');
+      }
+      document.body.removeChild(temp);
+    }
+
+    function renderTrackCard(track, compact = false) {
+      const isCurrent = activeTrack && activeTrack.id === track.id && isPlaying;
+      const isFeatured = track.featuredUntil && track.featuredUntil > Date.now();
+      const artist = state.artists[track.artistId];
+      const artistCity = artist ? artist.city : 'Afrique';
+
+      return `
+        <div class="rounded-2xl bg-[#12121b] border ${isFeatured ? 'border-amber-400/40' : 'border-white/10'} p-4 flex items-center justify-between gap-3 hover:border-amber-400/35 transition">
+          <div class="flex items-center gap-3.5 min-w-0 flex-1">
+            <img
+              src="${track.cover}"
+              alt="${escapeHtml(track.title)}"
+              onerror="this.src='${makeSvgCoverDataUrl(track.title, track.artistName, track.category)}'"
+              class="w-14 h-14 rounded-xl object-cover bg-white/5 shrink-0 border border-white/10"
+            />
+            <div class="min-w-0">
+              <div class="flex items-center gap-2 flex-wrap">
+                <button
+                  type="button"
+                  onclick="openArtistProfile('${track.artistId}')"
+                  class="text-xs font-extrabold text-amber-300 hover:underline truncate cursor-pointer"
+                >
+                  ${escapeHtml(track.artistName)}
+                </button>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-white/5 text-slate-300 font-semibold">${escapeHtml(track.category)}</span>
+                ${isFeatured ? '<span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 font-black">À LA UNE</span>' : ''}
               </div>
-            `;
-          })
-          .join("");
-      }
-
-      if (matchedTracks.length) {
-        html += `<div style="font-size:0.78rem;color:var(--accent);font-weight:800;margin-bottom:6px;">Sons correspondants</div>`;
-        html += matchedTracks
-          .map(
-            (t) => `
-            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:5px 0;font-size:0.84rem;">
-              <span><strong>${escHtml(t.title)}</strong> — ${escHtml(t.artist)} <small style="color:var(--muted);">(${escHtml(t.category)})</small></span>
-              <button type="button" style="padding:5px 9px;font-size:0.76rem;" onclick="playSong('${t.id}')">Écouter</button>
+              <div class="text-sm font-black text-white truncate mt-0.5">${escapeHtml(track.title)}</div>
+              <div class="text-[11px] text-slate-400 truncate">
+                ${escapeHtml(artistCity)} • ${track.streams || 0} écoutes • Prix: ${track.price || 0}
+              </div>
             </div>
-          `
-          )
-          .join("");
-      }
-
-      if (!html) {
-        html = `<p style="font-size:0.84rem;color:var(--muted);">Aucun résultat pour « ${escHtml(q)} ».</p>`;
-      }
-
-      box.innerHTML = html;
-      box.classList.add("open");
-    }
-
-    function clearSearch() {
-      document.getElementById("globalSearchInput").value = "";
-      runGlobalSearch();
-    }
-
-    async function playSong(trackId) {
-      const trk = state.tracks.find((t) => t.id === trackId);
-      if (!trk) return;
-      trk.plays = (trk.plays || 0) + 1;
-
-      const audio = document.getElementById("audioEl");
-      if (trk.audioUrl) {
-        audio.src = trk.audioUrl;
-        audio.play().catch(() => {});
-        document.getElementById("miniPlayBtn").textContent = "Pause";
-      }
-      document.getElementById("miniTitle").textContent = trk.title;
-      document.getElementById("miniSub").textContent = `${trk.artist} • ${trk.category}`;
-
-      await saveToDb();
-      renderAll();
-    }
-
-    function togglePlay() {
-      const audio = document.getElementById("audioEl");
-      if (!audio.src) return;
-      if (audio.paused) {
-        audio.play().catch(() => {});
-        document.getElementById("miniPlayBtn").textContent = "Pause";
-      } else {
-        audio.pause();
-        document.getElementById("miniPlayBtn").textContent = "Lecture";
-      }
-    }
-
-    function onAudioEnd() {
-      document.getElementById("miniPlayBtn").textContent = "Lecture";
-    }
-
-    function shareEntity(type, value) {
-      const link = `${window.location.origin}${window.location.pathname}?${type}=${encodeURIComponent(value)}`;
-      if (navigator.share) {
-        navigator.share({ title: "GabMusic", url: link }).catch(() => {});
-      } else if (navigator.clipboard) {
-        navigator.clipboard.writeText(link).catch(() => {});
-      }
-    }
-
-    function submitArtistTrack(e) {
-      e.preventDefault();
-      const artist = document.getElementById("artNameField").value.trim();
-      const category = document.getElementById("artCategoryField").value;
-      const title = document.getElementById("artTitleField").value.trim();
-      const audioUrl = document.getElementById("artAudioField").value.trim();
-      const avatar = document.getElementById("artAvatarField").value.trim() || FALLBACK_ART;
-      const cover = document.getElementById("artCoverField").value.trim() || FALLBACK_ART;
-      const bio = document.getElementById("artBioField").value.trim();
-
-      openPayModal(
-        "publish",
-        1000,
-        `Publication « ${title} » (${category}) par ${artist} — 1 000 FCFA`,
-        null,
-        {
-          artist,
-          avatar,
-          bio,
-          track: {
-            id: "trk-" + Date.now(),
-            artist,
-            category,
-            title,
-            audioUrl,
-            cover,
-            plays: 0,
-            downloads: 0
-          }
-        }
-      );
-    }
-
-    function openPayModal(type, amount, desc, targetId, payload = null) {
-      state.pendingPayment = { type, amount, desc, targetId, payload };
-      document.getElementById("paymentModalTitle").textContent = `Paiement • ${amount} FCFA`;
-      document.getElementById("paymentModalDesc").textContent = desc;
-      setPaymentMethod(state.paymentMethod);
-      document.getElementById("paymentModal").classList.add("open");
-    }
-
-    function closePaymentModal() {
-      document.getElementById("paymentModal").classList.remove("open");
-      document.getElementById("paymentForm").reset();
-      state.pendingPayment = null;
-    }
-
-    function setPaymentMethod(method) {
-      state.paymentMethod = method;
-      document.getElementById("choiceLibertis").classList.toggle("active", method === "libertis");
-      document.getElementById("choiceCard").classList.toggle("active", method === "card");
-
-      const wrap = document.getElementById("paymentInputs");
-      if (method === "libertis") {
-        wrap.innerHTML = `
-          <label>
-            Ton numéro ou référence Libertis
-            <input type="text" required placeholder="Ex. Ton numéro Libertis" />
-          </label>
-        `;
-      } else {
-        wrap.innerHTML = `
-          <label>
-            Numéro de carte bancaire
-            <input type="text" required placeholder="Numéro de carte" />
-          </label>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
-            <label>
-              Expiration
-              <input type="text" required placeholder="MM/AA" />
-            </label>
-            <label>
-              CVV
-              <input type="text" required placeholder="CVV" />
-            </label>
           </div>
-        `;
-      }
-    }
 
-    async function confirmPayment(e) {
-      e.preventDefault();
-      const pending = state.pendingPayment;
-      if (!pending) return;
-
-      if (pending.type === "publish" && pending.payload) {
-        const { artist, avatar, bio, track } = pending.payload;
-        const prev = state.artists[artist] || { followers: [] };
-        state.artists[artist] = {
-          avatar: avatar || prev.avatar || FALLBACK_ART,
-          bio: bio || prev.bio || "Artiste sur GabMusic.",
-          followers: prev.followers || []
-        };
-        state.tracks.unshift(track);
-        state.activity.unshift(`Publication (1 000 FCFA via ${state.paymentMethod}) : ${track.title} — ${artist}`);
-        document.getElementById("artistPublishFeedback").textContent = "Profil et son publiés.";
-        document.getElementById("artistPublishForm").reset();
-        state.activeCategory = track.category;
-      } else if (pending.type === "download" && pending.targetId) {
-        const trk = state.tracks.find((x) => x.id === pending.targetId);
-        if (trk) {
-          trk.downloads = (trk.downloads || 0) + 1;
-          state.activity.unshift(`Téléchargement (100 FCFA via ${state.paymentMethod}) : ${trk.title}`);
-          if (trk.audioUrl && trk.audioUrl.startsWith("http")) {
-            window.open(trk.audioUrl, "_blank", "noopener");
-          }
-        }
-      }
-
-      closePaymentModal();
-      await saveToDb();
-      renderAll();
-    }
-
-    function renderOwnerStats() {
-      const artistsCount = Object.keys(state.artists).length;
-      const tracksCount = state.tracks.length;
-      const playsCount = state.tracks.reduce((a, b) => a + (b.plays || 0), 0);
-      const downloadsCount = state.tracks.reduce((a, b) => a + (b.downloads || 0), 0);
-
-      document.getElementById("ownerStatsPanel").innerHTML = `
-        <p style="margin-bottom:10px;font-size:0.9rem;">
-          <strong>Artistes :</strong> ${artistsCount} • <strong>Sons :</strong> ${tracksCount} • <strong>Écoutes :</strong> ${playsCount} • <strong>Téléchargements :</strong> ${downloadsCount}
-        </p>
-        <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--muted);">
-          ${
-            state.activity.length
-              ? state.activity.slice(0, 25).map((line) => `<div>• ${escHtml(line)}</div>`).join("")
-              : `<div>Aucune activité enregistrée pour l'instant.</div>`
-          }
+          <!-- Bouton Lecteur et Lien de partage côte à côte -->
+          <div class="flex items-center gap-2 shrink-0">
+            <button
+              type="button"
+              onclick="playTrackById('${track.id}')"
+              class="${compact ? 'px-3 py-2 text-xs' : 'px-3.5 py-2 text-xs'} rounded-xl ${
+                isCurrent ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+              } font-black transition cursor-pointer"
+            >
+              ${isCurrent ? '❚❚ Pause' : '▶ Lire'}
+            </button>
+            <button
+              type="button"
+              onclick="copyTrackLink('${track.id}')"
+              title="Copier le lien du son"
+              class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-slate-200 transition cursor-pointer"
+            >
+              Partager
+            </button>
+          </div>
         </div>
       `;
     }
 
-    function escHtml(s) {
-      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    function renderHomeFeed() {
+      const now = Date.now();
+      const featured = state.tracks.filter(t => t.featuredUntil && t.featuredUntil > now);
+      const featuredGrid = document.getElementById('featured-tracks-grid');
+
+      if (featured.length === 0) {
+        featuredGrid.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#11111a] border border-dashed border-white/15 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">Aucun son actuellement « À la une ». Boostez un titre pour 1000 (7 jours) ou 500 (3 jours).</p>
+            <button type="button" onclick="navigateTo('promo')" class="px-4 py-2 rounded-xl bg-amber-400/15 text-amber-300 text-xs font-bold shrink-0 cursor-pointer">
+              Aller à Publicité
+            </button>
+          </div>
+        `;
+      } else {
+        featuredGrid.innerHTML = featured.map(t => renderTrackCard(t, true)).join('');
+      }
+
+      // Catégories
+      const pills = document.getElementById('category-pills');
+      const allCats = ['Toutes', ...CATEGORIES];
+      pills.innerHTML = allCats.map(cat => {
+        const active = state.selectedCategory === cat;
+        return `
+          <button
+            type="button"
+            onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
+            class="shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold transition cursor-pointer ${
+              active ? 'bg-amber-400 text-slate-950 font-black' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+            }"
+          >
+            ${escapeHtml(cat)}
+          </button>
+        `;
+      }).join('');
+
+      // Filtrage Catalogue
+      const query = (document.getElementById('home-search-input')?.value || '').trim().toLowerCase();
+      const filtered = state.tracks.filter(t => {
+        const matchesCat = state.selectedCategory === 'Toutes' || t.category === state.selectedCategory;
+        const matchesQuery = !query ||
+          t.title.toLowerCase().includes(query) ||
+          t.artistName.toLowerCase().includes(query) ||
+          t.category.toLowerCase().includes(query);
+        return matchesCat && matchesQuery;
+      });
+
+      const listEl = document.getElementById('home-tracks-container');
+      if (filtered.length === 0) {
+        listEl.innerHTML = `
+          <div class="col-span-full rounded-2xl bg-[#11111a] border border-white/10 p-8 text-center space-y-3">
+            <div class="text-sm font-bold text-white">Aucun son dans cette sélection pour le moment</div>
+            <p class="text-xs text-slate-400 max-w-md mx-auto">
+              Publiez votre premier son (500 par carte bancaire) ou chargez un exemple pour tester immédiatement le lecteur et le partage.
+            </p>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-1">
+              <button type="button" onclick="navigateTo('publish')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+                Publier un son (500)
+              </button>
+              <button type="button" onclick="loadSampleTrack()" class="px-4 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-white text-xs font-bold cursor-pointer">
+                Charger un son test (Muse - Center)
+              </button>
+            </div>
+          </div>
+        `;
+      } else {
+        listEl.innerHTML = filtered.map(t => renderTrackCard(t, false)).join('');
+      }
     }
 
-    function escAttr(s) {
-      return escHtml(s).replace(/'/g, "&#39;");
+    function selectCategory(cat) {
+      state.selectedCategory = cat;
+      saveState();
+      renderHomeFeed();
     }
 
-    function escJs(s) {
-      return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    function loadSampleTrack() {
+      const sampleId = 'track-muse-center';
+      const existing = state.tracks.find(t => t.id === sampleId);
+      if (existing) {
+        playTrackById(sampleId);
+        showToast('Son test « Muse — Center » prêt dans le lecteur.', 'info');
+        return;
+      }
+
+      const artistId = 'artist-muse';
+      if (!state.artists[artistId]) {
+        state.artists[artistId] = {
+          id: artistId,
+          name: 'Muse',
+          city: 'Libreville',
+          bio: 'Artiste mélodique africain mêlant rythmes modernes et âme continentale sur GABMUSIC.',
+          avatar: makeSvgCoverDataUrl('Muse', 'Profil Artiste', 'Afrobeats', 1),
+          subscribers: 12,
+          validatedStreams: 85,
+          downloads: 24
+        };
+      }
+
+      const sampleTrack = {
+        id: sampleId,
+        artistId,
+        artistName: 'Muse',
+        title: 'Center',
+        category: 'Afrobeats',
+        cover: makeSvgCoverDataUrl('Center', 'Muse', 'Afrobeats', 0),
+        audioUrl: null,
+        price: 1000,
+        streams: 85,
+        featuredUntil: Date.now() + 3 * 24 * 60 * 60 * 1000,
+        createdAt: Date.now()
+      };
+
+      state.tracks.unshift(sampleTrack);
+      saveState();
+      renderHomeFeed();
+      playTrackById(sampleId);
+      showToast('Son test « Muse — Center » ajouté et lancé.', 'success');
     }
 
-    initLogos();
+    // =====================================================================
+    // PARTIE B : PUBLICATION (500 CARTE BANCAIRE + ALGO DE CATÉGORIE)
+    // =====================================================================
+    function initPublishForm() {
+      const select = document.getElementById('pub-category');
+      if (select && select.options.length === 0) {
+        select.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+      const preview = document.getElementById('pub-cover-preview');
+      if (preview && !uploadedCoverDataUrl) {
+        preview.src = makeSvgCoverDataUrl('Pochette', 'GABMUSIC', 'Afrobeats', 0);
+      }
+      updatePublishCommissionPreview();
+      runCategoryAlgorithm();
+    }
+
+    function runCategoryAlgorithm(announce = false) {
+      const artist = (document.getElementById('pub-artist')?.value || '').toLowerCase();
+      const title = (document.getElementById('pub-title')?.value || '').toLowerCase();
+      const combined = `${artist} ${title}`;
+
+      let detected = 'Afrobeats';
+      let reason = 'Rythme entraînant et mélodie moderne';
+
+      if (/rumba|amour|cœur|coeur|doux|afro-pop|melodie|mélodie|center/.test(combined)) {
+        detected = 'Rumba / Afro-Pop';
+        reason = 'mots-clés mélodiques et émotionnels détectés';
+      } else if (/amapiano|log drum|piano|groove|johannesburg|club/.test(combined)) {
+        detected = 'Amapiano';
+        reason = 'signatures sonores groove & piano détectées';
+      } else if (/trap|street|flow|drill|urbain|urban|night/.test(combined)) {
+        detected = 'Trap / Urban';
+        reason = 'registre urbain contemporain détecté';
+      } else if (/gospel|louange|dieu|grâce|grace|prière|gloire/.test(combined)) {
+        detected = 'Gospel';
+        reason = 'thématique spirituelle et louange détectée';
+      } else if (/tradition|ancêtre|ancetre|village|ngombi|tam-tam|coutume/.test(combined)) {
+        detected = 'Traditionnel';
+        reason = 'racines et instruments traditionnels détectés';
+      }
+
+      const select = document.getElementById('pub-category');
+      if (select) select.value = detected;
+
+      const textEl = document.getElementById('algo-suggestion-text');
+      if (textEl) {
+        textEl.textContent = `Algorithme GABMUSIC : catégorie « ${detected} » suggérée (${reason}).`;
+      }
+      if (announce) {
+        showToast(`Algorithme : catégorie « ${detected} » sélectionnée.`, 'info');
+      }
+    }
+
+    function handleCoverUpload(e) {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        uploadedCoverDataUrl = String(reader.result || '');
+        document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
+        document.getElementById('pub-cover-status').textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function generateGraphicCover() {
+      const artist = document.getElementById('pub-artist').value.trim() || 'Artiste';
+      const title = document.getElementById('pub-title').value.trim() || 'Nouveau Son';
+      const category = document.getElementById('pub-category').value || 'Afrobeats';
+      uploadedCoverDataUrl = makeSvgCoverDataUrl(title, artist, category, Math.floor(Math.random() * 4));
+      document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
+      document.getElementById('pub-cover-status').textContent = 'Pochette générée automatiquement';
+      showToast('Pochette graphique générée.', 'success');
+    }
+
+    function updatePublishCommissionPreview() {
+      const price = Math.max(0, Number(document.getElementById('pub-price')?.value || 0));
+      const fee = Math.round(price * 0.10);
+      const net = price - fee;
+      const el = document.getElementById('pub-commission-preview');
+      if (el) {
+        el.textContent = `Artiste reçoit : ${net} • Commission plateforme (10%) : ${fee}`;
+      }
+    }
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      const artistName = document.getElementById('pub-artist').value.trim();
+      const title = document.getElementById('pub-title').value.trim();
+      const category = document.getElementById('pub-category').value;
+      const price = Math.max(0, Number(document.getElementById('pub-price').value || 0));
+
+      if (!artistName || !title) {
+        showToast('Le nom de l\'artiste et le titre du song sont obligatoires.', 'error');
+        return;
+      }
+
+      if (!uploadedCoverDataUrl) {
+        uploadedCoverDataUrl = makeSvgCoverDataUrl(title, artistName, category, 0);
+        document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
+      }
+
+      const audioFile = document.getElementById('pub-audio-file').files && document.getElementById('pub-audio-file').files[0];
+      const audioUrl = audioFile ? URL.createObjectURL(audioFile) : null;
+
+      openCardPaymentModal({
+        title: 'Publication du son (Frais : 500)',
+        amountLabel: '500',
+        onSuccess: () => {
+          const artistId = 'artist-' + artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+          if (!state.artists[artistId]) {
+            state.artists[artistId] = {
+              id: artistId,
+              name: artistName,
+              city: state.currentUser?.ville || 'Libreville',
+              bio: `Artiste officiel sur GABMUSIC — MELODIE D'AFRIQUE.`,
+              avatar: uploadedCoverDataUrl,
+              subscribers: 0,
+              validatedStreams: 0,
+              downloads: 0
+            };
+          } else {
+            state.artists[artistId].avatar = uploadedCoverDataUrl;
+          }
+
+          const newTrack = {
+            id: 'track-' + Date.now(),
+            artistId,
+            artistName,
+            title,
+            category,
+            cover: uploadedCoverDataUrl,
+            audioUrl,
+            price,
+            streams: 0,
+            featuredUntil: null,
+            createdAt: Date.now()
+          };
+
+          state.tracks.unshift(newTrack);
+
+          // Notification aux abonnés si notifications activées
+          if (state.notificationsEnabled) {
+            state.notifications.unshift({
+              id: 'notif-' + Date.now(),
+              title: `Nouveau son en ligne : ${title}`,
+              body: `${artistName} vient de publier « ${title} » (${category}) sur GABMUSIC.`,
+              time: 'À l\'instant',
+              read: false
+            });
+          }
+
+          uploadedCoverDataUrl = '';
+          document.getElementById('publish-form').reset();
+          initPublishForm();
+          saveState();
+          showToast(`« ${title} » par ${artistName} est en ligne !`, 'success');
+          navigateTo('home');
+        }
+      });
+    }
+
+    // =====================================================================
+    // PARTIE B2 : PROFIL ARTISTE, ABONNEMENT UNIQUE, 30s & PROMOUVOIR
+    // =====================================================================
+    function openArtistProfile(artistId) {
+      state.selectedArtistId = artistId;
+      saveState();
+      navigateTo('artist');
+    }
+
+    function renderArtistProfileView() {
+      const artistIds = Object.keys(state.artists);
+      const switcher = document.getElementById('artist-switcher');
+      const cardEl = document.getElementById('artist-profile-card');
+      const listEl = document.getElementById('artist-tracks-list');
+      const countEl = document.getElementById('artist-tracks-count');
+
+      if (artistIds.length === 0) {
+        switcher.innerHTML = '';
+        cardEl.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <div class="text-base font-black text-white">Aucun profil artiste publié pour l'instant</div>
+            <p class="text-xs text-slate-400">Publiez un son ou chargez un son test pour afficher un profil artiste complet.</p>
+            <button type="button" onclick="loadSampleTrack()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+              Charger un son test (Muse - Center)
+            </button>
+          </div>
+        `;
+        countEl.textContent = '0 son';
+        listEl.innerHTML = '';
+        return;
+      }
+
+      if (!state.selectedArtistId || !state.artists[state.selectedArtistId]) {
+        state.selectedArtistId = artistIds[0];
+      }
+
+      switcher.innerHTML = artistIds.map(id => {
+        const a = state.artists[id];
+        const active = id === state.selectedArtistId;
+        return `
+          <button
+            type="button"
+            onclick="openArtistProfile('${id}')"
+            class="shrink-0 px-3.5 py-2 rounded-xl text-xs font-bold transition cursor-pointer ${
+              active ? 'bg-amber-400 text-slate-950 font-black' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
+            }"
+          >
+            ${escapeHtml(a.name)}
+          </button>
+        `;
+      }).join('');
+
+      const artist = state.artists[state.selectedArtistId];
+      const isSubscribed = state.subscribedArtistIds.includes(artist.id);
+      const artistTracks = state.tracks.filter(t => t.artistId === artist.id);
+      const canPromote = artistTracks.some(t => (t.streams || 0) >= 30) || artist.validatedStreams >= 30;
+
+      cardEl.innerHTML = `
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div class="flex items-start sm:items-center gap-4">
+            <img src="${artist.avatar}" alt="${escapeHtml(artist.name)}" class="w-20 h-20 rounded-2xl object-cover border border-amber-400/30 shrink-0" />
+            <div class="space-y-1.5">
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 class="text-2xl font-black text-white">${escapeHtml(artist.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-white/5 text-xs text-slate-300">${escapeHtml(artist.city)}</span>
+              </div>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-xl">${escapeHtml(artist.bio)}</p>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onclick="subscribeOnce('${artist.id}')"
+              class="px-4 py-2.5 rounded-2xl text-xs font-black transition cursor-pointer ${
+                isSubscribed
+                  ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-400/40'
+                  : 'bg-amber-400 hover:bg-amber-300 text-slate-950'
+              }"
+            >
+              ${isSubscribed ? 'Abonné ✓ (1 fois)' : "S'abonner"}
+            </button>
+
+            ${canPromote ? `
+              <button
+                type="button"
+                onclick="navigateTo('promo')"
+                class="px-4 py-2.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer"
+              >
+                Promouvoir ★
+              </button>
+            ` : ''}
+          </div>
+        </div>
+
+        <div class="grid grid-cols-3 gap-3 pt-2">
+          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 text-center">
+            <div class="text-lg sm:text-2xl font-black text-amber-300">${artist.subscribers || 0}</div>
+            <div class="text-[11px] text-slate-400">Abonnés</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 text-center">
+            <div class="text-lg sm:text-2xl font-black text-emerald-300">${artist.validatedStreams || 0}</div>
+            <div class="text-[11px] text-slate-400">Écoutes (30s+)</div>
+          </div>
+          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 text-center">
+            <div class="text-lg sm:text-2xl font-black text-white">${artist.downloads || 0}</div>
+            <div class="text-[11px] text-slate-400">Téléchargements</div>
+          </div>
+        </div>
+      `;
+
+      countEl.textContent = `${artistTracks.length} son(s)`;
+      if (artistTracks.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">Aucun son publié pour cet artiste.</p>`;
+      } else {
+        listEl.innerHTML = artistTracks.map(t => {
+          const link = getShareLink(t);
+          return `
+            <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-black text-white">${escapeHtml(t.title)} <span class="text-xs font-semibold text-amber-300">• ${escapeHtml(t.category)}</span></div>
+                <div class="text-[11px] text-slate-400 truncate mt-0.5">Lien : <span class="text-emerald-300">${escapeHtml(link)}</span></div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="playTrackById('${t.id}')" class="px-3 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">▶ Lire</button>
+                <button type="button" onclick="copyTrackLink('${t.id}')" class="px-3 py-2 rounded-xl bg-white/10 text-white text-xs font-bold cursor-pointer">Copier lien</button>
+                <button type="button" onclick="downloadTrack('${t.id}')" class="px-3 py-2 rounded-xl bg-emerald-500/15 text-emerald-300 border border-emerald-500/30 text-xs font-bold cursor-pointer">Télécharger</button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+    }
+
+    function subscribeOnce(artistId) {
+      if (state.subscribedArtistIds.includes(artistId)) {
+        showToast('Vous êtes déjà abonné à cet artiste (1 abonnement par visiteur).', 'info');
+        return;
+      }
+      state.subscribedArtistIds.push(artistId);
+      if (state.artists[artistId]) {
+        state.artists[artistId].subscribers = (state.artists[artistId].subscribers || 0) + 1;
+      }
+      saveState();
+      renderArtistProfileView();
+      showToast('Abonnement enregistré avec succès !', 'success');
+    }
+
+    function downloadTrack(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      if (state.artists[track.artistId]) {
+        state.artists[track.artistId].downloads = (state.artists[track.artistId].downloads || 0) + 1;
+      }
+      saveState();
+      renderArtistProfileView();
+      showToast(`Téléchargement lancé pour « ${track.title} ».`, 'success');
+    }
+
+    // =====================================================================
+    // PARTIE C : PUBLICITÉ ("À LA UNE" : 1000 / 7 JOURS - 500 / 3 JOURS)
+    // =====================================================================
+    function renderPromoView() {
+      const container = document.getElementById('promo-tracks-list');
+      if (state.tracks.length === 0) {
+        container.innerHTML = `<p class="text-xs text-slate-400">Publiez d'abord un son pour pouvoir le mettre À la une.</p>`;
+        return;
+      }
+
+      const now = Date.now();
+      container.innerHTML = state.tracks.map(t => {
+        const isActive = t.featuredUntil && t.featuredUntil > now;
+        const remainingDays = isActive ? Math.max(1, Math.ceil((t.featuredUntil - now) / (24 * 60 * 60 * 1000))) : 0;
+        return `
+          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-black text-white">${escapeHtml(t.title)} <span class="text-xs text-amber-300">— ${escapeHtml(t.artistName)}</span></div>
+              <div class="text-xs text-slate-400 mt-0.5">
+                ${isActive ? `<span class="text-emerald-300 font-bold">À la une actif (${remainingDays}j restant(s))</span>` : 'Non mis en avant'}
+              </div>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button
+                type="button"
+                onclick="promoteTrack('${t.id}', 3, 500)"
+                class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer"
+              >
+                500 (3 jours)
+              </button>
+              <button
+                type="button"
+                onclick="promoteTrack('${t.id}', 7, 1000)"
+                class="px-3.5 py-2 rounded-xl bg-amber-400 hover:bg-amber-300 text-xs font-black text-slate-950 cursor-pointer"
+              >
+                1000 (7 jours)
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function promoteTrack(trackId, days, cost) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      openCardPaymentModal({
+        title: `Publicité « À la une » (${days} jours)`,
+        amountLabel: String(cost),
+        onSuccess: () => {
+          const baseTime = track.featuredUntil && track.featuredUntil > Date.now() ? track.featuredUntil : Date.now();
+          track.featuredUntil = baseTime + days * 24 * 60 * 60 * 1000;
+          saveState();
+          renderPromoView();
+          renderHomeFeed();
+          showToast(`« ${track.title} » est mis À la une pendant ${days} jours !`, 'success');
+        }
+      });
+    }
+
+    // =====================================================================
+    // PARTIE E : REVENUS (PRIX DE L'ARTISTE - 10% PLATEFORME)
+    // =====================================================================
+    function renderRevenueView() {
+      const summaryEl = document.getElementById('revenue-summary-cards');
+      const listEl = document.getElementById('revenue-tracks-list');
+
+      let totalGross = 0;
+      let totalFee = 0;
+      let totalNet = 0;
+
+      state.tracks.forEach(t => {
+        const sales = Math.max(1, t.streams || 1);
+        const gross = (t.price || 0) * sales;
+        const fee = Math.round(gross * 0.10);
+        const net = gross - fee;
+        totalGross += gross;
+        totalFee += fee;
+        totalNet += net;
+      });
+
+      summaryEl.innerHTML = `
+        <div class="p-4 rounded-2xl bg-[#171723] border border-white/10">
+          <div class="text-[11px] text-slate-400">Volume estimé</div>
+          <div class="text-xl font-black text-white mt-1">${totalGross.toLocaleString()}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#171723] border border-amber-400/20">
+          <div class="text-[11px] text-amber-300">Commission plateforme (10%)</div>
+          <div class="text-xl font-black text-amber-300 mt-1">${totalFee.toLocaleString()}</div>
+        </div>
+        <div class="p-4 rounded-2xl bg-[#171723] border border-emerald-400/25">
+          <div class="text-[11px] text-emerald-300">Revenu net artiste (90%)</div>
+          <div class="text-xl font-black text-emerald-300 mt-1">${totalNet.toLocaleString()}</div>
+        </div>
+      `;
+
+      if (state.tracks.length === 0) {
+        listEl.innerHTML = `<p class="text-xs text-slate-400">Aucun son publié pour configurer un prix.</p>`;
+        return;
+      }
+
+      listEl.innerHTML = state.tracks.map(t => {
+        const price = t.price || 0;
+        const fee = Math.round(price * 0.10);
+        const net = price - fee;
+        return `
+          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="text-sm font-black text-white">${escapeHtml(t.title)} <span class="text-xs text-slate-400">• ${escapeHtml(t.artistName)}</span></div>
+              <div class="text-xs text-emerald-300 mt-0.5">Net par vente : ${net} (Plateforme 10% : ${fee})</div>
+            </div>
+            <div class="flex items-center gap-2">
+              <input
+                id="price-input-${t.id}"
+                type="number"
+                min="0"
+                step="50"
+                value="${price}"
+                class="w-28 px-3 py-1.5 rounded-xl bg-[#0e0e16] border border-white/10 text-xs text-white"
+              />
+              <button
+                type="button"
+                onclick="updateTrackPrice('${t.id}')"
+                class="px-3 py-1.5 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer"
+              >
+                Enregistrer
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function updateTrackPrice(trackId) {
+      const input = document.getElementById(`price-input-${trackId}`);
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!input || !track) return;
+      track.price = Math.max(0, Number(input.value || 0));
+      saveState();
+      renderRevenueView();
+      renderHomeFeed();
+      showToast(`Prix mis à jour pour « ${track.title} ».`, 'success');
+    }
+
+    // =====================================================================
+    // NOTIFICATIONS
+    // =====================================================================
+    function toggleNotificationsEnabled() {
+      state.notificationsEnabled = !state.notificationsEnabled;
+      saveState();
+      renderNotificationsView();
+      showToast(
+        state.notificationsEnabled ? 'Notifications GABMUSIC activées.' : 'Notifications GABMUSIC mises en pause.',
+        'info'
+      );
+    }
+
+    function renderNotificationsView() {
+      const btn = document.getElementById('toggle-notif-btn');
+      if (btn) {
+        btn.textContent = state.notificationsEnabled ? 'Notifications : ACTIVÉES ✓' : 'Notifications : DÉSACTIVÉES';
+        btn.className = state.notificationsEnabled
+          ? 'px-4 py-2.5 rounded-2xl bg-emerald-500 text-slate-950 text-xs font-black transition cursor-pointer'
+          : 'px-4 py-2.5 rounded-2xl bg-white/10 text-slate-300 border border-white/15 text-xs font-black transition cursor-pointer';
+      }
+
+      state.notifications.forEach(n => { n.read = true; });
+      saveState();
+
+      const feed = document.getElementById('notifications-feed');
+      if (state.notifications.length === 0) {
+        feed.innerHTML = `<p class="text-xs text-slate-400">Aucune notification pour le moment.</p>`;
+        return;
+      }
+
+      feed.innerHTML = state.notifications.map(n => `
+        <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 space-y-1">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-black text-amber-300">${escapeHtml(n.title)}</span>
+            <span class="text-[10px] text-slate-400">${escapeHtml(n.time)}</span>
+          </div>
+          <p class="text-xs text-slate-300">${escapeHtml(n.body)}</p>
+        </div>
+      `).join('');
+    }
+
+    // =====================================================================
+    // LECTEUR AUDIO DISCRET (AUDIO UPLOADÉ + SYNTHÉTISEUR WEB AUDIO)
+    // =====================================================================
+    function togglePlayerDetails() {
+      playerExpanded = !playerExpanded;
+      const details = document.getElementById('player-details');
+      const btn = document.getElementById('player-expand-btn');
+      if (details) details.classList.toggle('hidden', !playerExpanded);
+      if (btn) btn.textContent = playerExpanded ? '⌄' : '⌃';
+    }
+
+    function playTrackById(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+
+      if (activeTrack && activeTrack.id === track.id && isPlaying) {
+        pausePlayback();
+        return;
+      }
+
+      stopPlayback();
+      activeTrack = track;
+      elapsedSec = 0;
+      startPlayback();
+    }
+
+    function togglePlayPause() {
+      if (!activeTrack) {
+        if (state.tracks.length > 0) {
+          playTrackById(state.tracks[0].id);
+        } else {
+          loadSampleTrack();
+        }
+        return;
+      }
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        startPlayback();
+      }
+    }
+
+    function startPlayback() {
+      if (!activeTrack) return;
+      isPlaying = true;
+
+      if (activeTrack.audioUrl) {
+        try {
+          htmlAudioEl = new Audio(activeTrack.audioUrl);
+          htmlAudioEl.play().catch(() => startSynthLoop());
+        } catch (err) {
+          startSynthLoop();
+        }
+      } else {
+        startSynthLoop();
+      }
+
+      clearInterval(timerId);
+      timerId = setInterval(() => {
+        elapsedSec += 1;
+        if (elapsedSec === 30) {
+          validate30sStream();
+        }
+        if (elapsedSec >= totalSec) {
+          elapsedSec = 0;
+        }
+        updatePlayerUI();
+      }, 1000);
+
+      updatePlayerUI();
+      renderHomeFeed();
+    }
+
+    function startSynthLoop() {
+      try {
+        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+        if (!AudioContextClass) return;
+        if (!audioCtx) audioCtx = new AudioContextClass();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+
+        const notes = [261.63, 329.63, 392.00, 440.00, 523.25];
+        let step = 0;
+        clearInterval(synthInterval);
+        synthInterval = setInterval(() => {
+          if (!isPlaying || !audioCtx) return;
+          const osc = audioCtx.createOscillator();
+          const gain = audioCtx.createGain();
+          osc.type = 'sine';
+          osc.frequency.value = notes[step % notes.length];
+          gain.gain.setValueAtTime(0.035, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
+          osc.connect(gain);
+          gain.connect(audioCtx.destination);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.36);
+          step += 1;
+        }, 420);
+      } catch (err) {
+        // Fallback silencieux si audio bloqué
+      }
+    }
+
+    function pausePlayback() {
+      isPlaying = false;
+      clearInterval(timerId);
+      clearInterval(synthInterval);
+      if (htmlAudioEl) {
+        try { htmlAudioEl.pause(); } catch (err) {}
+      }
+      updatePlayerUI();
+      renderHomeFeed();
+    }
+
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(timerId);
+      clearInterval(synthInterval);
+      if (htmlAudioEl) {
+        try {
+          htmlAudioEl.pause();
+          htmlAudioEl.currentTime = 0;
+        } catch (err) {}
+        htmlAudioEl = null;
+      }
+    }
+
+    function fastValidate30s() {
+      if (!activeTrack) return;
+      elapsedSec = Math.max(elapsedSec, 30);
+      validate30sStream();
+      updatePlayerUI();
+    }
+
+    function validate30sStream() {
+      if (!activeTrack) return;
+      const key = `${activeTrack.id}-${Math.floor(Date.now() / 60000)}`;
+      if (state.validatedStreamKeys.includes(key)) return;
+      state.validatedStreamKeys.push(key);
+
+      activeTrack.streams = (activeTrack.streams || 0) + 1;
+      if (state.artists[activeTrack.artistId]) {
+        state.artists[activeTrack.artistId].validatedStreams = (state.artists[activeTrack.artistId].validatedStreams || 0) + 1;
+      }
+      saveState();
+      showToast(`Écoute validée (30s) pour « ${activeTrack.title} » !`, 'success');
+      if (state.activeView === 'home') renderHomeFeed();
+      if (state.activeView === 'artist') renderArtistProfileView();
+    }
+
+    function shareCurrentTrack() {
+      if (!activeTrack) {
+        showToast('Lancez un son pour copier son lien.', 'info');
+        return;
+      }
+      copyTrackLink(activeTrack.id);
+    }
+
+    function updatePlayerUI() {
+      const thumb = document.getElementById('player-thumb');
+      const titleEl = document.getElementById('player-track-title');
+      const artistEl = document.getElementById('player-track-artist');
+      const btn = document.getElementById('player-toggle-btn');
+      const catTag = document.getElementById('player-cat-tag');
+      const status30 = document.getElementById('player-30s-status');
+      const elapsedEl = document.getElementById('player-elapsed');
+      const durEl = document.getElementById('player-duration');
+      const barEl = document.getElementById('player-bar');
+
+      if (!activeTrack) {
+        thumb.src = makeSvgCoverDataUrl('GABMUSIC', 'Audio', 'AFRIQUE', 0);
+        titleEl.textContent = 'Lecteur discret';
+        artistEl.textContent = "MELODIE D'AFRIQUE";
+        btn.textContent = '▶';
+        return;
+      }
+
+      thumb.src = activeTrack.cover;
+      titleEl.textContent = activeTrack.title;
+      artistEl.textContent = activeTrack.artistName;
+      btn.textContent = isPlaying ? '❚❚' : '▶';
+      if (catTag) catTag.textContent = activeTrack.category;
+      if (status30) {
+        status30.textContent = elapsedSec >= 30 ? '30s validées ✓' : `30s : ${elapsedSec}/30s`;
+      }
+      if (elapsedEl) elapsedEl.textContent = formatTime(elapsedSec);
+      if (durEl) durEl.textContent = formatTime(totalSec);
+      if (barEl) barEl.style.width = `${Math.min(100, (elapsedSec / totalSec) * 100)}%`;
+    }
+
+    // =====================================================================
+    // MODALE PAIEMENT UNIQUEMENT PAR CARTE BANCAIRE (ANIMÉE)
+    // =====================================================================
+    function openCardPaymentModal({ title, amountLabel, onSuccess }) {
+      pendingCardAction = onSuccess;
+      document.getElementById('card-modal-title').textContent = title;
+      document.getElementById('card-submit-btn').textContent = `Payer ${amountLabel} par carte bancaire`;
+      document.getElementById('card-payment-form').reset();
+      flipCard(false);
+      syncCardVisual();
+      document.getElementById('card-payment-modal').classList.remove('hidden');
+    }
+
+    function closeCardPaymentModal() {
+      pendingCardAction = null;
+      flipCard(false);
+      document.getElementById('card-payment-modal').classList.add('hidden');
+    }
+
+    function flipCard(shouldFlip) {
+      const card = document.getElementById('bank-card-visual');
+      if (card) card.classList.toggle('is-flipped', Boolean(shouldFlip));
+    }
+
+    function formatAndSyncCardNumber() {
+      const input = document.getElementById('card-number');
+      const digits = input.value.replace(/\D/g, '').slice(0, 16);
+      const formatted = digits.replace(/(.{4})/g, '$1 ').trim();
+      input.value = formatted;
+      syncCardVisual();
+    }
+
+    function formatAndSyncExpiry() {
+      const input = document.getElementById('card-expiry');
+      const digits = input.value.replace(/\D/g, '').slice(0, 4);
+      input.value = digits.length > 2 ? `${digits.slice(0, 2)}/${digits.slice(2)}` : digits;
+      syncCardVisual();
+    }
+
+    function syncCardVisual() {
+      const holder = (document.getElementById('card-holder')?.value || '').trim().toUpperCase() || 'NOM DU TITULAIRE';
+      const num = (document.getElementById('card-number')?.value || '').trim() || '•••• •••• •••• ••••';
+      const exp = (document.getElementById('card-expiry')?.value || '').trim() || 'MM/AA';
+      const cvv = (document.getElementById('card-cvv')?.value || '').trim() || '•••';
+
+      document.getElementById('card-preview-holder').textContent = holder;
+      document.getElementById('card-preview-number').textContent = num;
+      document.getElementById('card-preview-expiry').textContent = exp;
+      document.getElementById('card-preview-cvv').textContent = cvv;
+    }
+
+    function submitCardPayment(e) {
+      e.preventDefault();
+      const digits = document.getElementById('card-number').value.replace(/\D/g, '');
+      const exp = document.getElementById('card-expiry').value.trim();
+      const cvv = document.getElementById('card-cvv').value.trim();
+
+      if (digits.length < 12) {
+        showToast('Entrez un numéro de carte bancaire valide.', 'error');
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(exp)) {
+        showToast('Format d\'expiration attendu : MM/AA.', 'error');
+        return;
+      }
+      if (cvv.length < 3) {
+        showToast('Entrez un code CVV valide.', 'error');
+        return;
+      }
+
+      const callback = pendingCardAction;
+      closeCardPaymentModal();
+      showToast('Paiement par carte bancaire validé !', 'success');
+      if (typeof callback === 'function') callback();
+    }
+
+    // Initial render immediately on load
+    syncStageVisibility();
   </script>
 </body>
 </html>
