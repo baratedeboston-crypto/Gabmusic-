@@ -203,9 +203,9 @@
     .modal-bg.open { display: flex; }
     .modal {
       background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; width: 100%; max-width: 420px; display: flex; flex-direction: column; gap: 12px;
+      padding: 18px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px;
     }
-    .libertis-box {
+    .card-box {
       background: var(--surface-2); border: 1px solid rgba(30,215,96,0.35);
       border-radius: 10px; padding: 12px; font-size: 0.85rem; line-height: 1.45;
     }
@@ -236,7 +236,7 @@
           La plateforme dédiée aux artistes, organisateurs de concours, vendeurs et mélomanes pour écouter, voter, acheter en ligne et partager des sons originaux.
         </p>
         <div class="bio-sub">
-          Paiements exclusivement via <strong>Libertis</strong> • Mise en ligne son à <strong>250 FCFA</strong> • Téléchargement son (&lt; <strong>500 FCFA</strong>) • Concours &amp; Boutique (<strong>20 %</strong> plateforme / <strong>80 %</strong> organisateur ou vendeur).
+          Paiements exclusivement par <strong>carte bancaire</strong> • Mise en ligne son à <strong>1 000 FCFA</strong> • Téléchargement son (<strong>100 FCFA</strong> : <strong>50 FCFA</strong> artiste / <strong>50 FCFA</strong> plateforme ; <strong>100 %</strong> plateforme sur sons du propriétaire) • Retrait minimum : <strong>10 000 FCFA</strong>.
         </div>
       </div>
 
@@ -311,7 +311,6 @@
       <h3>Participants &amp; Votes du Public</h3>
       <div id="contestantsGrid" class="grid"></div>
 
-      <!-- CONNEXION / CRÉATION ESPACE ORGANISATEUR -->
       <div class="panel" style="margin-top:20px;">
         <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
           <h3>Espace Organisateur (Création &amp; Tableau de Bord Privé)</h3>
@@ -330,7 +329,6 @@
           </div>
         </div>
 
-        <!-- TABLEAU DE BORD PRIVÉ DE L'ORGANISATEUR CONNECTÉ -->
         <div id="organizerDashboardPanel" style="display:none;">
           <div class="stats">
             <div class="stat"><div>Total votes</div><div id="orgStatVotes" class="val">0</div></div>
@@ -342,8 +340,8 @@
             <label>Titre de mon concours *
               <input type="text" id="orgContestTitle" required placeholder="Ex. Grand Concours Voix" />
             </label>
-            <label>Prix d'un vote (FCFA — Libertis) *
-              <input type="number" id="orgVotePrice" min="10" step="1" required placeholder="Ex. 100" />
+            <label>Prix d'un vote (FCFA — Carte bancaire) *
+              <input type="number" id="orgVotePrice" min="100" step="1" required placeholder="Ex. 100" />
             </label>
             <label>Durée du chronomètre (en minutes) *
               <input type="number" id="orgDurationMin" min="1" step="1" required placeholder="Ex. 60" />
@@ -399,7 +397,7 @@
       </div>
 
       <div class="panel">
-        <h3>Mettre un article en vente (20 % GabMusic / 80 % Vendeur lors de l'achat)</h3>
+        <h3>Mettre un article en vente (20 % GabMusic / 80 % Vendeur lors de l'achat par carte)</h3>
         <form id="shopSellForm" class="form-grid" onsubmit="handleAddShopItem(event)">
           <label>Nom du vendeur / propriétaire *
             <input type="text" id="shopSeller" required placeholder="Ex. Maison Kora" />
@@ -408,10 +406,10 @@
             <input type="text" id="shopItemName" required placeholder="Ex. Casque Studio Pro" />
           </label>
           <label>Prix de vente (FCFA) *
-            <input type="number" id="shopPrice" min="50" step="1" required placeholder="Ex. 5000" />
+            <input type="number" id="shopPrice" min="100" step="1" required placeholder="Ex. 5000" />
           </label>
-          <label>Numéro WhatsApp *
-            <input type="tel" id="shopPhone" required placeholder="Ex. 066000000" />
+          <label>Contact / Référence vendeur *
+            <input type="text" id="shopContact" required placeholder="Ex. contact@maisonkora.com" />
           </label>
           <label>Photo de l'article (20 Mo max)
             <input type="file" id="shopImage" accept="image/*" />
@@ -451,8 +449,8 @@
           <label>Nom d'artiste *
             <input type="text" id="artistProfileName" placeholder="Ex. Falaman Star Boy" oninput="syncArtistWorkspace()" />
           </label>
-          <label>Numéro Libertis / WhatsApp
-            <input type="tel" id="artistProfilePhone" placeholder="Ex. 066000000" />
+          <label>Email ou IBAN / Référence paiement
+            <input type="text" id="artistProfileContact" placeholder="Ex. artiste@email.com" />
           </label>
           <label style="grid-column: 1 / -1;">Biographie courte de l'artiste
             <textarea id="artistProfileBio" placeholder="Présentez votre style musical, votre ville ou votre actualité..."></textarea>
@@ -490,7 +488,7 @@
         </table>
       </div>
 
-      <h3>Mettre un son en ligne (250 FCFA — Libertis)</h3>
+      <h3>Mettre un son en ligne (1 000 FCFA — Carte bancaire)</h3>
       <div class="panel">
         <form id="submissionForm" class="form-grid" onsubmit="prepareArtistPayment(event)">
           <label>Nom de l'artiste *
@@ -525,8 +523,8 @@
           <label id="subCustomPriceWrap" style="display:none;">Montant personnalisé (&lt; 500 FCFA) *
             <input type="number" id="subCustomPrice" min="1" max="499" step="1" placeholder="Ex. 120" />
           </label>
-          <label>Numéro Libertis / WhatsApp *
-            <input type="tel" id="subPhone" required placeholder="Ex. 066000000" />
+          <label>Email ou contact de l'artiste *
+            <input type="text" id="subPhone" required placeholder="Ex. artiste@email.com" />
           </label>
           <label>Fichier audio (20 Mo max) *
             <input type="file" id="subAudio" accept="audio/*" required />
@@ -535,7 +533,7 @@
             <input type="file" id="subCover" accept="image/*" />
           </label>
           <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Paiement Libertis (250 FCFA)</button>
+            <button type="submit" class="primary" style="width:100%;">Payer 1 000 FCFA par carte</button>
           </div>
         </form>
       </div>
@@ -550,7 +548,7 @@
 
       <div class="stats">
         <div class="stat"><div>Sons publiés</div><div id="statPublishCount" class="val">0</div></div>
-        <div class="stat"><div>Frais publication (250 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
+        <div class="stat"><div>Frais publication (1 000 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
         <div class="stat"><div>Part GabMusic téléchargements</div><div id="statPlatformDl" class="val">0 FCFA</div></div>
         <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
         <div class="stat"><div>Concours / 20% GabMusic / 80% Org.</div><div id="statVoteSplit" class="val">0 / 0 F / 0 F</div></div>
@@ -592,7 +590,7 @@
         </div>
       </div>
 
-      <h3>Tableau de Bord Boutique (Privé Plateforme — Vendeurs, Articles, Prix, WhatsApp, Date)</h3>
+      <h3>Tableau de Bord Boutique (Privé Plateforme — Vendeurs, Articles, Prix, Date)</h3>
       <div class="panel table-wrap">
         <table>
           <thead>
@@ -600,7 +598,7 @@
               <th>Vendeur</th>
               <th>Marchandise</th>
               <th>Prix</th>
-              <th>Numéro WhatsApp</th>
+              <th>Contact</th>
               <th>Date mise en ligne</th>
               <th>Ventes / 80% Vendeur / 20% GabMusic</th>
               <th>Actions</th>
@@ -620,8 +618,8 @@
               <th>Titre</th>
               <th>Catégorie</th>
               <th>Prix DL</th>
-              <th>Libertis / WhatsApp</th>
-              <th>Code / Réf</th>
+              <th>Contact</th>
+              <th>Réf Carte</th>
               <th>Frais</th>
               <th>Actions</th>
             </tr>
@@ -704,7 +702,7 @@
             <tr>
               <th>Artiste</th>
               <th>Abonnés</th>
-              <th>Libertis / WhatsApp</th>
+              <th>Contact</th>
               <th>Solde en attente</th>
               <th>Retrait</th>
             </tr>
@@ -720,9 +718,9 @@
             <input type="text" id="adTitleInput" placeholder="Ex. Studio / Événement" />
           </label>
           <label>Message court
-            <input type="text" id="adTextInput" placeholder="Ex. Mixage &amp; Mastering à Libreville" />
+            <input type="text" id="adTextInput" placeholder="Ex. Mixage &amp; Mastering" />
           </label>
-          <label>Lien de destination (URL ou WhatsApp)
+          <label>Lien de destination (URL)
             <input type="url" id="adUrlInput" placeholder="https://..." />
           </label>
           <label>Visuel pub (20 Mo max)
@@ -740,14 +738,14 @@
         </form>
       </div>
 
-      <h3>Réglages Libertis &amp; WhatsApp</h3>
+      <h3>Réglages Carte Bancaire (Web &amp; Store)</h3>
       <div class="panel">
         <div class="form-grid">
-          <label>Numéro WhatsApp de réception des paiements Libertis
-            <input type="tel" id="ownerWhatsappInput" placeholder="Ex. 241066000000" />
+          <label>Lien de paiement carte bancaire Web (Stripe / Flutterwave / Paystack)
+            <input type="url" id="cardCheckoutUrlInput" placeholder="https://..." />
           </label>
-          <label>Numéro ou code marchand Libertis affiché aux clients
-            <input type="text" id="libertisMerchantInput" placeholder="Ex. Libertis 066XXXXXX ou Code #..." />
+          <label>Libellé affiché sur le module carte
+            <input type="text" id="cardLabelInput" placeholder="Ex. Carte Bancaire Visa / Mastercard" />
           </label>
           <div style="display:flex;align-items:flex-end;">
             <button type="button" class="primary" style="width:100%;" onclick="saveOwnerSettings()">Enregistrer les réglages</button>
@@ -769,20 +767,28 @@
     </div>
   </div>
 
-  <!-- MODAL PAIEMENT & CONFIRMATION LIBERTIS -->
-  <div id="libertisModal" class="modal-bg">
+  <!-- MODAL PAIEMENT EXCLUSIVEMENT PAR CARTE BANCAIRE -->
+  <div id="cardPaymentModal" class="modal-bg">
     <div class="modal">
-      <h3 id="libertisModalTitle">Paiement Libertis</h3>
-      <div id="libertisInstructions" class="libertis-box"></div>
-      <label>Votre numéro Libertis (plusieurs transactions autorisées) *
-        <input type="tel" id="libertisPhoneInput" placeholder="Ex. 066000000" />
+      <h3 id="cardModalTitle">Paiement par Carte Bancaire</h3>
+      <div id="cardInstructions" class="card-box"></div>
+      <label>Titulaire de la carte bancaire *
+        <input type="text" id="cardHolderInput" placeholder="Nom affiché sur la carte" />
       </label>
-      <label>Code / Mot de passe de confirmation Libertis *
-        <input type="password" id="libertisSecretInput" placeholder="Saisissez votre code / mot de passe Libertis" />
+      <label>Numéro de carte bancaire (Visa / Mastercard) *
+        <input type="text" id="cardNumberInput" inputmode="numeric" maxlength="23" placeholder="1234 5678 9012 3456" oninput="formatCardNumberInput(this)" />
       </label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <label>Expiration (MM/AA) *
+          <input type="text" id="cardExpiryInput" inputmode="numeric" maxlength="5" placeholder="08/28" />
+        </label>
+        <label>CVV (3 ou 4 chiffres) *
+          <input type="password" id="cardCvvInput" inputmode="numeric" maxlength="4" placeholder="123" />
+        </label>
+      </div>
       <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-        <button type="button" onclick="closeLibertisModal()">Annuler</button>
-        <button type="button" class="primary" id="libertisConfirmBtn" onclick="confirmLibertisPayment()">Confirmer le paiement</button>
+        <button type="button" onclick="closeCardPaymentModal()">Annuler</button>
+        <button type="button" class="primary" id="cardConfirmBtn" onclick="confirmBankCardPayment()">Payer par carte</button>
       </div>
     </div>
   </div>
@@ -823,18 +829,22 @@
 
   <script>
     const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
-    const CACHE_KEY = "gabmusic_fast_cache_v8";
+    const CACHE_KEY = "gabmusic_card_cache_v1";
     const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
     const ORG_SESSION_KEY = "gabmusic_org_session_v1";
     const SUBS_LOCAL_KEY = "gabmusic_user_subs_v1";
     const ARTIST_PROFILE_KEY = "gabmusic_artist_profile_v1";
     const CREATOR_CODE = "1990";
     const DEFAULT_DOWNLOAD_PRICE = 100;
-    const UPLOAD_FEE = 250;
+    const UPLOAD_FEE = 1000;
     const MIN_WITHDRAWAL = 10000;
     const MAX_AUDIO_MB = 20;
     const MAX_COVER_MB = 20;
     const MIN_VIEW_SECONDS = 30;
+    const STORE_PRODUCTS = {
+      download: "gabmusic_download_100",
+      publish: "gabmusic_publish_1000"
+    };
     const CATEGORIES = ["Toutes", "Afrobeat", "Rap / Hip-Hop", "R&B / Soul", "Gospel", "Coupe-Décalé", "Pop / Urbain", "Autre"];
 
     const urlParams = new URLSearchParams(window.location.search);
@@ -854,7 +864,7 @@
     let highlightedShopItemId = urlParams.get("item") || "";
     let autoPlayedSharedSong = false;
     let userSubscriptions = loadUserSubscriptions();
-    let pendingLibertisAction = null;
+    let pendingCardAction = null;
     let draftSubmissionData = null;
 
     let state = {
@@ -870,10 +880,23 @@
       revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
       transactions: [],
       depositConfirmations: [],
-      ownerWhatsapp: "",
-      libertisMerchant: "",
+      cardCheckoutUrl: "",
+      cardLabel: "Carte Bancaire Visa / Mastercard",
       ad: { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
     };
+
+    function isNativeStoreApp() {
+      return Boolean(
+        window.Capacitor &&
+        typeof window.Capacitor.isNativePlatform === "function" &&
+        window.Capacitor.isNativePlatform()
+      );
+    }
+
+    function formatCardNumberInput(input) {
+      const digits = String(input.value || "").replace(/\D/g, "").slice(0, 16);
+      input.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
+    }
 
     function loadOrganizerSession() {
       try {
@@ -963,9 +986,9 @@
     function loadLocalArtistProfile() {
       try {
         const raw = localStorage.getItem(ARTIST_PROFILE_KEY);
-        return raw ? JSON.parse(raw) : { name: "", phone: "", bio: "" };
+        return raw ? JSON.parse(raw) : { name: "", contact: "", bio: "" };
       } catch (_) {
-        return { name: "", phone: "", bio: "" };
+        return { name: "", contact: "", bio: "" };
       }
     }
 
@@ -1032,23 +1055,23 @@
     function hydrateArtistWorkspaceFromProfile() {
       const localProf = loadLocalArtistProfile();
       const nameInput = document.getElementById("artistProfileName");
-      const phoneInput = document.getElementById("artistProfilePhone");
+      const contactInput = document.getElementById("artistProfileContact");
       const bioInput = document.getElementById("artistProfileBio");
       const subArtistInput = document.getElementById("subArtist");
-      const subPhoneInput = document.getElementById("subPhone");
+      const subContactInput = document.getElementById("subPhone");
 
       if (localProf.name && !nameInput.value.trim()) nameInput.value = localProf.name;
       const currentKey = nameInput.value.trim();
       const remoteProf = (state.artistProfiles && currentKey && state.artistProfiles[currentKey]) || {};
 
-      if (remoteProf.phone && !phoneInput.value.trim()) phoneInput.value = remoteProf.phone;
-      else if (localProf.phone && !phoneInput.value.trim()) phoneInput.value = localProf.phone;
+      if (remoteProf.contact && !contactInput.value.trim()) contactInput.value = remoteProf.contact;
+      else if (localProf.contact && !contactInput.value.trim()) contactInput.value = localProf.contact;
 
       if (remoteProf.bio && !bioInput.value.trim()) bioInput.value = remoteProf.bio;
       else if (localProf.bio && !bioInput.value.trim()) bioInput.value = localProf.bio;
 
       if (currentKey && !subArtistInput.value.trim()) subArtistInput.value = currentKey;
-      if (phoneInput.value.trim() && !subPhoneInput.value.trim()) subPhoneInput.value = phoneInput.value.trim();
+      if (contactInput.value.trim() && !subContactInput.value.trim()) subContactInput.value = contactInput.value.trim();
     }
 
     function syncArtistWorkspace() {
@@ -1058,8 +1081,8 @@
         subArtistInput.value = name;
       }
       const remoteProf = (state.artistProfiles && name && state.artistProfiles[name]) || {};
-      if (remoteProf.phone && !document.getElementById("artistProfilePhone").value.trim()) {
-        document.getElementById("artistProfilePhone").value = remoteProf.phone;
+      if (remoteProf.contact && !document.getElementById("artistProfileContact").value.trim()) {
+        document.getElementById("artistProfileContact").value = remoteProf.contact;
       }
       if (remoteProf.bio && !document.getElementById("artistProfileBio").value.trim()) {
         document.getElementById("artistProfileBio").value = remoteProf.bio;
@@ -1069,14 +1092,14 @@
 
     async function saveArtistProfile() {
       const name = document.getElementById("artistProfileName").value.trim();
-      const phone = document.getElementById("artistProfilePhone").value.trim();
+      const contact = document.getElementById("artistProfileContact").value.trim();
       const bio = document.getElementById("artistProfileBio").value.trim();
       if (!name) {
         showToast("Entrez votre nom d'artiste");
         return;
       }
 
-      const prof = { name, phone, bio };
+      const prof = { name, contact, bio };
       saveLocalArtistProfile(prof);
       if (!state.artistProfiles || typeof state.artistProfiles !== "object") {
         state.artistProfiles = {};
@@ -1084,16 +1107,16 @@
       state.artistProfiles[name] = prof;
 
       if (!state.artistBalances[name]) {
-        state.artistBalances[name] = { artist: name, phone, balance: 0 };
-      } else if (phone) {
-        state.artistBalances[name].phone = phone;
+        state.artistBalances[name] = { artist: name, contact, balance: 0 };
+      } else if (contact) {
+        state.artistBalances[name].contact = contact;
       }
 
       if (!document.getElementById("subArtist").value.trim()) {
         document.getElementById("subArtist").value = name;
       }
-      if (phone && !document.getElementById("subPhone").value.trim()) {
-        document.getElementById("subPhone").value = phone;
+      if (contact && !document.getElementById("subPhone").value.trim()) {
+        document.getElementById("subPhone").value = contact;
       }
 
       renderArtistWorkspace();
@@ -1127,7 +1150,7 @@
         updateLockUi();
         closePinModal();
         showTab("creator");
-        showToast("Espace Créateur ouvert (reste actif jusqu'à verrouillage)");
+        showToast("Espace Créateur ouvert");
       } else {
         showToast("Code invalide");
       }
@@ -1141,55 +1164,92 @@
       showToast("Espace Créateur verrouillé");
     }
 
-    function openLibertisModal(config) {
-      pendingLibertisAction = config;
-      const merchantText = state.libertisMerchant && state.libertisMerchant.trim()
-        ? state.libertisMerchant.trim()
-        : "Libertis (paiement mobile direct)";
+    /* ==================== PAIEMENT EXCLUSIVEMENT PAR CARTE BANCAIRE ==================== */
 
-      document.getElementById("libertisModalTitle").textContent = config.title;
-      document.getElementById("libertisInstructions").innerHTML = `
-        <div><strong>Opérateur :</strong> Libertis (plusieurs transactions autorisées avec le même numéro)</div>
-        <div><strong>Destinataire / Code :</strong> ${escapeHtml(merchantText)}</div>
-        <div><strong>Montant à régler :</strong> ${Number(config.amount).toLocaleString("fr-FR")} FCFA</div>
+    async function triggerCardPayment(config) {
+      if (isNativeStoreApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases && config.storeProductId) {
+        try {
+          const purchase = await window.Capacitor.Plugins.NativePurchases.purchaseProduct({
+            productIdentifier: config.storeProductId,
+            quantity: 1
+          });
+          const txId = purchase.transactionId || ("IAP_" + Date.now());
+          await completeCardAction(config, "STORE_CARD", txId);
+        } catch (err) {
+          showToast(err && err.message ? err.message : "Paiement par carte annulé");
+        }
+        return;
+      }
+
+      if (state.cardCheckoutUrl && state.cardCheckoutUrl.trim()) {
+        window.open(state.cardCheckoutUrl.trim(), "_blank", "noopener,noreferrer");
+      }
+
+      openCardPaymentModal(config);
+    }
+
+    function openCardPaymentModal(config) {
+      pendingCardAction = config;
+      const cardLabel = (state.cardLabel && state.cardLabel.trim()) || "Carte Bancaire Visa / Mastercard";
+      document.getElementById("cardModalTitle").textContent = config.title;
+      document.getElementById("cardInstructions").innerHTML = `
+        <div><strong>Moyen accepté :</strong> Carte bancaire uniquement (${escapeHtml(cardLabel)})</div>
+        <div><strong>Montant :</strong> ${Number(config.amount).toLocaleString("fr-FR")} FCFA</div>
         <div style="margin-top:4px;color:var(--muted);">${escapeHtml(config.detail)}</div>
       `;
-      document.getElementById("libertisPhoneInput").value = config.defaultPhone || "";
-      document.getElementById("libertisSecretInput").value = "";
-      document.getElementById("libertisModal").classList.add("open");
-      setTimeout(() => document.getElementById("libertisSecretInput").focus(), 50);
+      document.getElementById("cardHolderInput").value = config.defaultHolder || "";
+      document.getElementById("cardNumberInput").value = "";
+      document.getElementById("cardExpiryInput").value = "";
+      document.getElementById("cardCvvInput").value = "";
+      document.getElementById("cardPaymentModal").classList.add("open");
+      setTimeout(() => document.getElementById("cardNumberInput").focus(), 50);
     }
 
-    function closeLibertisModal() {
-      document.getElementById("libertisModal").classList.remove("open");
-      pendingLibertisAction = null;
+    function closeCardPaymentModal() {
+      document.getElementById("cardPaymentModal").classList.remove("open");
+      pendingCardAction = null;
     }
 
-    async function confirmLibertisPayment() {
-      if (!pendingLibertisAction) return;
-      const phone = document.getElementById("libertisPhoneInput").value.trim();
-      const secret = document.getElementById("libertisSecretInput").value.trim();
+    async function confirmBankCardPayment() {
+      if (!pendingCardAction) return;
+      const holder = document.getElementById("cardHolderInput").value.trim();
+      const digits = document.getElementById("cardNumberInput").value.replace(/\D/g, "");
+      const expiry = document.getElementById("cardExpiryInput").value.trim();
+      const cvv = document.getElementById("cardCvvInput").value.trim();
 
-      if (!phone) {
-        showToast("Entrez votre numéro Libertis");
+      if (!holder) {
+        showToast("Entrez le nom du titulaire de la carte");
         return;
       }
-      if (!secret || secret.length < 4) {
-        showToast("Entrez votre code / mot de passe de confirmation Libertis");
+      if (digits.length < 13 || digits.length > 16) {
+        showToast("Entrez un numéro de carte bancaire valide");
+        return;
+      }
+      if (!/^\d{2}\/\d{2}$/.test(expiry)) {
+        showToast("Entrez une date d'expiration valide (MM/AA)");
+        return;
+      }
+      if (!/^\d{3,4}$/.test(cvv)) {
+        showToast("Entrez un code CVV valide (3 ou 4 chiffres)");
         return;
       }
 
-      const action = pendingLibertisAction;
-      closeLibertisModal();
+      const action = pendingCardAction;
+      const last4 = digits.slice(-4);
+      const cardRef = `CARD-****${last4}-${String(Date.now()).slice(-4)}`;
+      closeCardPaymentModal();
+      await completeCardAction(action, holder, cardRef);
+    }
 
+    async function completeCardAction(action, payerLabel, cardRef) {
       if (action.kind === "artist_upload") {
-        await finalizeArtistSubmissionWithLibertis(phone, secret);
+        await finalizeArtistSubmissionWithCard(payerLabel, cardRef);
       } else if (action.kind === "buyer_download") {
-        await finalizePaidDownloadWithLibertis(action.songId, phone, secret);
+        await finalizePaidDownloadWithCard(action.songId, payerLabel, cardRef);
       } else if (action.kind === "contest_vote") {
-        await finalizeContestVoteWithLibertis(action.contestId, action.contestantId, phone, secret);
+        await finalizeContestVoteWithCard(action.contestId, action.contestantId, payerLabel, cardRef);
       } else if (action.kind === "shop_buy") {
-        await finalizeShopPurchaseWithLibertis(action.itemId, phone, secret);
+        await finalizeShopPurchaseWithCard(action.itemId, payerLabel, cardRef);
       }
     }
 
@@ -1313,7 +1373,7 @@
         organizerName: org.organizerName || "Organisateur",
         pin: String(org.pin || "0000"),
         title: org.title || ("Concours — " + (org.organizerName || "Organisateur")),
-        votePrice: Math.max(10, Math.round(Number(org.votePrice || 100))),
+        votePrice: Math.max(100, Math.round(Number(org.votePrice || 100))),
         endsAt: Number(org.endsAt || 0),
         contestants: cands,
         totalVotes: Number(org.totalVotes || 0),
@@ -1380,8 +1440,10 @@
       const depositConfirmations = Array.isArray(data.depositConfirmations)
         ? data.depositConfirmations.filter(Boolean)
         : [];
-      const ownerWhatsapp = typeof data.ownerWhatsapp === "string" ? data.ownerWhatsapp : "";
-      const libertisMerchant = typeof data.libertisMerchant === "string" ? data.libertisMerchant : "";
+      const cardCheckoutUrl = typeof data.cardCheckoutUrl === "string" ? data.cardCheckoutUrl : "";
+      const cardLabel = typeof data.cardLabel === "string" && data.cardLabel.trim()
+        ? data.cardLabel
+        : "Carte Bancaire Visa / Mastercard";
       const ad = Object.assign({ active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }, data.ad || {});
       ad.clicks = Number(ad.clicks || 0);
 
@@ -1398,8 +1460,8 @@
         revenue,
         transactions,
         depositConfirmations,
-        ownerWhatsapp,
-        libertisMerchant,
+        cardCheckoutUrl,
+        cardLabel,
         ad
       };
     }
@@ -1424,7 +1486,7 @@
             title: s.title,
             category: s.category || "Autre",
             downloadPrice: sanitizePrice(s.downloadPrice),
-            phone: s.phone,
+            contact: s.contact || s.phone || "",
             fee: s.fee || UPLOAD_FEE,
             status: s.status || "pending"
           })),
@@ -1647,7 +1709,7 @@
       if (!org) return;
 
       const title = document.getElementById("orgContestTitle").value.trim() || (`Concours — ${org.organizerName}`);
-      const votePrice = Math.max(10, Math.round(Number(document.getElementById("orgVotePrice").value || 100)));
+      const votePrice = Math.max(100, Math.round(Number(document.getElementById("orgVotePrice").value || 100)));
       const minutes = Math.max(1, Math.round(Number(document.getElementById("orgDurationMin").value || 60)));
 
       org.title = title;
@@ -1726,29 +1788,28 @@
       }
       const cand = (contest.contestants || []).find(c => c.id === candId);
       if (!cand) return;
-      const price = Math.max(10, Math.round(Number(contest.votePrice || 100)));
+      const price = Math.max(100, Math.round(Number(contest.votePrice || 100)));
 
-      openLibertisModal({
+      triggerCardPayment({
         kind: "contest_vote",
         contestId: contest.id,
         contestantId: cand.id,
-        title: `Voter pour ${cand.name} — Libertis (${price} FCFA)`,
+        title: `Voter pour ${cand.name} — Carte bancaire (${price} FCFA)`,
         amount: price,
-        defaultPhone: "",
+        defaultHolder: "",
         detail: `Concours "${contest.title}" (${contest.organizerName}). Répartition : 20 % GabMusic / 80 % Organisateur.`
       });
     }
 
-    async function finalizeContestVoteWithLibertis(contestId, candId, voterPhone, secretCode) {
+    async function finalizeContestVoteWithCard(contestId, candId, holderName, cardRef) {
       const contest = state.organizers.find(o => o.id === contestId);
       if (!contest) return;
       const cand = (contest.contestants || []).find(c => c.id === candId);
       if (!cand) return;
 
-      const price = Math.max(10, Math.round(Number(contest.votePrice || 100)));
+      const price = Math.max(100, Math.round(Number(contest.votePrice || 100)));
       const platformShare = Math.round(price * 0.2);
       const organizerShare = price - platformShare;
-      const codeTag = "LIB-" + secretCode.slice(-2).padStart(2, "0") + "-" + String(Date.now()).slice(-4);
 
       cand.votes = Number(cand.votes || 0) + 1;
       contest.totalVotes = Number(contest.totalVotes || 0) + 1;
@@ -1761,18 +1822,18 @@
         organizer: contest.organizerName,
         contestTitle: contest.title,
         contestant: cand.name,
-        voterPhone,
-        libertisCode: codeTag,
+        cardHolder: holderName,
+        cardRef,
         amount: price,
         platformShare,
         organizerShare,
-        method: "Libertis",
+        method: "BankCard",
         createdAt: Date.now()
       });
 
       writeFastCache();
       renderAll();
-      showToast(`Vote validé pour ${cand.name} (${price} FCFA Libertis)`);
+      showToast(`Vote validé pour ${cand.name} (${price} FCFA par carte)`);
 
       try {
         await saveToFirebase();
@@ -1861,9 +1922,9 @@
         metaEl.textContent = "Un organisateur peut ouvrir son espace ci-dessous pour créer et lancer son concours.";
         grid.innerHTML = `<div class="empty">Aucun participant disponible pour le moment.</div>`;
       } else {
-        const price = Math.max(10, Math.round(Number(activeContest.votePrice || 100)));
+        const price = Math.max(100, Math.round(Number(activeContest.votePrice || 100)));
         titleEl.textContent = activeContest.title;
-        metaEl.textContent = `Organisateur : ${activeContest.organizerName} • Tarif par vote : ${price.toLocaleString("fr-FR")} FCFA (Libertis) • 20 % GabMusic / 80 % Organisateur`;
+        metaEl.textContent = `Organisateur : ${activeContest.organizerName} • Tarif par vote : ${price.toLocaleString("fr-FR")} FCFA (Carte bancaire) • 20 % GabMusic / 80 % Organisateur`;
 
         const list = Array.isArray(activeContest.contestants) ? activeContest.contestants : [];
         if (!list.length) {
@@ -1942,11 +2003,11 @@
       const seller = document.getElementById("shopSeller").value.trim();
       const name = document.getElementById("shopItemName").value.trim();
       const price = Math.round(Number(document.getElementById("shopPrice").value || 0));
-      const phone = document.getElementById("shopPhone").value.trim();
+      const contact = document.getElementById("shopContact").value.trim();
       const description = document.getElementById("shopDesc").value.trim();
       const imgFile = document.getElementById("shopImage").files[0];
 
-      if (!seller || !name || !phone || !description || !Number.isFinite(price) || price <= 0) {
+      if (!seller || !name || !contact || !description || !Number.isFinite(price) || price <= 0) {
         showToast("Veuillez remplir tous les champs obligatoires avec un prix valide");
         return;
       }
@@ -1959,7 +2020,7 @@
           seller,
           name,
           price,
-          phone,
+          contact,
           description,
           imageData,
           salesCount: 0,
@@ -1985,24 +2046,23 @@
       if (!item) return;
       const price = Math.round(Number(item.price || 0));
 
-      openLibertisModal({
+      triggerCardPayment({
         kind: "shop_buy",
         itemId: item.id,
-        title: `Acheter "${item.name}" — Libertis (${price.toLocaleString("fr-FR")} FCFA)`,
+        title: `Acheter "${item.name}" — Carte bancaire (${price.toLocaleString("fr-FR")} FCFA)`,
         amount: price,
-        defaultPhone: "",
+        defaultHolder: "",
         detail: `Vendeur : ${item.seller}. Répartition : 20 % GabMusic / 80 % Propriétaire de la marchandise.`
       });
     }
 
-    async function finalizeShopPurchaseWithLibertis(itemId, buyerPhone, secretCode) {
+    async function finalizeShopPurchaseWithCard(itemId, holderName, cardRef) {
       const item = state.shopItems.find(i => i.id === itemId);
       if (!item) return;
 
       const price = Math.round(Number(item.price || 0));
       const platformShare = Math.round(price * 0.2);
       const sellerShare = price - platformShare;
-      const codeTag = "LIB-" + secretCode.slice(-2).padStart(2, "0") + "-" + String(Date.now()).slice(-4);
 
       item.salesCount = Number(item.salesCount || 0) + 1;
       item.platformEarned = Number(item.platformEarned || 0) + platformShare;
@@ -2018,18 +2078,18 @@
         itemId: item.id,
         itemName: item.name,
         seller: item.seller,
-        buyerPhone,
-        libertisCode: codeTag,
+        cardHolder: holderName,
+        cardRef,
         amount: price,
         platformShare,
         sellerShare,
-        method: "Libertis",
+        method: "BankCard",
         createdAt: Date.now()
       });
 
       writeFastCache();
       renderAll();
-      showToast(`Achat confirmé pour "${item.name}" (${price.toLocaleString("fr-FR")} FCFA Libertis)`);
+      showToast(`Achat confirmé pour "${item.name}" (${price.toLocaleString("fr-FR")} FCFA par carte)`);
 
       try {
         await saveToFirebase();
@@ -2089,11 +2149,11 @@
       const title = document.getElementById("subTitle").value.trim();
       const category = document.getElementById("subCategory").value;
       const downloadPrice = resolveDownloadPrice("sub");
-      const phone = document.getElementById("subPhone").value.trim();
+      const contact = document.getElementById("subPhone").value.trim();
       const audioFile = document.getElementById("subAudio").files[0];
       const coverFile = document.getElementById("subCover").files[0];
 
-      if (!artist || !title || !phone || !audioFile || downloadPrice === null) return;
+      if (!artist || !title || !contact || !audioFile || downloadPrice === null) return;
       if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
 
       try {
@@ -2106,17 +2166,18 @@
           title,
           category,
           downloadPrice,
-          phone,
+          contact,
           audioData,
           coverData
         };
 
-        openLibertisModal({
+        await triggerCardPayment({
           kind: "artist_upload",
-          title: "Mise en ligne — Paiement Libertis (250 FCFA)",
+          storeProductId: STORE_PRODUCTS.publish,
+          title: "Mise en ligne — Carte bancaire (1 000 FCFA)",
           amount: UPLOAD_FEE,
-          defaultPhone: phone,
-          detail: `Son : "${title}" (${category}, téléchargement ${downloadPrice} FCFA). Après confirmation Libertis, votre demande sera enregistrée et transmise pour validation.`
+          defaultHolder: artist,
+          detail: `Son : "${title}" (${category}, téléchargement ${downloadPrice} FCFA). Après paiement par carte, votre titre sera envoyé pour validation du propriétaire.`
         });
       } catch (err) {
         console.error(err);
@@ -2124,24 +2185,24 @@
       }
     }
 
-    async function finalizeArtistSubmissionWithLibertis(confirmedPhone, secretCode) {
+    async function finalizeArtistSubmissionWithCard(holderName, cardRef) {
       if (!draftSubmissionData) return;
       const d = draftSubmissionData;
       draftSubmissionData = null;
 
       try {
         const subId = "sub_" + Date.now();
-        const codeTag = "LIB-" + secretCode.slice(-2).padStart(2, "0") + "-" + String(Date.now()).slice(-4);
         const submission = {
           id: subId,
           artist: d.artist,
           title: d.title,
           category: d.category,
           downloadPrice: d.downloadPrice,
-          phone: confirmedPhone,
-          libertisCode: codeTag,
+          contact: d.contact,
+          cardHolder: holderName,
+          cardRef,
           fee: UPLOAD_FEE,
-          paymentMethod: "Libertis",
+          paymentMethod: "BankCard",
           status: "pending",
           audioData: d.audioData,
           coverData: d.coverData,
@@ -2155,10 +2216,11 @@
           title: d.title,
           category: d.category,
           downloadPrice: d.downloadPrice,
-          phone: confirmedPhone,
-          libertisCode: codeTag,
+          contact: d.contact,
+          cardHolder: holderName,
+          cardRef,
           amount: UPLOAD_FEE,
-          method: "Libertis",
+          method: "BankCard",
           createdAt: Date.now()
         });
 
@@ -2167,15 +2229,7 @@
         toggleCustomPrice("sub");
         hydrateArtistWorkspaceFromProfile();
         renderAll();
-        showToast("Paiement Libertis confirmé — soumission envoyée pour validation");
-
-        const ownerWa = (state.ownerWhatsapp || "").replace(/\D/g, "");
-        const msg = encodeURIComponent(
-          `Bonjour GabMusic, confirmation Libertis (${codeTag}) de ${UPLOAD_FEE} FCFA reçue pour "${d.title}" (${d.category}, DL ${d.downloadPrice} FCFA) par ${d.artist} (Tél: ${confirmedPhone}).`
-        );
-        if (ownerWa) {
-          window.open(`https://wa.me/${ownerWa}?text=${msg}`, "_blank");
-        }
+        showToast("Paiement par carte confirmé — soumission envoyée pour validation");
       } catch (err) {
         console.error(err);
         showToast("Erreur lors de l'enregistrement de la soumission");
@@ -2215,13 +2269,14 @@
       }
 
       try {
+        const contactVal = sub.contact || sub.phone || "";
         const song = {
           id: "song_" + Date.now(),
           artist: sub.artist,
           title: sub.title,
           category: sub.category || "Autre",
           downloadPrice: sanitizePrice(sub.downloadPrice),
-          phone: sub.phone || "",
+          contact: contactVal,
           isDirect: false,
           audioData: sub.audioData || "",
           coverData: sub.coverData || "",
@@ -2236,9 +2291,9 @@
         state.revenue.publishFees = (state.revenue.publishFees || 0) + (sub.fee || UPLOAD_FEE);
 
         if (!state.artistBalances[sub.artist]) {
-          state.artistBalances[sub.artist] = { artist: sub.artist, phone: sub.phone || "", balance: 0 };
-        } else if (sub.phone) {
-          state.artistBalances[sub.artist].phone = sub.phone;
+          state.artistBalances[sub.artist] = { artist: sub.artist, contact: contactVal, balance: 0 };
+        } else if (contactVal) {
+          state.artistBalances[sub.artist].contact = contactVal;
         }
 
         state.transactions.push({
@@ -2247,7 +2302,7 @@
           artist: sub.artist,
           title: sub.title,
           amount: sub.fee || UPLOAD_FEE,
-          method: "Libertis",
+          method: "BankCard",
           createdAt: Date.now()
         });
 
@@ -2297,7 +2352,7 @@
           title,
           category,
           downloadPrice,
-          phone: "",
+          contact: "",
           isDirect: true,
           audioData,
           coverData,
@@ -2457,17 +2512,18 @@
       if (!song) return;
       const price = sanitizePrice(song.downloadPrice);
 
-      openLibertisModal({
+      triggerCardPayment({
         kind: "buyer_download",
+        storeProductId: STORE_PRODUCTS.download,
         songId: song.id,
-        title: `Télécharger "${song.title}" — Libertis (${price} FCFA)`,
+        title: `Télécharger "${song.title}" — Carte bancaire (${price} FCFA)`,
         amount: price,
-        defaultPhone: "",
-        detail: `Artiste : ${song.artist}. Après confirmation Libertis, le téléchargement du fichier audio démarre immédiatement.`
+        defaultHolder: "",
+        detail: `Artiste : ${song.artist}. Après paiement par carte bancaire, le téléchargement du fichier audio démarre immédiatement.`
       });
     }
 
-    async function finalizePaidDownloadWithLibertis(songId, buyerPhone, secretCode) {
+    async function finalizePaidDownloadWithCard(songId, holderName, cardRef) {
       let song = state.songs.find(s => s.id === songId);
       if (!song) return;
 
@@ -2478,9 +2534,8 @@
         }
 
         const finalPrice = sanitizePrice(song.downloadPrice);
-        const artistShare = Math.floor(finalPrice / 2);
+        const artistShare = song.isDirect ? 0 : Math.floor(finalPrice / 2);
         const platformShare = finalPrice - artistShare;
-        const codeTag = "LIB-" + secretCode.slice(-2).padStart(2, "0") + "-" + String(Date.now()).slice(-4);
 
         song.downloads = Number(song.downloads || 0) + 1;
 
@@ -2493,7 +2548,7 @@
           state.revenue.artistsSalesNet = (state.revenue.artistsSalesNet || 0) + platformShare;
 
           if (!state.artistBalances[song.artist]) {
-            state.artistBalances[song.artist] = { artist: song.artist, phone: song.phone || "", balance: 0 };
+            state.artistBalances[song.artist] = { artist: song.artist, contact: song.contact || "", balance: 0 };
           }
           state.artistBalances[song.artist].balance = (state.artistBalances[song.artist].balance || 0) + artistShare;
         }
@@ -2504,10 +2559,10 @@
           songId: song.id,
           title: song.title,
           artist: song.artist,
-          buyerPhone,
-          libertisCode: codeTag,
+          cardHolder: holderName,
+          cardRef,
           amount: finalPrice,
-          method: "Libertis",
+          method: "BankCard",
           createdAt: Date.now()
         });
 
@@ -2524,7 +2579,7 @@
         }
 
         await saveToFirebase();
-        showToast(`Paiement Libertis validé (${finalPrice} FCFA) — téléchargement lancé`);
+        showToast(`Paiement par carte validé (${finalPrice} FCFA) — téléchargement lancé`);
       } catch (err) {
         console.error(err);
         showToast("Erreur lors de l'enregistrement du téléchargement");
@@ -2544,9 +2599,9 @@
           id: "tx_" + Date.now(),
           type: "artist_payout",
           artist: entry.artist,
-          phone: entry.phone || "",
+          contact: entry.contact || "",
           amount: paidAmount,
-          method: "Libertis",
+          method: "BankCard",
           createdAt: Date.now()
         });
         await saveToFirebase();
@@ -2632,13 +2687,13 @@
     }
 
     async function saveOwnerSettings() {
-      const waVal = document.getElementById("ownerWhatsappInput").value.trim();
-      const merchVal = document.getElementById("libertisMerchantInput").value.trim();
+      const urlVal = document.getElementById("cardCheckoutUrlInput").value.trim();
+      const labelVal = document.getElementById("cardLabelInput").value.trim() || "Carte Bancaire Visa / Mastercard";
       try {
-        state.ownerWhatsapp = waVal;
-        state.libertisMerchant = merchVal;
+        state.cardCheckoutUrl = urlVal;
+        state.cardLabel = labelVal;
         await saveToFirebase();
-        showToast("Réglages Libertis & WhatsApp enregistrés");
+        showToast("Réglages carte bancaire enregistrés");
       } catch (err) {
         console.error(err);
         showToast("Erreur d'enregistrement");
@@ -2889,8 +2944,8 @@
         `${sSales} / ${sPlat.toLocaleString("fr-FR")} F / ${sVend.toLocaleString("fr-FR")} F`;
 
       document.getElementById("statAdClicks").textContent = String(Number((state.ad && state.ad.clicks) || 0));
-      document.getElementById("ownerWhatsappInput").value = state.ownerWhatsapp || "";
-      document.getElementById("libertisMerchantInput").value = state.libertisMerchant || "";
+      document.getElementById("cardCheckoutUrlInput").value = state.cardCheckoutUrl || "";
+      document.getElementById("cardLabelInput").value = state.cardLabel || "Carte Bancaire Visa / Mastercard";
 
       const platSel = document.getElementById("platformOrgSelect");
       const currentPicked = platSel.value;
@@ -2939,7 +2994,7 @@
             <td>${escapeHtml(item.seller)}</td>
             <td>${escapeHtml(item.name)}</td>
             <td>${Math.round(Number(item.price || 0)).toLocaleString("fr-FR")} FCFA</td>
-            <td>${escapeHtml(item.phone || "—")}</td>
+            <td>${escapeHtml(item.contact || item.phone || "—")}</td>
             <td>${formatDateFrench(item.createdAt)}</td>
             <td>
               ${Number(item.salesCount || 0)} vente(s) •
@@ -2966,8 +3021,8 @@
             <td>${escapeHtml(s.title)}</td>
             <td>${escapeHtml(s.category || "Autre")}</td>
             <td>${sanitizePrice(s.downloadPrice)} F</td>
-            <td>${escapeHtml(s.phone || "—")}</td>
-            <td>${escapeHtml(s.libertisCode || "—")}</td>
+            <td>${escapeHtml(s.contact || s.phone || "—")}</td>
+            <td>${escapeHtml(s.cardRef || "—")}</td>
             <td>${(s.fee || UPLOAD_FEE).toLocaleString("fr-FR")} F</td>
             <td style="display:flex;gap:6px;flex-wrap:wrap;">
               <button onclick="previewSubmissionAudio('${escapeHtml(s.id)}')">▶ Écouter</button>
@@ -3013,7 +3068,7 @@
             <tr>
               <td>${escapeHtml(artistName)}</td>
               <td>${getArtistSubscriberCount(artistName).toLocaleString("fr-FR")}</td>
-              <td>${escapeHtml(info.phone || "—")}</td>
+              <td>${escapeHtml(info.contact || info.phone || "—")}</td>
               <td>${bal.toLocaleString("fr-FR")} FCFA</td>
               <td>
                 <button class="primary" ${canWithdraw ? "" : "disabled"} onclick="withdrawArtist('${escapeHtml(key)}')">Retirer</button>
