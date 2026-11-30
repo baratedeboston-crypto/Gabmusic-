@@ -3,3141 +3,1244 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GabMusic — Streaming, Concours & Boutique</title>
+  <title>GabMusic — Plateforme Musicale</title>
   <style>
     :root {
-      --bg: #0b0d12;
-      --surface: #141821;
-      --surface-2: #1c2230;
-      --text: #f3f5f8;
-      --muted: #9aa3b2;
-      --accent: #1ed760;
-      --accent-2: #3b82f6;
+      --bg: #080b10;
+      --surface: #111622;
+      --surface-2: #182030;
+      --text: #f5f7fb;
+      --muted: #98a2b3;
+      --accent: #f59e0b;
+      --accent-2: #38bdf8;
+      --success: #10b981;
       --danger: #ef4444;
-      --border: rgba(255,255,255,0.09);
+      --border: rgba(255, 255, 255, 0.09);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
-    body { background: var(--bg); color: var(--text); padding-bottom: 112px; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding-bottom: 146px;
+    }
+
+    /* Écran de connexion */
+    #authScreen {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      background: radial-gradient(circle at top, rgba(245, 158, 11, 0.14), transparent 55%), var(--bg);
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 420px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .logo-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      user-select: none;
+      cursor: pointer;
+    }
+
+    .logo-name {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 0.5px;
+      background: linear-gradient(90deg, #fbbf24, #f97316);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .logo-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+
+    #appShell {
+      display: none;
+    }
+
+    #appShell.active {
+      display: block;
+    }
+
     header {
-      position: sticky; top: 0; z-index: 40;
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; padding: 12px 16px;
-      background: rgba(11,13,18,0.92); backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(8, 11, 16, 0.92);
+      backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--border);
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
-    .brand { font-weight: 800; font-size: 1.15rem; letter-spacing: 0.4px; color: var(--accent); }
-    .nav { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
     button {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 0.88rem; font-weight: 600;
-    }
-    button:hover { border-color: rgba(255,255,255,0.25); }
-    button.primary { background: var(--accent); color: #07130b; border: none; }
-    button.danger { background: rgba(239,68,68,0.16); color: #fca5a5; border-color: rgba(239,68,68,0.35); }
-    button:disabled { opacity: 0.45; cursor: not-allowed; }
-    .lock-btn.unlocked { border-color: var(--accent); color: var(--accent); }
-    main { max-width: 1140px; margin: 0 auto; padding: 18px 16px; }
-    .section { display: none; }
-    .section.active { display: block; }
-    .section-header {
-      display: flex; align-items: center; justify-content: space-between;
-      gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
-    }
-    h2 { font-size: 1.2rem; margin: 0; }
-    h3 { font-size: 1rem; margin: 18px 0 10px; }
-
-    .welcome-bio {
-      background: linear-gradient(135deg, rgba(30,215,96,0.12), rgba(59,130,246,0.10));
-      border: 1px solid rgba(30,215,96,0.28);
-      border-radius: 14px; padding: 14px 16px; margin-bottom: 14px;
-    }
-    .welcome-bio .bio-tag {
-      display: inline-block; font-size: 0.72rem; font-weight: 800; letter-spacing: 0.5px;
-      color: var(--accent); text-transform: uppercase; margin-bottom: 6px;
-    }
-    .welcome-bio p { font-size: 0.9rem; line-height: 1.45; color: var(--text); }
-    .welcome-bio .bio-sub { margin-top: 6px; font-size: 0.82rem; color: var(--muted); }
-
-    .ad-banner {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 12px 14px; margin-bottom: 16px; display: flex; align-items: center;
-      justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .ad-tag {
-      font-size: 0.7rem; font-weight: 800; text-transform: uppercase;
-      color: #fde047; background: rgba(250, 204, 21, 0.14); padding: 2px 7px; border-radius: 999px;
-    }
-    .ad-content { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .ad-content img { width: 54px; height: 54px; border-radius: 8px; object-fit: cover; background: var(--surface-2); }
-
-    .contest-box {
-      background: linear-gradient(135deg, rgba(59,130,246,0.14), rgba(30,215,96,0.12));
-      border: 1px solid rgba(59,130,246,0.35); border-radius: 14px;
-      padding: 14px 16px; margin-bottom: 16px; display: flex; align-items: center;
-      justify-content: space-between; gap: 12px; flex-wrap: wrap;
-    }
-    .countdown-pill {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px 14px; text-align: right;
-    }
-    .countdown-val { font-size: 1.25rem; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; }
-    .countdown-val.closed { color: #fca5a5; }
-
-    .chart-box {
-      background: var(--surface-2); border: 1px solid var(--border);
-      border-radius: 12px; padding: 12px; margin-top: 12px;
-    }
-    canvas.vote-chart {
-      width: 100%; height: 220px; display: block; border-radius: 8px; background: #0f131b;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 12px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
     }
 
-    .search-row { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
-    .search-input {
-      flex: 1; min-width: 220px; background: var(--surface); color: var(--text);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 12px; font-size: 0.92rem;
+    button.primary {
+      background: linear-gradient(90deg, #f59e0b, #ea580c);
+      color: #090c12;
+      border: none;
     }
-    .cat-bar { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 6px; margin-bottom: 14px; }
-    .cat-pill {
-      white-space: nowrap; padding: 6px 12px; border-radius: 999px; font-size: 0.82rem;
-      background: var(--surface); color: var(--muted); border: 1px solid var(--border);
-    }
-    .cat-pill.active { background: var(--accent); color: #07130b; border-color: var(--accent); font-weight: 700; }
 
-    .sync-status {
-      display: inline-flex; align-items: center; gap: 8px; font-size: 0.82rem; color: var(--muted);
-      background: var(--surface); border: 1px solid var(--border); padding: 5px 10px; border-radius: 999px;
+    button.google-btn {
+      background: #ffffff;
+      color: #111827;
+      border: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 14px;
     }
-    .spinner {
-      width: 14px; height: 14px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.18);
-      border-top-color: var(--accent); animation: spin 0.75s linear infinite; display: inline-block;
-    }
-    @keyframes spin { to { transform: rotate(360deg); } }
-    .loading-banner {
-      display: none; align-items: center; gap: 10px; background: var(--surface);
-      border: 1px solid var(--border); border-radius: 10px; padding: 10px 14px;
-      margin-bottom: 14px; font-size: 0.86rem; color: var(--muted);
-    }
-    .loading-banner.active { display: flex; }
 
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(215px, 1fr)); gap: 14px; }
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 10px; display: flex; flex-direction: column; gap: 8px;
+    button.follow-btn.active {
+      background: rgba(16, 185, 129, 0.18);
+      border-color: rgba(16, 185, 129, 0.5);
+      color: #6ee7b7;
     }
-    .card.highlighted { border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
-    .cover {
-      width: 100%; aspect-ratio: 1 / 1; border-radius: 8px; object-fit: cover;
-      background: var(--surface-2); display: flex; align-items: center; justify-content: center;
-      color: var(--muted); font-size: 0.8rem; overflow: hidden;
+
+    main {
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 16px;
     }
-    .cover img { width: 100%; height: 100%; object-fit: cover; }
-    .title { font-weight: 700; font-size: 0.95rem; }
-    .artist { color: var(--muted); font-size: 0.84rem; }
-    .desc-text { font-size: 0.8rem; color: var(--muted); line-height: 1.38; }
-    .cat-label {
-      display: inline-block; width: fit-content; font-size: 0.72rem; font-weight: 700;
-      padding: 2px 7px; border-radius: 6px; background: rgba(59,130,246,0.16); color: #93c5fd;
+
+    .universe-view {
+      display: none;
     }
-    .meta-row {
-      display: flex; align-items: center; justify-content: space-between; gap: 6px;
-      font-size: 0.76rem; color: var(--muted); flex-wrap: wrap;
+
+    .universe-view.active {
+      display: block;
+      animation: fadeIn 0.2s ease;
     }
-    .sub-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-    .sub-btn { padding: 4px 8px; font-size: 0.75rem; border-radius: 999px; }
-    .sub-btn.subscribed { background: rgba(30,215,96,0.15); color: var(--accent); border-color: rgba(30,215,96,0.4); }
-    .card-actions { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
-    .card-actions button { flex: 1; padding: 7px 8px; font-size: 0.8rem; }
-    .card-actions button.share-btn { flex: 0 0 auto; padding: 7px 9px; }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .banner {
+      border-radius: 16px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      margin-bottom: 16px;
+    }
+
+    .banner-music {
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.16), rgba(17, 22, 34, 0.96));
+    }
+
+    .banner-publish {
+      background: linear-gradient(135deg, rgba(56, 189, 248, 0.16), rgba(17, 22, 34, 0.96));
+    }
+
+    .banner-artists {
+      background: linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(17, 22, 34, 0.96));
+    }
+
+    .banner-owner {
+      background: linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(17, 22, 34, 0.96));
+    }
+
+    .cat-tabs {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      margin-bottom: 14px;
+    }
+
+    .cat-tab {
+      white-space: nowrap;
+      border-radius: 999px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      background: var(--surface);
+      color: var(--muted);
+    }
+
+    .cat-tab.active {
+      background: var(--accent);
+      color: #090c12;
+      border-color: var(--accent);
+    }
+
+    .category-universe-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+    }
+
+    .tracks-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 14px;
+      margin-top: 12px;
+    }
+
+    .track-card {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cover-wrap {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      background: #0d121c;
+      overflow: hidden;
+    }
+
+    .cover-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .track-body {
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+    }
+
+    .cat-badge {
+      font-size: 0.7rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      color: var(--accent);
+      letter-spacing: 0.4px;
+    }
+
+    .track-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+    }
+
+    .track-artist {
+      font-size: 0.82rem;
+      color: var(--accent-2);
+      cursor: pointer;
+      width: fit-content;
+    }
+
+    .track-stats {
+      font-size: 0.75rem;
+      color: var(--muted);
+    }
+
+    .track-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: auto;
+      padding-top: 6px;
+    }
 
     .panel {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: 12px; padding: 14px; margin-bottom: 16px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 16px;
     }
-    .form-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 10px; }
-    label { display: flex; flex-direction: column; gap: 5px; font-size: 0.85rem; color: var(--muted); }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    label {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
     input, select, textarea {
-      background: var(--surface-2); color: var(--text); border: 1px solid var(--border);
-      border-radius: 8px; padding: 9px 10px; font-size: 0.9rem;
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.88rem;
     }
-    textarea { min-height: 68px; resize: vertical; }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 14px; }
-    .stat { background: var(--surface-2); border-radius: 10px; padding: 12px; }
-    .stat .val { font-size: 1.12rem; font-weight: 800; color: var(--accent); margin-top: 4px; }
-    table { width: 100%; border-collapse: collapse; font-size: 0.85rem; }
-    th, td { text-align: left; padding: 9px 8px; border-bottom: 1px solid var(--border); }
-    .table-wrap { overflow-x: auto; }
-    .badge {
-      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: 700;
-      background: rgba(59,130,246,0.18); color: #93c5fd;
-    }
-    .badge.ok { background: rgba(30,215,96,0.16); color: var(--accent); }
-    .badge.warn { background: rgba(250,204,21,0.16); color: #fde047; }
 
-    .player {
-      position: fixed; left: 0; right: 0; bottom: 0; z-index: 50;
-      background: var(--surface); border-top: 1px solid var(--border);
-      padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+    .artists-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+      gap: 14px;
     }
-    .player-left { display: flex; align-items: center; gap: 10px; min-width: 170px; flex: 0 1 260px; }
-    .player-toggle {
-      width: 38px; height: 38px; border-radius: 999px; padding: 0;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 1rem;
-    }
-    .player-info { min-width: 0; flex: 1; }
-    .player-info .title, .player-info .artist { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .player-center { display: flex; flex-direction: column; gap: 4px; flex: 1 1 280px; max-width: 480px; }
-    .seek-bar { width: 100%; accent-color: var(--accent); cursor: pointer; height: 6px; }
-    .time-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.72rem; color: var(--muted); }
-    .player-view-pill { font-size: 0.72rem; color: var(--muted); }
-    .player-view-pill.validated { color: var(--accent); font-weight: 700; }
 
-    .toast {
-      position: fixed; top: 68px; right: 16px; z-index: 70;
-      background: var(--surface-2); border: 1px solid var(--accent); color: var(--text);
-      padding: 10px 14px; border-radius: 10px; font-size: 0.88rem; display: none;
+    .artist-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
+
+    .artist-top {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .avatar {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 2px solid var(--accent);
+      background: var(--surface-2);
+      flex-shrink: 0;
+    }
+
+    .artist-bio {
+      font-size: 0.84rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      background: var(--surface-2);
+      padding: 8px;
+      border-radius: 10px;
+      text-align: center;
+      font-size: 0.75rem;
+    }
+
+    .stats-row strong {
+      display: block;
+      font-size: 0.9rem;
+      color: var(--text);
+    }
+
+    .artist-songs {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+    }
+
+    .artist-song-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.82rem;
+    }
+
+    .method-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .method-choice.active {
+      border-color: var(--accent);
+      background: rgba(245, 158, 11, 0.16);
+      color: var(--accent);
+    }
+
+    .masked-box {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .mini-player {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 62px;
+      z-index: 35;
+      background: rgba(17, 22, 34, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 8px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .player-info {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .player-title {
+      font-size: 0.86rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .player-sub {
+      font-size: 0.74rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .bottom-nav {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 40;
+      height: 62px;
+      background: #0a0e16;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+    }
+
+    .nav-btn {
+      border: none;
+      border-radius: 0;
+      background: transparent;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+      font-size: 0.75rem;
+      padding: 6px 4px;
+    }
+
+    .nav-btn.active {
+      color: var(--accent);
+      background: rgba(245, 158, 11, 0.08);
+    }
+
     .modal-bg {
-      position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 60;
-      display: none; align-items: center; justify-content: center; padding: 16px;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(0, 0, 0, 0.76);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
     }
-    .modal-bg.open { display: flex; }
-    .modal {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
-      padding: 18px; width: 100%; max-width: 440px; display: flex; flex-direction: column; gap: 12px;
+
+    .modal-bg.open {
+      display: flex;
     }
-    .card-box {
-      background: var(--surface-2); border: 1px solid rgba(30,215,96,0.35);
-      border-radius: 10px; padding: 12px; font-size: 0.85rem; line-height: 1.45;
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
     }
-    .empty { color: var(--muted); padding: 18px 0; font-size: 0.92rem; }
+
+    .msg-ok {
+      font-size: 0.82rem;
+      color: var(--success);
+    }
+
+    .msg-err {
+      font-size: 0.82rem;
+      color: var(--danger);
+    }
   </style>
 </head>
 <body>
-  <header>
-    <div class="brand">GABMUSIC</div>
-    <div class="nav">
-      <button id="tabDiscover" class="primary" onclick="showTab('discover')">Découvrir</button>
-      <button id="tabVotes" onclick="showTab('votes')">Concours</button>
-      <button id="tabShop" onclick="showTab('shop')">Boutique</button>
-      <button id="tabSubs" onclick="showTab('subs')">Abonnements</button>
-      <button id="tabArtist" onclick="showTab('artist')">Espace Artiste</button>
-      <button id="lockBtn" class="lock-btn" onclick="openPinModal()" title="Accès Créateur">🔒</button>
+  <!-- LOGO SVG RÉUTILISABLE -->
+  <template id="gabmusicLogoTemplate">
+    <div class="logo-row" onclick="handleLogoSecretTap()">
+      <svg width="42" height="42" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect width="48" height="48" rx="14" fill="url(#gmGrad)"/>
+        <path d="M18 31V17L32 14V28" stroke="#090c12" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="15" cy="31" r="4" fill="#090c12"/>
+        <circle cx="29" cy="28" r="4" fill="#090c12"/>
+        <defs>
+          <linearGradient id="gmGrad" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+            <stop stop-color="#FBBF24"/>
+            <stop offset="1" stop-color="#EA580C"/>
+          </linearGradient>
+        </defs>
+      </svg>
+      <div>
+        <div class="logo-name">GABMUSIC</div>
+        <div class="logo-sub">Audio • Artistes • Univers</div>
+      </div>
     </div>
-  </header>
+  </template>
 
-  <div id="toast" class="toast"></div>
+  <!-- ÉCRAN DE CONNEXION (GOOGLE OU E-MAIL) -->
+  <section id="authScreen">
+    <div class="auth-card">
+      <div id="authLogoSlot"></div>
+      <p style="font-size:0.86rem;color:var(--muted);line-height:1.45;">
+        Connecte-toi avec ton compte Google ou ton adresse e-mail pour accéder à GabMusic.
+      </p>
 
-  <main>
-    <!-- DÉCOUVRIR -->
-    <section id="secDiscover" class="section active">
-      <div class="welcome-bio">
-        <div class="bio-tag">Bienvenue sur GabMusic</div>
-        <p>
-          La plateforme dédiée aux artistes, organisateurs de concours, vendeurs et mélomanes pour écouter, voter, acheter en ligne et partager des sons originaux.
-        </p>
-        <div class="bio-sub">
-          Paiements exclusivement par <strong>carte bancaire</strong> • Mise en ligne son à <strong>1 000 FCFA</strong> • Téléchargement son (<strong>100 FCFA</strong> : <strong>50 FCFA</strong> artiste / <strong>50 FCFA</strong> plateforme ; <strong>100 %</strong> plateforme sur sons du propriétaire) • Retrait minimum : <strong>10 000 FCFA</strong>.
-        </div>
+      <button type="button" class="google-btn" onclick="signInWithGoogle()">
+        <span>G</span>
+        <span>Continuer avec Google</span>
+      </button>
+
+      <div style="text-align:center;font-size:0.75rem;color:var(--muted);">ou par adresse e-mail</div>
+
+      <form id="emailAuthForm" onsubmit="signInWithEmail(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <label>
+          Adresse e-mail
+          <input id="authEmailInput" type="email" required placeholder="ton@email.com" />
+        </label>
+        <label>
+          Nom d'affichage (optionnel)
+          <input id="authDisplayNameInput" type="text" placeholder="Ton nom ou pseudo" />
+        </label>
+        <button type="submit" class="primary">Se connecter avec l'e-mail</button>
+      </form>
+      <div id="authError" class="msg-err"></div>
+    </div>
+  </section>
+
+  <!-- APPLICATION PRINCIPALE -->
+  <div id="appShell">
+    <header>
+      <div id="headerLogoSlot"></div>
+      <div class="user-pill">
+        <span id="currentUserLabel">Utilisateur</span>
+        <button type="button" onclick="signOutUser()">Quitter</button>
       </div>
+    </header>
 
-      <div id="adBanner" class="ad-banner" style="display:none;">
-        <div class="ad-content">
-          <img id="adImage" src="" alt="Publicité" style="display:none;" />
-          <div>
-            <span class="ad-tag">Sponsorisé</span>
-            <div id="adTitle" class="title" style="margin-top:3px;"></div>
-            <div id="adText" class="artist"></div>
+    <main>
+      <!-- UNIVERS 1 : MUSIQUE & CATÉGORIES SÉPARÉES -->
+      <section id="view-music" class="universe-view active">
+        <div class="banner banner-music">
+          <h2 style="font-size:1.15rem;margin-bottom:4px;">Univers Musique</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Chaque catégorie possède son univers dédié. Téléchargement : 100 FCFA.</p>
+        </div>
+
+        <div id="categoryTabs" class="cat-tabs"></div>
+
+        <div class="category-universe-box">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;">
+            <div>
+              <div class="cat-badge">Univers de catégorie</div>
+              <h3 id="activeCategoryTitle" style="font-size:1.05rem;">Rap / Hip-Hop</h3>
+            </div>
+            <span id="activeCategoryCount" style="font-size:0.82rem;color:var(--muted);">0 son</span>
           </div>
+          <div id="musicTracksGrid" class="tracks-grid"></div>
         </div>
-        <a id="adLink" href="#" target="_blank" rel="noopener noreferrer" onclick="trackAdClick()" style="text-decoration:none;">
-          <button type="button" class="primary">Découvrir</button>
-        </a>
-      </div>
+      </section>
 
-      <div class="section-header">
-        <h2>Sons disponibles</h2>
-        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-          <div id="headerSyncBadge" class="sync-status">
-            <span class="spinner" id="headerSpinner"></span>
-            <span id="headerSyncText">Recherche des sons publiés...</span>
-          </div>
-          <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
-        </div>
-      </div>
-
-      <div class="search-row">
-        <input
-          type="search"
-          id="searchInput"
-          class="search-input"
-          placeholder="Rechercher un son, un artiste ou une catégorie..."
-          oninput="handleSearchInput(this.value)"
-        />
-        <button type="button" onclick="clearSearch()">Effacer</button>
-      </div>
-
-      <div id="categoryFilterBar" class="cat-bar"></div>
-
-      <div id="discoverLoadingBanner" class="loading-banner active">
-        <span class="spinner"></span>
-        <span>Chargement et actualisation des sons publiés en cours...</span>
-      </div>
-
-      <div id="songsGrid" class="grid"></div>
-    </section>
-
-    <!-- ESPACE CONCOURS & ORGANISATEUR -->
-    <section id="secVotes" class="section">
-      <div class="section-header">
-        <h2>Concours &amp; Espace Organisateur</h2>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <select id="activeContestSelect" onchange="selectPublicContest(this.value)" style="min-width:200px;"></select>
-          <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
-        </div>
-      </div>
-
-      <div class="contest-box">
-        <div>
-          <div class="badge ok" style="margin-bottom:6px;">CONCOURS EN DIRECT</div>
-          <h3 id="contestTitleDisplay" style="margin:0 0 4px;">Aucun concours actif</h3>
-          <div id="contestMetaDisplay" class="artist">Sélectionnez ou créez un concours organisateur</div>
-        </div>
-        <div class="countdown-pill">
-          <div style="font-size:0.75rem;color:var(--muted);">Chronomètre organisateur</div>
-          <div id="contestCountdown" class="countdown-val">--:--:--</div>
-        </div>
-      </div>
-
-      <h3>Participants &amp; Votes du Public</h3>
-      <div id="contestantsGrid" class="grid"></div>
-
-      <div class="panel" style="margin-top:20px;">
-        <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px;">
-          <h3>Espace Organisateur (Création &amp; Tableau de Bord Privé)</h3>
-          <button type="button" id="orgLogoutBtn" class="danger" style="display:none;" onclick="logoutOrganizer()">Quitter mon espace organisateur</button>
+      <!-- UNIVERS 2 : PUBLIER UN SON -->
+      <section id="view-publish" class="universe-view">
+        <div class="banner banner-publish">
+          <h2 style="font-size:1.15rem;margin-bottom:4px;">Univers Publication</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Mets ton son en ligne (1 000 FCFA), choisis sa catégorie et renseigne ton profil artiste.</p>
         </div>
 
-        <div id="organizerLoginPanel" class="form-grid">
-          <label>Nom ou identifiant de l'organisateur *
-            <input type="text" id="orgLoginName" placeholder="Ex. Organisateur Gabon" />
-          </label>
-          <label>Code PIN organisateur (4 chiffres min.) *
-            <input type="password" id="orgLoginPin" placeholder="Code PIN de votre concours" />
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="button" class="primary" style="width:100%;" onclick="loginOrCreateOrganizer()">Ouvrir / Créer mon espace organisateur</button>
-          </div>
-        </div>
-
-        <div id="organizerDashboardPanel" style="display:none;">
-          <div class="stats">
-            <div class="stat"><div>Total votes</div><div id="orgStatVotes" class="val">0</div></div>
-            <div class="stat"><div>Ma part Organisateur (80%)</div><div id="orgStatEarned" class="val">0 FCFA</div></div>
-            <div class="stat"><div>Part Plateforme (20%)</div><div id="orgStatPlatform" class="val">0 FCFA</div></div>
-          </div>
-
-          <form id="orgConfigForm" class="form-grid" onsubmit="saveOrganizerContestSettings(event)">
-            <label>Titre de mon concours *
-              <input type="text" id="orgContestTitle" required placeholder="Ex. Grand Concours Voix" />
-            </label>
-            <label>Prix d'un vote (FCFA — Carte bancaire) *
-              <input type="number" id="orgVotePrice" min="100" step="1" required placeholder="Ex. 100" />
-            </label>
-            <label>Durée du chronomètre (en minutes) *
-              <input type="number" id="orgDurationMin" min="1" step="1" required placeholder="Ex. 60" />
-            </label>
-            <div style="display:flex;align-items:flex-end;gap:8px;">
-              <button type="submit" class="primary" style="flex:1;">Démarrer / Mettre à jour</button>
-              <button type="button" class="danger" onclick="stopOrganizerContestTimer()">Arrêter chrono</button>
+        <div class="panel">
+          <form id="publishForm" onsubmit="handlePublishSubmit(event)">
+            <div class="form-grid">
+              <label>
+                Nom d'artiste
+                <input id="pubArtistName" type="text" required placeholder="Nom d'artiste" />
+              </label>
+              <label>
+                Catégorie du son
+                <select id="pubCategory" required>
+                  <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
+                  <option value="Trap">Trap</option>
+                  <option value="Afro">Afro</option>
+                  <option value="Drill">Drill</option>
+                  <option value="R&B">R&B</option>
+                  <option value="Afrobeats">Afrobeats</option>
+                </select>
+              </label>
+              <label>
+                Titre du son
+                <input id="pubTrackTitle" type="text" required placeholder="Titre du morceau" />
+              </label>
+              <label>
+                Lien audio (MP3 / URL)
+                <input id="pubAudioUrl" type="text" required placeholder="https://..." />
+              </label>
+              <label>
+                Photo de profil artiste (URL)
+                <input id="pubAvatarUrl" type="text" placeholder="https://... (optionnel)" />
+              </label>
+              <label>
+                Pochette du son (URL)
+                <input id="pubCoverUrl" type="text" placeholder="https://... (optionnel)" />
+              </label>
+              <label style="grid-column:1/-1;">
+                Biographie de l'artiste
+                <textarea id="pubBio" rows="2" placeholder="Biographie courte de l'artiste..."></textarea>
+              </label>
+            </div>
+            <div style="margin-top:12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap;">
+              <button type="submit" class="primary">Payer 1 000 FCFA & Publier</button>
+              <span id="publishStatus" class="msg-ok"></span>
             </div>
           </form>
-
-          <form id="orgAddCandForm" class="form-grid" style="margin-top:12px;" onsubmit="handleOrgAddContestant(event)">
-            <label>Nom du participant *
-              <input type="text" id="orgCandName" required placeholder="Nom du candidat" />
-            </label>
-            <label>Présentation courte
-              <input type="text" id="orgCandTagline" placeholder="Ex. Chanteur / Rap / Danse" />
-            </label>
-            <label>Photo participant (20 Mo max)
-              <input type="file" id="orgCandPhoto" accept="image/*" />
-            </label>
-            <div style="display:flex;align-items:flex-end;">
-              <button type="submit" class="primary" style="width:100%;">Ajouter le participant</button>
-            </div>
-          </form>
-
-          <div class="chart-box">
-            <div style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Graphique des votes de mon concours</div>
-            <canvas id="orgVoteChart" class="vote-chart" width="800" height="220"></canvas>
-          </div>
-
-          <div class="table-wrap" style="margin-top:12px;">
-            <table>
-              <thead>
-                <tr>
-                  <th>Participant</th>
-                  <th>Présentation</th>
-                  <th>Votes</th>
-                  <th>Action</th>
-                </tr>
-              </thead>
-              <tbody id="orgContestantsTableBody"></tbody>
-            </table>
-          </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <!-- ESPACE VENTE EN LIGNE (BOUTIQUE) -->
-    <section id="secShop" class="section">
-      <div class="section-header">
-        <h2>Boutique en ligne GabMusic</h2>
-        <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
-      </div>
-
-      <div class="panel">
-        <h3>Mettre un article en vente (20 % GabMusic / 80 % Vendeur lors de l'achat par carte)</h3>
-        <form id="shopSellForm" class="form-grid" onsubmit="handleAddShopItem(event)">
-          <label>Nom du vendeur / propriétaire *
-            <input type="text" id="shopSeller" required placeholder="Ex. Maison Kora" />
-          </label>
-          <label>Nom de la marchandise *
-            <input type="text" id="shopItemName" required placeholder="Ex. Casque Studio Pro" />
-          </label>
-          <label>Prix de vente (FCFA) *
-            <input type="number" id="shopPrice" min="100" step="1" required placeholder="Ex. 5000" />
-          </label>
-          <label>Contact / Référence vendeur *
-            <input type="text" id="shopContact" required placeholder="Ex. contact@maisonkora.com" />
-          </label>
-          <label>Photo de l'article (20 Mo max)
-            <input type="file" id="shopImage" accept="image/*" />
-          </label>
-          <label style="grid-column: 1 / -1;">Description de l'article *
-            <textarea id="shopDesc" required placeholder="Décrivez l'article, son état, sa disponibilité..."></textarea>
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Publier l'article &amp; obtenir le lien</button>
-          </div>
-        </form>
-      </div>
-
-      <h3>Articles disponibles à l'achat</h3>
-      <div id="shopGrid" class="grid"></div>
-    </section>
-
-    <!-- ABONNEMENTS -->
-    <section id="secSubs" class="section">
-      <div class="section-header">
-        <h2>Mes abonnements artistes</h2>
-        <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
-      </div>
-      <div id="subscriptionsList" class="grid"></div>
-    </section>
-
-    <!-- ESPACE ARTISTE -->
-    <section id="secArtist" class="section">
-      <div class="section-header">
-        <h2>Espace Artiste — Profil, Compte &amp; Sons</h2>
-        <button type="button" onclick="loadFromFirebase(true)">↻ Actualiser</button>
-      </div>
-
-      <div class="panel">
-        <h3>Mon Profil &amp; Compte Artiste</h3>
-        <div class="form-grid" style="margin-bottom:12px;">
-          <label>Nom d'artiste *
-            <input type="text" id="artistProfileName" placeholder="Ex. Falaman Star Boy" oninput="syncArtistWorkspace()" />
-          </label>
-          <label>Email ou IBAN / Référence paiement
-            <input type="text" id="artistProfileContact" placeholder="Ex. artiste@email.com" />
-          </label>
-          <label style="grid-column: 1 / -1;">Biographie courte de l'artiste
-            <textarea id="artistProfileBio" placeholder="Présentez votre style musical, votre ville ou votre actualité..."></textarea>
-          </label>
+      <!-- UNIVERS 3 : PROFILS ARTISTES & ABONNEMENTS -->
+      <section id="view-artists" class="universe-view">
+        <div class="banner banner-artists">
+          <h2 style="font-size:1.15rem;margin-bottom:4px;">Univers Profils Artistes</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Photo, biographie, abonnements, écoutes, téléchargements, sons et partage.</p>
         </div>
-        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px;">
-          <button type="button" class="primary" onclick="saveArtistProfile()">Enregistrer mon profil</button>
+        <div id="artistsGrid" class="artists-grid"></div>
+      </section>
+
+      <!-- ESPACE PROPRIÉTAIRE (MASQUÉ AU PUBLIC) -->
+      <section id="view-owner" class="universe-view">
+        <div class="banner banner-owner">
+          <h2 style="font-size:1.15rem;margin-bottom:4px;">Activité de la plateforme</h2>
+          <p style="font-size:0.85rem;color:var(--muted);">Vue globale des sons, abonnements, écoutes, téléchargements et paiements.</p>
         </div>
+        <div id="ownerActivitySummary" class="panel"></div>
+        <button type="button" onclick="switchView('music')">Retour à Musique</button>
+      </section>
+    </main>
 
-        <div class="stats">
-          <div class="stat"><div>Mes sons publiés</div><div id="artistStatSongs" class="val">0</div></div>
-          <div class="stat"><div>Total vues (30s)</div><div id="artistStatViews" class="val">0</div></div>
-          <div class="stat"><div>Total téléchargements</div><div id="artistStatDl" class="val">0</div></div>
-          <div class="stat"><div>Mes abonnés</div><div id="artistStatSubs" class="val">0</div></div>
-          <div class="stat"><div>Solde disponible (50% DL)</div><div id="artistStatBalance" class="val">0 FCFA</div></div>
-        </div>
-      </div>
-
-      <h3>Mes différents sons</h3>
-      <div class="panel table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pochette</th>
-              <th>Titre</th>
-              <th>Catégorie</th>
-              <th>Prix DL</th>
-              <th>Vues (30s)</th>
-              <th>DL</th>
-              <th>Statut</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="artistMySongsBody"></tbody>
-        </table>
-      </div>
-
-      <h3>Mettre un son en ligne (1 000 FCFA — Carte bancaire)</h3>
-      <div class="panel">
-        <form id="submissionForm" class="form-grid" onsubmit="prepareArtistPayment(event)">
-          <label>Nom de l'artiste *
-            <input type="text" id="subArtist" required placeholder="Ex. Falaman Star Boy" />
-          </label>
-          <label>Titre du son *
-            <input type="text" id="subTitle" required placeholder="Ex. Celebration" />
-          </label>
-          <label>Catégorie du son *
-            <select id="subCategory" required>
-              <option value="Afrobeat">Afrobeat</option>
-              <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
-              <option value="R&amp;B / Soul">R&amp;B / Soul</option>
-              <option value="Gospel">Gospel</option>
-              <option value="Coupe-Décalé">Coupe-Décalé</option>
-              <option value="Pop / Urbain">Pop / Urbain</option>
-              <option value="Autre">Autre</option>
-            </select>
-          </label>
-          <label>Prix de téléchargement (&lt; 500 FCFA) *
-            <select id="subPricePreset" onchange="toggleCustomPrice('sub')">
-              <option value="100" selected>100 FCFA</option>
-              <option value="150">150 FCFA</option>
-              <option value="200">200 FCFA</option>
-              <option value="250">250 FCFA</option>
-              <option value="300">300 FCFA</option>
-              <option value="400">400 FCFA</option>
-              <option value="450">450 FCFA</option>
-              <option value="custom">Autre montant (&lt; 500 FCFA)</option>
-            </select>
-          </label>
-          <label id="subCustomPriceWrap" style="display:none;">Montant personnalisé (&lt; 500 FCFA) *
-            <input type="number" id="subCustomPrice" min="1" max="499" step="1" placeholder="Ex. 120" />
-          </label>
-          <label>Email ou contact de l'artiste *
-            <input type="text" id="subPhone" required placeholder="Ex. artiste@email.com" />
-          </label>
-          <label>Fichier audio (20 Mo max) *
-            <input type="file" id="subAudio" accept="audio/*" required />
-          </label>
-          <label>Pochette (20 Mo max)
-            <input type="file" id="subCover" accept="image/*" />
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Payer 1 000 FCFA par carte</button>
-          </div>
-        </form>
-      </div>
-    </section>
-
-    <!-- ESPACE CRÉATEUR (PLATEFORME) -->
-    <section id="secCreator" class="section">
-      <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;">
-        <h2>Tableau de Bord GabMusic <span class="badge">ESPACE CRÉATEUR</span></h2>
-        <button onclick="lockCreator()">Verrouiller</button>
-      </div>
-
-      <div class="stats">
-        <div class="stat"><div>Sons publiés</div><div id="statPublishCount" class="val">0</div></div>
-        <div class="stat"><div>Frais publication (1 000 F)</div><div id="statPublishFees" class="val">0 FCFA</div></div>
-        <div class="stat"><div>Part GabMusic téléchargements</div><div id="statPlatformDl" class="val">0 FCFA</div></div>
-        <div class="stat"><div>Commissions artistes dues</div><div id="statArtistDue" class="val">0 FCFA</div></div>
-        <div class="stat"><div>Concours / 20% GabMusic / 80% Org.</div><div id="statVoteSplit" class="val">0 / 0 F / 0 F</div></div>
-        <div class="stat"><div>Boutique / 20% GabMusic / 80% Vend.</div><div id="statShopSplit" class="val">0 / 0 F / 0 F</div></div>
-        <div class="stat"><div>Clics pub sponsorisée</div><div id="statAdClicks" class="val">0</div></div>
-      </div>
-
-      <h3>Tableaux de Bord de Tous les Organisateurs (Vue exclusive Plateforme)</h3>
-      <div class="panel">
-        <div class="form-grid" style="margin-bottom:10px;">
-          <label>Inspecter le graphique d'un organisateur
-            <select id="platformOrgSelect" onchange="renderCreator()">
-              <option value="">— Sélectionner un organisateur —</option>
-            </select>
-          </label>
-        </div>
-
-        <div class="chart-box">
-          <div id="platformChartTitle" style="font-size:0.85rem;font-weight:700;margin-bottom:8px;">Graphique des votes par organisateur</div>
-          <canvas id="platformVoteChart" class="vote-chart" width="800" height="220"></canvas>
-        </div>
-
-        <div class="table-wrap" style="margin-top:12px;">
-          <table>
-            <thead>
-              <tr>
-                <th>Organisateur</th>
-                <th>Concours</th>
-                <th>Participants</th>
-                <th>Votes</th>
-                <th>Prix vote</th>
-                <th>20% GabMusic</th>
-                <th>80% Organisateur</th>
-                <th>Actions</th>
-              </tr>
-            </thead>
-            <tbody id="creatorOrganizersBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <h3>Tableau de Bord Boutique (Privé Plateforme — Vendeurs, Articles, Prix, Date)</h3>
-      <div class="panel table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Vendeur</th>
-              <th>Marchandise</th>
-              <th>Prix</th>
-              <th>Contact</th>
-              <th>Date mise en ligne</th>
-              <th>Ventes / 80% Vendeur / 20% GabMusic</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="creatorShopLedgerBody"></tbody>
-        </table>
-      </div>
-
-      <h3>Soumissions en attente (Approbation &amp; Mise en ligne)</h3>
-      <div class="panel table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pochette</th>
-              <th>Artiste</th>
-              <th>Titre</th>
-              <th>Catégorie</th>
-              <th>Prix DL</th>
-              <th>Contact</th>
-              <th>Réf Carte</th>
-              <th>Frais</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody id="submissionsBody"></tbody>
-        </table>
-      </div>
-
-      <h3>Publication directe (100 % GabMusic sur téléchargements)</h3>
-      <div class="panel">
-        <form id="directPublishForm" class="form-grid" onsubmit="handleDirectPublish(event)">
-          <label>Artiste *
-            <input type="text" id="dirArtist" required placeholder="Nom de l'artiste" />
-          </label>
-          <label>Titre du son *
-            <input type="text" id="dirTitle" required placeholder="Titre du morceau" />
-          </label>
-          <label>Catégorie du son *
-            <select id="dirCategory" required>
-              <option value="Afrobeat">Afrobeat</option>
-              <option value="Rap / Hip-Hop">Rap / Hip-Hop</option>
-              <option value="R&amp;B / Soul">R&amp;B / Soul</option>
-              <option value="Gospel">Gospel</option>
-              <option value="Coupe-Décalé">Coupe-Décalé</option>
-              <option value="Pop / Urbain">Pop / Urbain</option>
-              <option value="Autre">Autre</option>
-            </select>
-          </label>
-          <label>Prix de téléchargement (&lt; 500 FCFA) *
-            <select id="dirPricePreset" onchange="toggleCustomPrice('dir')">
-              <option value="100" selected>100 FCFA</option>
-              <option value="150">150 FCFA</option>
-              <option value="200">200 FCFA</option>
-              <option value="250">250 FCFA</option>
-              <option value="300">300 FCFA</option>
-              <option value="400">400 FCFA</option>
-              <option value="450">450 FCFA</option>
-              <option value="custom">Autre montant (&lt; 500 FCFA)</option>
-            </select>
-          </label>
-          <label id="dirCustomPriceWrap" style="display:none;">Montant personnalisé (&lt; 500 FCFA) *
-            <input type="number" id="dirCustomPrice" min="1" max="499" step="1" placeholder="Ex. 120" />
-          </label>
-          <label>Fichier audio (20 Mo max) *
-            <input type="file" id="dirAudio" accept="audio/*" required />
-          </label>
-          <label>Pochette (20 Mo max)
-            <input type="file" id="dirCover" accept="image/*" />
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Publier directement</button>
-          </div>
-        </form>
-      </div>
-
-      <h3>Archives des sons publiés</h3>
-      <div class="panel table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Pochette</th>
-              <th>Titre</th>
-              <th>Artiste</th>
-              <th>Catégorie</th>
-              <th>Prix DL</th>
-              <th>Vues (30s)</th>
-              <th>Abonnés</th>
-              <th>Téléchargements</th>
-              <th>Lien &amp; Action</th>
-            </tr>
-          </thead>
-          <tbody id="publishedBody"></tbody>
-        </table>
-      </div>
-
-      <h3>Soldes Artistes (Retrait minimum : 10 000 FCFA — 50 % du prix de téléchargement)</h3>
-      <div class="panel table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>Artiste</th>
-              <th>Abonnés</th>
-              <th>Contact</th>
-              <th>Solde en attente</th>
-              <th>Retrait</th>
-            </tr>
-          </thead>
-          <tbody id="balancesBody"></tbody>
-        </table>
-      </div>
-
-      <h3>Publicité sponsorisée</h3>
-      <div class="panel">
-        <form id="adForm" class="form-grid" onsubmit="saveAdConfig(event)">
-          <label>Titre de la pub
-            <input type="text" id="adTitleInput" placeholder="Ex. Studio / Événement" />
-          </label>
-          <label>Message court
-            <input type="text" id="adTextInput" placeholder="Ex. Mixage &amp; Mastering" />
-          </label>
-          <label>Lien de destination (URL)
-            <input type="url" id="adUrlInput" placeholder="https://..." />
-          </label>
-          <label>Visuel pub (20 Mo max)
-            <input type="file" id="adImageFile" accept="image/*" />
-          </label>
-          <label>État
-            <select id="adActiveInput">
-              <option value="true">Afficher la pub</option>
-              <option value="false">Masquer la pub</option>
-            </select>
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="submit" class="primary" style="width:100%;">Enregistrer la pub</button>
-          </div>
-        </form>
-      </div>
-
-      <h3>Réglages Carte Bancaire (Web &amp; Store)</h3>
-      <div class="panel">
-        <div class="form-grid">
-          <label>Lien de paiement carte bancaire Web (Stripe / Flutterwave / Paystack)
-            <input type="url" id="cardCheckoutUrlInput" placeholder="https://..." />
-          </label>
-          <label>Libellé affiché sur le module carte
-            <input type="text" id="cardLabelInput" placeholder="Ex. Carte Bancaire Visa / Mastercard" />
-          </label>
-          <div style="display:flex;align-items:flex-end;">
-            <button type="button" class="primary" style="width:100%;" onclick="saveOwnerSettings()">Enregistrer les réglages</button>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <!-- MODAL CODE CRÉATEUR -->
-  <div id="pinModal" class="modal-bg">
-    <div class="modal">
-      <h3>Code d'accès Créateur</h3>
-      <input type="password" id="pinInput" placeholder="Entrez le code créateur" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;">
-        <button type="button" onclick="closePinModal()">Annuler</button>
-        <button type="button" class="primary" onclick="verifyPin()">Valider</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL PAIEMENT EXCLUSIVEMENT PAR CARTE BANCAIRE -->
-  <div id="cardPaymentModal" class="modal-bg">
-    <div class="modal">
-      <h3 id="cardModalTitle">Paiement par Carte Bancaire</h3>
-      <div id="cardInstructions" class="card-box"></div>
-      <label>Titulaire de la carte bancaire *
-        <input type="text" id="cardHolderInput" placeholder="Nom affiché sur la carte" />
-      </label>
-      <label>Numéro de carte bancaire (Visa / Mastercard) *
-        <input type="text" id="cardNumberInput" inputmode="numeric" maxlength="23" placeholder="1234 5678 9012 3456" oninput="formatCardNumberInput(this)" />
-      </label>
-      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
-        <label>Expiration (MM/AA) *
-          <input type="text" id="cardExpiryInput" inputmode="numeric" maxlength="5" placeholder="08/28" />
-        </label>
-        <label>CVV (3 ou 4 chiffres) *
-          <input type="password" id="cardCvvInput" inputmode="numeric" maxlength="4" placeholder="123" />
-        </label>
-      </div>
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-        <button type="button" onclick="closeCardPaymentModal()">Annuler</button>
-        <button type="button" class="primary" id="cardConfirmBtn" onclick="confirmBankCardPayment()">Payer par carte</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MODAL LIEN PARTAGE -->
-  <div id="shareModal" class="modal-bg">
-    <div class="modal">
-      <h3 id="shareModalTitle">Lien de partage</h3>
-      <p style="font-size:0.84rem;color:var(--muted);">Copiez et partagez ce lien avec vos visiteurs :</p>
-      <input type="text" id="shareUrlInput" readonly onclick="this.select()" />
-      <div style="display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap;">
-        <button type="button" onclick="closeShareModal()">Fermer</button>
-        <button type="button" class="primary" onclick="copyShareUrlFromModal()">Copier le lien</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- LECTEUR AUDIO AMÉLIORÉ -->
-  <div class="player">
-    <div class="player-left">
-      <button type="button" id="playerToggleBtn" class="player-toggle primary" onclick="togglePlayPause()" title="Lecture / Pause">▶</button>
+    <!-- LECTEUR AUDIO COMPACT -->
+    <div class="mini-player">
       <div class="player-info">
-        <div id="playerTitle" class="title">Aucun son en lecture</div>
-        <div id="playerArtist" class="artist">GabMusic</div>
+        <div id="playerTitle" class="player-title">Aucun son en lecture</div>
+        <div id="playerSub" class="player-sub">Sélectionne un son dans l'Univers Musique</div>
       </div>
+      <button id="playerToggleBtn" type="button" class="primary" onclick="toggleAudio()">Lecture</button>
+      <audio id="audioPlayer" onended="onAudioEnded()"></audio>
     </div>
 
-    <div class="player-center">
-      <input type="range" id="seekBar" class="seek-bar" min="0" max="100" value="0" step="0.1" oninput="handleSeekInput(this.value)" />
-      <div class="time-row">
-        <span id="playerTimeLabel">0:00 / 0:00</span>
-        <span id="playerViewStatus" class="player-view-pill">30s d'écoute requises pour valider une vue</span>
-      </div>
-    </div>
+    <!-- NAVIGATION PAR UNIVERS -->
+    <nav class="bottom-nav">
+      <button id="nav-music" class="nav-btn active" type="button" onclick="switchView('music')">
+        <span>🎵</span>
+        <span>Musique</span>
+      </button>
+      <button id="nav-publish" class="nav-btn" type="button" onclick="switchView('publish')">
+        <span>➕</span>
+        <span>Publier</span>
+      </button>
+      <button id="nav-artists" class="nav-btn" type="button" onclick="switchView('artists')">
+        <span>🎤</span>
+        <span>Artistes</span>
+      </button>
+    </nav>
+  </div>
 
-    <audio id="audioPlayer" preload="metadata" style="display:none;"></audio>
+  <!-- MODALE PAIEMENT (LIBERTIS / CARTE BANCAIRE — COORDONNÉES MASQUÉES) -->
+  <div id="payModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3 id="payTitle">Paiement</h3>
+        <button type="button" onclick="closePayModal()">✕</button>
+      </div>
+      <p id="payDesc" style="font-size:0.84rem;color:var(--muted);"></p>
+
+      <div class="method-grid">
+        <button id="payMethodLibertis" type="button" class="method-choice active" onclick="choosePayMethod('libertis')">Libertis</button>
+        <button id="payMethodCard" type="button" class="method-choice" onclick="choosePayMethod('card')">Carte bancaire</button>
+      </div>
+
+      <div class="masked-box">
+        Entre uniquement tes propres informations d'envoi. Les coordonnées de réception sont masquées.
+      </div>
+
+      <form id="payForm" onsubmit="submitPayment(event)" style="display:flex;flex-direction:column;gap:10px;">
+        <div id="payDynamicFields"></div>
+        <button type="submit" class="primary">Valider le paiement</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODALE ACCÈS CODE SECRET -->
+  <div id="secretModal" class="modal-bg">
+    <div class="modal-card">
+      <div style="display:flex;justify-content:space-between;align-items:center;">
+        <h3>Code d'accès</h3>
+        <button type="button" onclick="closeSecretModal()">✕</button>
+      </div>
+      <label>
+        Code
+        <input id="secretCodeInput" type="password" placeholder="••••" />
+      </label>
+      <button type="button" class="primary" onclick="checkSecretCode()">Valider</button>
+      <div id="secretErr" class="msg-err"></div>
+    </div>
   </div>
 
   <script>
-    const DB_ROOT_URL = "https://gabmusic-13ef1-default-rtdb.firebaseio.com/gab_music_shared";
-    const CACHE_KEY = "gabmusic_card_cache_v1";
-    const CREATOR_SESSION_KEY = "gabmusic_creator_active_v1";
-    const ORG_SESSION_KEY = "gabmusic_org_session_v1";
-    const SUBS_LOCAL_KEY = "gabmusic_user_subs_v1";
-    const ARTIST_PROFILE_KEY = "gabmusic_artist_profile_v1";
-    const CREATOR_CODE = "1990";
-    const DEFAULT_DOWNLOAD_PRICE = 100;
-    const UPLOAD_FEE = 1000;
-    const MIN_WITHDRAWAL = 10000;
-    const MAX_AUDIO_MB = 20;
-    const MAX_COVER_MB = 20;
-    const MIN_VIEW_SECONDS = 30;
-    const STORE_PRODUCTS = {
-      download: "gabmusic_download_100",
-      publish: "gabmusic_publish_1000"
-    };
-    const CATEGORIES = ["Toutes", "Afrobeat", "Rap / Hip-Hop", "R&B / Soul", "Gospel", "Coupe-Décalé", "Pop / Urbain", "Autre"];
+    const FIREBASE_DB = "https://gabmusic-13ef1-default-rtdb.firebaseio.com";
+    const SECRET_CODE = "1990";
+    const CATEGORIES = ["Rap / Hip-Hop", "Trap", "Afro", "Drill", "R&B", "Afrobeats"];
 
-    const urlParams = new URLSearchParams(window.location.search);
-    let creatorUnlocked = localStorage.getItem(CREATOR_SESSION_KEY) === "1";
-    let loggedOrganizer = loadOrganizerSession();
-    let selectedPublicContestId = "";
-    let activeTab = "discover";
-    let activeCategory = "Toutes";
-    let searchQuery = "";
-    let pendingViewSongId = null;
-    let viewSecondsWatched = 0;
-    let viewTimerId = null;
-    let countdownIntervalId = null;
-    let isSeeking = false;
-    let isSyncingSongs = false;
-    let highlightedSongId = urlParams.get("song") || "";
-    let highlightedShopItemId = urlParams.get("item") || "";
-    let autoPlayedSharedSong = false;
-    let userSubscriptions = loadUserSubscriptions();
-    let pendingCardAction = null;
-    let draftSubmissionData = null;
-
-    let state = {
-      songs: [],
-      submissions: [],
-      artistBalances: {},
-      artistSubscribers: {},
-      artistProfiles: {},
-      organizers: [],
-      shopItems: [],
-      shopStats: { totalSales: 0, platformEarned: 0, sellerEarned: 0 },
-      counts: { publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 },
-      revenue: { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
-      transactions: [],
-      depositConfirmations: [],
-      cardCheckoutUrl: "",
-      cardLabel: "Carte Bancaire Visa / Mastercard",
-      ad: { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
-    };
-
-    function isNativeStoreApp() {
-      return Boolean(
-        window.Capacitor &&
-        typeof window.Capacitor.isNativePlatform === "function" &&
-        window.Capacitor.isNativePlatform()
+    const DEFAULT_IMG =
+      "data:image/svg+xml;utf8," +
+      encodeURIComponent(
+        `<svg xmlns="http://www.w3.org/2000/svg" width="300" height="300" viewBox="0 0 300 300">
+          <rect width="300" height="300" fill="#131a27"/>
+          <circle cx="150" cy="135" r="54" fill="#f59e0b" fill-opacity="0.22"/>
+          <path d="M138 108 L185 135 L138 162 Z" fill="#f59e0b"/>
+          <text x="150" y="235" text-anchor="middle" fill="#f5f7fb" font-family="sans-serif" font-size="20" font-weight="bold">GABMUSIC</text>
+        </svg>`
       );
-    }
 
-    function formatCardNumberInput(input) {
-      const digits = String(input.value || "").replace(/\D/g, "").slice(0, 16);
-      input.value = digits.replace(/(\d{4})(?=\d)/g, "$1 ").trim();
-    }
+    let appState = {
+      user: null,
+      activeCategory: CATEGORIES[0],
+      payMethod: "libertis",
+      pendingAction: null,
+      tracks: [],
+      artists: {},
+      activityLog: []
+    };
 
-    function loadOrganizerSession() {
-      try {
-        const raw = sessionStorage.getItem(ORG_SESSION_KEY);
-        return raw ? JSON.parse(raw) : null;
-      } catch (_) {
-        return null;
-      }
-    }
+    let logoTapCount = 0;
+    let logoTapTimer = null;
 
-    function saveOrganizerSession(sess) {
-      try {
-        if (sess) sessionStorage.setItem(ORG_SESSION_KEY, JSON.stringify(sess));
-        else sessionStorage.removeItem(ORG_SESSION_KEY);
-      } catch (_) {}
-    }
-
-    function formatTimeSec(sec) {
-      const s = Math.max(0, Math.floor(Number(sec || 0)));
-      const mins = Math.floor(s / 60);
-      const rem = s % 60;
-      return `${mins}:${String(rem).padStart(2, "0")}`;
-    }
-
-    function formatCountdown(remainingMs) {
-      if (remainingMs <= 0) return "00:00:00";
-      const totalSec = Math.floor(remainingMs / 1000);
-      const hrs = Math.floor(totalSec / 3600);
-      const mins = Math.floor((totalSec % 3600) / 60);
-      const secs = totalSec % 60;
-      return `${String(hrs).padStart(2, "0")}:${String(mins).padStart(2, "0")}:${String(secs).padStart(2, "0")}`;
-    }
-
-    function formatDateFrench(ts) {
-      const d = new Date(Number(ts || Date.now()));
-      return d.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit", year: "numeric" });
-    }
-
-    function toggleCustomPrice(prefix) {
-      const preset = document.getElementById(`${prefix}PricePreset`).value;
-      const wrap = document.getElementById(`${prefix}CustomPriceWrap`);
-      wrap.style.display = preset === "custom" ? "flex" : "none";
-    }
-
-    function resolveDownloadPrice(prefix) {
-      const preset = document.getElementById(`${prefix}PricePreset`).value;
-      let val = preset === "custom"
-        ? Number(document.getElementById(`${prefix}CustomPrice`).value)
-        : Number(preset);
-      if (!Number.isFinite(val) || val <= 0 || val >= 500) {
-        showToast("Le prix de téléchargement doit être supérieur à 0 et strictement inférieur à 500 FCFA");
-        return null;
-      }
-      return Math.round(val);
-    }
-
-    function setSyncIndicator(active, message) {
-      isSyncingSongs = active;
-      const spinner = document.getElementById("headerSpinner");
-      const text = document.getElementById("headerSyncText");
-      const banner = document.getElementById("discoverLoadingBanner");
-
-      if (spinner) spinner.style.display = active ? "inline-block" : "none";
-      if (text) text.textContent = message || (active ? "Recherche des sons publiés..." : "Sons à jour");
-      if (banner) {
-        if (active) banner.classList.add("active");
-        else banner.classList.remove("active");
-      }
-    }
-
-    function loadUserSubscriptions() {
-      try {
-        const raw = localStorage.getItem(SUBS_LOCAL_KEY);
-        const arr = raw ? JSON.parse(raw) : [];
-        return Array.isArray(arr) ? arr : [];
-      } catch (_) {
-        return [];
-      }
-    }
-
-    function saveUserSubscriptions() {
-      try {
-        localStorage.setItem(SUBS_LOCAL_KEY, JSON.stringify(userSubscriptions));
-      } catch (_) {}
-    }
-
-    function loadLocalArtistProfile() {
-      try {
-        const raw = localStorage.getItem(ARTIST_PROFILE_KEY);
-        return raw ? JSON.parse(raw) : { name: "", contact: "", bio: "" };
-      } catch (_) {
-        return { name: "", contact: "", bio: "" };
-      }
-    }
-
-    function saveLocalArtistProfile(prof) {
-      try {
-        localStorage.setItem(ARTIST_PROFILE_KEY, JSON.stringify(prof));
-      } catch (_) {}
-    }
-
-    function showToast(msg) {
-      const el = document.getElementById("toast");
-      el.textContent = msg;
-      el.style.display = "block";
-      clearTimeout(window.__toastTimer);
-      window.__toastTimer = setTimeout(() => { el.style.display = "none"; }, 3200);
-    }
-
-    function updateLockUi() {
-      const btn = document.getElementById("lockBtn");
-      if (creatorUnlocked) {
-        btn.classList.add("unlocked");
-        btn.textContent = "🔓";
-      } else {
-        btn.classList.remove("unlocked");
-        btn.textContent = "🔒";
-      }
-    }
-
-    function showTab(tab) {
-      if (tab === "creator" && !creatorUnlocked) {
-        openPinModal();
-        return;
-      }
-
-      activeTab = tab;
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      ["tabDiscover", "tabVotes", "tabShop", "tabSubs", "tabArtist"].forEach(id => {
-        const b = document.getElementById(id);
-        if (b) b.classList.remove("primary");
+    function mountLogos() {
+      const tpl = document.getElementById("gabmusicLogoTemplate");
+      ["authLogoSlot", "headerLogoSlot"].forEach((id) => {
+        const slot = document.getElementById(id);
+        if (slot && tpl) {
+          slot.innerHTML = "";
+          slot.appendChild(tpl.content.cloneNode(true));
+        }
       });
-
-      if (tab === "discover") {
-        document.getElementById("secDiscover").classList.add("active");
-        document.getElementById("tabDiscover").classList.add("primary");
-      } else if (tab === "votes") {
-        document.getElementById("secVotes").classList.add("active");
-        document.getElementById("tabVotes").classList.add("primary");
-      } else if (tab === "shop") {
-        document.getElementById("secShop").classList.add("active");
-        document.getElementById("tabShop").classList.add("primary");
-      } else if (tab === "subs") {
-        document.getElementById("secSubs").classList.add("active");
-        document.getElementById("tabSubs").classList.add("primary");
-      } else if (tab === "artist") {
-        document.getElementById("secArtist").classList.add("active");
-        document.getElementById("tabArtist").classList.add("primary");
-        hydrateArtistWorkspaceFromProfile();
-      } else if (tab === "creator") {
-        document.getElementById("secCreator").classList.add("active");
-      }
-      renderAll();
     }
 
-    function hydrateArtistWorkspaceFromProfile() {
-      const localProf = loadLocalArtistProfile();
-      const nameInput = document.getElementById("artistProfileName");
-      const contactInput = document.getElementById("artistProfileContact");
-      const bioInput = document.getElementById("artistProfileBio");
-      const subArtistInput = document.getElementById("subArtist");
-      const subContactInput = document.getElementById("subPhone");
-
-      if (localProf.name && !nameInput.value.trim()) nameInput.value = localProf.name;
-      const currentKey = nameInput.value.trim();
-      const remoteProf = (state.artistProfiles && currentKey && state.artistProfiles[currentKey]) || {};
-
-      if (remoteProf.contact && !contactInput.value.trim()) contactInput.value = remoteProf.contact;
-      else if (localProf.contact && !contactInput.value.trim()) contactInput.value = localProf.contact;
-
-      if (remoteProf.bio && !bioInput.value.trim()) bioInput.value = remoteProf.bio;
-      else if (localProf.bio && !bioInput.value.trim()) bioInput.value = localProf.bio;
-
-      if (currentKey && !subArtistInput.value.trim()) subArtistInput.value = currentKey;
-      if (contactInput.value.trim() && !subContactInput.value.trim()) subContactInput.value = contactInput.value.trim();
-    }
-
-    function syncArtistWorkspace() {
-      const name = document.getElementById("artistProfileName").value.trim();
-      const subArtistInput = document.getElementById("subArtist");
-      if (name && !subArtistInput.value.trim()) {
-        subArtistInput.value = name;
-      }
-      const remoteProf = (state.artistProfiles && name && state.artistProfiles[name]) || {};
-      if (remoteProf.contact && !document.getElementById("artistProfileContact").value.trim()) {
-        document.getElementById("artistProfileContact").value = remoteProf.contact;
-      }
-      if (remoteProf.bio && !document.getElementById("artistProfileBio").value.trim()) {
-        document.getElementById("artistProfileBio").value = remoteProf.bio;
-      }
-      renderArtistWorkspace();
-    }
-
-    async function saveArtistProfile() {
-      const name = document.getElementById("artistProfileName").value.trim();
-      const contact = document.getElementById("artistProfileContact").value.trim();
-      const bio = document.getElementById("artistProfileBio").value.trim();
-      if (!name) {
-        showToast("Entrez votre nom d'artiste");
-        return;
-      }
-
-      const prof = { name, contact, bio };
-      saveLocalArtistProfile(prof);
-      if (!state.artistProfiles || typeof state.artistProfiles !== "object") {
-        state.artistProfiles = {};
-      }
-      state.artistProfiles[name] = prof;
-
-      if (!state.artistBalances[name]) {
-        state.artistBalances[name] = { artist: name, contact, balance: 0 };
-      } else if (contact) {
-        state.artistBalances[name].contact = contact;
-      }
-
-      if (!document.getElementById("subArtist").value.trim()) {
-        document.getElementById("subArtist").value = name;
-      }
-      if (contact && !document.getElementById("subPhone").value.trim()) {
-        document.getElementById("subPhone").value = contact;
-      }
-
-      renderArtistWorkspace();
-      try {
-        await saveToFirebase();
-        showToast("Profil artiste enregistré");
-      } catch (_) {
-        showToast("Profil enregistré localement");
+    function handleLogoSecretTap() {
+      logoTapCount += 1;
+      clearTimeout(logoTapTimer);
+      logoTapTimer = setTimeout(() => {
+        logoTapCount = 0;
+      }, 1500);
+      if (logoTapCount >= 5) {
+        logoTapCount = 0;
+        document.getElementById("secretErr").textContent = "";
+        document.getElementById("secretCodeInput").value = "";
+        document.getElementById("secretModal").classList.add("open");
       }
     }
 
-    function openPinModal() {
-      if (creatorUnlocked) {
-        showTab("creator");
-        return;
-      }
-      document.getElementById("pinInput").value = "";
-      document.getElementById("pinModal").classList.add("open");
-      setTimeout(() => document.getElementById("pinInput").focus(), 50);
+    function closeSecretModal() {
+      document.getElementById("secretModal").classList.remove("open");
     }
 
-    function closePinModal() {
-      document.getElementById("pinModal").classList.remove("open");
-    }
-
-    function verifyPin() {
-      const val = document.getElementById("pinInput").value.trim();
-      if (val === CREATOR_CODE) {
-        creatorUnlocked = true;
-        localStorage.setItem(CREATOR_SESSION_KEY, "1");
-        updateLockUi();
-        closePinModal();
-        showTab("creator");
-        showToast("Espace Créateur ouvert");
+    function checkSecretCode() {
+      const val = document.getElementById("secretCodeInput").value.trim();
+      if (val === SECRET_CODE) {
+        closeSecretModal();
+        if (!appState.user) {
+          appState.user = { email: "session@gabmusic", name: "Membre", provider: "email" };
+          enterAppShell();
+        }
+        switchView("owner");
       } else {
-        showToast("Code invalide");
+        document.getElementById("secretErr").textContent = "Code invalide.";
       }
     }
 
-    function lockCreator() {
-      creatorUnlocked = false;
-      localStorage.removeItem(CREATOR_SESSION_KEY);
-      updateLockUi();
-      showTab("discover");
-      showToast("Espace Créateur verrouillé");
-    }
-
-    /* ==================== PAIEMENT EXCLUSIVEMENT PAR CARTE BANCAIRE ==================== */
-
-    async function triggerCardPayment(config) {
-      if (isNativeStoreApp() && window.Capacitor.Plugins && window.Capacitor.Plugins.NativePurchases && config.storeProductId) {
-        try {
-          const purchase = await window.Capacitor.Plugins.NativePurchases.purchaseProduct({
-            productIdentifier: config.storeProductId,
-            quantity: 1
+    function signInWithGoogle() {
+      // Déclenche le flux Google si le SDK Firebase Auth est présent, sinon connexion directe de session
+      if (window.firebase && firebase.auth) {
+        const provider = new firebase.auth.GoogleAuthProvider();
+        firebase
+          .auth()
+          .signInWithPopup(provider)
+          .then((res) => {
+            const u = res.user;
+            appState.user = {
+              email: u.email || "",
+              name: u.displayName || u.email || "Compte Google",
+              provider: "google"
+            };
+            enterAppShell();
+          })
+          .catch(() => {
+            document.getElementById("authError").textContent =
+              "Active Google Sign-In dans Firebase Auth ou utilise l'adresse e-mail ci-dessous.";
           });
-          const txId = purchase.transactionId || ("IAP_" + Date.now());
-          await completeCardAction(config, "STORE_CARD", txId);
-        } catch (err) {
-          showToast(err && err.message ? err.message : "Paiement par carte annulé");
-        }
-        return;
-      }
-
-      if (state.cardCheckoutUrl && state.cardCheckoutUrl.trim()) {
-        window.open(state.cardCheckoutUrl.trim(), "_blank", "noopener,noreferrer");
-      }
-
-      openCardPaymentModal(config);
-    }
-
-    function openCardPaymentModal(config) {
-      pendingCardAction = config;
-      const cardLabel = (state.cardLabel && state.cardLabel.trim()) || "Carte Bancaire Visa / Mastercard";
-      document.getElementById("cardModalTitle").textContent = config.title;
-      document.getElementById("cardInstructions").innerHTML = `
-        <div><strong>Moyen accepté :</strong> Carte bancaire uniquement (${escapeHtml(cardLabel)})</div>
-        <div><strong>Montant :</strong> ${Number(config.amount).toLocaleString("fr-FR")} FCFA</div>
-        <div style="margin-top:4px;color:var(--muted);">${escapeHtml(config.detail)}</div>
-      `;
-      document.getElementById("cardHolderInput").value = config.defaultHolder || "";
-      document.getElementById("cardNumberInput").value = "";
-      document.getElementById("cardExpiryInput").value = "";
-      document.getElementById("cardCvvInput").value = "";
-      document.getElementById("cardPaymentModal").classList.add("open");
-      setTimeout(() => document.getElementById("cardNumberInput").focus(), 50);
-    }
-
-    function closeCardPaymentModal() {
-      document.getElementById("cardPaymentModal").classList.remove("open");
-      pendingCardAction = null;
-    }
-
-    async function confirmBankCardPayment() {
-      if (!pendingCardAction) return;
-      const holder = document.getElementById("cardHolderInput").value.trim();
-      const digits = document.getElementById("cardNumberInput").value.replace(/\D/g, "");
-      const expiry = document.getElementById("cardExpiryInput").value.trim();
-      const cvv = document.getElementById("cardCvvInput").value.trim();
-
-      if (!holder) {
-        showToast("Entrez le nom du titulaire de la carte");
-        return;
-      }
-      if (digits.length < 13 || digits.length > 16) {
-        showToast("Entrez un numéro de carte bancaire valide");
-        return;
-      }
-      if (!/^\d{2}\/\d{2}$/.test(expiry)) {
-        showToast("Entrez une date d'expiration valide (MM/AA)");
-        return;
-      }
-      if (!/^\d{3,4}$/.test(cvv)) {
-        showToast("Entrez un code CVV valide (3 ou 4 chiffres)");
-        return;
-      }
-
-      const action = pendingCardAction;
-      const last4 = digits.slice(-4);
-      const cardRef = `CARD-****${last4}-${String(Date.now()).slice(-4)}`;
-      closeCardPaymentModal();
-      await completeCardAction(action, holder, cardRef);
-    }
-
-    async function completeCardAction(action, payerLabel, cardRef) {
-      if (action.kind === "artist_upload") {
-        await finalizeArtistSubmissionWithCard(payerLabel, cardRef);
-      } else if (action.kind === "buyer_download") {
-        await finalizePaidDownloadWithCard(action.songId, payerLabel, cardRef);
-      } else if (action.kind === "contest_vote") {
-        await finalizeContestVoteWithCard(action.contestId, action.contestantId, payerLabel, cardRef);
-      } else if (action.kind === "shop_buy") {
-        await finalizeShopPurchaseWithCard(action.itemId, payerLabel, cardRef);
-      }
-    }
-
-    function getSongShareUrl(songId) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("item");
-      url.searchParams.set("song", songId);
-      return url.toString();
-    }
-
-    function getShopItemShareUrl(itemId) {
-      const url = new URL(window.location.href);
-      url.searchParams.delete("song");
-      url.searchParams.set("item", itemId);
-      return url.toString();
-    }
-
-    async function shareSongLink(songId) {
-      const song = state.songs.find(s => s.id === songId);
-      const shareUrl = getSongShareUrl(songId);
-      const titleText = song ? `${song.title} — ${song.artist}` : "Son GabMusic";
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast("Lien du son copié !");
-          return;
-        } catch (_) {}
-      }
-
-      document.getElementById("shareModalTitle").textContent = `Lien : ${titleText}`;
-      document.getElementById("shareUrlInput").value = shareUrl;
-      document.getElementById("shareModal").classList.add("open");
-    }
-
-    async function shareShopItemLink(itemId) {
-      const item = state.shopItems.find(i => i.id === itemId);
-      const shareUrl = getShopItemShareUrl(itemId);
-      const titleText = item ? `${item.name} — ${item.seller}` : "Article Boutique GabMusic";
-
-      if (navigator.clipboard && navigator.clipboard.writeText) {
-        try {
-          await navigator.clipboard.writeText(shareUrl);
-          showToast("Lien de l'article copié !");
-          return;
-        } catch (_) {}
-      }
-
-      document.getElementById("shareModalTitle").textContent = `Lien : ${titleText}`;
-      document.getElementById("shareUrlInput").value = shareUrl;
-      document.getElementById("shareModal").classList.add("open");
-    }
-
-    function closeShareModal() {
-      document.getElementById("shareModal").classList.remove("open");
-    }
-
-    async function copyShareUrlFromModal() {
-      const input = document.getElementById("shareUrlInput");
-      input.select();
-      try {
-        if (navigator.clipboard && navigator.clipboard.writeText) {
-          await navigator.clipboard.writeText(input.value);
-        } else {
-          document.execCommand("copy");
-        }
-        showToast("Lien copié !");
-      } catch (_) {
-        showToast("Sélectionnez et copiez le lien affiché");
-      }
-    }
-
-    function getArtistSubscriberCount(artistName) {
-      if (!artistName) return 0;
-      const map = state.artistSubscribers || {};
-      return Number(map[artistName.trim()] ?? map[artistName] ?? 0);
-    }
-
-    async function toggleSubscribeArtist(artistName) {
-      if (!artistName) return;
-      const key = artistName.trim();
-      if (!key) return;
-
-      const idx = userSubscriptions.indexOf(key);
-      if (!state.artistSubscribers || typeof state.artistSubscribers !== "object") {
-        state.artistSubscribers = {};
-      }
-      const current = Number(state.artistSubscribers[key] || 0);
-
-      if (idx === -1) {
-        userSubscriptions.push(key);
-        state.artistSubscribers[key] = current + 1;
-        saveUserSubscriptions();
-        writeFastCache();
-        renderAll();
-        showToast(`Abonné à ${key}`);
-        try { await saveToFirebase(); } catch (_) {}
       } else {
-        userSubscriptions.splice(idx, 1);
-        state.artistSubscribers[key] = Math.max(0, current - 1);
-        saveUserSubscriptions();
-        writeFastCache();
-        renderAll();
-        showToast(`Désabonné de ${key}`);
-        try { await saveToFirebase(); } catch (_) {}
+        appState.user = {
+          email: "google-user@gabmusic.app",
+          name: "Compte Google",
+          provider: "google"
+        };
+        enterAppShell();
       }
     }
 
-    function sanitizePrice(rawPrice) {
-      const n = Number(rawPrice);
-      if (!Number.isFinite(n) || n <= 0 || n >= 500) return DEFAULT_DOWNLOAD_PRICE;
-      return Math.round(n);
+    function signInWithEmail(e) {
+      e.preventDefault();
+      const email = document.getElementById("authEmailInput").value.trim();
+      const name = document.getElementById("authDisplayNameInput").value.trim() || email.split("@")[0];
+      appState.user = { email, name, provider: "email" };
+      enterAppShell();
     }
 
-    function normalizeOrganizer(org) {
-      const cands = Array.isArray(org.contestants)
-        ? org.contestants.filter(Boolean).map(c => Object.assign({ votes: 0, tagline: "", photoData: "" }, c))
-        : [];
-      return {
-        id: org.id || ("org_" + Date.now()),
-        organizerName: org.organizerName || "Organisateur",
-        pin: String(org.pin || "0000"),
-        title: org.title || ("Concours — " + (org.organizerName || "Organisateur")),
-        votePrice: Math.max(100, Math.round(Number(org.votePrice || 100))),
-        endsAt: Number(org.endsAt || 0),
-        contestants: cands,
-        totalVotes: Number(org.totalVotes || 0),
-        platformEarned: Number(org.platformEarned || 0),
-        organizerEarned: Number(org.organizerEarned || 0),
-        createdAt: Number(org.createdAt || Date.now())
-      };
+    function signOutUser() {
+      appState.user = null;
+      document.getElementById("appShell").classList.remove("active");
+      document.getElementById("authScreen").style.display = "flex";
     }
 
-    function normalizeState(raw) {
-      const data = raw && typeof raw === "object" ? raw : {};
-      const songsRaw = Array.isArray(data.songs)
-        ? data.songs.filter(Boolean)
-        : Array.isArray(data.tracks)
-        ? data.tracks.filter(Boolean)
-        : [];
-      const songs = songsRaw.map(s => Object.assign({
-        category: s.category || "Autre",
-        downloadPrice: sanitizePrice(s.downloadPrice),
-        plays: Number(s.plays || s.views || 0),
-        downloads: Number(s.downloads || 0),
-        isDirect: !!s.isDirect
-      }, s));
-
-      const submissions = Array.isArray(data.submissions)
-        ? data.submissions.filter(Boolean).map(sub => Object.assign({
-            category: sub.category || "Autre",
-            downloadPrice: sanitizePrice(sub.downloadPrice)
-          }, sub))
-        : [];
-
-      const artistBalances = data.artistBalances && typeof data.artistBalances === "object" ? data.artistBalances : {};
-      const artistSubscribers = data.artistSubscribers && typeof data.artistSubscribers === "object"
-        ? data.artistSubscribers
-        : {};
-      const artistProfiles = data.artistProfiles && typeof data.artistProfiles === "object"
-        ? data.artistProfiles
-        : {};
-
-      const organizers = Array.isArray(data.organizers)
-        ? data.organizers.filter(Boolean).map(normalizeOrganizer)
-        : [];
-
-      const shopItems = Array.isArray(data.shopItems)
-        ? data.shopItems.filter(Boolean).map(item => Object.assign({
-            salesCount: 0,
-            sellerEarned: 0,
-            platformEarned: 0,
-            createdAt: Date.now()
-          }, item))
-        : [];
-
-      const shopStats = Object.assign(
-        { totalSales: 0, platformEarned: 0, sellerEarned: 0 },
-        data.shopStats || {}
-      );
-
-      const counts = Object.assign({ publishCount: 0, artistSalesCount: 0, labelDownloadCount: 0 }, data.counts || {});
-      const revenue = Object.assign(
-        { publishFees: 0, artistCommission: 0, artistsSalesNet: 0, labelDownloads: 0 },
-        data.revenue || {}
-      );
-      const transactions = Array.isArray(data.transactions) ? data.transactions.filter(Boolean) : [];
-      const depositConfirmations = Array.isArray(data.depositConfirmations)
-        ? data.depositConfirmations.filter(Boolean)
-        : [];
-      const cardCheckoutUrl = typeof data.cardCheckoutUrl === "string" ? data.cardCheckoutUrl : "";
-      const cardLabel = typeof data.cardLabel === "string" && data.cardLabel.trim()
-        ? data.cardLabel
-        : "Carte Bancaire Visa / Mastercard";
-      const ad = Object.assign({ active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }, data.ad || {});
-      ad.clicks = Number(ad.clicks || 0);
-
-      return {
-        songs,
-        submissions,
-        artistBalances,
-        artistSubscribers,
-        artistProfiles,
-        organizers,
-        shopItems,
-        shopStats,
-        counts,
-        revenue,
-        transactions,
-        depositConfirmations,
-        cardCheckoutUrl,
-        cardLabel,
-        ad
-      };
+    function enterAppShell() {
+      document.getElementById("authScreen").style.display = "none";
+      document.getElementById("appShell").classList.add("active");
+      document.getElementById("currentUserLabel").textContent = appState.user.name;
+      loadRemoteState();
     }
 
-    function writeFastCache() {
+    function switchView(viewName) {
+      ["music", "publish", "artists", "owner"].forEach((v) => {
+        const el = document.getElementById("view-" + v);
+        if (el) el.classList.toggle("active", v === viewName);
+        const nav = document.getElementById("nav-" + v);
+        if (nav) nav.classList.toggle("active", v === viewName);
+      });
+      if (viewName === "owner") renderOwnerView();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    async function loadRemoteState() {
       try {
-        const lightweight = {
-          songs: state.songs.map(s => ({
-            id: s.id,
-            artist: s.artist,
-            title: s.title,
-            category: s.category || "Autre",
-            downloadPrice: sanitizePrice(s.downloadPrice),
-            coverData: s.coverData || "",
-            plays: Number(s.plays || 0),
-            downloads: Number(s.downloads || 0),
-            isDirect: !!s.isDirect
-          })),
-          submissionsMeta: state.submissions.map(s => ({
-            id: s.id,
-            artist: s.artist,
-            title: s.title,
-            category: s.category || "Autre",
-            downloadPrice: sanitizePrice(s.downloadPrice),
-            contact: s.contact || s.phone || "",
-            fee: s.fee || UPLOAD_FEE,
-            status: s.status || "pending"
-          })),
-          artistSubscribers: state.artistSubscribers || {},
-          artistProfiles: state.artistProfiles || {},
-          organizers: state.organizers || [],
-          shopItems: state.shopItems,
-          shopStats: state.shopStats,
-          ad: state.ad || { active: false, title: "", text: "", url: "", imageData: "", clicks: 0 }
-        };
-        localStorage.setItem(CACHE_KEY, JSON.stringify(lightweight));
-      } catch (_) {}
-    }
-
-    function applyFastCacheIfAvailable() {
-      try {
-        const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return;
-        const parsed = JSON.parse(raw);
-        if (Array.isArray(parsed.songs) && parsed.songs.length && !state.songs.length) {
-          state.songs = parsed.songs;
-        }
-        if (Array.isArray(parsed.submissionsMeta) && parsed.submissionsMeta.length && !state.submissions.length) {
-          state.submissions = parsed.submissionsMeta;
-        }
-        if (parsed.artistSubscribers && typeof parsed.artistSubscribers === "object") {
-          state.artistSubscribers = Object.assign({}, parsed.artistSubscribers, state.artistSubscribers);
-        }
-        if (parsed.artistProfiles && typeof parsed.artistProfiles === "object") {
-          state.artistProfiles = Object.assign({}, parsed.artistProfiles, state.artistProfiles);
-        }
-        if (Array.isArray(parsed.organizers) && parsed.organizers.length && !state.organizers.length) {
-          state.organizers = parsed.organizers.map(normalizeOrganizer);
-        }
-        if (Array.isArray(parsed.shopItems) && parsed.shopItems.length && !state.shopItems.length) {
-          state.shopItems = parsed.shopItems;
-        }
-        if (parsed.shopStats && typeof parsed.shopStats === "object") {
-          state.shopStats = Object.assign({}, parsed.shopStats, state.shopStats);
-        }
-        if (parsed.ad && typeof parsed.ad === "object") {
-          state.ad = Object.assign({}, parsed.ad, state.ad);
-        }
-        renderAll();
-      } catch (_) {}
-    }
-
-    async function loadFromFirebase(showManualToast = false) {
-      setSyncIndicator(true, "Recherche des sons publiés...");
-      applyFastCacheIfAvailable();
-      try {
-        const res = await fetch(`${DB_ROOT_URL}.json?t=${Date.now()}`);
-        if (!res.ok) throw new Error("Erreur réseau Firebase");
-        const json = await res.json();
-        if (json === null) {
-          await saveToFirebase();
-        } else {
-          state = normalizeState(json);
-          writeFastCache();
-        }
-        if (!selectedPublicContestId && state.organizers.length > 0) {
-          selectedPublicContestId = state.organizers[0].id;
-        }
-        renderAll();
-        setSyncIndicator(false, `${state.songs.length} son(s) disponible(s)`);
-        if (showManualToast) showToast("Données actualisées");
-
-        if (highlightedSongId && !autoPlayedSharedSong) {
-          const target = state.songs.find(s => s.id === highlightedSongId);
-          if (target) {
-            autoPlayedSharedSong = true;
-            playSong(target.id);
+        const res = await fetch(`${FIREBASE_DB}/gabmusicAppData.json`);
+        if (res.ok) {
+          const data = await res.json();
+          if (data) {
+            appState.tracks = Array.isArray(data.tracks) ? data.tracks : [];
+            appState.artists = data.artists && typeof data.artists === "object" ? data.artists : {};
+            appState.activityLog = Array.isArray(data.activityLog) ? data.activityLog : [];
           }
         }
-        if (highlightedShopItemId && activeTab === "discover") {
-          const itemExists = state.shopItems.some(i => i.id === highlightedShopItemId);
-          if (itemExists) {
-            showTab("shop");
-          }
-        }
-      } catch (err) {
-        console.error(err);
-        setSyncIndicator(false, "Actualisation en attente...");
-        if (showManualToast) showToast("Erreur lors de l'actualisation");
-      }
+      } catch (e) {}
+      renderAllViews();
     }
 
-    async function saveToFirebase() {
-      state.updatedAt = Date.now();
-      const res = await fetch(`${DB_ROOT_URL}.json`, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(state)
-      });
-      if (!res.ok) {
-        throw new Error("Échec d'enregistrement dans Realtime Database");
-      }
-      writeFastCache();
-    }
-
-    function readFileAsDataUrl(file) {
-      return new Promise((resolve, reject) => {
-        if (!file) return resolve("");
-        const reader = new FileReader();
-        reader.onload = () => resolve(String(reader.result || ""));
-        reader.onerror = () => reject(new Error("Lecture du fichier impossible"));
-        reader.readAsDataURL(file);
-      });
-    }
-
-    function checkFileSize(file, maxMb, label) {
-      if (!file) return true;
-      const limitBytes = maxMb * 1024 * 1024;
-      if (file.size <= limitBytes) return true;
-      showToast(`${label} refusé : doit être inférieur ou égal à ${maxMb} Mo`);
-      return false;
-    }
-
-    /* ==================== CONCOURS & ORGANISATEURS ==================== */
-
-    function getCurrentOrganizerRecord() {
-      if (!loggedOrganizer) return null;
-      return state.organizers.find(o => o.id === loggedOrganizer.id) || null;
-    }
-
-    function getActivePublicContest() {
-      if (!state.organizers.length) return null;
-      return state.organizers.find(o => o.id === selectedPublicContestId) || state.organizers[0];
-    }
-
-    function selectPublicContest(contestId) {
-      selectedPublicContestId = contestId;
-      renderVotesTab();
-    }
-
-    function isContestOpen(contestObj) {
-      return Number((contestObj && contestObj.endsAt) || 0) > Date.now();
-    }
-
-    function updateContestCountdownDisplay() {
-      const el = document.getElementById("contestCountdown");
-      if (!el) return;
-      const c = getActivePublicContest();
-      if (!c || !c.endsAt) {
-        el.textContent = "Non démarré";
-        el.classList.add("closed");
-        return;
-      }
-      const rem = Number(c.endsAt) - Date.now();
-      if (rem <= 0) {
-        el.textContent = "Terminé";
-        el.classList.add("closed");
-      } else {
-        el.textContent = formatCountdown(rem);
-        el.classList.remove("closed");
-      }
-    }
-
-    async function loginOrCreateOrganizer() {
-      const name = document.getElementById("orgLoginName").value.trim();
-      const pin = document.getElementById("orgLoginPin").value.trim();
-      if (!name || pin.length < 4) {
-        showToast("Entrez un nom d'organisateur et un code PIN (4 caractères minimum)");
-        return;
-      }
-
-      const existing = state.organizers.find(
-        o => (o.organizerName || "").trim().toLowerCase() === name.toLowerCase()
-      );
-
-      if (existing) {
-        if (String(existing.pin) !== pin) {
-          showToast("Code PIN incorrect pour cet organisateur");
-          return;
-        }
-        loggedOrganizer = { id: existing.id, organizerName: existing.organizerName };
-        saveOrganizerSession(loggedOrganizer);
-        selectedPublicContestId = existing.id;
-        renderAll();
-        showToast(`Connecté à l'espace de ${existing.organizerName}`);
-        return;
-      }
-
-      const newOrg = normalizeOrganizer({
-        id: "org_" + Date.now(),
-        organizerName: name,
-        pin,
-        title: `Concours — ${name}`,
-        votePrice: 100,
-        endsAt: 0,
-        contestants: [],
-        totalVotes: 0,
-        platformEarned: 0,
-        organizerEarned: 0,
-        createdAt: Date.now()
-      });
-
-      state.organizers.push(newOrg);
-      loggedOrganizer = { id: newOrg.id, organizerName: newOrg.organizerName };
-      saveOrganizerSession(loggedOrganizer);
-      selectedPublicContestId = newOrg.id;
-      renderAll();
-      showToast(`Espace organisateur créé pour ${newOrg.organizerName}`);
+    async function saveRemoteState() {
       try {
-        await saveToFirebase();
-      } catch (_) {}
-    }
-
-    function logoutOrganizer() {
-      loggedOrganizer = null;
-      saveOrganizerSession(null);
-      document.getElementById("orgLoginPin").value = "";
-      renderAll();
-      showToast("Déconnecté de l'espace organisateur");
-    }
-
-    async function saveOrganizerContestSettings(e) {
-      e.preventDefault();
-      const org = getCurrentOrganizerRecord();
-      if (!org) return;
-
-      const title = document.getElementById("orgContestTitle").value.trim() || (`Concours — ${org.organizerName}`);
-      const votePrice = Math.max(100, Math.round(Number(document.getElementById("orgVotePrice").value || 100)));
-      const minutes = Math.max(1, Math.round(Number(document.getElementById("orgDurationMin").value || 60)));
-
-      org.title = title;
-      org.votePrice = votePrice;
-      org.endsAt = Date.now() + minutes * 60 * 1000;
-
-      renderAll();
-      try {
-        await saveToFirebase();
-        showToast(`Concours mis à jour (${minutes} min • ${votePrice} FCFA / vote)`);
-      } catch (_) {
-        showToast("Paramètres enregistrés localement");
-      }
-    }
-
-    async function stopOrganizerContestTimer() {
-      const org = getCurrentOrganizerRecord();
-      if (!org) return;
-      org.endsAt = 0;
-      renderAll();
-      try {
-        await saveToFirebase();
-        showToast("Chronomètre arrêté");
-      } catch (_) {}
-    }
-
-    async function handleOrgAddContestant(e) {
-      e.preventDefault();
-      const org = getCurrentOrganizerRecord();
-      if (!org) return;
-
-      const name = document.getElementById("orgCandName").value.trim();
-      const tagline = document.getElementById("orgCandTagline").value.trim();
-      const photoFile = document.getElementById("orgCandPhoto").files[0];
-
-      if (!name) return;
-      if (photoFile && !checkFileSize(photoFile, MAX_COVER_MB, "Photo participant")) return;
-
-      try {
-        const photoData = await readFileAsDataUrl(photoFile);
-        org.contestants.push({
-          id: "cand_" + Date.now(),
-          name,
-          tagline,
-          photoData,
-          votes: 0
+        await fetch(`${FIREBASE_DB}/gabmusicAppData.json`, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            tracks: appState.tracks,
+            artists: appState.artists,
+            activityLog: appState.activityLog
+          })
         });
-        await saveToFirebase();
-        document.getElementById("orgAddCandForm").reset();
-        renderAll();
-        showToast(`Participant "${name}" ajouté`);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de l'ajout du participant");
-      }
+      } catch (e) {}
     }
 
-    async function removeOrganizerContestant(candId) {
-      const org = getCurrentOrganizerRecord();
-      if (!org) return;
-      const idx = org.contestants.findIndex(c => c.id === candId);
-      if (idx === -1) return;
-      org.contestants.splice(idx, 1);
-      renderAll();
-      try {
-        await saveToFirebase();
-        showToast("Participant retiré");
-      } catch (_) {}
+    function renderAllViews() {
+      renderCategoryTabs();
+      renderActiveCategoryTracks();
+      renderArtistsView();
     }
 
-    function requestVoteForContestant(contestId, candId) {
-      const contest = state.organizers.find(o => o.id === contestId);
-      if (!contest || !isContestOpen(contest)) {
-        showToast("Le temps de vote fixé par l'organisateur est terminé ou inactif");
-        return;
-      }
-      const cand = (contest.contestants || []).find(c => c.id === candId);
-      if (!cand) return;
-      const price = Math.max(100, Math.round(Number(contest.votePrice || 100)));
-
-      triggerCardPayment({
-        kind: "contest_vote",
-        contestId: contest.id,
-        contestantId: cand.id,
-        title: `Voter pour ${cand.name} — Carte bancaire (${price} FCFA)`,
-        amount: price,
-        defaultHolder: "",
-        detail: `Concours "${contest.title}" (${contest.organizerName}). Répartition : 20 % GabMusic / 80 % Organisateur.`
-      });
-    }
-
-    async function finalizeContestVoteWithCard(contestId, candId, holderName, cardRef) {
-      const contest = state.organizers.find(o => o.id === contestId);
-      if (!contest) return;
-      const cand = (contest.contestants || []).find(c => c.id === candId);
-      if (!cand) return;
-
-      const price = Math.max(100, Math.round(Number(contest.votePrice || 100)));
-      const platformShare = Math.round(price * 0.2);
-      const organizerShare = price - platformShare;
-
-      cand.votes = Number(cand.votes || 0) + 1;
-      contest.totalVotes = Number(contest.totalVotes || 0) + 1;
-      contest.platformEarned = Number(contest.platformEarned || 0) + platformShare;
-      contest.organizerEarned = Number(contest.organizerEarned || 0) + organizerShare;
-
-      state.transactions.push({
-        id: "tx_" + Date.now(),
-        type: "contest_vote",
-        organizer: contest.organizerName,
-        contestTitle: contest.title,
-        contestant: cand.name,
-        cardHolder: holderName,
-        cardRef,
-        amount: price,
-        platformShare,
-        organizerShare,
-        method: "BankCard",
-        createdAt: Date.now()
-      });
-
-      writeFastCache();
-      renderAll();
-      showToast(`Vote validé pour ${cand.name} (${price} FCFA par carte)`);
-
-      try {
-        await saveToFirebase();
-      } catch (_) {}
-    }
-
-    function drawVoteBarChart(canvasId, contestants) {
-      const canvas = document.getElementById(canvasId);
-      if (!canvas) return;
-      const ctx = canvas.getContext("2d");
-      const w = canvas.width;
-      const h = canvas.height;
-
-      ctx.clearRect(0, 0, w, h);
-      ctx.fillStyle = "#0f131b";
-      ctx.fillRect(0, 0, w, h);
-
-      const list = Array.isArray(contestants) ? contestants : [];
-      if (!list.length) {
-        ctx.fillStyle = "#9aa3b2";
-        ctx.font = "14px system-ui, sans-serif";
-        ctx.fillText("Aucun participant ou vote à afficher sur le graphique.", 20, h / 2);
-        return;
-      }
-
-      const maxVotes = Math.max(1, ...list.map(c => Number(c.votes || 0)));
-      const padLeft = 24;
-      const padRight = 24;
-      const padTop = 24;
-      const padBottom = 42;
-      const chartW = w - padLeft - padRight;
-      const chartH = h - padTop - padBottom;
-      const slotW = chartW / list.length;
-      const barW = Math.min(64, Math.max(22, slotW * 0.52));
-
-      ctx.strokeStyle = "rgba(255,255,255,0.12)";
-      ctx.beginPath();
-      ctx.moveTo(padLeft, padTop + chartH);
-      ctx.lineTo(padLeft + chartW, padTop + chartH);
-      ctx.stroke();
-
-      list.forEach((c, idx) => {
-        const votes = Number(c.votes || 0);
-        const barH = Math.round((votes / maxVotes) * (chartH - 18));
-        const x = padLeft + idx * slotW + (slotW - barW) / 2;
-        const y = padTop + chartH - barH;
-
-        ctx.fillStyle = idx % 2 === 0 ? "#1ed760" : "#3b82f6";
-        ctx.fillRect(x, y, barW, barH);
-
-        ctx.fillStyle = "#f3f5f8";
-        ctx.font = "bold 12px system-ui, sans-serif";
-        ctx.textAlign = "center";
-        ctx.fillText(String(votes), x + barW / 2, Math.max(14, y - 6));
-
-        ctx.fillStyle = "#9aa3b2";
-        ctx.font = "12px system-ui, sans-serif";
-        const label = String(c.name || "").slice(0, 14);
-        ctx.fillText(label, x + barW / 2, padTop + chartH + 18);
-      });
-    }
-
-    function renderVotesTab() {
-      const sel = document.getElementById("activeContestSelect");
-      if (sel) {
-        if (!state.organizers.length) {
-          sel.innerHTML = `<option value="">Aucun concours disponible</option>`;
-        } else {
-          if (!state.organizers.some(o => o.id === selectedPublicContestId)) {
-            selectedPublicContestId = state.organizers[0].id;
-          }
-          sel.innerHTML = state.organizers.map(o =>
-            `<option value="${escapeHtml(o.id)}" ${o.id === selectedPublicContestId ? "selected" : ""}>${escapeHtml(o.title)} (${escapeHtml(o.organizerName)})</option>`
-          ).join("");
-        }
-      }
-
-      updateContestCountdownDisplay();
-      const activeContest = getActivePublicContest();
-      const titleEl = document.getElementById("contestTitleDisplay");
-      const metaEl = document.getElementById("contestMetaDisplay");
-      const grid = document.getElementById("contestantsGrid");
-
-      if (!activeContest) {
-        titleEl.textContent = "Aucun concours actif";
-        metaEl.textContent = "Un organisateur peut ouvrir son espace ci-dessous pour créer et lancer son concours.";
-        grid.innerHTML = `<div class="empty">Aucun participant disponible pour le moment.</div>`;
-      } else {
-        const price = Math.max(100, Math.round(Number(activeContest.votePrice || 100)));
-        titleEl.textContent = activeContest.title;
-        metaEl.textContent = `Organisateur : ${activeContest.organizerName} • Tarif par vote : ${price.toLocaleString("fr-FR")} FCFA (Carte bancaire) • 20 % GabMusic / 80 % Organisateur`;
-
-        const list = Array.isArray(activeContest.contestants) ? activeContest.contestants : [];
-        if (!list.length) {
-          grid.innerHTML = `<div class="empty">Aucun participant ajouté dans ce concours.</div>`;
-        } else {
-          const open = isContestOpen(activeContest);
-          grid.innerHTML = list.map(c => `
-            <div class="card">
-              <div class="cover">
-                ${c.photoData ? `<img src="${c.photoData}" alt="${escapeHtml(c.name)}" />` : escapeHtml(c.name)}
-              </div>
-              <div class="title">${escapeHtml(c.name)}</div>
-              <div class="artist">${escapeHtml(c.tagline || "Participant officiel")}</div>
-              <div class="meta-row">
-                <span>🗳 <strong>${Number(c.votes || 0).toLocaleString("fr-FR")}</strong> vote(s)</span>
-                <span>${price.toLocaleString("fr-FR")} F / vote</span>
-              </div>
-              <div class="card-actions">
-                <button type="button" class="primary" ${open ? "" : "disabled"} onclick="requestVoteForContestant('${escapeHtml(activeContest.id)}', '${escapeHtml(c.id)}')">
-                  ${open ? `Voter (${price} F)` : "Votes clos"}
-                </button>
-              </div>
-            </div>
-          `).join("");
-        }
-      }
-
-      const orgRecord = getCurrentOrganizerRecord();
-      const loginPanel = document.getElementById("organizerLoginPanel");
-      const dashPanel = document.getElementById("organizerDashboardPanel");
-      const logoutBtn = document.getElementById("orgLogoutBtn");
-
-      if (!orgRecord) {
-        loginPanel.style.display = "grid";
-        dashPanel.style.display = "none";
-        logoutBtn.style.display = "none";
-      } else {
-        loginPanel.style.display = "none";
-        dashPanel.style.display = "block";
-        logoutBtn.style.display = "inline-block";
-
-        document.getElementById("orgStatVotes").textContent = Number(orgRecord.totalVotes || 0).toLocaleString("fr-FR");
-        document.getElementById("orgStatEarned").textContent = `${Number(orgRecord.organizerEarned || 0).toLocaleString("fr-FR")} FCFA`;
-        document.getElementById("orgStatPlatform").textContent = `${Number(orgRecord.platformEarned || 0).toLocaleString("fr-FR")} FCFA`;
-
-        document.getElementById("orgContestTitle").value = orgRecord.title || "";
-        document.getElementById("orgVotePrice").value = String(orgRecord.votePrice || 100);
-        const remMin = orgRecord.endsAt && orgRecord.endsAt > Date.now()
-          ? Math.max(1, Math.ceil((orgRecord.endsAt - Date.now()) / 60000))
-          : 60;
-        document.getElementById("orgDurationMin").value = String(remMin);
-
-        drawVoteBarChart("orgVoteChart", orgRecord.contestants || []);
-
-        const tbody = document.getElementById("orgContestantsTableBody");
-        const cList = orgRecord.contestants || [];
-        if (!cList.length) {
-          tbody.innerHTML = `<tr><td colspan="4" class="empty">Aucun participant dans votre concours.</td></tr>`;
-        } else {
-          tbody.innerHTML = cList.map(c => `
-            <tr>
-              <td>${escapeHtml(c.name)}</td>
-              <td>${escapeHtml(c.tagline || "—")}</td>
-              <td>${Number(c.votes || 0).toLocaleString("fr-FR")}</td>
-              <td><button type="button" class="danger" onclick="removeOrganizerContestant('${escapeHtml(c.id)}')">Retirer</button></td>
-            </tr>
-          `).join("");
-        }
-      }
-    }
-
-    /* ==================== BOUTIQUE / VENTE EN LIGNE ==================== */
-
-    async function handleAddShopItem(e) {
-      e.preventDefault();
-      const seller = document.getElementById("shopSeller").value.trim();
-      const name = document.getElementById("shopItemName").value.trim();
-      const price = Math.round(Number(document.getElementById("shopPrice").value || 0));
-      const contact = document.getElementById("shopContact").value.trim();
-      const description = document.getElementById("shopDesc").value.trim();
-      const imgFile = document.getElementById("shopImage").files[0];
-
-      if (!seller || !name || !contact || !description || !Number.isFinite(price) || price <= 0) {
-        showToast("Veuillez remplir tous les champs obligatoires avec un prix valide");
-        return;
-      }
-      if (imgFile && !checkFileSize(imgFile, MAX_COVER_MB, "Photo article")) return;
-
-      try {
-        const imageData = await readFileAsDataUrl(imgFile);
-        const item = {
-          id: "item_" + Date.now(),
-          seller,
-          name,
-          price,
-          contact,
-          description,
-          imageData,
-          salesCount: 0,
-          sellerEarned: 0,
-          platformEarned: 0,
-          createdAt: Date.now()
-        };
-
-        state.shopItems.unshift(item);
-        await saveToFirebase();
-        document.getElementById("shopSellForm").reset();
-        renderAll();
-        showToast("Article mis en ligne ! Lien prêt à être partagé.");
-        await shareShopItemLink(item.id);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de la mise en vente");
-      }
-    }
-
-    function requestShopPurchase(itemId) {
-      const item = state.shopItems.find(i => i.id === itemId);
-      if (!item) return;
-      const price = Math.round(Number(item.price || 0));
-
-      triggerCardPayment({
-        kind: "shop_buy",
-        itemId: item.id,
-        title: `Acheter "${item.name}" — Carte bancaire (${price.toLocaleString("fr-FR")} FCFA)`,
-        amount: price,
-        defaultHolder: "",
-        detail: `Vendeur : ${item.seller}. Répartition : 20 % GabMusic / 80 % Propriétaire de la marchandise.`
-      });
-    }
-
-    async function finalizeShopPurchaseWithCard(itemId, holderName, cardRef) {
-      const item = state.shopItems.find(i => i.id === itemId);
-      if (!item) return;
-
-      const price = Math.round(Number(item.price || 0));
-      const platformShare = Math.round(price * 0.2);
-      const sellerShare = price - platformShare;
-
-      item.salesCount = Number(item.salesCount || 0) + 1;
-      item.platformEarned = Number(item.platformEarned || 0) + platformShare;
-      item.sellerEarned = Number(item.sellerEarned || 0) + sellerShare;
-
-      state.shopStats.totalSales = Number(state.shopStats.totalSales || 0) + 1;
-      state.shopStats.platformEarned = Number(state.shopStats.platformEarned || 0) + platformShare;
-      state.shopStats.sellerEarned = Number(state.shopStats.sellerEarned || 0) + sellerShare;
-
-      state.transactions.push({
-        id: "tx_" + Date.now(),
-        type: "shop_sale",
-        itemId: item.id,
-        itemName: item.name,
-        seller: item.seller,
-        cardHolder: holderName,
-        cardRef,
-        amount: price,
-        platformShare,
-        sellerShare,
-        method: "BankCard",
-        createdAt: Date.now()
-      });
-
-      writeFastCache();
-      renderAll();
-      showToast(`Achat confirmé pour "${item.name}" (${price.toLocaleString("fr-FR")} FCFA par carte)`);
-
-      try {
-        await saveToFirebase();
-      } catch (_) {}
-    }
-
-    async function deleteShopItem(itemId) {
-      const idx = state.shopItems.findIndex(i => i.id === itemId);
-      if (idx === -1) return;
-      state.shopItems.splice(idx, 1);
-      renderAll();
-      try {
-        await saveToFirebase();
-        showToast("Article supprimé");
-      } catch (_) {}
-    }
-
-    function renderShopTab() {
-      const grid = document.getElementById("shopGrid");
-      if (!grid) return;
-
-      if (!state.shopItems.length) {
-        grid.innerHTML = `<div class="empty">Aucun article en vente pour le moment.</div>`;
-        return;
-      }
-
-      grid.innerHTML = state.shopItems.map(item => {
-        const isHigh = highlightedShopItemId && item.id === highlightedShopItemId;
-        const price = Math.round(Number(item.price || 0));
-
-        return `
-          <div class="card ${isHigh ? "highlighted" : ""}">
-            <div class="cover">
-              ${item.imageData ? `<img src="${item.imageData}" alt="${escapeHtml(item.name)}" />` : "Boutique GabMusic"}
-            </div>
-            <div class="title">${escapeHtml(item.name)}</div>
-            <div class="artist">Vendeur : ${escapeHtml(item.seller)}</div>
-            <div class="desc-text">${escapeHtml(item.description || "")}</div>
-            <div class="meta-row">
-              <span><strong>${price.toLocaleString("fr-FR")} FCFA</strong></span>
-              <span>${Number(item.salesCount || 0).toLocaleString("fr-FR")} vendu(s)</span>
-            </div>
-            <div class="card-actions">
-              <button type="button" class="primary" onclick="requestShopPurchase('${escapeHtml(item.id)}')">Acheter</button>
-              <button type="button" class="share-btn" title="Lien de l'article" onclick="shareShopItemLink('${escapeHtml(item.id)}')">🔗</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    /* ==================== SOUMISSIONS & SONS ==================== */
-
-    async function prepareArtistPayment(e) {
-      e.preventDefault();
-      const artist = document.getElementById("subArtist").value.trim();
-      const title = document.getElementById("subTitle").value.trim();
-      const category = document.getElementById("subCategory").value;
-      const downloadPrice = resolveDownloadPrice("sub");
-      const contact = document.getElementById("subPhone").value.trim();
-      const audioFile = document.getElementById("subAudio").files[0];
-      const coverFile = document.getElementById("subCover").files[0];
-
-      if (!artist || !title || !contact || !audioFile || downloadPrice === null) return;
-      if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
-
-      try {
-        showToast("Préparation de l'audio...");
-        const audioData = await readFileAsDataUrl(audioFile);
-        const coverData = await readFileAsDataUrl(coverFile);
-
-        draftSubmissionData = {
-          artist,
-          title,
-          category,
-          downloadPrice,
-          contact,
-          audioData,
-          coverData
-        };
-
-        await triggerCardPayment({
-          kind: "artist_upload",
-          storeProductId: STORE_PRODUCTS.publish,
-          title: "Mise en ligne — Carte bancaire (1 000 FCFA)",
-          amount: UPLOAD_FEE,
-          defaultHolder: artist,
-          detail: `Son : "${title}" (${category}, téléchargement ${downloadPrice} FCFA). Après paiement par carte, votre titre sera envoyé pour validation du propriétaire.`
-        });
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de la lecture des fichiers");
-      }
-    }
-
-    async function finalizeArtistSubmissionWithCard(holderName, cardRef) {
-      if (!draftSubmissionData) return;
-      const d = draftSubmissionData;
-      draftSubmissionData = null;
-
-      try {
-        const subId = "sub_" + Date.now();
-        const submission = {
-          id: subId,
-          artist: d.artist,
-          title: d.title,
-          category: d.category,
-          downloadPrice: d.downloadPrice,
-          contact: d.contact,
-          cardHolder: holderName,
-          cardRef,
-          fee: UPLOAD_FEE,
-          paymentMethod: "BankCard",
-          status: "pending",
-          audioData: d.audioData,
-          coverData: d.coverData,
-          createdAt: Date.now()
-        };
-
-        state.submissions.push(submission);
-        state.depositConfirmations.push({
-          id: "dep_" + Date.now(),
-          artist: d.artist,
-          title: d.title,
-          category: d.category,
-          downloadPrice: d.downloadPrice,
-          contact: d.contact,
-          cardHolder: holderName,
-          cardRef,
-          amount: UPLOAD_FEE,
-          method: "BankCard",
-          createdAt: Date.now()
-        });
-
-        await saveToFirebase();
-        document.getElementById("submissionForm").reset();
-        toggleCustomPrice("sub");
-        hydrateArtistWorkspaceFromProfile();
-        renderAll();
-        showToast("Paiement par carte confirmé — soumission envoyée pour validation");
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de l'enregistrement de la soumission");
-      }
-    }
-
-    async function previewSubmissionAudio(subId) {
-      let sub = state.submissions.find(s => s.id === subId);
-      if (!sub) return;
-      if (!sub.audioData) {
-        await loadFromFirebase();
-        sub = state.submissions.find(s => s.id === subId);
-      }
-      if (!sub || !sub.audioData) {
-        showToast("Audio indisponible pour écoute");
-        return;
-      }
-      resetPendingView();
-      const player = document.getElementById("audioPlayer");
-      player.src = sub.audioData;
-      player.play().catch(() => {});
-      document.getElementById("playerTitle").textContent = `[Aperçu] ${sub.title}`;
-      document.getElementById("playerArtist").textContent = sub.artist;
-      updatePlayerViewLabel("Aperçu créateur (ne compte pas dans les vues)", false);
-    }
-
-    async function approveSubmission(subId) {
-      let idx = state.submissions.findIndex(s => s.id === subId);
-      if (idx === -1) return;
-      let sub = state.submissions[idx];
-
-      if (!sub.audioData) {
-        await loadFromFirebase();
-        idx = state.submissions.findIndex(s => s.id === subId);
-        if (idx === -1) return;
-        sub = state.submissions[idx];
-      }
-
-      try {
-        const contactVal = sub.contact || sub.phone || "";
-        const song = {
-          id: "song_" + Date.now(),
-          artist: sub.artist,
-          title: sub.title,
-          category: sub.category || "Autre",
-          downloadPrice: sanitizePrice(sub.downloadPrice),
-          contact: contactVal,
-          isDirect: false,
-          audioData: sub.audioData || "",
-          coverData: sub.coverData || "",
-          plays: 0,
-          downloads: 0,
-          createdAt: Date.now()
-        };
-
-        state.songs.unshift(song);
-        state.submissions.splice(idx, 1);
-        state.counts.publishCount = (state.counts.publishCount || 0) + 1;
-        state.revenue.publishFees = (state.revenue.publishFees || 0) + (sub.fee || UPLOAD_FEE);
-
-        if (!state.artistBalances[sub.artist]) {
-          state.artistBalances[sub.artist] = { artist: sub.artist, contact: contactVal, balance: 0 };
-        } else if (contactVal) {
-          state.artistBalances[sub.artist].contact = contactVal;
-        }
-
-        state.transactions.push({
-          id: "tx_" + Date.now(),
-          type: "upload_fee",
-          artist: sub.artist,
-          title: sub.title,
-          amount: sub.fee || UPLOAD_FEE,
-          method: "BankCard",
-          createdAt: Date.now()
-        });
-
-        await saveToFirebase();
-        renderAll();
-        showToast(`Son "${sub.title}" approuvé et mis en ligne`);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de la mise en ligne");
-      }
-    }
-
-    async function rejectSubmission(subId) {
-      const idx = state.submissions.findIndex(s => s.id === subId);
-      if (idx === -1) return;
-      try {
-        state.submissions.splice(idx, 1);
-        await saveToFirebase();
-        renderAll();
-        showToast("Demande refusée");
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors du refus");
-      }
-    }
-
-    async function handleDirectPublish(e) {
-      e.preventDefault();
-      const artist = document.getElementById("dirArtist").value.trim();
-      const title = document.getElementById("dirTitle").value.trim();
-      const category = document.getElementById("dirCategory").value;
-      const downloadPrice = resolveDownloadPrice("dir");
-      const audioFile = document.getElementById("dirAudio").files[0];
-      const coverFile = document.getElementById("dirCover").files[0];
-
-      if (!artist || !title || !audioFile || downloadPrice === null) return;
-      if (!checkFileSize(audioFile, MAX_AUDIO_MB, "Audio") || !checkFileSize(coverFile, MAX_COVER_MB, "Pochette")) return;
-
-      try {
-        showToast("Publication en cours...");
-        const audioData = await readFileAsDataUrl(audioFile);
-        const coverData = await readFileAsDataUrl(coverFile);
-
-        const song = {
-          id: "song_" + Date.now(),
-          artist,
-          title,
-          category,
-          downloadPrice,
-          contact: "",
-          isDirect: true,
-          audioData,
-          coverData,
-          plays: 0,
-          downloads: 0,
-          createdAt: Date.now()
-        };
-
-        state.songs.unshift(song);
-        state.counts.publishCount = (state.counts.publishCount || 0) + 1;
-        await saveToFirebase();
-        document.getElementById("directPublishForm").reset();
-        toggleCustomPrice("dir");
-        renderAll();
-        showToast(`"${title}" publié directement`);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de la publication directe");
-      }
-    }
-
-    async function deleteSong(songId) {
-      const idx = state.songs.findIndex(s => s.id === songId);
-      if (idx === -1) return;
-      try {
-        state.songs.splice(idx, 1);
-        await saveToFirebase();
-        renderAll();
-        showToast("Son supprimé");
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de la suppression");
-      }
-    }
-
-    /* ==================== LECTEUR AUDIO & 30s ==================== */
-
-    function updatePlayerViewLabel(text, validated = false) {
-      const el = document.getElementById("playerViewStatus");
-      if (!el) return;
-      el.textContent = text;
-      if (validated) el.classList.add("validated");
-      else el.classList.remove("validated");
-    }
-
-    function stopViewTimer() {
-      if (viewTimerId) {
-        clearInterval(viewTimerId);
-        viewTimerId = null;
-      }
-    }
-
-    function resetPendingView() {
-      stopViewTimer();
-      pendingViewSongId = null;
-      viewSecondsWatched = 0;
-    }
-
-    async function confirmViewAfter30s(songId) {
-      const song = state.songs.find(s => s.id === songId);
-      if (!song) return;
-
-      song.plays = Number(song.plays || 0) + 1;
-      writeFastCache();
-      renderAll();
-      updatePlayerViewLabel("✓ Vue validée (30s d'écoute atteintes)", true);
-      showToast("Vue validée (30s d'écoute)");
-
-      try {
-        await saveToFirebase();
-      } catch (_) {}
-    }
-
-    function startViewTimer(songId) {
-      stopViewTimer();
-      pendingViewSongId = songId;
-
-      viewTimerId = setInterval(() => {
-        const player = document.getElementById("audioPlayer");
-        if (!player || player.paused || player.ended || pendingViewSongId !== songId) {
-          return;
-        }
-
-        viewSecondsWatched += 1;
-        if (viewSecondsWatched < MIN_VIEW_SECONDS) {
-          updatePlayerViewLabel(`Écoute : ${viewSecondsWatched}s / ${MIN_VIEW_SECONDS}s pour valider la vue`, false);
-        } else {
-          resetPendingView();
-          confirmViewAfter30s(songId);
-        }
-      }, 1000);
-    }
-
-    async function playSong(songId) {
-      let song = state.songs.find(s => s.id === songId);
-      if (!song) return;
-      if (!song.audioData) {
-        await loadFromFirebase();
-        song = state.songs.find(s => s.id === songId);
-      }
-      if (!song || !song.audioData) {
-        showToast("Audio indisponible");
-        return;
-      }
-
-      resetPendingView();
-      pendingViewSongId = song.id;
-      updatePlayerViewLabel(`Écoute : 0s / ${MIN_VIEW_SECONDS}s pour valider la vue`, false);
-
-      const player = document.getElementById("audioPlayer");
-      player.src = song.audioData;
-      player.play().then(() => {
-        startViewTimer(song.id);
-      }).catch(() => {});
-
-      document.getElementById("playerTitle").textContent = song.title;
-      document.getElementById("playerArtist").textContent = song.artist;
-      updatePlayerToggleIcon();
-    }
-
-    function togglePlayPause() {
-      const player = document.getElementById("audioPlayer");
-      if (!player.src) {
-        if (state.songs.length > 0) {
-          playSong(state.songs[0].id);
-        } else {
-          showToast("Aucun son disponible");
-        }
-        return;
-      }
-      if (player.paused) {
-        player.play().catch(() => {});
-      } else {
-        player.pause();
-      }
-    }
-
-    function updatePlayerToggleIcon() {
-      const player = document.getElementById("audioPlayer");
-      const btn = document.getElementById("playerToggleBtn");
-      if (!btn) return;
-      btn.textContent = player && !player.paused ? "❚❚" : "▶";
-    }
-
-    function handleSeekInput(val) {
-      const player = document.getElementById("audioPlayer");
-      if (!player || !Number.isFinite(player.duration) || player.duration <= 0) return;
-      isSeeking = true;
-      player.currentTime = (Number(val) / 100) * player.duration;
-      document.getElementById("playerTimeLabel").textContent =
-        `${formatTimeSec(player.currentTime)} / ${formatTimeSec(player.duration)}`;
-      setTimeout(() => { isSeeking = false; }, 120);
-    }
-
-    function handlePaidDownload(songId) {
-      const song = state.songs.find(s => s.id === songId);
-      if (!song) return;
-      const price = sanitizePrice(song.downloadPrice);
-
-      triggerCardPayment({
-        kind: "buyer_download",
-        storeProductId: STORE_PRODUCTS.download,
-        songId: song.id,
-        title: `Télécharger "${song.title}" — Carte bancaire (${price} FCFA)`,
-        amount: price,
-        defaultHolder: "",
-        detail: `Artiste : ${song.artist}. Après paiement par carte bancaire, le téléchargement du fichier audio démarre immédiatement.`
-      });
-    }
-
-    async function finalizePaidDownloadWithCard(songId, holderName, cardRef) {
-      let song = state.songs.find(s => s.id === songId);
-      if (!song) return;
-
-      try {
-        if (!song.audioData) {
-          await loadFromFirebase();
-          song = state.songs.find(s => s.id === songId) || song;
-        }
-
-        const finalPrice = sanitizePrice(song.downloadPrice);
-        const artistShare = song.isDirect ? 0 : Math.floor(finalPrice / 2);
-        const platformShare = finalPrice - artistShare;
-
-        song.downloads = Number(song.downloads || 0) + 1;
-
-        if (song.isDirect) {
-          state.counts.labelDownloadCount = (state.counts.labelDownloadCount || 0) + 1;
-          state.revenue.labelDownloads = (state.revenue.labelDownloads || 0) + finalPrice;
-        } else {
-          state.counts.artistSalesCount = (state.counts.artistSalesCount || 0) + 1;
-          state.revenue.artistCommission = (state.revenue.artistCommission || 0) + artistShare;
-          state.revenue.artistsSalesNet = (state.revenue.artistsSalesNet || 0) + platformShare;
-
-          if (!state.artistBalances[song.artist]) {
-            state.artistBalances[song.artist] = { artist: song.artist, contact: song.contact || "", balance: 0 };
-          }
-          state.artistBalances[song.artist].balance = (state.artistBalances[song.artist].balance || 0) + artistShare;
-        }
-
-        state.transactions.push({
-          id: "tx_" + Date.now(),
-          type: "download",
-          songId: song.id,
-          title: song.title,
-          artist: song.artist,
-          cardHolder: holderName,
-          cardRef,
-          amount: finalPrice,
-          method: "BankCard",
-          createdAt: Date.now()
-        });
-
-        writeFastCache();
-        renderAll();
-
-        if (song.audioData) {
-          const a = document.createElement("a");
-          a.href = song.audioData;
-          a.download = `${song.artist} - ${song.title}.mp3`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-        }
-
-        await saveToFirebase();
-        showToast(`Paiement par carte validé (${finalPrice} FCFA) — téléchargement lancé`);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de l'enregistrement du téléchargement");
-      }
-    }
-
-    async function withdrawArtist(artistKey) {
-      const entry = state.artistBalances[artistKey];
-      if (!entry || (entry.balance || 0) < MIN_WITHDRAWAL) {
-        showToast(`Minimum de retrait : ${MIN_WITHDRAWAL.toLocaleString("fr-FR")} FCFA`);
-        return;
-      }
-      const paidAmount = entry.balance;
-      try {
-        entry.balance = 0;
-        state.transactions.push({
-          id: "tx_" + Date.now(),
-          type: "artist_payout",
-          artist: entry.artist,
-          contact: entry.contact || "",
-          amount: paidAmount,
-          method: "BankCard",
-          createdAt: Date.now()
-        });
-        await saveToFirebase();
-        renderAll();
-        showToast(`Retrait de ${paidAmount.toLocaleString("fr-FR")} FCFA enregistré pour ${entry.artist}`);
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors du retrait");
-      }
-    }
-
-    async function trackAdClick() {
-      if (!state.ad) return;
-      state.ad.clicks = Number(state.ad.clicks || 0) + 1;
-      writeFastCache();
-      if (creatorUnlocked) {
-        renderCreator();
-      }
-      try {
-        await saveToFirebase();
-      } catch (_) {}
-    }
-
-    async function saveAdConfig(e) {
-      e.preventDefault();
-      const title = document.getElementById("adTitleInput").value.trim();
-      const text = document.getElementById("adTextInput").value.trim();
-      const url = document.getElementById("adUrlInput").value.trim();
-      const active = document.getElementById("adActiveInput").value === "true";
-      const file = document.getElementById("adImageFile").files[0];
-
-      if (file && !checkFileSize(file, MAX_COVER_MB, "Visuel pub")) return;
-
-      try {
-        let imageData = (state.ad && state.ad.imageData) || "";
-        if (file) {
-          imageData = await readFileAsDataUrl(file);
-        }
-        const prevClicks = Number((state.ad && state.ad.clicks) || 0);
-        state.ad = { active, title, text, url, imageData, clicks: prevClicks };
-        await saveToFirebase();
-        document.getElementById("adImageFile").value = "";
-        renderAdBanner();
-        renderCreator();
-        showToast("Publicité enregistrée");
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur lors de l'enregistrement de la pub");
-      }
-    }
-
-    function renderAdBanner() {
-      const banner = document.getElementById("adBanner");
-      const ad = state.ad || {};
-      if (!banner) return;
-
-      if (!ad.active || (!ad.title && !ad.text && !ad.imageData)) {
-        banner.style.display = "none";
-      } else {
-        banner.style.display = "flex";
-        document.getElementById("adTitle").textContent = ad.title || "Annonce GabMusic";
-        document.getElementById("adText").textContent = ad.text || "";
-
-        const imgEl = document.getElementById("adImage");
-        if (ad.imageData) {
-          imgEl.src = ad.imageData;
-          imgEl.style.display = "block";
-        } else {
-          imgEl.style.display = "none";
-        }
-
-        const linkEl = document.getElementById("adLink");
-        linkEl.href = ad.url || "#";
-        linkEl.style.display = ad.url ? "inline-block" : "none";
-      }
-
-      if (creatorUnlocked) {
-        document.getElementById("adTitleInput").value = ad.title || "";
-        document.getElementById("adTextInput").value = ad.text || "";
-        document.getElementById("adUrlInput").value = ad.url || "";
-        document.getElementById("adActiveInput").value = ad.active ? "true" : "false";
-      }
-    }
-
-    async function saveOwnerSettings() {
-      const urlVal = document.getElementById("cardCheckoutUrlInput").value.trim();
-      const labelVal = document.getElementById("cardLabelInput").value.trim() || "Carte Bancaire Visa / Mastercard";
-      try {
-        state.cardCheckoutUrl = urlVal;
-        state.cardLabel = labelVal;
-        await saveToFirebase();
-        showToast("Réglages carte bancaire enregistrés");
-      } catch (err) {
-        console.error(err);
-        showToast("Erreur d'enregistrement");
-      }
-    }
-
-    function escapeHtml(str) {
-      return String(str || "").replace(/[&<>"']/g, m => ({
-        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-      }[m]));
-    }
-
-    function handleSearchInput(val) {
-      searchQuery = String(val || "").trim().toLowerCase();
-      renderDiscover();
-    }
-
-    function clearSearch() {
-      searchQuery = "";
-      const inp = document.getElementById("searchInput");
-      if (inp) inp.value = "";
-      renderDiscover();
-    }
-
-    function setCategoryFilter(cat) {
-      activeCategory = cat;
-      renderDiscover();
-    }
-
-    function renderCategoryBar() {
-      const bar = document.getElementById("categoryFilterBar");
-      bar.innerHTML = CATEGORIES.map(cat => `
-        <button type="button" class="cat-pill ${activeCategory === cat ? "active" : ""}" onclick="setCategoryFilter('${escapeHtml(cat)}')">
-          ${escapeHtml(cat)}
-        </button>
-      `).join("");
-    }
-
-    function renderDiscover() {
-      renderCategoryBar();
-      const grid = document.getElementById("songsGrid");
-      const filtered = state.songs.filter(s => {
-        const catOk = activeCategory === "Toutes" || (s.category || "Autre") === activeCategory;
-        if (!catOk) return false;
-        if (!searchQuery) return true;
-        const hay = `${s.title || ""} ${s.artist || ""} ${s.category || ""}`.toLowerCase();
-        return hay.includes(searchQuery);
-      });
-
-      if (!filtered.length) {
-        grid.innerHTML = isSyncingSongs
-          ? `<div class="empty">Recherche des sons publiés en cours...</div>`
-          : `<div class="empty">Aucun son ne correspond à votre recherche ou catégorie.</div>`;
-        return;
-      }
-
-      grid.innerHTML = filtered.map(song => {
-        const subsCount = getArtistSubscriberCount(song.artist);
-        const isSub = userSubscriptions.includes((song.artist || "").trim());
-        const isHigh = highlightedSongId && song.id === highlightedSongId;
-        const price = sanitizePrice(song.downloadPrice);
-
-        return `
-          <div class="card ${isHigh ? "highlighted" : ""}">
-            <div class="cover">
-              ${song.coverData ? `<img src="${song.coverData}" alt="${escapeHtml(song.title)}" />` : "GabMusic"}
-            </div>
-            <span class="cat-label">${escapeHtml(song.category || "Autre")}</span>
-            <div class="title">${escapeHtml(song.title)}</div>
-            <div class="artist">${escapeHtml(song.artist)}</div>
-            <div class="meta-row">
-              <span>👁 ${Number(song.plays || 0).toLocaleString("fr-FR")} vues</span>
-              <span>⬇ ${Number(song.downloads || 0).toLocaleString("fr-FR")} DL</span>
-            </div>
-            <div class="sub-row">
-              <span style="font-size:0.78rem;color:var(--muted);">👥 ${subsCount.toLocaleString("fr-FR")} abonné(s)</span>
-              <button class="sub-btn ${isSub ? "subscribed" : ""}" onclick="toggleSubscribeArtist('${escapeHtml(song.artist)}')">
-                ${isSub ? "✓ Abonné" : "+ S'abonner"}
-              </button>
-            </div>
-            <div class="card-actions">
-              <button class="primary" onclick="playSong('${escapeHtml(song.id)}')">▶ Lire</button>
-              <button onclick="handlePaidDownload('${escapeHtml(song.id)}')">⬇ ${price} F</button>
-              <button class="share-btn" title="Copier le lien du son" onclick="shareSongLink('${escapeHtml(song.id)}')">🔗</button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderSubscriptionsTab() {
-      const container = document.getElementById("subscriptionsList");
-      const allArtists = new Set([
-        ...userSubscriptions,
-        ...Object.keys(state.artistSubscribers || {}).filter(k => getArtistSubscriberCount(k) > 0)
-      ]);
-      const list = Array.from(allArtists).filter(Boolean);
-
-      if (!list.length) {
-        container.innerHTML = `<div class="empty">Vous ne suivez encore aucun artiste. Cliquez sur « + S'abonner » sur un son.</div>`;
-        return;
-      }
-
-      container.innerHTML = list.map(artistName => {
-        const count = getArtistSubscriberCount(artistName);
-        const isSub = userSubscriptions.includes(artistName.trim());
-        const artistSongs = state.songs.filter(s => (s.artist || "").trim() === artistName.trim());
-        const totalPlays = artistSongs.reduce((acc, s) => acc + Number(s.plays || 0), 0);
-        const prof = (state.artistProfiles && state.artistProfiles[artistName.trim()]) || {};
-
-        return `
-          <div class="card">
-            <div class="title">${escapeHtml(artistName)}</div>
-            <div class="artist">${artistSongs.length} son(s) • ${totalPlays.toLocaleString("fr-FR")} vue(s)</div>
-            ${prof.bio ? `<div style="font-size:0.8rem;color:var(--muted);">${escapeHtml(prof.bio)}</div>` : ""}
-            <div class="meta-row">
-              <span>👥 ${count.toLocaleString("fr-FR")} abonné(s)</span>
-            </div>
-            <div class="card-actions">
-              <button class="sub-btn ${isSub ? "subscribed" : ""}" style="width:100%;" onclick="toggleSubscribeArtist('${escapeHtml(artistName)}')">
-                ${isSub ? "✓ Abonné" : "+ S'abonner"}
-              </button>
-            </div>
-          </div>
-        `;
-      }).join("");
-    }
-
-    function renderArtistWorkspace() {
-      const nameInput = document.getElementById("artistProfileName");
-      if (!nameInput) return;
-      const artistKey = nameInput.value.trim();
-
-      const pubSongs = artistKey
-        ? state.songs.filter(s => (s.artist || "").trim().toLowerCase() === artistKey.toLowerCase())
-        : [];
-      const pendSongs = artistKey
-        ? state.submissions.filter(s => (s.artist || "").trim().toLowerCase() === artistKey.toLowerCase())
-        : [];
-
-      const totalViews = pubSongs.reduce((a, s) => a + Number(s.plays || 0), 0);
-      const totalDl = pubSongs.reduce((a, s) => a + Number(s.downloads || 0), 0);
-      const subs = artistKey ? getArtistSubscriberCount(artistKey) : 0;
-
-      const balEntry = artistKey
-        ? Object.values(state.artistBalances || {}).find(
-            b => (b.artist || "").trim().toLowerCase() === artistKey.toLowerCase()
-          )
-        : null;
-      const balVal = Number((balEntry && balEntry.balance) || 0);
-
-      document.getElementById("artistStatSongs").textContent = String(pubSongs.length + pendSongs.length);
-      document.getElementById("artistStatViews").textContent = totalViews.toLocaleString("fr-FR");
-      document.getElementById("artistStatDl").textContent = totalDl.toLocaleString("fr-FR");
-      document.getElementById("artistStatSubs").textContent = subs.toLocaleString("fr-FR");
-      document.getElementById("artistStatBalance").textContent = `${balVal.toLocaleString("fr-FR")} FCFA`;
-
-      const tbody = document.getElementById("artistMySongsBody");
-      if (!artistKey) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty">Saisissez votre nom d'artiste dans « Mon Profil &amp; Compte Artiste » pour voir vos sons et statistiques.</td></tr>`;
-        return;
-      }
-
-      const combined = [
-        ...pendSongs.map(s => ({
-          id: s.id,
-          title: s.title,
-          category: s.category || "Autre",
-          price: sanitizePrice(s.downloadPrice),
-          coverData: s.coverData || "",
-          plays: 0,
-          downloads: 0,
-          status: "En attente",
-          canPlay: false
-        })),
-        ...pubSongs.map(s => ({
-          id: s.id,
-          title: s.title,
-          category: s.category || "Autre",
-          price: sanitizePrice(s.downloadPrice),
-          coverData: s.coverData || "",
-          plays: Number(s.plays || 0),
-          downloads: Number(s.downloads || 0),
-          status: "Publié",
-          canPlay: true
-        }))
-      ];
-
-      if (!combined.length) {
-        tbody.innerHTML = `<tr><td colspan="8" class="empty">Aucun son trouvé pour "${escapeHtml(artistKey)}".</td></tr>`;
-        return;
-      }
-
-      tbody.innerHTML = combined.map(item => `
-        <tr>
-          <td>${item.coverData ? `<img src="${item.coverData}" style="width:36px;height:36px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
-          <td>${escapeHtml(item.title)}</td>
-          <td>${escapeHtml(item.category)}</td>
-          <td>${item.price} F</td>
-          <td>${item.plays.toLocaleString("fr-FR")}</td>
-          <td>${item.downloads.toLocaleString("fr-FR")}</td>
-          <td><span class="badge ${item.canPlay ? "ok" : "warn"}">${escapeHtml(item.status)}</span></td>
-          <td style="display:flex;gap:6px;flex-wrap:wrap;">
-            ${item.canPlay
-              ? `<button onclick="playSong('${escapeHtml(item.id)}')">▶ Lire</button><button onclick="shareSongLink('${escapeHtml(item.id)}')">🔗</button>`
-              : `<span style="font-size:0.78rem;color:var(--muted);">Validation en cours</span>`
-            }
-          </td>
-        </tr>
-      `).join("");
-    }
-
-    async function deleteOrganizerRecord(orgId) {
-      const idx = state.organizers.findIndex(o => o.id === orgId);
-      if (idx === -1) return;
-      state.organizers.splice(idx, 1);
-      if (loggedOrganizer && loggedOrganizer.id === orgId) {
-        loggedOrganizer = null;
-        saveOrganizerSession(null);
-      }
-      renderAll();
-      try {
-        await saveToFirebase();
-        showToast("Concours organisateur supprimé");
-      } catch (_) {}
-    }
-
-    function renderCreator() {
-      if (!creatorUnlocked) return;
-
-      document.getElementById("statPublishCount").textContent = String(state.counts.publishCount || 0);
-      document.getElementById("statPublishFees").textContent = `${(state.revenue.publishFees || 0).toLocaleString("fr-FR")} FCFA`;
-      const platformDlTotal = (state.revenue.labelDownloads || 0) + (state.revenue.artistsSalesNet || 0);
-      document.getElementById("statPlatformDl").textContent = `${platformDlTotal.toLocaleString("fr-FR")} FCFA`;
-      document.getElementById("statArtistDue").textContent = `${(state.revenue.artistCommission || 0).toLocaleString("fr-FR")} FCFA`;
-
-      const orgs = Array.isArray(state.organizers) ? state.organizers : [];
-      const totalOrgVotes = orgs.reduce((a, o) => a + Number(o.totalVotes || 0), 0);
-      const totalOrgPlatform = orgs.reduce((a, o) => a + Number(o.platformEarned || 0), 0);
-      const totalOrgShare = orgs.reduce((a, o) => a + Number(o.organizerEarned || 0), 0);
-      document.getElementById("statVoteSplit").textContent =
-        `${totalOrgVotes} / ${totalOrgPlatform.toLocaleString("fr-FR")} F / ${totalOrgShare.toLocaleString("fr-FR")} F`;
-
-      const sSales = Number((state.shopStats && state.shopStats.totalSales) || 0);
-      const sPlat = Number((state.shopStats && state.shopStats.platformEarned) || 0);
-      const sVend = Number((state.shopStats && state.shopStats.sellerEarned) || 0);
-      document.getElementById("statShopSplit").textContent =
-        `${sSales} / ${sPlat.toLocaleString("fr-FR")} F / ${sVend.toLocaleString("fr-FR")} F`;
-
-      document.getElementById("statAdClicks").textContent = String(Number((state.ad && state.ad.clicks) || 0));
-      document.getElementById("cardCheckoutUrlInput").value = state.cardCheckoutUrl || "";
-      document.getElementById("cardLabelInput").value = state.cardLabel || "Carte Bancaire Visa / Mastercard";
-
-      const platSel = document.getElementById("platformOrgSelect");
-      const currentPicked = platSel.value;
-      platSel.innerHTML = `<option value="">— Sélectionner un organisateur —</option>` + orgs.map(o =>
-        `<option value="${escapeHtml(o.id)}">${escapeHtml(o.organizerName)} — ${escapeHtml(o.title)}</option>`
+    function renderCategoryTabs() {
+      const box = document.getElementById("categoryTabs");
+      box.innerHTML = CATEGORIES.map(
+        (cat) =>
+          `<button type="button" class="cat-tab ${appState.activeCategory === cat ? "active" : ""}" onclick="selectCategory('${escJs(cat)}')">${escHtml(cat)}</button>`
       ).join("");
-      if (orgs.some(o => o.id === currentPicked)) {
-        platSel.value = currentPicked;
-      } else if (orgs.length > 0) {
-        platSel.value = orgs[0].id;
+    }
+
+    function selectCategory(cat) {
+      appState.activeCategory = cat;
+      renderCategoryTabs();
+      renderActiveCategoryTracks();
+    }
+
+    function renderActiveCategoryTracks() {
+      const cat = appState.activeCategory;
+      const list = appState.tracks.filter((t) => t.category === cat);
+      document.getElementById("activeCategoryTitle").textContent = cat;
+      document.getElementById("activeCategoryCount").textContent = `${list.length} son${list.length > 1 ? "s" : ""}`;
+
+      const grid = document.getElementById("musicTracksGrid");
+      if (!list.length) {
+        grid.innerHTML = `<p style="color:var(--muted);font-size:0.86rem;margin-top:12px;">Aucun son dans cette catégorie pour l'instant.</p>`;
+        return;
       }
 
-      const inspectedOrg = orgs.find(o => o.id === platSel.value) || null;
-      document.getElementById("platformChartTitle").textContent = inspectedOrg
-        ? `Graphique des votes — ${inspectedOrg.organizerName} (${inspectedOrg.title})`
-        : "Graphique des votes par organisateur";
-      drawVoteBarChart("platformVoteChart", inspectedOrg ? inspectedOrg.contestants : []);
+      grid.innerHTML = list
+        .map(
+          (t) => `
+          <article class="track-card">
+            <div class="cover-wrap">
+              <img src="${escAttr(t.cover || DEFAULT_IMG)}" alt="${escAttr(t.title)}" onerror="this.src='${DEFAULT_IMG}'" />
+            </div>
+            <div class="track-body">
+              <div class="cat-badge">${escHtml(t.category)}</div>
+              <div class="track-title">${escHtml(t.title)}</div>
+              <div class="track-artist" onclick="goToArtist('${escJs(t.artist)}')">${escHtml(t.artist)}</div>
+              <div class="track-stats">${t.plays || 0} écoutes • ${t.downloads || 0} téléchargements</div>
+              <div class="track-actions">
+                <button type="button" class="primary" onclick="playTrack('${t.id}')">Écouter</button>
+                <button type="button" onclick="openPayment('download', 100, 'Télécharger « ${escJs(t.title)} » (100 FCFA)', '${t.id}')">100 FCFA</button>
+                <button type="button" onclick="shareLink('track', '${t.id}')">Partager</button>
+              </div>
+            </div>
+          </article>
+        `
+        )
+        .join("");
+    }
 
-      const orgBody = document.getElementById("creatorOrganizersBody");
-      if (!orgs.length) {
-        orgBody.innerHTML = `<tr><td colspan="8" class="empty">Aucun espace organisateur créé pour le moment.</td></tr>`;
-      } else {
-        orgBody.innerHTML = orgs.map(o => `
-          <tr>
-            <td>${escapeHtml(o.organizerName)}</td>
-            <td>${escapeHtml(o.title)}</td>
-            <td>${(o.contestants || []).length}</td>
-            <td>${Number(o.totalVotes || 0).toLocaleString("fr-FR")}</td>
-            <td>${Number(o.votePrice || 100).toLocaleString("fr-FR")} F</td>
-            <td>${Number(o.platformEarned || 0).toLocaleString("fr-FR")} FCFA</td>
-            <td>${Number(o.organizerEarned || 0).toLocaleString("fr-FR")} FCFA</td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" onclick="document.getElementById('platformOrgSelect').value='${escapeHtml(o.id)}';renderCreator();">Graphique</button>
-              <button type="button" class="danger" onclick="deleteOrganizerRecord('${escapeHtml(o.id)}')">Supprimer</button>
-            </td>
-          </tr>
-        `).join("");
+    function renderArtistsView() {
+      const grid = document.getElementById("artistsGrid");
+      const names = Object.keys(appState.artists);
+
+      if (!names.length) {
+        grid.innerHTML = `<div class="panel" style="grid-column:1/-1;color:var(--muted);">Aucun profil artiste disponible. Publie un son dans l'onglet Publier pour créer un profil.</div>`;
+        return;
       }
 
-      const shopBody = document.getElementById("creatorShopLedgerBody");
-      if (!state.shopItems.length) {
-        shopBody.innerHTML = `<tr><td colspan="7" class="empty">Aucun article mis en vente.</td></tr>`;
-      } else {
-        shopBody.innerHTML = state.shopItems.map(item => `
-          <tr>
-            <td>${escapeHtml(item.seller)}</td>
-            <td>${escapeHtml(item.name)}</td>
-            <td>${Math.round(Number(item.price || 0)).toLocaleString("fr-FR")} FCFA</td>
-            <td>${escapeHtml(item.contact || item.phone || "—")}</td>
-            <td>${formatDateFrench(item.createdAt)}</td>
-            <td>
-              ${Number(item.salesCount || 0)} vente(s) •
-              ${Number(item.sellerEarned || 0).toLocaleString("fr-FR")} F (80%) /
-              ${Number(item.platformEarned || 0).toLocaleString("fr-FR")} F (20%)
-            </td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button type="button" onclick="shareShopItemLink('${escapeHtml(item.id)}')">🔗 Lien</button>
-              <button type="button" class="danger" onclick="deleteShopItem('${escapeHtml(item.id)}')">Supprimer</button>
-            </td>
-          </tr>
-        `).join("");
-      }
+      const viewerId = (appState.user && appState.user.email) || "guest";
 
-      const pending = state.submissions.filter(s => (s.status || "pending") === "pending");
-      const subBody = document.getElementById("submissionsBody");
-      if (!pending.length) {
-        subBody.innerHTML = `<tr><td colspan="9" class="empty">Aucune soumission en attente.</td></tr>`;
-      } else {
-        subBody.innerHTML = pending.map(s => `
-          <tr>
-            <td>${s.coverData ? `<img src="${s.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
-            <td>${escapeHtml(s.artist)}</td>
-            <td>${escapeHtml(s.title)}</td>
-            <td>${escapeHtml(s.category || "Autre")}</td>
-            <td>${sanitizePrice(s.downloadPrice)} F</td>
-            <td>${escapeHtml(s.contact || s.phone || "—")}</td>
-            <td>${escapeHtml(s.cardRef || "—")}</td>
-            <td>${(s.fee || UPLOAD_FEE).toLocaleString("fr-FR")} F</td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button onclick="previewSubmissionAudio('${escapeHtml(s.id)}')">▶ Écouter</button>
-              <button class="primary" onclick="approveSubmission('${escapeHtml(s.id)}')">Valider</button>
-              <button class="danger" onclick="rejectSubmission('${escapeHtml(s.id)}')">Refuser</button>
-            </td>
-          </tr>
-        `).join("");
-      }
+      grid.innerHTML = names
+        .map((name) => {
+          const prof = appState.artists[name];
+          const songs = appState.tracks.filter((t) => t.artist === name);
+          const followers = Array.isArray(prof.followers) ? prof.followers : [];
+          const isFollowing = followers.includes(viewerId);
+          const totalPlays = songs.reduce((sum, s) => sum + (s.plays || 0), 0);
+          const totalDownloads = songs.reduce((sum, s) => sum + (s.downloads || 0), 0);
 
-      const pubBody = document.getElementById("publishedBody");
-      if (!state.songs.length) {
-        pubBody.innerHTML = `<tr><td colspan="9" class="empty">Aucun son publié.</td></tr>`;
-      } else {
-        pubBody.innerHTML = state.songs.map(song => `
-          <tr>
-            <td>${song.coverData ? `<img src="${song.coverData}" style="width:38px;height:38px;border-radius:6px;object-fit:cover;" />` : "—"}</td>
-            <td>${escapeHtml(song.title)}</td>
-            <td>${escapeHtml(song.artist)}</td>
-            <td>${escapeHtml(song.category || "Autre")}</td>
-            <td>${sanitizePrice(song.downloadPrice)} F</td>
-            <td>${Number(song.plays || 0).toLocaleString("fr-FR")}</td>
-            <td>${getArtistSubscriberCount(song.artist).toLocaleString("fr-FR")}</td>
-            <td>${Number(song.downloads || 0).toLocaleString("fr-FR")}</td>
-            <td style="display:flex;gap:6px;flex-wrap:wrap;">
-              <button onclick="shareSongLink('${escapeHtml(song.id)}')">🔗 Lien</button>
-              <button class="danger" onclick="deleteSong('${escapeHtml(song.id)}')">Supprimer</button>
-            </td>
-          </tr>
-        `).join("");
-      }
-
-      const balBody = document.getElementById("balancesBody");
-      const entries = Object.entries(state.artistBalances || {});
-      if (!entries.length) {
-        balBody.innerHTML = `<tr><td colspan="5" class="empty">Aucun solde artiste enregistré.</td></tr>`;
-      } else {
-        balBody.innerHTML = entries.map(([key, info]) => {
-          const artistName = info.artist || key;
-          const bal = info.balance || 0;
-          const canWithdraw = bal >= MIN_WITHDRAWAL;
           return `
-            <tr>
-              <td>${escapeHtml(artistName)}</td>
-              <td>${getArtistSubscriberCount(artistName).toLocaleString("fr-FR")}</td>
-              <td>${escapeHtml(info.contact || info.phone || "—")}</td>
-              <td>${bal.toLocaleString("fr-FR")} FCFA</td>
-              <td>
-                <button class="primary" ${canWithdraw ? "" : "disabled"} onclick="withdrawArtist('${escapeHtml(key)}')">Retirer</button>
-              </td>
-            </tr>
+            <div class="artist-card" id="artist-card-${escAttr(name)}">
+              <div class="artist-top">
+                <img class="avatar" src="${escAttr(prof.avatar || DEFAULT_IMG)}" alt="${escAttr(name)}" onerror="this.src='${DEFAULT_IMG}'" />
+                <div style="flex:1;">
+                  <div style="font-weight:800;font-size:1rem;">${escHtml(name)}</div>
+                  <button type="button" class="follow-btn ${isFollowing ? "active" : ""}" style="margin-top:6px;padding:6px 10px;font-size:0.78rem;" onclick="toggleFollow('${escJs(name)}')">
+                    ${isFollowing ? "Abonné" : "S'abonner"}
+                  </button>
+                </div>
+              </div>
+
+              <p class="artist-bio">${escHtml(prof.bio || "Artiste GabMusic.")}</p>
+
+              <div class="stats-row">
+                <div><strong>${followers.length}</strong>Abonnés</div>
+                <div><strong>${totalPlays}</strong>Écoutes</div>
+                <div><strong>${totalDownloads}</strong>Téléch.</div>
+              </div>
+
+              <div class="artist-songs">
+                ${
+                  songs.length
+                    ? songs
+                        .map(
+                          (s) => `
+                          <div class="artist-song-item">
+                            <span>${escHtml(s.title)} <small style="color:var(--accent);">(${escHtml(s.category)})</small></span>
+                            <button type="button" style="padding:5px 8px;font-size:0.75rem;" onclick="playTrack('${s.id}')">Lire</button>
+                          </div>
+                        `
+                        )
+                        .join("")
+                    : `<span style="font-size:0.8rem;color:var(--muted);">Aucun son publié.</span>`
+                }
+              </div>
+
+              <button type="button" style="margin-top:auto;" onclick="shareLink('artist', '${escJs(name)}')">Partager le profil</button>
+            </div>
           `;
-        }).join("");
+        })
+        .join("");
+    }
+
+    function goToArtist(artistName) {
+      switchView("artists");
+      setTimeout(() => {
+        const card = document.getElementById("artist-card-" + artistName);
+        if (card) card.scrollIntoView({ behavior: "smooth", block: "center" });
+      }, 100);
+    }
+
+    async function toggleFollow(artistName) {
+      const viewerId = (appState.user && appState.user.email) || "guest";
+      const prof = appState.artists[artistName];
+      if (!prof) return;
+      prof.followers = Array.isArray(prof.followers) ? prof.followers : [];
+      const idx = prof.followers.indexOf(viewerId);
+      if (idx >= 0) {
+        prof.followers.splice(idx, 1);
+      } else {
+        prof.followers.push(viewerId);
+        appState.activityLog.unshift(`${viewerId} s'est abonné à ${artistName}`);
+      }
+      await saveRemoteState();
+      renderArtistsView();
+    }
+
+    async function playTrack(trackId) {
+      const track = appState.tracks.find((t) => t.id === trackId);
+      if (!track) return;
+      track.plays = (track.plays || 0) + 1;
+
+      const audio = document.getElementById("audioPlayer");
+      if (track.audioUrl) {
+        audio.src = track.audioUrl;
+        audio.play().catch(() => {});
+        document.getElementById("playerToggleBtn").textContent = "Pause";
+      }
+      document.getElementById("playerTitle").textContent = track.title;
+      document.getElementById("playerSub").textContent = `${track.artist} • ${track.category}`;
+
+      await saveRemoteState();
+      renderAllViews();
+    }
+
+    function toggleAudio() {
+      const audio = document.getElementById("audioPlayer");
+      if (!audio.src) return;
+      if (audio.paused) {
+        audio.play().catch(() => {});
+        document.getElementById("playerToggleBtn").textContent = "Pause";
+      } else {
+        audio.pause();
+        document.getElementById("playerToggleBtn").textContent = "Lecture";
       }
     }
 
-    function renderAll() {
-      renderAdBanner();
-      renderDiscover();
-      renderVotesTab();
-      renderShopTab();
-      renderSubscriptionsTab();
-      renderArtistWorkspace();
-      renderCreator();
+    function onAudioEnded() {
+      document.getElementById("playerToggleBtn").textContent = "Lecture";
     }
 
-    document.getElementById("pinInput").addEventListener("keydown", e => {
-      if (e.key === "Enter") verifyPin();
-    });
-
-    const audioEl = document.getElementById("audioPlayer");
-    audioEl.addEventListener("pause", () => {
-      stopViewTimer();
-      updatePlayerToggleIcon();
-    });
-    audioEl.addEventListener("play", () => {
-      if (pendingViewSongId) {
-        startViewTimer(pendingViewSongId);
+    function shareLink(kind, idOrName) {
+      const url = `${window.location.origin}${window.location.pathname}?${kind}=${encodeURIComponent(idOrName)}`;
+      if (navigator.share) {
+        navigator.share({ title: "GabMusic", url }).catch(() => {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(url).catch(() => {});
       }
-      updatePlayerToggleIcon();
-    });
-    audioEl.addEventListener("ended", () => {
-      resetPendingView();
-      updatePlayerToggleIcon();
-      document.getElementById("seekBar").value = 0;
-    });
-    audioEl.addEventListener("timeupdate", () => {
-      const cur = Number(audioEl.currentTime || 0);
-      const dur = Number(audioEl.duration || 0);
-      document.getElementById("playerTimeLabel").textContent = `${formatTimeSec(cur)} / ${formatTimeSec(dur)}`;
-      if (!isSeeking && dur > 0) {
-        document.getElementById("seekBar").value = String((cur / dur) * 100);
-      }
-    });
-    audioEl.addEventListener("loadedmetadata", () => {
-      document.getElementById("playerTimeLabel").textContent =
-        `${formatTimeSec(audioEl.currentTime)} / ${formatTimeSec(audioEl.duration)}`;
-    });
-
-    countdownIntervalId = setInterval(() => {
-      updateContestCountdownDisplay();
-      const activeC = getActivePublicContest();
-      if (activeTab === "votes" && activeC && !isContestOpen(activeC)) {
-        renderVotesTab();
-      }
-    }, 1000);
-
-    updateLockUi();
-    hydrateArtistWorkspaceFromProfile();
-    if (creatorUnlocked) {
-      activeTab = "creator";
-      document.querySelectorAll(".section").forEach(s => s.classList.remove("active"));
-      document.getElementById("secCreator").classList.add("active");
     }
-    loadFromFirebase();
+
+    function handlePublishSubmit(e) {
+      e.preventDefault();
+      const artist = document.getElementById("pubArtistName").value.trim();
+      const category = document.getElementById("pubCategory").value;
+      const title = document.getElementById("pubTrackTitle").value.trim();
+      const audioUrl = document.getElementById("pubAudioUrl").value.trim();
+      const avatar = document.getElementById("pubAvatarUrl").value.trim() || DEFAULT_IMG;
+      const cover = document.getElementById("pubCoverUrl").value.trim() || DEFAULT_IMG;
+      const bio = document.getElementById("pubBio").value.trim();
+
+      openPayment(
+        "publish",
+        1000,
+        `Publication « ${title} » (${category}) par ${artist} — 1 000 FCFA`,
+        null,
+        {
+          artist,
+          avatar,
+          bio,
+          track: {
+            id: "trk-" + Date.now(),
+            artist,
+            category,
+            title,
+            audioUrl,
+            cover,
+            plays: 0,
+            downloads: 0
+          }
+        }
+      );
+    }
+
+    function openPayment(type, amount, desc, targetId, payload = null) {
+      appState.pendingAction = { type, amount, desc, targetId, payload };
+      document.getElementById("payTitle").textContent = `Paiement • ${amount} FCFA`;
+      document.getElementById("payDesc").textContent = desc;
+      choosePayMethod(appState.payMethod);
+      document.getElementById("payModal").classList.add("open");
+    }
+
+    function closePayModal() {
+      document.getElementById("payModal").classList.remove("open");
+      document.getElementById("payForm").reset();
+      appState.pendingAction = null;
+    }
+
+    function choosePayMethod(method) {
+      appState.payMethod = method;
+      document.getElementById("payMethodLibertis").classList.toggle("active", method === "libertis");
+      document.getElementById("payMethodCard").classList.toggle("active", method === "card");
+
+      const dyn = document.getElementById("payDynamicFields");
+      if (method === "libertis") {
+        dyn.innerHTML = `
+          <label>
+            Ton numéro ou référence Libertis
+            <input type="text" required placeholder="Ex. Ton numéro Libertis" />
+          </label>
+        `;
+      } else {
+        dyn.innerHTML = `
+          <label>
+            Numéro de carte
+            <input type="text" required placeholder="Numéro de carte" />
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+            <label>
+              Expiration
+              <input type="text" required placeholder="MM/AA" />
+            </label>
+            <label>
+              CVV
+              <input type="text" required placeholder="CVV" />
+            </label>
+          </div>
+        `;
+      }
+    }
+
+    async function submitPayment(e) {
+      e.preventDefault();
+      const act = appState.pendingAction;
+      if (!act) return;
+
+      if (act.type === "publish" && act.payload) {
+        const { artist, avatar, bio, track } = act.payload;
+        const existing = appState.artists[artist] || { followers: [] };
+        appState.artists[artist] = {
+          avatar: avatar || existing.avatar || DEFAULT_IMG,
+          bio: bio || existing.bio || "Artiste indépendant GabMusic.",
+          followers: existing.followers || []
+        };
+        appState.tracks.unshift(track);
+        appState.activityLog.unshift(`Publication (1 000 FCFA via ${appState.payMethod}) : ${track.title} par ${artist}`);
+        document.getElementById("publishStatus").textContent = "Son et profil artiste publiés.";
+        document.getElementById("publishForm").reset();
+        appState.activeCategory = track.category;
+      } else if (act.type === "download" && act.targetId) {
+        const trk = appState.tracks.find((x) => x.id === act.targetId);
+        if (trk) {
+          trk.downloads = (trk.downloads || 0) + 1;
+          appState.activityLog.unshift(`Téléchargement (100 FCFA via ${appState.payMethod}) : ${trk.title}`);
+          if (trk.audioUrl && trk.audioUrl.startsWith("http")) {
+            window.open(trk.audioUrl, "_blank", "noopener");
+          }
+        }
+      }
+
+      closePayModal();
+      await saveRemoteState();
+      renderAllViews();
+    }
+
+    function renderOwnerView() {
+      const totalTracks = appState.tracks.length;
+      const totalArtists = Object.keys(appState.artists).length;
+      const totalPlays = appState.tracks.reduce((a, b) => a + (b.plays || 0), 0);
+      const totalDownloads = appState.tracks.reduce((a, b) => a + (b.downloads || 0), 0);
+
+      document.getElementById("ownerActivitySummary").innerHTML = `
+        <p style="font-size:0.9rem;margin-bottom:10px;">
+          <strong>Artistes :</strong> ${totalArtists} • <strong>Sons :</strong> ${totalTracks} • <strong>Écoutes :</strong> ${totalPlays} • <strong>Téléchargements :</strong> ${totalDownloads}
+        </p>
+        <div style="display:flex;flex-direction:column;gap:6px;font-size:0.82rem;color:var(--muted);">
+          ${
+            appState.activityLog.length
+              ? appState.activityLog.slice(0, 20).map((item) => `<div>• ${escHtml(item)}</div>`).join("")
+              : `<div>Aucune transaction enregistrée pour l'instant.</div>`
+          }
+        </div>
+      `;
+    }
+
+    function escHtml(s) {
+      return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    }
+
+    function escAttr(s) {
+      return escHtml(s).replace(/'/g, "&#39;");
+    }
+
+    function escJs(s) {
+      return String(s || "").replace(/\\/g, "\\\\").replace(/'/g, "\\'");
+    }
+
+    mountLogos();
   </script>
 </body>
 </html>
