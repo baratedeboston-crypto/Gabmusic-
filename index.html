@@ -1,9 +1,13 @@
+
 <!DOCTYPE html>
 <html lang="fr" class="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>GABMUSIC — MELODIE D'AFRIQUE</title>
+  <meta name="theme-color" content="#09090e" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Gab Music" />
+  <title>Gab Music — MELODIE D'AFRIQUE</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -127,7 +131,7 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
   <!-- ===================================================================== -->
-  <!-- ÉCRAN 1 : ICÔNE AVEC ANIMATION DU LOGO + BOUTON "SUIVANT" EN BAS    -->
+  <!-- ÉCRAN 1 : LOGO GRAND G & A + GAB MUSIC + BOUTON "SUIVANT"           -->
   <!-- ===================================================================== -->
   <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-between px-4 py-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.20),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.16),transparent_50%)] pointer-events-none"></div>
@@ -138,15 +142,13 @@
     </div>
 
     <div class="relative z-10 max-w-xl w-full text-center space-y-6 my-auto py-6 animate-in">
-      <div class="mx-auto w-32 h-32 sm:w-36 sm:h-36 rounded-[2.2rem] bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[3px] splash-glow float-slow select-none">
+      <div class="mx-auto w-36 h-36 sm:w-40 sm:h-40 rounded-[2.2rem] bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[3px] splash-glow float-slow select-none">
         <div class="w-full h-full rounded-[2rem] bg-[#0e0e16] flex flex-col items-center justify-center relative overflow-hidden px-3">
-          <svg class="w-12 h-12 sm:w-14 sm:h-14 text-amber-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
-            <path d="M22 44V18L46 13V39" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="16" cy="44" r="6" fill="#10B981"/>
-            <circle cx="40" cy="39" r="6" fill="#F59E0B"/>
-            <path d="M10 12C15 8 22 8 27 12" stroke="#F59E0B" stroke-width="2.5" stroke-linecap="round" opacity="0.8"/>
-          </svg>
-          <div class="flex items-end justify-center gap-1 h-4 mt-1.5" aria-hidden="true">
+          <div class="flex items-baseline justify-center leading-none tracking-tighter">
+            <span class="text-5xl sm:text-6xl font-black text-amber-400">G</span>
+            <span class="text-5xl sm:text-6xl font-black text-emerald-400 -ml-1">A</span>
+          </div>
+          <div class="flex items-end justify-center gap-1 h-3.5 mt-1.5" aria-hidden="true">
             <span class="eq-bar w-1 h-full rounded-full bg-amber-400"></span>
             <span class="eq-bar w-1 h-full rounded-full bg-emerald-400"></span>
             <span class="eq-bar w-1 h-full rounded-full bg-amber-300"></span>
@@ -154,19 +156,19 @@
             <span class="eq-bar w-1 h-full rounded-full bg-amber-400"></span>
             <span class="eq-bar w-1 h-full rounded-full bg-emerald-300"></span>
           </div>
-          <span class="text-[10px] font-black tracking-[0.22em] text-amber-300 mt-1">GABMUSIC</span>
+          <span class="text-xs font-black tracking-[0.14em] text-white mt-1.5">Gab Music</span>
         </div>
       </div>
 
       <div class="space-y-2">
         <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
-          GAB<span class="text-amber-400">MUSIC</span>
+          Gab <span class="text-amber-400">Music</span>
         </h1>
         <p class="text-sm sm:text-base font-extrabold tracking-[0.24em] text-emerald-400 uppercase">
           MELODIE D'AFRIQUE
         </p>
         <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
-          Découvrez et publiez les sons d'Afrique. Appuyez sur <strong class="text-amber-300">Suivant</strong> en bas pour accéder à l'inscription.
+          Logo <strong class="text-amber-300">GA — Gab Music</strong> et profil <strong class="text-amber-300">Gab Muzik</strong> actifs. Appuyez sur <strong class="text-amber-300">Suivant</strong> en bas pour accéder à l'inscription.
         </p>
       </div>
     </div>
@@ -193,12 +195,12 @@
     <div class="max-w-xl w-full rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 shadow-2xl anim-auth space-y-6">
       <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black text-lg float-slow">
-            ♪
+          <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black text-base tracking-tighter float-slow">
+            GA
           </div>
           <div>
-            <h2 class="text-xl font-black text-white">Inscription — GABMUSIC</h2>
-            <p class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">MELODIE D'AFRIQUE • Compte Obligatoire</p>
+            <h2 class="text-xl font-black text-white">Inscription — Gab Music</h2>
+            <p class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">MELODIE D'AFRIQUE • Profil Gab Muzik</p>
           </div>
         </div>
         <button
@@ -211,7 +213,7 @@
       </div>
 
       <div class="rounded-2xl bg-amber-400/10 border border-amber-400/25 px-4 py-2.5 text-xs text-amber-200">
-        L'accès visiteur est désactivé : <strong>inscrivez-vous</strong> ou <strong>connectez-vous</strong> avec votre compte pour entrer dans GABMUSIC.
+        L'accès visiteur est désactivé : <strong>inscrivez-vous</strong> ou <strong>connectez-vous</strong> avec votre compte pour entrer dans <strong>Gab Music</strong>.
       </div>
 
       <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-[#09090e] border border-white/10 text-xs font-bold">
@@ -317,19 +319,19 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- APPLICATION PRINCIPALE GABMUSIC                                       -->
+  <!-- APPLICATION PRINCIPALE GAB MUSIC                                      -->
   <!-- ===================================================================== -->
   <div id="main-app" class="hidden min-h-screen pb-24">
     <!-- Top Header -->
     <header class="sticky top-0 z-40 bg-[#09090e]/90 backdrop-blur-xl border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
         <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm float-slow">
-            ♪
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm tracking-tighter float-slow">
+            GA
           </div>
           <div>
             <div class="text-sm font-black tracking-tight text-white leading-none flex items-center gap-1.5">
-              <span>GABMUSIC</span>
+              <span>Gab Music</span>
               <span id="cloud-sync-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">CLOUD</span>
             </div>
             <div class="text-[9px] font-bold tracking-[0.18em] text-emerald-400 uppercase mt-0.5">MELODIE D'AFRIQUE</div>
@@ -341,7 +343,7 @@
           <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Accueil</button>
           <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Catégories</button>
           <button data-nav="publish" type="button" onclick="navigateTo('publish')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Publier (1 000 FCFA)</button>
-          <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Profil Artiste</button>
+          <button data-nav="artist" type="button" onclick="openGabMuzikProfile()" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Profil Gab Muzik</button>
           <button data-nav="promo" type="button" onclick="navigateTo('promo')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Publicité</button>
           <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Revenus &amp; Retrait</button>
           <button data-nav="notifications" type="button" onclick="navigateTo('notifications')" class="nav-btn px-3 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer relative">
@@ -372,7 +374,7 @@
         <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Accueil</button>
         <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Catégories</button>
         <button data-nav="publish" type="button" onclick="navigateTo('publish')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publier (1 000 FCFA)</button>
-        <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Profil Artiste</button>
+        <button data-nav="artist" type="button" onclick="openGabMuzikProfile()" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Profil Gab Muzik</button>
         <button data-nav="promo" type="button" onclick="navigateTo('promo')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publicité</button>
         <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Revenus &amp; Retrait</button>
         <button data-nav="notifications" type="button" onclick="navigateTo('notifications')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Notifications</button>
@@ -392,18 +394,18 @@
             <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
               <span>MELODIE D'AFRIQUE</span>
               <span>•</span>
-              <span>Vue &amp; Écoute validées à 30s</span>
+              <span>Gab Music • Profil Gab Muzik actif</span>
             </div>
             <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight">
-              Les sons qui font vibrer l'Afrique sur <span class="text-amber-400">GABMUSIC</span>
+              Les sons qui font vibrer l'Afrique sur <span class="text-amber-400">Gab Music</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
               Les vues et écoutes ne sont validées qu'après <strong>30 secondes d'écoute</strong>. Paiement provisoire via Libertis / Moov Money : <strong class="text-amber-300">065 72 44 56</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
-            <button type="button" onclick="navigateTo('categories')" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-white/15 text-white font-bold text-xs sm:text-sm transition cursor-pointer">
-              Explorer les Catégories
+            <button type="button" onclick="openGabMuzikProfile()" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-amber-400/30 text-amber-300 font-bold text-xs sm:text-sm transition cursor-pointer">
+              Profil Gab Muzik
             </button>
             <button type="button" onclick="navigateTo('publish')" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
               + Publier un son (1 000 FCFA)
@@ -450,7 +452,7 @@
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-white/10 pb-4">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Partie Catégories</span>
-              <h2 class="text-2xl font-black text-white mt-0.5">Catégories musicales GABMUSIC</h2>
+              <h2 class="text-2xl font-black text-white mt-0.5">Catégories musicales Gab Music</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
                 Choisissez une catégorie pour découvrir les sons correspondants.
               </p>
@@ -470,7 +472,7 @@
           <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
               <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Partie B • Profil Artiste &amp; Mise en ligne</span>
-              <h2 class="text-2xl font-black text-white mt-0.5">Publier un son sur GABMUSIC</h2>
+              <h2 class="text-2xl font-black text-white mt-0.5">Publier un son sur Gab Music</h2>
             </div>
             <span class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black">
               Publication : 1 000 FCFA (Libertis)
@@ -486,7 +488,7 @@
                   type="text"
                   required
                   oninput="prefillExistingArtistProfile(); runCategoryAlgorithm();"
-                  placeholder="Votre nom d'artiste"
+                  placeholder="Ex: Gab Muzik"
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
                 />
               </div>
@@ -543,8 +545,8 @@
                 <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#101018] border border-white/10">
                   <img id="pub-avatar-preview" src="" alt="Photo de profil artiste" class="w-14 h-14 rounded-full object-cover bg-white/5 shrink-0 border border-emerald-400/30" />
                   <div class="text-xs min-w-0">
-                    <div id="pub-avatar-status" class="font-bold text-slate-200 truncate">Photo profil par défaut</div>
-                    <div class="text-[11px] text-slate-400">Visible sur la page Profil Artiste.</div>
+                    <div id="pub-avatar-status" class="font-bold text-slate-200 truncate">Photo profil Gab Muzik</div>
+                    <div class="text-[11px] text-slate-400">Visible sur la page Profil Gab Muzik.</div>
                   </div>
                 </div>
               </div>
@@ -627,7 +629,7 @@
               <div class="rounded-2xl bg-[#181824] border border-white/10 p-3.5 text-xs space-y-1">
                 <div class="font-bold text-amber-300">Tarif téléchargement : 100 FCFA</div>
                 <div class="text-slate-300">• <strong>50 FCFA</strong> pour l'artiste</div>
-                <div class="text-slate-300">• <strong>50 FCFA</strong> pour GABMUSIC</div>
+                <div class="text-slate-300">• <strong>50 FCFA</strong> pour Gab Music</div>
                 <div class="text-rose-300/90 text-[11px] pt-0.5">Tout paiement de publication est non remboursable.</div>
               </div>
             </div>
@@ -644,7 +646,7 @@
       </section>
 
       <!-- ================================================================= -->
-      <!-- PARTIE B2 : PROFIL ARTISTE                                        -->
+      <!-- PARTIE B2 : PROFIL ARTISTE (GAB MUZIK PAR DÉFAUT)                -->
       <!-- ================================================================= -->
       <section id="view-artist" class="app-view hidden space-y-6 anim-artist">
         <div id="artist-switcher" class="flex items-center gap-2 overflow-x-auto pb-1"></div>
@@ -653,7 +655,7 @@
 
         <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-4">
           <div class="flex items-center justify-between gap-2">
-            <h3 class="text-lg font-black text-white">Tous les sons de l'artiste &amp; liens de partage</h3>
+            <h3 class="text-lg font-black text-white">Tous les sons du profil &amp; liens de partage</h3>
             <span id="artist-tracks-count" class="text-xs font-bold text-amber-300"></span>
           </div>
           <div id="artist-tracks-list" class="space-y-3"></div>
@@ -704,7 +706,7 @@
               <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Partie E • Gains &amp; Retraits</span>
               <h2 class="text-2xl font-black text-white mt-0.5">Revenus téléchargements &amp; Retrait Libertis</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                Chaque téléchargement coûte <strong class="text-white">100 FCFA</strong> (<strong class="text-emerald-300">50 FCFA artiste</strong> / <strong class="text-amber-300">50 FCFA GABMUSIC</strong>). Retrait minimum : <strong class="text-white">10 000 FCFA</strong>.
+                Chaque téléchargement coûte <strong class="text-white">100 FCFA</strong> (<strong class="text-emerald-300">50 FCFA artiste</strong> / <strong class="text-amber-300">50 FCFA Gab Music</strong>). Retrait minimum : <strong class="text-white">10 000 FCFA</strong>.
               </p>
             </div>
             <button
@@ -752,7 +754,7 @@
         <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Support officiel &amp; Paiement provisoire</span>
-            <h2 class="text-2xl font-black text-white mt-0.5">Service Aide — GABMUSIC</h2>
+            <h2 class="text-2xl font-black text-white mt-0.5">Service Aide — Gab Music</h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">
               Numéro provisoire Moov Money / Libertis pour vos règlements en attendant le mode marchand : <strong class="text-amber-300">065 72 44 56</strong>.
             </p>
@@ -776,7 +778,7 @@
             >
               <div class="text-xs font-black uppercase text-amber-300">Gmail Support</div>
               <div class="text-base sm:text-lg font-black text-white break-all">baratedebostongmail.com</div>
-              <p class="text-xs text-slate-300">Contacter GABMUSIC par e-mail →</p>
+              <p class="text-xs text-slate-300">Contacter Gab Music par e-mail →</p>
             </a>
           </div>
         </div>
@@ -811,7 +813,7 @@
           <img id="player-thumb" src="" alt="Pochette" class="w-9 h-9 rounded-xl object-cover bg-white/10 shrink-0" />
           <div class="min-w-0">
             <div id="player-track-title" class="text-xs font-extrabold text-white truncate">Lecteur discret</div>
-            <div id="player-track-artist" class="text-[11px] text-slate-400 truncate">MELODIE D'AFRIQUE</div>
+            <div id="player-track-artist" class="text-[11px] text-slate-400 truncate">Gab Music • MELODIE D'AFRIQUE</div>
           </div>
         </div>
 
@@ -969,12 +971,14 @@
   </script>
 
   <script>
-    const LOCAL_USER_KEY = 'GABMUSIC_LOCAL_USER_V6';
+    const LOCAL_USER_KEY = 'GABMUSIC_LOCAL_USER_V8';
     const PROVISIONAL_MOOV_NUMBER = '065724456';
     const PUBLISH_FEE_FCFA = 1000;
     const DOWNLOAD_FEE_FCFA = 100;
     const MIN_WITHDRAWAL_FCFA = 10000;
     const REQUIRED_STREAM_SECONDS = 30;
+    const DEFAULT_ARTIST_ID = 'artist-gab-muzik';
+    const DEFAULT_ARTIST_NAME = 'Gab Muzik';
 
     const CATEGORIES = [
       'Afrobeats',
@@ -985,6 +989,62 @@
       'Traditionnel'
     ];
 
+    function makeGaAppIconDataUrl(size = 512) {
+      const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 512 512">
+        <defs>
+          <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#171426"/>
+            <stop offset="100%" stop-color="#09090e"/>
+          </linearGradient>
+          <linearGradient id="borderGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#fbbf24"/>
+            <stop offset="100%" stop-color="#10b981"/>
+          </linearGradient>
+        </defs>
+        <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
+        <rect x="14" y="14" width="484" height="484" rx="104" fill="none" stroke="url(#borderGrad)" stroke-width="10"/>
+        <text x="256" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="185" font-weight="900" letter-spacing="-10">
+          <tspan fill="#fbbf24">G</tspan><tspan fill="#34d399">A</tspan>
+        </text>
+        <text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="900" letter-spacing="3">Gab Music</text>
+      </svg>`;
+      return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function attachDynamicGaManifest() {
+      try {
+        const iconUrl = makeGaAppIconDataUrl(512);
+        let appleLink = document.querySelector('link[rel="apple-touch-icon"]');
+        if (!appleLink) {
+          appleLink = document.createElement('link');
+          appleLink.rel = 'apple-touch-icon';
+          document.head.appendChild(appleLink);
+        }
+        appleLink.href = iconUrl;
+
+        const manifest = {
+          name: 'Gab Music — MELODIE D\'AFRIQUE',
+          short_name: 'Gab Music',
+          start_url: '.',
+          display: 'standalone',
+          background_color: '#09090e',
+          theme_color: '#09090e',
+          icons: [
+            { src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }
+          ]
+        };
+        const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+        const manifestUrl = URL.createObjectURL(blob);
+        let manifestLink = document.querySelector('link[rel="manifest"]');
+        if (!manifestLink) {
+          manifestLink = document.createElement('link');
+          manifestLink.rel = 'manifest';
+          document.head.appendChild(manifestLink);
+        }
+        manifestLink.href = manifestUrl;
+      } catch (err) {}
+    }
+
     function makeSvgCoverDataUrl(title, artist, category, paletteIndex = 0) {
       const palettes = [
         ['#1e162e', '#f59e0b', '#10b981'],
@@ -993,9 +1053,9 @@
         ['#141b2e', '#38bdf8', '#a78bfa']
       ];
       const [bg, accent1, accent2] = palettes[paletteIndex % palettes.length];
-      const safeT = String(title || 'GABMUSIC').slice(0, 22).replace(/[<>&"]/g, '');
-      const safeA = String(artist || "MELODIE D'AFRIQUE").slice(0, 24).replace(/[<>&"]/g, '');
-      const safeC = String(category || 'AFRIQUE').slice(0, 16).replace(/[<>&"]/g, '');
+      const safeT = String(title || 'Gab Music').slice(0, 22).replace(/[<>&"]/g, '');
+      const safeA = String(artist || DEFAULT_ARTIST_NAME).slice(0, 24).replace(/[<>&"]/g, '');
+      const safeC = String(category || 'GAB MUSIC').slice(0, 16).replace(/[<>&"]/g, '');
 
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="400" viewBox="0 0 400 400">
         <defs>
@@ -1011,9 +1071,31 @@
         <text x="48" y="76" fill="${accent1}" font-family="Inter,sans-serif" font-size="14" font-weight="800" letter-spacing="3">${safeC.toUpperCase()}</text>
         <text x="48" y="210" fill="#ffffff" font-family="Inter,sans-serif" font-size="30" font-weight="900">${safeT}</text>
         <text x="48" y="248" fill="#cbd5e1" font-family="Inter,sans-serif" font-size="18" font-weight="600">${safeA}</text>
-        <text x="48" y="340" fill="${accent2}" font-family="Inter,sans-serif" font-size="12" font-weight="800" letter-spacing="3">GABMUSIC • MELODIE D'AFRIQUE</text>
+        <text x="48" y="340" fill="${accent2}" font-family="Inter,sans-serif" font-size="12" font-weight="800" letter-spacing="3">GA • GAB MUSIC</text>
       </svg>`;
       return 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg);
+    }
+
+    function isInstalledOnPhone() {
+      return (
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) ||
+        window.navigator.standalone === true
+      );
+    }
+
+    function createDefaultGabMuzikProfile() {
+      return {
+        id: DEFAULT_ARTIST_ID,
+        name: DEFAULT_ARTIST_NAME,
+        city: 'Libreville',
+        bio: "Profil officiel Gab Muzik sur Gab Music — MELODIE D'AFRIQUE.",
+        avatar: makeGaAppIconDataUrl(256),
+        subscribers: 0,
+        views: 0,
+        validatedStreams: 0,
+        downloads: 0,
+        balance: 0
+      };
     }
 
     function loadLocalSession() {
@@ -1030,26 +1112,30 @@
       ? 'app'
       : 'splash';
 
+    const defaultGabMuzik = createDefaultGabMuzikProfile();
+
     let state = {
       stage: initialStage,
       nextPressed: initialStage === 'app',
       currentUser: (savedSession.currentUser && savedSession.currentUser.gmail) ? savedSession.currentUser : null,
-      activeView: savedSession.activeView || 'home',
+      activeView: isInstalledOnPhone() ? 'artist' : (savedSession.activeView || 'home'),
       selectedCategory: CATEGORIES[0],
-      selectedArtistId: null,
+      selectedArtistId: DEFAULT_ARTIST_ID,
       notificationsEnabled: true,
       subscribedArtistIds: Array.isArray(savedSession.subscribedArtistIds) ? savedSession.subscribedArtistIds : [],
       validatedStreamKeys: [],
       usedReferences: {},
       accounts: {},
-      artists: {},
+      artists: {
+        [DEFAULT_ARTIST_ID]: defaultGabMuzik
+      },
       tracks: [],
       transactions: [],
       notifications: [
         {
           id: 'notif-welcome',
-          title: 'GABMUSIC connecté à Firebase Realtime DB',
-          body: 'Vue & écoute validées après 30s • Paiement validé = mise en ligne + notification artiste • Téléchargement 100 FCFA (50/50) • Paiements non remboursables.',
+          title: 'Logo GA — Gab Music & Profil Gab Muzik actifs',
+          body: 'Logo GA — Gab Music et profil Gab Muzik configurés • Vue & écoute validées après 30s • Paiement validé = mise en ligne + notification artiste • Téléchargement 100 FCFA (50/50) • Paiements non remboursables.',
           time: 'En direct',
           read: false
         }
@@ -1071,6 +1157,24 @@
     let audioCtx = null;
     let synthInterval = null;
     let htmlAudioEl = null;
+
+    function ensureGabMuzikArtist() {
+      if (!state.artists || typeof state.artists !== 'object') {
+        state.artists = {};
+      }
+      if (!state.artists[DEFAULT_ARTIST_ID]) {
+        state.artists[DEFAULT_ARTIST_ID] = createDefaultGabMuzikProfile();
+      } else {
+        state.artists[DEFAULT_ARTIST_ID].id = DEFAULT_ARTIST_ID;
+        state.artists[DEFAULT_ARTIST_ID].name = state.artists[DEFAULT_ARTIST_ID].name || DEFAULT_ARTIST_NAME;
+        state.artists[DEFAULT_ARTIST_ID].avatar = state.artists[DEFAULT_ARTIST_ID].avatar || createDefaultGabMuzikProfile().avatar;
+      }
+      if (isInstalledOnPhone()) {
+        state.selectedArtistId = DEFAULT_ARTIST_ID;
+      } else if (!state.selectedArtistId || !state.artists[state.selectedArtistId]) {
+        state.selectedArtistId = DEFAULT_ARTIST_ID;
+      }
+    }
 
     function saveLocalSession() {
       try {
@@ -1155,6 +1259,9 @@
       const fb = window.gabFirebase;
       if (!fb) return;
 
+      ensureGabMuzikArtist();
+      fb.set(fb.ref(fb.db, `artists/${DEFAULT_ARTIST_ID}`), state.artists[DEFAULT_ARTIST_ID]).catch(() => {});
+
       fb.onValue(fb.ref(fb.db, '.info/connected'), (snap) => {
         state.firebaseConnected = Boolean(snap.val());
         const dot = document.getElementById('firebase-status-dot');
@@ -1199,7 +1306,12 @@
       });
 
       fb.onValue(fb.ref(fb.db, 'artists'), (snapshot) => {
-        state.artists = snapshot.val() || {};
+        const remoteArtists = snapshot.val() || {};
+        state.artists = {
+          [DEFAULT_ARTIST_ID]: createDefaultGabMuzikProfile(),
+          ...remoteArtists
+        };
+        ensureGabMuzikArtist();
         if (state.stage === 'app' && state.currentUser && state.currentUser.gmail) {
           if (state.activeView === 'home') renderHomeFeed();
           if (state.activeView === 'artist') renderArtistProfileView();
@@ -1286,6 +1398,7 @@
     // SPLASH ("SUIVANT" OBLIGATOIRE -> INSCRIPTION), CONNEXION & RESET
     // =====================================================================
     function syncStageVisibility() {
+      ensureGabMuzikArtist();
       const splash = document.getElementById('splash-screen');
       const auth = document.getElementById('auth-screen');
       const mainApp = document.getElementById('main-app');
@@ -1295,6 +1408,10 @@
       mainApp.classList.add('hidden');
 
       if (state.stage === 'app' && state.currentUser && state.currentUser.gmail) {
+        if (isInstalledOnPhone()) {
+          state.selectedArtistId = DEFAULT_ARTIST_ID;
+          state.activeView = 'artist';
+        }
         mainApp.classList.remove('hidden');
         updateHeaderUser();
         renderActiveView();
@@ -1371,12 +1488,13 @@
 
       state.accounts[emailKey(gmail)] = account;
       state.currentUser = account;
+      state.selectedArtistId = DEFAULT_ARTIST_ID;
       state.stage = 'app';
-      state.activeView = 'home';
+      state.activeView = isInstalledOnPhone() ? 'artist' : 'home';
       saveLocalSession();
       syncStageVisibility();
       checkPendingSharedHash();
-      showToast(`Compte créé pour ${prenom} ${nom} (${ville}). Bienvenue sur GABMUSIC !`, 'success');
+      showToast(`Compte créé pour ${prenom} ${nom} (${ville}). Bienvenue sur Gab Music !`, 'success');
     }
 
     function handleLogin(e) {
@@ -1401,12 +1519,13 @@
       }
 
       state.currentUser = found;
+      state.selectedArtistId = DEFAULT_ARTIST_ID;
       state.stage = 'app';
-      state.activeView = 'home';
+      state.activeView = isInstalledOnPhone() ? 'artist' : 'home';
       saveLocalSession();
       syncStageVisibility();
       checkPendingSharedHash();
-      showToast(`Bon retour, ${found.prenom} !`, 'success');
+      showToast(`Bon retour, ${found.prenom} ! Profil Gab Muzik chargé.`, 'success');
     }
 
     async function handleResetPassword(e) {
@@ -1417,7 +1536,7 @@
       const key = emailKey(gmail);
       const found = state.accounts[key];
       if (!found) {
-        showToast('Adresse Gmail non enregistrée sur GABMUSIC.', 'error');
+        showToast('Adresse Gmail non enregistrée sur Gab Music.', 'error');
         return;
       }
 
@@ -1473,6 +1592,12 @@
       el.classList.add(animClass);
     }
 
+    function openGabMuzikProfile() {
+      ensureGabMuzikArtist();
+      state.selectedArtistId = DEFAULT_ARTIST_ID;
+      navigateTo('artist');
+    }
+
     function navigateTo(viewName) {
       if (!state.currentUser || !state.currentUser.gmail) {
         state.stage = 'auth';
@@ -1480,12 +1605,19 @@
         syncStageVisibility();
         return;
       }
+      if (viewName === 'artist') {
+        ensureGabMuzikArtist();
+        if (!state.selectedArtistId || !state.artists[state.selectedArtistId]) {
+          state.selectedArtistId = DEFAULT_ARTIST_ID;
+        }
+      }
       state.activeView = viewName;
       saveLocalSession();
       renderActiveView();
     }
 
     function renderActiveView() {
+      ensureGabMuzikArtist();
       const views = ['home', 'categories', 'publish', 'artist', 'promo', 'revenue', 'notifications', 'help'];
       views.forEach(v => {
         const el = document.getElementById(`view-${v}`);
@@ -1524,7 +1656,7 @@
       const isCurrent = activeTrack && activeTrack.id === track.id && isPlaying;
       const isFeatured = track.featuredUntil && track.featuredUntil > Date.now();
       const artist = state.artists[track.artistId];
-      const artistCity = artist ? artist.city : 'Gabon';
+      const artistCity = artist ? artist.city : 'Libreville';
       const viewsCount = track.views || 0;
       const streamsCount = track.streams || 0;
       const downloadsCount = track.downloads || 0;
@@ -1762,7 +1894,7 @@
     }
 
     // =====================================================================
-    // TÉLÉCHARGEMENT (100 FCFA : 50 ARTISTE / 50 GABMUSIC)
+    // TÉLÉCHARGEMENT (100 FCFA : 50 ARTISTE / 50 GAB MUSIC)
     // =====================================================================
     function initiateVisitorDownload(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
@@ -1811,7 +1943,7 @@
 
           pushArtistNotification(
             `Transaction validée — Téléchargement (${track.artistName})`,
-            `Paiement validé (réf. ${paymentInfo.normalizedRef}) pour « ${track.title} » : +50 FCFA pour ${track.artistName} et +50 FCFA pour GABMUSIC.`
+            `Paiement validé (réf. ${paymentInfo.normalizedRef}) pour « ${track.title} » : +50 FCFA pour ${track.artistName} et +50 FCFA pour Gab Music.`
           );
 
           triggerAudioFileDownload(track);
@@ -1833,7 +1965,7 @@
       }
 
       const infoBlob = new Blob([
-        `GABMUSIC — MELODIE D'AFRIQUE\nTitre : ${track.title}\nArtiste : ${track.artistName}\nCatégorie : ${track.category}\nLien : ${getShareLink(track)}\n`
+        `Gab Music — MELODIE D'AFRIQUE\nTitre : ${track.title}\nArtiste : ${track.artistName}\nCatégorie : ${track.category}\nLien : ${getShareLink(track)}\n`
       ], { type: 'text/plain;charset=utf-8' });
       const url = URL.createObjectURL(infoBlob);
       const a = document.createElement('a');
@@ -1849,24 +1981,33 @@
     // PARTIE B : PUBLICATION & PROFIL ARTISTE CUMULATIF
     // =====================================================================
     function initPublishForm() {
+      ensureGabMuzikArtist();
       const select = document.getElementById('pub-category');
       if (select && select.options.length === 0) {
         select.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       }
+      const artistInput = document.getElementById('pub-artist');
+      if (artistInput && !artistInput.value.trim()) {
+        artistInput.value = state.artists[DEFAULT_ARTIST_ID]?.name || DEFAULT_ARTIST_NAME;
+      }
       const preview = document.getElementById('pub-cover-preview');
       if (preview && !uploadedCoverDataUrl) {
-        preview.src = makeSvgCoverDataUrl('Pochette', 'GABMUSIC', 'Afrobeats', 0);
+        preview.src = makeSvgCoverDataUrl('Pochette', DEFAULT_ARTIST_NAME, 'Afrobeats', 0);
       }
       const avatarPreview = document.getElementById('pub-avatar-preview');
       if (avatarPreview && !uploadedAvatarDataUrl) {
-        avatarPreview.src = makeSvgCoverDataUrl('Profil', 'Artiste', 'GABMUSIC', 2);
+        avatarPreview.src = state.artists[DEFAULT_ARTIST_ID]?.avatar || makeGaAppIconDataUrl(256);
       }
       prefillExistingArtistProfile();
       runCategoryAlgorithm();
     }
 
     function buildArtistId(artistName) {
-      return 'artist-' + String(artistName || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const cleaned = String(artistName || '').trim().toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      if (!cleaned || cleaned === 'gab-muzik' || cleaned === 'gabmuzik' || cleaned === 'gab-music' || cleaned === 'gabmusic') {
+        return DEFAULT_ARTIST_ID;
+      }
+      return 'artist-' + cleaned;
     }
 
     function prefillExistingArtistProfile() {
@@ -1885,7 +2026,7 @@
       const existing = state.artists[artistId];
       if (existing) {
         if (noteEl) {
-          noteEl.innerHTML = `<span class="text-emerald-300 font-bold">Profil existant détecté (${escapeHtml(existing.name)}) :</span> ce nouveau son s'ajoutera automatiquement à ses sons déjà publiés.`;
+          noteEl.innerHTML = `<span class="text-emerald-300 font-bold">Profil actif (${escapeHtml(existing.name)}) :</span> ce son s'ajoutera automatiquement au profil ${escapeHtml(existing.name)}.`;
         }
         if (bioEl && !bioEl.value.trim() && existing.bio) {
           bioEl.value = existing.bio;
@@ -1893,7 +2034,7 @@
         if (existing.avatar && !uploadedAvatarDataUrl) {
           uploadedAvatarDataUrl = existing.avatar;
           if (avatarPreview) avatarPreview.src = existing.avatar;
-          if (avatarStatus) avatarStatus.textContent = 'Photo du profil existant conservée';
+          if (avatarStatus) avatarStatus.textContent = `Photo ${existing.name} chargée`;
         }
       } else if (noteEl) {
         noteEl.textContent = `Nouveau profil artiste pour « ${artistName} » qui sera créé dès la mise en ligne.`;
@@ -2000,7 +2141,7 @@
     }
 
     function generateGraphicCover() {
-      const artist = document.getElementById('pub-artist').value.trim() || 'Artiste';
+      const artist = document.getElementById('pub-artist').value.trim() || DEFAULT_ARTIST_NAME;
       const title = document.getElementById('pub-title').value.trim() || 'Nouveau Son';
       const category = document.getElementById('pub-category').value || 'Afrobeats';
       uploadedCoverDataUrl = makeSvgCoverDataUrl(title, artist, category, Math.floor(Math.random() * 4));
@@ -2028,7 +2169,7 @@
       }
 
       if (!uploadedAvatarDataUrl) {
-        uploadedAvatarDataUrl = uploadedCoverDataUrl;
+        uploadedAvatarDataUrl = state.artists[DEFAULT_ARTIST_ID]?.avatar || uploadedCoverDataUrl;
       }
 
       openPaymentModal({
@@ -2038,12 +2179,13 @@
           const fb = window.gabFirebase;
           const trackId = 'track-' + Date.now();
           const artistId = buildArtistId(artistName);
+          const resolvedArtistName = artistId === DEFAULT_ARTIST_ID ? (artistName || DEFAULT_ARTIST_NAME) : artistName;
           const submitBtn = document.getElementById('publish-submit-btn');
           if (submitBtn) submitBtn.disabled = true;
 
           const safeCover = uploadedCoverDataUrl.length < 180000
             ? uploadedCoverDataUrl
-            : makeSvgCoverDataUrl(title, artistName, category, 1);
+            : makeSvgCoverDataUrl(title, resolvedArtistName, category, 1);
 
           const safeAvatar = uploadedAvatarDataUrl.length < 180000
             ? uploadedAvatarDataUrl
@@ -2054,9 +2196,9 @@
               const existingArtist = state.artists[artistId] || {};
               await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
                 id: artistId,
-                name: existingArtist.name || artistName,
+                name: resolvedArtistName,
                 city: existingArtist.city || state.currentUser?.ville || 'Libreville',
-                bio: bio || existingArtist.bio || 'Artiste distribué sur GABMUSIC — MELODIE D\'AFRIQUE.',
+                bio: bio || existingArtist.bio || 'Artiste distribué sur Gab Music — MELODIE D\'AFRIQUE.',
                 avatar: safeAvatar,
                 subscribers: existingArtist.subscribers || 0,
                 views: existingArtist.views || 0,
@@ -2068,7 +2210,7 @@
               await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
                 id: trackId,
                 artistId,
-                artistName: existingArtist.name || artistName,
+                artistName: resolvedArtistName,
                 title,
                 featArtist: featArtist || null,
                 featGranted: false,
@@ -2088,7 +2230,7 @@
                 type: 'publish',
                 trackId,
                 trackTitle: title,
-                artistName: existingArtist.name || artistName,
+                artistName: resolvedArtistName,
                 amount: PUBLISH_FEE_FCFA,
                 artistShare: 0,
                 platformShare: PUBLISH_FEE_FCFA,
@@ -2102,7 +2244,7 @@
 
             pushArtistNotification(
               `Transaction validée — « ${title} » est en ligne !`,
-              `Félicitations ${artistName} : votre paiement (1 000 FCFA, réf. ${paymentInfo.normalizedRef}) est validé et votre son « ${title} » est maintenant en ligne sur GABMUSIC.`
+              `Félicitations ${resolvedArtistName} : votre paiement (1 000 FCFA, réf. ${paymentInfo.normalizedRef}) est validé et votre son « ${title} » est maintenant en ligne sur Gab Music.`
             );
 
             uploadedCoverDataUrl = '';
@@ -2112,7 +2254,7 @@
             if (audioStatus) audioStatus.textContent = 'Aucun fichier audio sélectionné (lecture test active).';
             initPublishForm();
             state.selectedArtistId = artistId;
-            showToast(`Transaction validée ! « ${title} » est en ligne et ${artistName} a reçu une notification.`, 'success');
+            showToast(`Transaction validée ! « ${title} » est en ligne et ${resolvedArtistName} a reçu une notification.`, 'success');
             navigateTo('artist');
           } catch (err) {
             showToast('Erreur d\'écriture Firebase : vérifiez les règles de Realtime Database.', 'error');
@@ -2124,43 +2266,35 @@
     }
 
     // =====================================================================
-    // PARTIE B2 : PROFIL ARTISTE (PHOTO, BIOGRAPHIE & TOUS SES SONS)
+    // PARTIE B2 : PROFIL ARTISTE (GAB MUZIK PAR DÉFAUT SUR TÉLÉPHONE)
     // =====================================================================
     function openArtistProfile(artistId) {
-      state.selectedArtistId = artistId;
+      ensureGabMuzikArtist();
+      state.selectedArtistId = (artistId && state.artists[artistId]) ? artistId : DEFAULT_ARTIST_ID;
       navigateTo('artist');
     }
 
     function renderArtistProfileView() {
-      const artistIds = Object.keys(state.artists);
+      ensureGabMuzikArtist();
+      const allIds = Object.keys(state.artists);
+      const orderedIds = [
+        DEFAULT_ARTIST_ID,
+        ...allIds.filter(id => id !== DEFAULT_ARTIST_ID)
+      ];
+
       const switcher = document.getElementById('artist-switcher');
       const cardEl = document.getElementById('artist-profile-card');
       const listEl = document.getElementById('artist-tracks-list');
       const countEl = document.getElementById('artist-tracks-count');
 
-      if (artistIds.length === 0) {
-        switcher.innerHTML = '';
-        cardEl.innerHTML = `
-          <div class="text-center py-6 space-y-3">
-            <div class="text-base font-black text-white">Aucun profil artiste publié pour l'instant</div>
-            <p class="text-xs text-slate-400">Publiez un premier son (1 000 FCFA) pour créer automatiquement le profil artiste (photo, biographie et sons).</p>
-            <button type="button" onclick="navigateTo('publish')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
-              Publier un son (1 000 FCFA)
-            </button>
-          </div>
-        `;
-        countEl.textContent = '0 son';
-        listEl.innerHTML = '';
-        return;
-      }
-
       if (!state.selectedArtistId || !state.artists[state.selectedArtistId]) {
-        state.selectedArtistId = artistIds[0];
+        state.selectedArtistId = DEFAULT_ARTIST_ID;
       }
 
-      switcher.innerHTML = artistIds.map(id => {
+      switcher.innerHTML = orderedIds.map(id => {
         const a = state.artists[id];
         const active = id === state.selectedArtistId;
+        const badge = id === DEFAULT_ARTIST_ID ? ' ★' : '';
         return `
           <button
             type="button"
@@ -2169,12 +2303,12 @@
               active ? 'bg-amber-400 text-slate-950 font-black' : 'bg-white/5 hover:bg-white/10 text-slate-300 border border-white/10'
             }"
           >
-            ${escapeHtml(a.name)}
+            ${escapeHtml(a.name)}${badge}
           </button>
         `;
       }).join('');
 
-      const artist = state.artists[state.selectedArtistId];
+      const artist = state.artists[state.selectedArtistId] || state.artists[DEFAULT_ARTIST_ID];
       const isSubscribed = state.subscribedArtistIds.includes(artist.id);
       const artistTracks = state.tracks.filter(t => t.artistId === artist.id);
 
@@ -2182,18 +2316,19 @@
         <div class="flex flex-col md:flex-row md:items-center justify-between gap-6">
           <div class="flex items-start sm:items-center gap-4">
             <img
-              src="${artist.avatar || makeSvgCoverDataUrl(artist.name, 'Artiste', 'GABMUSIC', 2)}"
+              src="${artist.avatar || makeGaAppIconDataUrl(256)}"
               alt="${escapeHtml(artist.name)}"
-              onerror="this.src='${makeSvgCoverDataUrl(artist.name, 'Artiste', 'GABMUSIC', 2)}'"
+              onerror="this.src='${makeGaAppIconDataUrl(256)}'"
               class="w-20 h-20 rounded-full object-cover border-2 border-amber-400/50 shrink-0"
             />
             <div class="space-y-1.5">
               <div class="flex items-center gap-2 flex-wrap">
                 <h2 class="text-2xl font-black text-white">${escapeHtml(artist.name)}</h2>
+                <span class="px-2.5 py-0.5 rounded-full bg-amber-400/15 text-amber-300 text-xs font-bold">Profil Gab Muzik</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-white/5 text-xs text-slate-300">${escapeHtml(artist.city || 'Libreville')}</span>
                 <span class="px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-bold">${artistTracks.length} son(s)</span>
               </div>
-              <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">${escapeHtml(artist.bio || 'Aucune biographie renseignée.')}</p>
+              <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">${escapeHtml(artist.bio || "Profil officiel Gab Muzik sur Gab Music — MELODIE D'AFRIQUE.")}</p>
             </div>
           </div>
 
@@ -2241,7 +2376,14 @@
 
       countEl.textContent = `${artistTracks.length} son(s) publié(s)`;
       if (artistTracks.length === 0) {
-        listEl.innerHTML = `<p class="text-xs text-slate-400">Aucun son publié pour cet artiste.</p>`;
+        listEl.innerHTML = `
+          <div class="rounded-2xl bg-[#171723] border border-white/10 p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <p class="text-xs text-slate-400">Aucun son encore publié sur le profil ${escapeHtml(artist.name)}.</p>
+            <button type="button" onclick="startPublishForArtist('${artist.id}')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black shrink-0 cursor-pointer">
+              + Publier un son pour ${escapeHtml(artist.name)}
+            </button>
+          </div>
+        `;
       } else {
         listEl.innerHTML = artistTracks.map(t => {
           const link = getShareLink(t);
@@ -2275,19 +2417,19 @@
     }
 
     function startPublishForArtist(artistId) {
-      const artist = state.artists[artistId];
+      const artist = state.artists[artistId] || state.artists[DEFAULT_ARTIST_ID];
       navigateTo('publish');
       if (artist) {
         const nameInput = document.getElementById('pub-artist');
         const bioInput = document.getElementById('pub-bio');
-        if (nameInput) nameInput.value = artist.name || '';
+        if (nameInput) nameInput.value = artist.name || DEFAULT_ARTIST_NAME;
         if (bioInput) bioInput.value = artist.bio || '';
         if (artist.avatar) {
           uploadedAvatarDataUrl = artist.avatar;
           const avatarPreview = document.getElementById('pub-avatar-preview');
           const avatarStatus = document.getElementById('pub-avatar-status');
           if (avatarPreview) avatarPreview.src = artist.avatar;
-          if (avatarStatus) avatarStatus.textContent = 'Photo profil artiste chargée';
+          if (avatarStatus) avatarStatus.textContent = `Photo ${artist.name} chargée`;
         }
         prefillExistingArtistProfile();
       }
@@ -2295,7 +2437,7 @@
 
     async function subscribeOnce(artistId) {
       if (state.subscribedArtistIds.includes(artistId)) {
-        showToast('Vous êtes déjà abonné à cet artiste.', 'info');
+        showToast('Vous êtes déjà abonné à ce profil.', 'info');
         return;
       }
       state.subscribedArtistIds.push(artistId);
@@ -2422,7 +2564,7 @@
           <div class="text-xl font-black text-emerald-300 mt-1">${totalArtistBalance.toLocaleString()} FCFA</div>
         </div>
         <div class="p-4 rounded-2xl bg-[#171723] border border-amber-400/20">
-          <div class="text-[11px] text-amber-300">Part GABMUSIC (50 FCFA / téléch.)</div>
+          <div class="text-[11px] text-amber-300">Part Gab Music (50 FCFA / téléch.)</div>
           <div class="text-xl font-black text-amber-300 mt-1">${totalPlatformBalance.toLocaleString()} FCFA</div>
         </div>
       `;
@@ -2442,7 +2584,7 @@
           </div>
           <div class="text-xs font-bold text-right">
             <div class="text-emerald-300">Artiste : ${(t.artistEarnings || 0).toLocaleString()} FCFA</div>
-            <div class="text-amber-300">GABMUSIC : ${(t.platformEarnings || 0).toLocaleString()} FCFA</div>
+            <div class="text-amber-300">Gab Music : ${(t.platformEarnings || 0).toLocaleString()} FCFA</div>
           </div>
         </div>
       `).join('');
@@ -2474,7 +2616,7 @@
       state.notificationsEnabled = !state.notificationsEnabled;
       renderNotificationsView();
       showToast(
-        state.notificationsEnabled ? 'Notifications GABMUSIC activées.' : 'Notifications GABMUSIC désactivées.',
+        state.notificationsEnabled ? 'Notifications Gab Music activées.' : 'Notifications Gab Music désactivées.',
         'info'
       );
     }
@@ -2701,9 +2843,9 @@
       const barEl = document.getElementById('player-bar');
 
       if (!activeTrack) {
-        thumb.src = makeSvgCoverDataUrl('GABMUSIC', 'Audio', 'AFRIQUE', 0);
+        thumb.src = state.artists[DEFAULT_ARTIST_ID]?.avatar || makeGaAppIconDataUrl(256);
         titleEl.textContent = 'Lecteur discret';
-        artistEl.textContent = "MELODIE D'AFRIQUE";
+        artistEl.textContent = `Gab Music • MELODIE D'AFRIQUE`;
         btn.textContent = '▶';
         return;
       }
@@ -2812,6 +2954,8 @@
     }
 
     // Initialisation au chargement
+    attachDynamicGaManifest();
+    ensureGabMuzikArtist();
     syncStageVisibility();
     if (window.gabFirebase && typeof window.initFirebaseSync === 'function') {
       window.initFirebaseSync();
