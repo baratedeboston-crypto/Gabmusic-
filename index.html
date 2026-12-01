@@ -68,7 +68,7 @@
       <div class="space-y-2">
         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/5 border border-white/10 text-[11px] font-semibold text-amber-300">
           <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400"></span>
-          <span id="firebase-status-label">Connexion Firebase Cloud...</span>
+          <span id="firebase-status-label">Connexion Firebase Realtime DB...</span>
         </div>
         <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
           GAB<span class="text-amber-400">MUSIC</span>
@@ -361,7 +361,7 @@
         <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Partie B • Mise en ligne Firebase</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Partie B • Mise en ligne Firebase Realtime DB</span>
               <h2 class="text-2xl font-black text-white mt-0.5">Publier un son sur GABMUSIC</h2>
             </div>
             <span class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black">
@@ -454,32 +454,23 @@
               </div>
             </div>
 
-            <!-- Fichier audio + Rappel tarification téléchargement -->
+            <!-- Audio (optionnel en mode Spark sans Storage) + Rappel tarification -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label for="pub-audio-file" class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio (MP3 / WAV / M4A) <span class="text-rose-400">*</span></label>
+              <div class="space-y-2">
+                <label for="pub-audio-file" class="block text-xs font-semibold text-slate-300">Fichier audio local (optionnel sur Spark)</label>
                 <input
                   id="pub-audio-file"
                   type="file"
                   accept="audio/*"
+                  onchange="handleAudioSelection(event)"
                   class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer"
                 />
+                <div id="pub-audio-status" class="text-[11px] text-slate-400">Aucun fichier audio sélectionné (lecture test active).</div>
               </div>
               <div class="rounded-2xl bg-[#181824] border border-white/10 p-3.5 text-xs space-y-1">
                 <div class="font-bold text-amber-300">Tarif téléchargement visiteur : 100 FCFA</div>
                 <div class="text-slate-300">• Artiste externe : <strong>50 FCFA</strong> artiste / <strong>50 FCFA</strong> GABMUSIC</div>
                 <div class="text-emerald-300">• Son GABMUSIC : <strong>100 FCFA</strong> (100 % plateforme)</div>
-              </div>
-            </div>
-
-            <!-- Barre de progression d'envoi Firebase -->
-            <div id="upload-progress-box" class="hidden rounded-2xl bg-amber-400/10 border border-amber-400/30 p-3.5 space-y-2">
-              <div class="flex items-center justify-between text-xs font-bold text-amber-300">
-                <span id="upload-progress-label">Envoi du son vers Firebase...</span>
-                <span id="upload-progress-pct">0%</span>
-              </div>
-              <div class="w-full h-2 rounded-full bg-white/10 overflow-hidden">
-                <div id="upload-progress-bar" class="h-full w-0 bg-amber-400 transition-all duration-200"></div>
               </div>
             </div>
 
@@ -746,7 +737,7 @@
     </div>
   </div>
 
-  <!-- Firebase SDK (Realtime Database & Storage) -->
+  <!-- Firebase Realtime Database SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -757,36 +748,24 @@
       onValue,
       increment
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-    import {
-      getStorage,
-      ref as storageRef,
-      uploadBytesResumable,
-      getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
       authDomain: "gabmusic-13ef1.firebaseapp.com",
       databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
-      projectId: "gabmusic-13ef1",
-      storageBucket: "gabmusic-13ef1-5beec.firebasestorage.app"
+      projectId: "gabmusic-13ef1"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const storage = getStorage(app);
 
     window.gabFirebase = {
       db,
-      storage,
       ref,
       set,
       update,
       onValue,
-      increment,
-      storageRef,
-      uploadBytesResumable,
-      getDownloadURL
+      increment
     };
 
     if (typeof window.initFirebaseSync === 'function') {
@@ -867,7 +846,7 @@
       notifications: [
         {
           id: 'notif-welcome',
-          title: 'GABMUSIC connecté à Firebase Cloud',
+          title: 'GABMUSIC connecté à Firebase Realtime DB',
           body: 'Publication : 1 000 FCFA • Téléchargement : 100 FCFA • Paiement provisoire Libertis : 065 72 44 56.',
           time: 'En direct',
           read: false
@@ -878,7 +857,7 @@
 
     let pendingPaymentAction = null;
     let uploadedCoverDataUrl = '';
-    let selectedCoverFile = null;
+    let localAudioObjectUrl = null;
     let activeTrack = null;
     let isPlaying = false;
     let playerExpanded = false;
@@ -947,11 +926,10 @@
         const label = document.getElementById('firebase-status-label');
         const pill = document.getElementById('cloud-sync-pill');
         if (dot) dot.className = state.firebaseConnected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400';
-        if (label) label.textContent = state.firebaseConnected ? 'Firebase Cloud connecté (gabmusic-13ef1)' : 'Connexion Firebase...';
+        if (label) label.textContent = state.firebaseConnected ? 'Firebase Realtime DB connecté' : 'Connexion Firebase...';
         if (pill) pill.textContent = state.firebaseConnected ? 'CLOUD ✓' : 'SYNC...';
       });
 
-      // Écoute des morceaux en temps réel
       fb.onValue(fb.ref(fb.db, 'tracks'), (snapshot) => {
         const val = snapshot.val() || {};
         const list = Object.keys(val).map(key => ({ id: key, ...val[key] }));
@@ -960,7 +938,7 @@
 
         if (activeTrack) {
           const updated = state.tracks.find(t => t.id === activeTrack.id);
-          if (updated) activeTrack = updated;
+          if (updated) activeTrack = { ...updated, localAudioUrl: activeTrack.localAudioUrl || null };
         }
 
         if (state.stage === 'app') {
@@ -970,11 +948,10 @@
           if (state.activeView === 'revenue') renderRevenueView();
         }
         checkPendingSharedHash();
-      }, (error) => {
+      }, () => {
         showToast('Vérifiez que les règles Realtime Database autorisent la lecture/écriture.', 'error');
       });
 
-      // Écoute des artistes en temps réel
       fb.onValue(fb.ref(fb.db, 'artists'), (snapshot) => {
         state.artists = snapshot.val() || {};
         if (state.stage === 'app') {
@@ -983,12 +960,10 @@
         }
       });
 
-      // Écoute des comptes utilisateurs
       fb.onValue(fb.ref(fb.db, 'accounts'), (snapshot) => {
         state.accounts = snapshot.val() || {};
       });
 
-      // Écoute des transactions
       fb.onValue(fb.ref(fb.db, 'transactions'), (snapshot) => {
         const val = snapshot.val() || {};
         const list = Object.keys(val).map(k => ({ id: k, ...val[k] }));
@@ -1166,7 +1141,7 @@
       state.activeView = 'home';
       saveLocalSession();
       syncStageVisibility();
-      showToast(`Compte créé et synchronisé pour ${prenom} ${nom} (${ville}).`, 'success');
+      showToast(`Compte créé pour ${prenom} ${nom} (${ville}).`, 'success');
     }
 
     function handleLogin(e) {
@@ -1490,32 +1465,32 @@
     }
 
     function triggerAudioFileDownload(track) {
-      const safeFilename = `${track.artistName} - ${track.title}`.replace(/[^a-z0-9\-_ ]/gi, '_') + '.mp3';
-      if (track.audioUrl) {
+      const audioSrc = (activeTrack && activeTrack.id === track.id && activeTrack.localAudioUrl) || localAudioObjectUrl;
+      if (audioSrc) {
         const a = document.createElement('a');
-        a.href = track.audioUrl;
-        a.target = '_blank';
-        a.download = safeFilename;
+        a.href = audioSrc;
+        a.download = `${track.artistName} - ${track.title}`.replace(/[^a-z0-9\-_ ]/gi, '_') + '.mp3';
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
-      } else {
-        const infoBlob = new Blob([
-          `GABMUSIC — MELODIE D'AFRIQUE\nTitre : ${track.title}\nArtiste : ${track.artistName}\nLien : ${getShareLink(track)}\n`
-        ], { type: 'text/plain;charset=utf-8' });
-        const url = URL.createObjectURL(infoBlob);
-        const a = document.createElement('a');
-        a.href = url;
-        a.download = `${track.artistName} - ${track.title}.txt`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-        URL.revokeObjectURL(url);
+        return;
       }
+
+      const infoBlob = new Blob([
+        `GABMUSIC — MELODIE D'AFRIQUE\nTitre : ${track.title}\nArtiste : ${track.artistName}\nCatégorie : ${track.category}\nLien : ${getShareLink(track)}\n`
+      ], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(infoBlob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `${track.artistName} - ${track.title}.txt`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
     }
 
     // =====================================================================
-    // PARTIE B : PUBLICATION CLOUD (FIREBASE STORAGE + REALTIME DATABASE)
+    // PARTIE B : PUBLICATION REALTIME DATABASE (SANS FIREBASE STORAGE)
     // =====================================================================
     function initPublishForm() {
       const select = document.getElementById('pub-category');
@@ -1569,18 +1544,55 @@
     function handleCoverUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
-      selectedCoverFile = file;
       const reader = new FileReader();
       reader.onload = () => {
-        uploadedCoverDataUrl = String(reader.result || '');
-        document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
-        document.getElementById('pub-cover-status').textContent = file.name;
+        const img = new Image();
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          const maxSize = 240;
+          let w = img.width || maxSize;
+          let h = img.height || maxSize;
+          if (w > h && w > maxSize) {
+            h = Math.round((h * maxSize) / w);
+            w = maxSize;
+          } else if (h >= w && h > maxSize) {
+            w = Math.round((w * maxSize) / h);
+            h = maxSize;
+          }
+          canvas.width = w;
+          canvas.height = h;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          uploadedCoverDataUrl = canvas.toDataURL('image/jpeg', 0.72);
+          document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
+          document.getElementById('pub-cover-status').textContent = file.name;
+        };
+        img.onerror = () => {
+          uploadedCoverDataUrl = String(reader.result || '');
+          document.getElementById('pub-cover-preview').src = uploadedCoverDataUrl;
+          document.getElementById('pub-cover-status').textContent = file.name;
+        };
+        img.src = String(reader.result || '');
       };
       reader.readAsDataURL(file);
     }
 
+    function handleAudioSelection(e) {
+      const file = e.target.files && e.target.files[0];
+      const statusEl = document.getElementById('pub-audio-status');
+      if (!file) {
+        localAudioObjectUrl = null;
+        if (statusEl) statusEl.textContent = 'Aucun fichier audio sélectionné (lecture test active).';
+        return;
+      }
+      if (localAudioObjectUrl) {
+        try { URL.revokeObjectURL(localAudioObjectUrl); } catch (err) {}
+      }
+      localAudioObjectUrl = URL.createObjectURL(file);
+      if (statusEl) statusEl.textContent = `Fichier prêt : ${file.name}`;
+    }
+
     function generateGraphicCover() {
-      selectedCoverFile = null;
       const artist = document.getElementById('pub-artist').value.trim() || 'Artiste';
       const title = document.getElementById('pub-title').value.trim() || 'Nouveau Son';
       const category = document.getElementById('pub-category').value || 'Afrobeats';
@@ -1590,40 +1602,12 @@
       showToast('Pochette générée.', 'success');
     }
 
-    function uploadFileToFirebaseStorage(file, path, onProgress) {
-      const fb = window.gabFirebase;
-      return new Promise((resolve, reject) => {
-        if (!fb) return reject(new Error('Firebase non initialisé'));
-        const fileRef = fb.storageRef(fb.storage, path);
-        const task = fb.uploadBytesResumable(fileRef, file);
-        task.on(
-          'state_changed',
-          (snapshot) => {
-            if (typeof onProgress === 'function' && snapshot.totalBytes > 0) {
-              const pct = Math.round((snapshot.bytesTransferred / snapshot.totalBytes) * 100);
-              onProgress(pct);
-            }
-          },
-          (err) => reject(err),
-          async () => {
-            try {
-              const url = await fb.getDownloadURL(task.snapshot.ref);
-              resolve(url);
-            } catch (e) {
-              reject(e);
-            }
-          }
-        );
-      });
-    }
-
     function handlePublishSubmit(e) {
       e.preventDefault();
       const artistName = document.getElementById('pub-artist').value.trim();
       const title = document.getElementById('pub-title').value.trim();
       const category = document.getElementById('pub-category').value;
       const isOwnerTrack = Boolean(document.getElementById('pub-is-owner')?.checked);
-      const audioFile = document.getElementById('pub-audio-file').files && document.getElementById('pub-audio-file').files[0];
 
       if (!artistName || !title) {
         showToast('Le nom de l\'artiste et le titre du song sont obligatoires.', 'error');
@@ -1642,53 +1626,22 @@
           const fb = window.gabFirebase;
           const trackId = 'track-' + Date.now();
           const artistId = 'artist-' + artistName.toLowerCase().replace(/[^a-z0-9]+/g, '-');
-
-          const progressBox = document.getElementById('upload-progress-box');
-          const progressLabel = document.getElementById('upload-progress-label');
-          const progressPct = document.getElementById('upload-progress-pct');
-          const progressBar = document.getElementById('upload-progress-bar');
           const submitBtn = document.getElementById('publish-submit-btn');
-
-          if (progressBox) progressBox.classList.remove('hidden');
           if (submitBtn) submitBtn.disabled = true;
 
-          let finalCoverUrl = uploadedCoverDataUrl;
-          let finalAudioUrl = null;
+          const safeCover = uploadedCoverDataUrl.length < 180000
+            ? uploadedCoverDataUrl
+            : makeSvgCoverDataUrl(title, artistName, category, 1);
 
           try {
-            if (fb && selectedCoverFile) {
-              if (progressLabel) progressLabel.textContent = 'Envoi de la pochette sur Firebase Storage...';
-              finalCoverUrl = await uploadFileToFirebaseStorage(
-                selectedCoverFile,
-                `covers/${trackId}_${selectedCoverFile.name}`,
-                (pct) => {
-                  if (progressPct) progressPct.textContent = pct + '%';
-                  if (progressBar) progressBar.style.width = pct + '%';
-                }
-              );
-            }
-
-            if (fb && audioFile) {
-              if (progressLabel) progressLabel.textContent = 'Envoi du fichier audio sur Firebase Storage...';
-              finalAudioUrl = await uploadFileToFirebaseStorage(
-                audioFile,
-                `audios/${trackId}_${audioFile.name}`,
-                (pct) => {
-                  if (progressPct) progressPct.textContent = pct + '%';
-                  if (progressBar) progressBar.style.width = pct + '%';
-                }
-              );
-            }
-
             if (fb) {
-              if (progressLabel) progressLabel.textContent = 'Enregistrement dans Realtime Database...';
               const existingArtist = state.artists[artistId] || {};
               await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
                 id: artistId,
                 name: artistName,
                 city: existingArtist.city || state.currentUser?.ville || 'Libreville',
                 bio: existingArtist.bio || 'Artiste distribué sur GABMUSIC — MELODIE D\'AFRIQUE.',
-                avatar: finalCoverUrl,
+                avatar: safeCover,
                 subscribers: existingArtist.subscribers || 0,
                 views: existingArtist.views || 0,
                 validatedStreams: existingArtist.validatedStreams || 0,
@@ -1703,8 +1656,7 @@
                 title,
                 category,
                 isOwnerTrack,
-                cover: finalCoverUrl,
-                audioUrl: finalAudioUrl,
+                cover: safeCover,
                 downloadPrice: DOWNLOAD_FEE_FCFA,
                 views: 1,
                 streams: 0,
@@ -1742,15 +1694,15 @@
             }
 
             uploadedCoverDataUrl = '';
-            selectedCoverFile = null;
             document.getElementById('publish-form').reset();
+            const audioStatus = document.getElementById('pub-audio-status');
+            if (audioStatus) audioStatus.textContent = 'Aucun fichier audio sélectionné (lecture test active).';
             initPublishForm();
-            showToast(`« ${title} » publié et synchronisé sur Firebase !`, 'success');
+            showToast(`« ${title} » publié dans Firebase Realtime Database !`, 'success');
             navigateTo('home');
           } catch (err) {
-            showToast('Erreur d\'envoi Firebase : vérifiez les règles Storage/Database.', 'error');
+            showToast('Erreur d\'écriture Firebase : vérifiez les règles de Realtime Database.', 'error');
           } finally {
-            if (progressBox) progressBox.classList.add('hidden');
             if (submitBtn) submitBtn.disabled = false;
           }
         }
@@ -2110,7 +2062,7 @@
       }
 
       stopPlayback();
-      activeTrack = track;
+      activeTrack = { ...track, localAudioUrl: localAudioObjectUrl };
       elapsedSec = 0;
       incrementTrackView(track.id);
       startPlayback();
@@ -2136,9 +2088,9 @@
       if (!activeTrack) return;
       isPlaying = true;
 
-      if (activeTrack.audioUrl) {
+      if (activeTrack.localAudioUrl) {
         try {
-          htmlAudioEl = new Audio(activeTrack.audioUrl);
+          htmlAudioEl = new Audio(activeTrack.localAudioUrl);
           htmlAudioEl.play().catch(() => startSynthLoop());
         } catch (err) {
           startSynthLoop();
