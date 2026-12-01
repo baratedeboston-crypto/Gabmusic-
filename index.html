@@ -833,7 +833,7 @@
   </script>
 
   <script>
-    const SESSION_KEY = 'GABMUSIC_SESSION_V12';
+    const SESSION_KEY = 'GABMUSIC_SESSION_V13';
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const MAX_ARTIST_PRICE_FCFA = 499;
@@ -936,10 +936,17 @@
     let ownerInnerAudioObjectUrl = null;
     let ownerInnerAudioName = '';
     let activeTrack = null;
-    let session30sValidated = false;
+    let persistedPlayer = {
+      trackId: saved.player?.trackId || null,
+      playbackSessionId: saved.player?.playbackSessionId || null,
+      elapsedSec: Number(saved.player?.elapsedSec || 0),
+      session30sValidated: Boolean(saved.player?.session30sValidated),
+      wasPlaying: Boolean(saved.player?.wasPlaying)
+    };
+    let session30sValidated = persistedPlayer.session30sValidated;
     let isPlaying = false;
     let playerExpanded = false;
-    let elapsedSec = 0;
+    let elapsedSec = persistedPlayer.elapsedSec;
     const totalSec = 45;
     let timerId = null;
     let audioCtx = null;
@@ -960,9 +967,39 @@
           stage: state.stage,
           currentUser: state.currentUser,
           activeView: state.activeView === 'owner' ? 'home' : state.activeView,
-          viewedArtistId: state.viewedArtistId
+          viewedArtistId: state.viewedArtistId,
+          player: {
+            trackId: activeTrack ? activeTrack.id : persistedPlayer.trackId,
+            playbackSessionId: activeTrack ? activeTrack.playbackSessionId : persistedPlayer.playbackSessionId,
+            elapsedSec: Math.floor(elapsedSec),
+            session30sValidated: Boolean(session30sValidated),
+            wasPlaying: Boolean(isPlaying)
+          }
         }));
       } catch (err) {}
+    }
+
+    function restoreActiveTrackFromSession() {
+      const targetId = activeTrack ? activeTrack.id : persistedPlayer.trackId;
+      if (!targetId) return false;
+      const found = state.tracks.find(t => t.id === targetId);
+      if (!found) return false;
+
+      const sameSession = activeTrack && activeTrack.id === found.id;
+      activeTrack = {
+        ...found,
+        playbackSessionId: sameSession
+          ? activeTrack.playbackSessionId
+          : (persistedPlayer.playbackSessionId || ('sess-' + found.id)),
+        localAudioUrl: sameSession
+          ? (activeTrack.localAudioUrl || null)
+          : (selectedAudioObjectUrl || ownerInnerAudioObjectUrl || null)
+      };
+      if (!sameSession) {
+        elapsedSec = Math.min(totalSec - 1, Math.max(0, Number(persistedPlayer.elapsedSec || 0)));
+        session30sValidated = Boolean(persistedPlayer.session30sValidated) || elapsedSec >= REQUIRED_30S;
+      }
+      return true;
     }
 
     function escapeHtml(str) {
@@ -1090,14 +1127,18 @@
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.tracks = list;
 
-        if (activeTrack) {
-          const updated = state.tracks.find(t => t.id === activeTrack.id);
+        const targetId = activeTrack ? activeTrack.id : persistedPlayer.trackId;
+        if (targetId) {
+          const updated = state.tracks.find(t => t.id === targetId);
           if (updated) {
-            activeTrack = { ...updated, localAudioUrl: activeTrack.localAudioUrl || null };
-          } else {
+            restoreActiveTrackFromSession();
+            updatePlayerUI();
+          } else if (activeTrack && activeTrack.id === targetId) {
             stopPlayback();
             activeTrack = null;
+            persistedPlayer.trackId = null;
             session30sValidated = false;
+            saveSession();
             updatePlayerUI();
           }
         }
@@ -1142,6 +1183,7 @@
 
       if (state.stage === 'app' && (state.ownerSessionUnlocked || (state.currentUser && state.currentUser.gmail))) {
         mainApp.classList.remove('hidden');
+        restoreActiveTrackFromSession();
         renderCurrentView();
         updatePlayerUI();
       } else if (state.stage === 'auth') {
@@ -1192,6 +1234,7 @@
       state.innerOwnerOpen = false;
       state.stage = 'app';
       state.activeView = 'home';
+      saveSession();
       syncStageScreen();
       showToast('Bienvenue dans Gab Music. Cliquez sur « Mode Propriétaire » à l\'intérieur pour ouvrir votre espace.', 'success');
     }
@@ -1297,6 +1340,10 @@
 
     async function logoutUser() {
       stopPlayback();
+      activeTrack = null;
+      persistedPlayer.trackId = null;
+      session30sValidated = false;
+      elapsedSec = 0;
       if (state.innerOwnerOpen) {
         state.innerOwnerOpen = false;
         await writeOwnerLockToFirebase(true, false);
@@ -1993,6 +2040,9 @@
         try { URL.revokeObjectURL(selectedAudioObjectUrl); } catch (err) {}
       }
       selectedAudioObjectUrl = URL.createObjectURL(file);
+      if (activeTrack) {
+        activeTrack.localAudioUrl = selectedAudioObjectUrl;
+      }
       if (lbl) lbl.textContent = `Audio prêt : ${file.name}`;
     }
 
@@ -2190,7 +2240,10 @@
       if (activeTrack && activeTrack.id === id) {
         stopPlayback();
         activeTrack = null;
+        persistedPlayer.trackId = null;
         session30sValidated = false;
+        elapsedSec = 0;
+        saveSession();
         updatePlayerUI();
       }
 
@@ -2284,7 +2337,7 @@
     }
 
     // =====================================================================
-    // LECTEUR AUDIO (VALIDATION VUE / ÉCOUTE : UNE SEULE FOIS À 30s)
+    // LECTEUR AUDIO (PERSISTANCE AU DÉPART/RETOUR + VALIDATION UNIQUE 30s)
     // =====================================================================
     function togglePlayerDetails() {
       playerExpanded = !playerExpanded;
@@ -2298,22 +2351,34 @@
         pausePlayback();
         return;
       }
+      const isSameTrack = activeTrack && activeTrack.id === track.id;
       stopPlayback();
       activeTrack = {
         ...track,
-        playbackSessionId: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-        localAudioUrl: selectedAudioObjectUrl || ownerInnerAudioObjectUrl
+        playbackSessionId: isSameTrack
+          ? activeTrack.playbackSessionId
+          : ('sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7)),
+        localAudioUrl: isSameTrack
+          ? (activeTrack.localAudioUrl || selectedAudioObjectUrl || ownerInnerAudioObjectUrl || null)
+          : (selectedAudioObjectUrl || ownerInnerAudioObjectUrl || null)
       };
-      session30sValidated = false;
-      elapsedSec = 0;
+      if (!isSameTrack) {
+        session30sValidated = false;
+        elapsedSec = 0;
+      }
+      persistedPlayer.trackId = track.id;
+      persistedPlayer.playbackSessionId = activeTrack.playbackSessionId;
       startPlayback();
     }
 
     function togglePlayPause() {
       if (!activeTrack) {
-        if (state.tracks.length > 0) playTrackById(state.tracks[0].id);
-        return;
+        if (!restoreActiveTrackFromSession() && state.tracks.length > 0) {
+          playTrackById(state.tracks[0].id);
+          return;
+        }
       }
+      if (!activeTrack) return;
       if (isPlaying) pausePlayback();
       else startPlayback();
     }
@@ -2321,10 +2386,18 @@
     function startPlayback() {
       if (!activeTrack) return;
       isPlaying = true;
+      persistedPlayer.trackId = activeTrack.id;
+      persistedPlayer.playbackSessionId = activeTrack.playbackSessionId;
+      saveSession();
 
       if (activeTrack.localAudioUrl) {
         try {
-          htmlAudioEl = new Audio(activeTrack.localAudioUrl);
+          if (!htmlAudioEl || htmlAudioEl.src !== activeTrack.localAudioUrl) {
+            htmlAudioEl = new Audio(activeTrack.localAudioUrl);
+          }
+          if (elapsedSec > 0 && elapsedSec < htmlAudioEl.duration) {
+            htmlAudioEl.currentTime = elapsedSec;
+          }
           htmlAudioEl.play().catch(() => startSynthTone());
         } catch (err) {
           startSynthTone();
@@ -2340,6 +2413,7 @@
           validate30sListenOnce();
         }
         if (elapsedSec >= totalSec) elapsedSec = 0;
+        saveSession();
         updatePlayerUI();
       }, 1000);
 
@@ -2380,8 +2454,14 @@
       clearInterval(timerId);
       clearInterval(synthInterval);
       if (htmlAudioEl) {
-        try { htmlAudioEl.pause(); } catch (err) {}
+        try {
+          if (!Number.isNaN(htmlAudioEl.currentTime) && htmlAudioEl.currentTime > 0) {
+            elapsedSec = Math.floor(htmlAudioEl.currentTime);
+          }
+          htmlAudioEl.pause();
+        } catch (err) {}
       }
+      saveSession();
       updatePlayerUI();
       if (state.activeView === 'home') renderHomeView();
       if (state.activeView === 'categories') renderCategoriesView();
@@ -2404,6 +2484,7 @@
       if (!session30sValidated) {
         validate30sListenOnce();
       }
+      saveSession();
       updatePlayerUI();
     }
 
@@ -2411,6 +2492,7 @@
     function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
+      saveSession();
 
       const fb = window.gabFirebase;
       if (fb) {
@@ -2438,7 +2520,9 @@
       const durEl = document.getElementById('player-duration');
       const barEl = document.getElementById('player-progress-bar');
 
-      if (!activeTrack) {
+      const displayTrack = activeTrack || (persistedPlayer.trackId ? state.tracks.find(t => t.id === persistedPlayer.trackId) : null);
+
+      if (!displayTrack) {
         if (thumb) thumb.src = makeGaLogoDataUrl(256);
         if (titleEl) titleEl.textContent = 'Lecteur Gab Music';
         if (artistEl) artistEl.textContent = "MELODIE D'AFRIQUE";
@@ -2446,10 +2530,10 @@
         return;
       }
 
-      const artistObj = state.artists[activeTrack.artistId];
-      if (thumb) thumb.src = activeTrack.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
-      if (titleEl) titleEl.textContent = activeTrack.title;
-      if (artistEl) artistEl.textContent = activeTrack.artistName;
+      const artistObj = state.artists[displayTrack.artistId];
+      if (thumb) thumb.src = displayTrack.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
+      if (titleEl) titleEl.textContent = displayTrack.title;
+      if (artistEl) artistEl.textContent = displayTrack.artistName;
       if (btn) btn.textContent = isPlaying ? '❚❚' : '▶';
       if (badge30) {
         badge30.textContent = session30sValidated
@@ -2460,6 +2544,30 @@
       if (durEl) durEl.textContent = formatTime(totalSec);
       if (barEl) barEl.style.width = `${Math.min(100, (elapsedSec / totalSec) * 100)}%`;
     }
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'hidden') {
+        if (isPlaying) {
+          pausePlayback();
+        } else {
+          saveSession();
+        }
+      } else if (document.visibilityState === 'visible') {
+        restoreActiveTrackFromSession();
+        if (state.stage === 'app') {
+          renderCurrentView();
+        }
+        updatePlayerUI();
+      }
+    });
+
+    window.addEventListener('pagehide', () => {
+      if (isPlaying) {
+        pausePlayback();
+      } else {
+        saveSession();
+      }
+    });
 
     attachDynamicManifest();
     syncStageScreen();
