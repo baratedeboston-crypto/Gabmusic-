@@ -404,7 +404,7 @@
               Découvre les artistes &amp; leurs sons sur <span class="text-amber-400">Gab Music</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Chaque artiste a son profil personnel avec ses morceaux. L'écoute ou la vue n'est validée qu'après <strong>30 secondes</strong>. L'artiste fixe son prix de téléchargement (&lt; 500 FCFA) et l'entreprise perçoit <strong>10 %</strong>.
+              Chaque artiste a son profil personnel avec ses morceaux. Une vue est validée <strong>une seule fois après 30 secondes</strong>, puis le son continue normalement. L'artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit <strong>10 %</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
@@ -588,7 +588,7 @@
             </div>
             <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-[#171723] border border-emerald-400/30 space-y-2">
               <div class="text-xs font-black uppercase text-emerald-300">Validation &amp; Téléchargement</div>
-              <div class="text-base font-black text-white">Écoute validée à 30 secondes</div>
+              <div class="text-base font-black text-white">Écoute validée une fois à 30 secondes</div>
               <p class="text-xs text-slate-300">Chaque artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit 10 % par téléchargement.</p>
             </div>
           </div>
@@ -923,7 +923,6 @@
       viewedArtistId: saved.viewedArtistId || null,
       selectedCategory: CATEGORIES[0],
       searchQuery: '',
-      validated30sKeys: [],
       accounts: {},
       artists: {},
       tracks: [],
@@ -937,6 +936,7 @@
     let ownerInnerAudioObjectUrl = null;
     let ownerInnerAudioName = '';
     let activeTrack = null;
+    let session30sValidated = false;
     let isPlaying = false;
     let playerExpanded = false;
     let elapsedSec = 0;
@@ -1097,6 +1097,7 @@
           } else {
             stopPlayback();
             activeTrack = null;
+            session30sValidated = false;
             updatePlayerUI();
           }
         }
@@ -1176,7 +1177,6 @@
       });
     }
 
-    // Mot de passe propriétaire en bas de l'inscription -> accès direct à l'application
     function handleOwnerEnterApp(e) {
       e.preventDefault();
       const input = document.getElementById('auth-owner-password');
@@ -1313,7 +1313,6 @@
     // MODE PROPRIÉTAIRE À L'INTÉRIEUR DE L'APPLICATION (VERROU ENTRÉE/SORTIE)
     // =====================================================================
     async function requestInnerOwnerMode() {
-      // Toujours verrouiller en sortant ou avant d'ouvrir : demande le mot de passe à chaque ouverture
       state.innerOwnerOpen = false;
       await writeOwnerLockToFirebase(true, false);
       const input = document.getElementById('inner-owner-password-input');
@@ -2191,6 +2190,7 @@
       if (activeTrack && activeTrack.id === id) {
         stopPlayback();
         activeTrack = null;
+        session30sValidated = false;
         updatePlayerUI();
       }
 
@@ -2284,7 +2284,7 @@
     }
 
     // =====================================================================
-    // LECTEUR AUDIO (VALIDATION VUE / ÉCOUTE UNIQUEMENT À 30 SECONDES)
+    // LECTEUR AUDIO (VALIDATION VUE / ÉCOUTE : UNE SEULE FOIS À 30s)
     // =====================================================================
     function togglePlayerDetails() {
       playerExpanded = !playerExpanded;
@@ -2299,7 +2299,12 @@
         return;
       }
       stopPlayback();
-      activeTrack = { ...track, localAudioUrl: selectedAudioObjectUrl || ownerInnerAudioObjectUrl };
+      activeTrack = {
+        ...track,
+        playbackSessionId: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+        localAudioUrl: selectedAudioObjectUrl || ownerInnerAudioObjectUrl
+      };
+      session30sValidated = false;
       elapsedSec = 0;
       startPlayback();
     }
@@ -2331,8 +2336,8 @@
       clearInterval(timerId);
       timerId = setInterval(() => {
         elapsedSec += 1;
-        if (elapsedSec === REQUIRED_30S) {
-          validate30sListen();
+        if (!session30sValidated && elapsedSec >= REQUIRED_30S) {
+          validate30sListenOnce();
         }
         if (elapsedSec >= totalSec) elapsedSec = 0;
         updatePlayerUI();
@@ -2396,15 +2401,16 @@
     function fastForward30s() {
       if (!activeTrack) return;
       elapsedSec = Math.max(elapsedSec, REQUIRED_30S);
-      validate30sListen();
+      if (!session30sValidated) {
+        validate30sListenOnce();
+      }
       updatePlayerUI();
     }
 
-    function validate30sListen() {
-      if (!activeTrack || elapsedSec < REQUIRED_30S) return;
-      const key = `${activeTrack.id}-${Math.floor(Date.now() / 60000)}`;
-      if (state.validated30sKeys.includes(key)) return;
-      state.validated30sKeys.push(key);
+    // Valide la vue/écoute UNE SEULE FOIS sur cette session de lecture dès 30s, puis laisse le son défiler normalement
+    function validate30sListenOnce() {
+      if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
+      session30sValidated = true;
 
       const fb = window.gabFirebase;
       if (fb) {
@@ -2419,7 +2425,7 @@
           }).catch(() => {});
         }
       }
-      showToast(`30 secondes atteintes : vue et écoute validées pour « ${activeTrack.title} » ✓`, 'success');
+      showToast(`Vue validée (30s atteintes) pour « ${activeTrack.title} ». Le son continue normalement.`, 'success');
     }
 
     function updatePlayerUI() {
@@ -2446,8 +2452,8 @@
       if (artistEl) artistEl.textContent = activeTrack.artistName;
       if (btn) btn.textContent = isPlaying ? '❚❚' : '▶';
       if (badge30) {
-        badge30.textContent = elapsedSec >= REQUIRED_30S
-          ? `Écoute validée (30s+) • ${elapsedSec}s`
+        badge30.textContent = session30sValidated
+          ? `Vue validée (1x à 30s) • ${elapsedSec}s`
           : `Écoute : ${elapsedSec}/30s (Non validée)`;
       }
       if (elapsedEl) elapsedEl.textContent = formatTime(elapsedSec);
