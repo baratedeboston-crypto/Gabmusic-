@@ -68,12 +68,17 @@
   <div id="toast-container" class="fixed top-4 right-4 z-[80] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
   <!-- ===================================================================== -->
-  <!-- PARTIE 1 : ANIMATION D'ENTRÉE CAPTIVANTE (BOUTON "SUIVANT" OBLIGATOIRE) -->
+  <!-- ÉCRAN 1 : ICÔNE AVEC ANIMATION DU LOGO + BOUTON "SUIVANT" EN BAS    -->
   <!-- ===================================================================== -->
-  <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-center px-4 py-10 relative overflow-hidden">
+  <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-between px-4 py-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.20),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.16),transparent_50%)] pointer-events-none"></div>
 
-    <div class="relative z-10 max-w-xl w-full text-center space-y-6 animate-in">
+    <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 text-[11px] font-bold text-amber-300">
+      <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+      <span id="firebase-status-label">Connexion Firebase Realtime DB...</span>
+    </div>
+
+    <div class="relative z-10 max-w-xl w-full text-center space-y-6 my-auto py-6 animate-in">
       <div class="mx-auto w-32 h-32 sm:w-36 sm:h-36 rounded-[2.2rem] bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[3px] splash-glow float-slow select-none">
         <div class="w-full h-full rounded-[2rem] bg-[#0e0e16] flex flex-col items-center justify-center relative overflow-hidden px-3">
           <svg class="w-12 h-12 sm:w-14 sm:h-14 text-amber-400" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
@@ -95,10 +100,6 @@
       </div>
 
       <div class="space-y-2">
-        <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 text-[11px] font-bold text-amber-300">
-          <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-          <span id="firebase-status-label">Connexion Firebase Realtime DB...</span>
-        </div>
         <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
           GAB<span class="text-amber-400">MUSIC</span>
         </h1>
@@ -106,24 +107,20 @@
           MELODIE D'AFRIQUE
         </p>
         <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
-          Bienvenue sur la scène musicale africaine. Appuyez sur <strong class="text-amber-300">Suivant</strong> pour créer votre compte et accéder à la plateforme.
+          Découvrez et publiez les sons d'Afrique. Appuyez sur <strong class="text-amber-300">Suivant</strong> en bas pour accéder à l'inscription.
         </p>
       </div>
+    </div>
 
-      <div class="flex flex-col items-center justify-center gap-3 pt-2">
-        <button
-          id="splash-next-btn"
-          type="button"
-          onclick="goToAuthFromNext()"
-          class="w-full sm:w-auto px-9 py-4 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-sm sm:text-base shadow-xl shadow-amber-500/25 transition transform hover:scale-[1.02] active:scale-95 cursor-pointer"
-        >
-          Suivant →
-        </button>
-        <span class="text-[11px] text-amber-200/80 font-medium">
-          Création de compte ou connexion obligatoire pour continuer
-        </span>
-      </div>
-
+    <div class="relative z-10 max-w-md w-full text-center space-y-2 pt-2">
+      <button
+        id="splash-next-btn"
+        type="button"
+        onclick="goToRegistrationFromNext()"
+        class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-base shadow-xl shadow-amber-500/25 transition transform hover:scale-[1.01] active:scale-95 cursor-pointer"
+      >
+        Suivant →
+      </button>
       <p class="text-[11px] text-slate-500">
         Assistance : WhatsApp <span class="text-slate-300 font-semibold">065310969</span> / <span class="text-slate-300 font-semibold">065724456</span> • Gmail <span class="text-slate-300 font-semibold">baratedebostongmail.com</span>
       </p>
@@ -131,7 +128,7 @@
   </section>
 
   <!-- ===================================================================== -->
-  <!-- PARTIE 2 : INSCRIPTION OBLIGATOIRE, CONNEXION & RÉINITIALISATION      -->
+  <!-- ÉCRAN 2 : INSCRIPTION OBLIGATOIRE, CONNEXION & RÉINITIALISATION      -->
   <!-- ===================================================================== -->
   <section id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
     <div class="max-w-xl w-full rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 shadow-2xl animate-in space-y-6">
@@ -141,7 +138,7 @@
             ♪
           </div>
           <div>
-            <h2 class="text-xl font-black text-white">GABMUSIC</h2>
+            <h2 class="text-xl font-black text-white">Inscription — GABMUSIC</h2>
             <p class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">MELODIE D'AFRIQUE • Compte Obligatoire</p>
           </div>
         </div>
@@ -150,7 +147,7 @@
           onclick="backToSplash()"
           class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs text-slate-300 font-semibold cursor-pointer"
         >
-          ← Animation
+          ← Logo
         </button>
       </div>
 
@@ -213,7 +210,7 @@
         </div>
 
         <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
-          Créer mon compte et entrer
+          Valider mon inscription et entrer
         </button>
       </form>
 
@@ -865,7 +862,7 @@
   </script>
 
   <script>
-    const LOCAL_USER_KEY = 'GABMUSIC_LOCAL_USER_V4';
+    const LOCAL_USER_KEY = 'GABMUSIC_LOCAL_USER_V5';
     const PROVISIONAL_MOOV_NUMBER = '065724456';
     const PUBLISH_FEE_FCFA = 1000;
     const DOWNLOAD_FEE_FCFA = 100;
@@ -924,11 +921,11 @@
     const savedSession = loadLocalSession();
     const initialStage = (savedSession.stage === 'app' && savedSession.currentUser && savedSession.currentUser.gmail)
       ? 'app'
-      : (savedSession.stage === 'auth' ? 'auth' : 'splash');
+      : 'splash';
 
     let state = {
       stage: initialStage,
-      nextPressed: savedSession.stage === 'auth' || initialStage === 'app',
+      nextPressed: initialStage === 'app',
       currentUser: (savedSession.currentUser && savedSession.currentUser.gmail) ? savedSession.currentUser : null,
       activeView: savedSession.activeView || 'home',
       selectedCategory: 'Toutes',
@@ -1156,7 +1153,7 @@
     }
 
     // =====================================================================
-    // SPLASH ("SUIVANT" OBLIGATOIRE), INSCRIPTION & CONNEXION
+    // SPLASH ("SUIVANT" OBLIGATOIRE -> INSCRIPTION), CONNEXION & RESET
     // =====================================================================
     function syncStageVisibility() {
       const splash = document.getElementById('splash-screen');
@@ -1173,6 +1170,7 @@
         renderActiveView();
         updatePlayerUI();
       } else if (state.stage === 'auth' && state.nextPressed) {
+        switchAuthTab('register');
         auth.classList.remove('hidden');
       } else {
         state.stage = 'splash';
@@ -1180,7 +1178,7 @@
       }
     }
 
-    function goToAuthFromNext() {
+    function goToRegistrationFromNext() {
       state.nextPressed = true;
       state.stage = 'auth';
       saveLocalSession();
@@ -2483,7 +2481,7 @@
     }
 
     // =====================================================================
-    // MODALE PAIEMENT LIBERTIS / MOOV MONEY (RÉFÉRENCE UNIQUE ANTI-DOUBLON)
+    // MODALE PAIEMENT LIBERTIS / MOOV MONEY (RÉFÉRENCE UNIQUE OBLIGATOIRE)
     // =====================================================================
     function openPaymentModal({ title, amountFcfa, onSuccess }) {
       pendingPaymentAction = onSuccess;
