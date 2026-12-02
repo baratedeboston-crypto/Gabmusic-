@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Gab-Music</title>
+  <title>Gab-Music — Mélodie d'Afrique</title>
   <style>
     :root {
       --bg: #0b0d12;
@@ -12,6 +12,7 @@
       --text: #f9fafb;
       --muted: #9ca3af;
       --accent: #ef4444;
+      --accent-2: #f97316;
       --gold: #f59e0b;
       --ok: #22c55e;
       --border: #283042;
@@ -20,24 +21,127 @@
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 96px; }
     .hidden { display: none !important; }
 
+    /* === ANIMATION D'INTRODUCTION AVEC LOGO === */
     #splashScreen {
       position: fixed; inset: 0; z-index: 60;
-      background: radial-gradient(circle at top, #231424, var(--bg) 72%);
-      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background:
+        radial-gradient(circle at 50% 25%, rgba(239, 68, 68, 0.24), transparent 52%),
+        radial-gradient(circle at 50% 75%, rgba(245, 158, 11, 0.14), transparent 55%),
+        var(--bg);
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
+      padding: 24px; text-align: center;
+      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
     }
+    #splashScreen.splash-exit {
+      opacity: 0;
+      transform: scale(1.06);
+      pointer-events: none;
+    }
+
+    .logo-stage {
+      position: relative;
+      width: 148px; height: 148px;
+      display: grid; place-items: center;
+    }
+    .logo-halo {
+      position: absolute; inset: 4px;
+      border-radius: 38px;
+      background: conic-gradient(from 0deg, var(--accent), var(--gold), var(--accent-2), transparent, var(--accent));
+      animation: haloSpin 3.2s linear infinite;
+      filter: blur(1.5px);
+    }
+    .logo-halo::after {
+      content: "";
+      position: absolute; inset: 4px;
+      border-radius: 34px;
+      background: var(--bg);
+    }
+    .logo-pulse-ring {
+      position: absolute; inset: 0;
+      border-radius: 38px;
+      border: 2px solid rgba(239, 68, 68, 0.55);
+      animation: ringExpand 2s ease-out infinite;
+    }
+    @keyframes haloSpin {
+      to { transform: rotate(360deg); }
+    }
+    @keyframes ringExpand {
+      0% { transform: scale(0.92); opacity: 0.85; }
+      100% { transform: scale(1.32); opacity: 0; }
+    }
+
     .logo-badge {
-      width: 92px; height: 92px; border-radius: 26px;
-      background: linear-gradient(135deg, var(--accent), #f97316);
-      display: grid; place-items: center; font-size: 2.2rem; font-weight: 900;
-      box-shadow: 0 14px 36px rgba(239, 68, 68, 0.4);
-      animation: logoPulse 1.4s ease-in-out infinite;
+      position: relative; z-index: 2;
+      width: 104px; height: 104px; border-radius: 30px;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2) 60%, var(--gold));
+      display: grid; place-items: center; font-size: 2.8rem; font-weight: 900; color: #fff;
+      box-shadow: 0 18px 42px rgba(239, 68, 68, 0.45), inset 0 2px 6px rgba(255, 255, 255, 0.35);
+      opacity: 0;
+      transform: scale(0.45) translateY(16px) rotate(-10deg);
+      animation: logoEntrance 0.9s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s forwards,
+                 logoFloat 2.6s ease-in-out 1.05s infinite;
     }
-    @keyframes logoPulse {
-      0%, 100% { transform: scale(1) rotate(0deg); }
-      50% { transform: scale(1.08) rotate(-2deg); }
+    @keyframes logoEntrance {
+      to { opacity: 1; transform: scale(1) translateY(0) rotate(0deg); }
     }
-    .brand-name { font-size: 1.5rem; font-weight: 900; letter-spacing: 0.6px; }
+    @keyframes logoFloat {
+      0%, 100% { transform: translateY(0) scale(1); }
+      50% { transform: translateY(-6px) scale(1.04); }
+    }
+
+    .equalizer {
+      display: flex; align-items: flex-end; justify-content: center; gap: 5px;
+      height: 26px; margin-top: 2px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.45s forwards;
+    }
+    .eq-bar {
+      width: 5px; height: 8px; border-radius: 999px;
+      background: linear-gradient(to top, var(--accent), var(--gold));
+      animation: eqBounce 0.95s ease-in-out infinite;
+    }
+    .eq-bar:nth-child(2) { animation-delay: 0.15s; }
+    .eq-bar:nth-child(3) { animation-delay: 0.3s; }
+    .eq-bar:nth-child(4) { animation-delay: 0.45s; }
+    .eq-bar:nth-child(5) { animation-delay: 0.6s; }
+    @keyframes eqBounce {
+      0%, 100% { height: 7px; opacity: 0.65; }
+      50% { height: 25px; opacity: 1; }
+    }
+
+    .splash-title-wrap {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: fadeUp 0.7s ease 0.35s forwards;
+    }
+    .brand-name { font-size: 1.75rem; font-weight: 900; letter-spacing: 0.6px; }
     .brand-name span { color: var(--accent); }
+    .brand-tagline {
+      margin-top: 4px;
+      font-size: 0.85rem; letter-spacing: 2.2px; text-transform: uppercase;
+      color: #fde68a; font-weight: 700;
+    }
+
+    .splash-progress-track {
+      width: 210px; height: 5px; border-radius: 999px;
+      background: var(--surface-2); overflow: hidden; margin-top: 4px;
+      opacity: 0;
+      animation: fadeUp 0.6s ease 0.5s forwards;
+    }
+    .splash-progress-fill {
+      height: 100%; width: 0%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
+      animation: loadBar 2.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
+    }
+    @keyframes loadBar {
+      0% { width: 0%; }
+      55% { width: 68%; }
+      100% { width: 100%; }
+    }
+    @keyframes fadeUp {
+      to { opacity: 1; transform: translateY(0); }
+    }
 
     #authScreen {
       max-width: 540px; margin: 0 auto; padding: 20px 16px 32px;
@@ -73,8 +177,8 @@
     .logo-inline { display: flex; align-items: center; gap: 8px; }
     .logo-mini {
       width: 34px; height: 34px; border-radius: 10px;
-      background: linear-gradient(135deg, var(--accent), #f97316);
-      display: grid; place-items: center; font-weight: 900; font-size: 1rem;
+      background: linear-gradient(135deg, var(--accent), var(--accent-2), var(--gold));
+      display: grid; place-items: center; font-weight: 900; font-size: 1rem; color: #fff;
     }
     .nav-bar { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 4px; }
     main { max-width: 820px; margin: 0 auto; padding: 16px; display: grid; gap: 16px; }
@@ -131,15 +235,35 @@
 </head>
 <body>
   <div id="splashScreen">
-    <div class="logo-badge">♪</div>
-    <div class="brand-name">Gab-<span>Music</span></div>
+    <div class="logo-stage">
+      <div class="logo-pulse-ring"></div>
+      <div class="logo-halo"></div>
+      <div class="logo-badge">♪</div>
+    </div>
+
+    <div class="splash-title-wrap">
+      <div class="brand-name" style="font-size:1.85rem;">Gab-<span>Music</span></div>
+      <div class="brand-tagline">Mélodie d'Afrique</div>
+    </div>
+
+    <div class="equalizer" aria-hidden="true">
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+      <div class="eq-bar"></div>
+    </div>
+
+    <div class="splash-progress-track">
+      <div class="splash-progress-fill"></div>
+    </div>
     <div class="small">Chargement de la plateforme...</div>
   </div>
 
   <div id="authScreen" class="hidden">
     <div style="display:grid; gap:14px;">
       <div style="text-align:center;">
-        <div class="logo-badge" style="width:68px;height:68px;font-size:1.6rem;margin:0 auto 8px;animation:none;">♪</div>
+        <div class="logo-badge" style="width:72px;height:72px;font-size:1.75rem;margin:0 auto 8px;opacity:1;transform:none;animation:none;">♪</div>
         <div class="brand-name">Gab-<span>Music</span></div>
         <p class="small">Inscription, connexion ou récupération de mot de passe</p>
       </div>
@@ -355,9 +479,13 @@
     let activeTrackId = null;
 
     setTimeout(() => {
-      document.getElementById("splashScreen").classList.add("hidden");
-      document.getElementById("authScreen").classList.remove("hidden");
-    }, 1500);
+      const splash = document.getElementById("splashScreen");
+      splash.classList.add("splash-exit");
+      setTimeout(() => {
+        splash.classList.add("hidden");
+        document.getElementById("authScreen").classList.remove("hidden");
+      }, 650);
+    }, 2350);
 
     const authTabs = [
       { btn: "tabRegister", box: "formRegister" },
