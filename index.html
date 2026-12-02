@@ -81,8 +81,8 @@
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.20),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.16),transparent_50%)] pointer-events-none"></div>
 
     <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 text-[11px] font-bold text-amber-300 animate-in">
-      <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-      <span id="firebase-status-label">Connexion Cloud (Firebase + Supabase)...</span>
+      <span id="cloud-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+      <span id="cloud-status-label">Connexion Supabase...</span>
     </div>
 
     <div class="relative z-10 max-w-xl w-full text-center space-y-6 my-auto py-6 animate-in">
@@ -315,7 +315,7 @@
           <div>
             <div class="text-sm font-black tracking-tight text-white leading-none flex items-center gap-1.5">
               <span>Gab Music</span>
-              <span id="cloud-sync-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">CLOUD</span>
+              <span id="cloud-sync-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">SUPABASE</span>
             </div>
             <div class="text-[9px] font-bold tracking-[0.18em] text-emerald-400 uppercase mt-0.5">MELODIE D'AFRIQUE</div>
           </div>
@@ -794,56 +794,28 @@
     </div>
   </div>
 
-  <!-- Firebase Realtime Database & Supabase Storage SDK -->
+  <!-- Supabase SDK (Storage + Postgres) -->
   <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-    import {
-      getDatabase,
-      ref,
-      set,
-      update,
-      remove,
-      onValue,
-      increment
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
     import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
-
-    const firebaseConfig = {
-      apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
-      authDomain: "gabmusic-13ef1.firebaseapp.com",
-      databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
-      projectId: "gabmusic-13ef1"
-    };
-
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
 
     const SUPABASE_URL = "https://ixyipxqhbiuwdcvhkkhp.supabase.co";
     const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk";
     const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
-    window.gabFirebase = {
-      db,
-      ref,
-      set,
-      update,
-      remove,
-      onValue,
-      increment
-    };
-
     window.gabSupabase = {
       client: supabase,
-      bucket: "gabmusic-media"
+      bucket: "gabmusic-media",
+      table: "gabmusic_store",
+      rowId: "main_state"
     };
 
-    if (typeof window.initFirebaseSync === 'function') {
-      window.initFirebaseSync();
+    if (typeof window.initSupabaseSync === 'function') {
+      window.initSupabaseSync();
     }
   </script>
 
   <script>
-    const SESSION_KEY = 'GABMUSIC_SESSION_V14';
+    const SESSION_KEY = 'GABMUSIC_SESSION_V15_SB';
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const MAX_ARTIST_PRICE_FCFA = 499;
@@ -928,6 +900,7 @@
       stage: (saved.stage === 'app' && saved.currentUser && saved.currentUser.gmail) ? 'app' : 'splash',
       ownerSessionUnlocked: false,
       innerOwnerOpen: false,
+      ownerVaultLock: { locked: true, activeInside: false, updatedAt: 0 },
       currentUser: (saved.currentUser && saved.currentUser.gmail) ? saved.currentUser : null,
       activeView: (saved.activeView && saved.activeView !== 'owner') ? saved.activeView : 'home',
       viewedArtistId: saved.viewedArtistId || null,
@@ -1058,7 +1031,9 @@
       document.body.removeChild(ta);
     }
 
-    // Upload des médias (audio / pochettes) vers Supabase Storage avec repli local
+    // =====================================================================
+    // SUPABASE STORAGE (AUDIO / POCHETTES) & SUPABASE TABLE (DONNÉES)
+    // =====================================================================
     async function uploadMediaToSupabase(file, folder = 'audio', fallbackUrl = null) {
       const sb = window.gabSupabase;
       if (!file || !sb || !sb.client) return fallbackUrl;
@@ -1084,91 +1059,135 @@
       }
     }
 
-    // =====================================================================
-    // FIREBASE REALTIME DB SYNC & VERROU PROPRIÉTAIRE
-    // =====================================================================
-    async function writeOwnerLockToFirebase(locked, activeInside) {
-      const fb = window.gabFirebase;
-      if (!fb) return;
-      try {
-        await fb.set(fb.ref(fb.db, 'ownerVaultLock'), {
-          locked: Boolean(locked),
-          activeInside: Boolean(activeInside),
-          updatedAt: Date.now()
-        });
-      } catch (err) {}
+    function setCloudIndicator(connected, textStatus) {
+      const dot = document.getElementById('cloud-status-dot');
+      const label = document.getElementById('cloud-status-label');
+      const pill = document.getElementById('cloud-sync-pill');
+      if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+      if (label) label.textContent = textStatus || (connected ? 'Supabase connecté' : 'Connexion Supabase...');
+      if (pill) pill.textContent = connected ? 'SUPABASE ✓' : 'SB...';
     }
 
-    window.initFirebaseSync = function () {
-      const fb = window.gabFirebase;
-      if (!fb) return;
-
-      fb.onValue(fb.ref(fb.db, '.info/connected'), (snap) => {
-        const connected = Boolean(snap.val());
-        const dot = document.getElementById('firebase-status-dot');
-        const label = document.getElementById('firebase-status-label');
-        const pill = document.getElementById('cloud-sync-pill');
-        if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-        if (label) label.textContent = connected ? 'Cloud connecté (Firebase + Supabase)' : 'Connexion Cloud...';
-        if (pill) pill.textContent = connected ? 'CLOUD ✓' : 'SYNC...';
-      });
-
-      fb.onValue(fb.ref(fb.db, 'ownerVaultLock'), (snap) => {
-        const val = snap.val();
-        if (val && !val.activeInside && state.innerOwnerOpen) {
+    function applyCloudPayload(payload) {
+      if (!payload || typeof payload !== 'object') return;
+      state.accounts = payload.accounts && typeof payload.accounts === 'object' ? payload.accounts : {};
+      state.artists = payload.artists && typeof payload.artists === 'object' ? payload.artists : {};
+      state.tracks = Array.isArray(payload.tracks) ? payload.tracks.slice() : [];
+      state.tracks.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      state.transactions = Array.isArray(payload.transactions) ? payload.transactions.slice() : [];
+      state.transactions.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      if (payload.ownerVaultLock && typeof payload.ownerVaultLock === 'object') {
+        state.ownerVaultLock = payload.ownerVaultLock;
+        if (!payload.ownerVaultLock.activeInside && state.innerOwnerOpen) {
           state.innerOwnerOpen = false;
-          if (state.activeView === 'owner') {
-            state.activeView = 'home';
-            renderCurrentView();
-          }
+          if (state.activeView === 'owner') state.activeView = 'home';
         }
-      });
+      }
 
-      fb.onValue(fb.ref(fb.db, 'tracks'), (snap) => {
-        const val = snap.val() || {};
-        const list = Object.keys(val).map(id => ({ id, ...val[id] }));
-        list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        state.tracks = list;
+      if (activeTrack) {
+        const updated = state.tracks.find(t => t.id === activeTrack.id);
+        if (updated) {
+          activeTrack = {
+            ...updated,
+            localAudioUrl: updated.audioUrl || activeTrack.localAudioUrl || null
+          };
+        } else {
+          stopPlayback();
+          activeTrack = null;
+          session30sValidated = false;
+          updatePlayerUI();
+        }
+      }
 
-        if (activeTrack) {
-          const updated = state.tracks.find(t => t.id === activeTrack.id);
-          if (updated) {
-            activeTrack = {
-              ...updated,
-              localAudioUrl: updated.audioUrl || activeTrack.localAudioUrl || null
-            };
-          } else {
-            stopPlayback();
-            activeTrack = null;
-            session30sValidated = false;
-            updatePlayerUI();
-          }
+      if (state.stage === 'app') renderCurrentView();
+    }
+
+    async function persistStateToSupabase() {
+      const sb = window.gabSupabase;
+      if (!sb || !sb.client) return false;
+      const payload = {
+        accounts: state.accounts,
+        artists: state.artists,
+        tracks: state.tracks,
+        transactions: state.transactions,
+        ownerVaultLock: state.ownerVaultLock
+      };
+      try {
+        const { error } = await sb.client
+          .from(sb.table)
+          .upsert(
+            { id: sb.rowId, payload, updated_at: new Date().toISOString() },
+            { onConflict: 'id' }
+          );
+        if (error) {
+          console.warn('Supabase DB upsert:', error.message);
+          setCloudIndicator(false, 'Table Supabase à créer');
+          return false;
+        }
+        setCloudIndicator(true, 'Supabase synchronisé');
+        return true;
+      } catch (err) {
+        setCloudIndicator(false, 'Erreur réseau Supabase');
+        return false;
+      }
+    }
+
+    async function fetchStateFromSupabase() {
+      const sb = window.gabSupabase;
+      if (!sb || !sb.client) return;
+      try {
+        const { data, error } = await sb.client
+          .from(sb.table)
+          .select('payload')
+          .eq('id', sb.rowId)
+          .maybeSingle();
+
+        if (error) {
+          console.warn('Supabase DB select:', error.message);
+          setCloudIndicator(false, 'Table Supabase à créer');
+          return;
         }
 
-        if (state.stage === 'app') renderCurrentView();
-      });
-
-      fb.onValue(fb.ref(fb.db, 'artists'), (snap) => {
-        state.artists = snap.val() || {};
-        if (state.stage === 'app') renderCurrentView();
-      });
-
-      fb.onValue(fb.ref(fb.db, 'accounts'), (snap) => {
-        state.accounts = snap.val() || {};
-        if (state.stage === 'app' && state.activeView === 'owner' && state.innerOwnerOpen) {
-          renderInnerOwnerDashboard();
+        setCloudIndicator(true, 'Supabase connecté');
+        if (data && data.payload) {
+          applyCloudPayload(data.payload);
+        } else {
+          await persistStateToSupabase();
         }
-      });
+      } catch (err) {
+        setCloudIndicator(false, 'Connexion Supabase...');
+      }
+    }
 
-      fb.onValue(fb.ref(fb.db, 'transactions'), (snap) => {
-        const val = snap.val() || {};
-        const list = Object.keys(val).map(id => ({ id, ...val[id] }));
-        list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
-        state.transactions = list;
-        if (state.stage === 'app' && state.activeView === 'owner' && state.innerOwnerOpen) {
-          renderInnerOwnerDashboard();
-        }
-      });
+    async function writeOwnerLockToSupabase(locked, activeInside) {
+      state.ownerVaultLock = {
+        locked: Boolean(locked),
+        activeInside: Boolean(activeInside),
+        updatedAt: Date.now()
+      };
+      await persistStateToSupabase();
+    }
+
+    window.initSupabaseSync = function () {
+      const sb = window.gabSupabase;
+      if (!sb || !sb.client) return;
+      fetchStateFromSupabase();
+
+      try {
+        sb.client
+          .channel('gabmusic-store-live')
+          .on(
+            'postgres_changes',
+            { event: '*', schema: 'public', table: sb.table, filter: `id=eq.${sb.rowId}` },
+            (chg) => {
+              const row = chg.new;
+              if (row && row.payload) {
+                applyCloudPayload(row.payload);
+              }
+            }
+          )
+          .subscribe();
+      } catch (err) {}
     };
 
     // =====================================================================
@@ -1271,16 +1290,6 @@
         createdAt: Date.now()
       };
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.set(fb.ref(fb.db, `accounts/${emailToKey(gmail)}`), account);
-          await fb.set(fb.ref(fb.db, `artists/${artistId}`), artistProfile);
-        } catch (err) {
-          showToast('Erreur de connexion Firebase.', 'error');
-        }
-      }
-
       state.accounts[emailToKey(gmail)] = account;
       state.artists[artistId] = artistProfile;
       state.currentUser = account;
@@ -1288,6 +1297,7 @@
       state.stage = 'app';
       state.activeView = 'artist';
       saveSession();
+      await persistStateToSupabase();
       syncStageScreen();
       showToast(`Bienvenue ${fullName} ! Votre profil artiste personnel est prêt.`, 'success');
     }
@@ -1325,14 +1335,9 @@
       }
 
       found.password = newPassword;
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.update(fb.ref(fb.db, `accounts/${key}`), { password: newPassword });
-        } catch (err) {}
-      }
-
+      state.accounts[key] = found;
       saveSession();
+      await persistStateToSupabase();
       switchAuthTab('login');
       document.getElementById('login-gmail').value = gmail;
       showToast('Mot de passe mis à jour.', 'success');
@@ -1342,7 +1347,7 @@
       stopPlayback();
       if (state.innerOwnerOpen) {
         state.innerOwnerOpen = false;
-        await writeOwnerLockToFirebase(true, false);
+        await writeOwnerLockToSupabase(true, false);
       }
       state.ownerSessionUnlocked = false;
       state.currentUser = null;
@@ -1357,7 +1362,7 @@
     // =====================================================================
     async function requestInnerOwnerMode() {
       state.innerOwnerOpen = false;
-      await writeOwnerLockToFirebase(true, false);
+      await writeOwnerLockToSupabase(true, false);
       const input = document.getElementById('inner-owner-password-input');
       if (input) input.value = '';
       document.getElementById('inner-owner-lock-modal').classList.remove('hidden');
@@ -1383,7 +1388,7 @@
       state.ownerSessionUnlocked = true;
       state.innerOwnerOpen = true;
       state.activeView = 'owner';
-      await writeOwnerLockToFirebase(true, true);
+      await writeOwnerLockToSupabase(true, true);
       renderCurrentView();
       showToast('Mode Propriétaire ouvert et verrouillé.', 'success');
     }
@@ -1391,7 +1396,7 @@
     async function lockAndLeaveInnerOwnerMode() {
       state.innerOwnerOpen = false;
       state.activeView = 'home';
-      await writeOwnerLockToFirebase(true, false);
+      await writeOwnerLockToSupabase(true, false);
       renderCurrentView();
       showToast('Mode Propriétaire verrouillé et quitté.', 'info');
     }
@@ -1496,57 +1501,56 @@
         const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
         const txId = 'tx-owner-' + Date.now();
 
-        const fb = window.gabFirebase;
-        if (fb) {
-          await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
-            id: artistId,
-            ownerGmail: existingArtist.ownerGmail || 'proprietaire@gabmusic',
-            name: artistName,
-            city: existingArtist.city || 'Libreville',
-            phone: existingArtist.phone || '065724456',
-            avatar: finalCover,
-            views: existingArtist.views || 0,
-            streams: existingArtist.streams || 0,
-            downloads: existingArtist.downloads || 0,
-            artistEarnings: existingArtist.artistEarnings || 0,
-            platformEarnings: existingArtist.platformEarnings || 0,
-            createdAt: existingArtist.createdAt || Date.now()
-          });
+        state.artists[artistId] = {
+          id: artistId,
+          ownerGmail: existingArtist.ownerGmail || 'proprietaire@gabmusic',
+          name: artistName,
+          city: existingArtist.city || 'Libreville',
+          phone: existingArtist.phone || '065724456',
+          avatar: finalCover,
+          views: existingArtist.views || 0,
+          streams: existingArtist.streams || 0,
+          downloads: existingArtist.downloads || 0,
+          artistEarnings: existingArtist.artistEarnings || 0,
+          platformEarnings: existingArtist.platformEarnings || 0,
+          createdAt: existingArtist.createdAt || Date.now()
+        };
 
-          await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
-            id: trackId,
-            artistId,
-            artistName,
-            title,
-            category,
-            coverUrl: finalCover,
-            audioUrl: uploadedAudioUrl || null,
-            downloadPrice: price,
-            publishedByOwnerFree: true,
-            views: 0,
-            streams: 0,
-            downloads: 0,
-            shares: 0,
-            artistEarnings: 0,
-            platformEarnings: 0,
-            createdAt: Date.now()
-          });
+        state.tracks.unshift({
+          id: trackId,
+          artistId,
+          artistName,
+          title,
+          category,
+          coverUrl: finalCover,
+          audioUrl: uploadedAudioUrl || null,
+          downloadPrice: price,
+          publishedByOwnerFree: true,
+          views: 0,
+          streams: 0,
+          downloads: 0,
+          shares: 0,
+          artistEarnings: 0,
+          platformEarnings: 0,
+          createdAt: Date.now()
+        });
 
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'owner_free_publish',
-            label: `Publication gratuite propriétaire • Prix : ${price} FCFA • ${title}`,
-            trackId,
-            trackTitle: title,
-            artistName,
-            amount: 0,
-            artistShare: 0,
-            platformShare: 0,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
-        }
+        state.transactions.unshift({
+          id: txId,
+          proofRef,
+          txKind: 'owner_free_publish',
+          label: `Publication gratuite propriétaire • Prix : ${price} FCFA • ${title}`,
+          trackId,
+          trackTitle: title,
+          artistName,
+          amount: 0,
+          artistShare: 0,
+          platformShare: 0,
+          timestamp: Date.now(),
+          date: new Date().toLocaleString('fr-FR')
+        });
+
+        await persistStateToSupabase();
 
         ownerInnerCoverUrl = '';
         ownerInnerCoverFile = null;
@@ -1556,6 +1560,7 @@
         document.getElementById('owner-in-price').value = '0';
         document.getElementById('owner-in-cover-preview').src = makeGaLogoDataUrl(256);
         updateInnerOwnerMediaSummary();
+        renderCurrentView();
         showToast(`« ${title} » publié gratuitement (Prix : ${price.toLocaleString()} FCFA).`, 'success');
       } catch (err) {
         showToast('Erreur lors de la publication.', 'error');
@@ -1714,7 +1719,7 @@
       }
       if (state.innerOwnerOpen && viewName !== 'owner') {
         state.innerOwnerOpen = false;
-        writeOwnerLockToFirebase(true, false);
+        writeOwnerLockToSupabase(true, false);
       }
       if (viewName === 'artist' && state.currentUser) {
         const ownId = state.currentUser.artistId || slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`);
@@ -2103,62 +2108,61 @@
         const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
         const txId = 'tx-pub-' + Date.now();
 
-        const fb = window.gabFirebase;
-        if (fb) {
-          await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
-            id: artistId,
-            ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
-            name: artistName,
-            city: existingArtist.city || state.currentUser?.ville || 'Libreville',
-            phone: existingArtist.phone || state.currentUser?.numero || '',
-            avatar: finalAvatar,
-            views: existingArtist.views || 0,
-            streams: existingArtist.streams || 0,
-            downloads: existingArtist.downloads || 0,
-            artistEarnings: existingArtist.artistEarnings || 0,
-            platformEarnings: existingArtist.platformEarnings || 0,
-            createdAt: existingArtist.createdAt || Date.now()
-          });
+        state.artists[artistId] = {
+          id: artistId,
+          ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
+          name: artistName,
+          city: existingArtist.city || state.currentUser?.ville || 'Libreville',
+          phone: existingArtist.phone || state.currentUser?.numero || '',
+          avatar: finalAvatar,
+          views: existingArtist.views || 0,
+          streams: existingArtist.streams || 0,
+          downloads: existingArtist.downloads || 0,
+          artistEarnings: existingArtist.artistEarnings || 0,
+          platformEarnings: existingArtist.platformEarnings || 0,
+          createdAt: existingArtist.createdAt || Date.now()
+        };
 
-          if (state.currentUser && state.currentUser.gmail) {
-            state.currentUser.artistId = artistId;
-            saveSession();
-            await fb.update(fb.ref(fb.db, `accounts/${emailToKey(state.currentUser.gmail)}`), { artistId });
-          }
-
-          await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
-            id: trackId,
-            artistId,
-            artistName,
-            title,
-            category,
-            coverUrl: finalAvatar,
-            audioUrl: uploadedAudioUrl || null,
-            downloadPrice: price,
-            views: 0,
-            streams: 0,
-            downloads: 0,
-            shares: 0,
-            artistEarnings: 0,
-            platformEarnings: 0,
-            createdAt: Date.now()
-          });
-
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'publish',
-            label: `Publication : ${title}`,
-            trackId,
-            trackTitle: title,
-            artistName,
-            amount: 0,
-            artistShare: 0,
-            platformShare: 0,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
+        if (state.currentUser && state.currentUser.gmail) {
+          state.currentUser.artistId = artistId;
+          state.accounts[emailToKey(state.currentUser.gmail)] = {
+            ...(state.accounts[emailToKey(state.currentUser.gmail)] || state.currentUser),
+            artistId
+          };
         }
+
+        state.tracks.unshift({
+          id: trackId,
+          artistId,
+          artistName,
+          title,
+          category,
+          coverUrl: finalAvatar,
+          audioUrl: uploadedAudioUrl || null,
+          downloadPrice: price,
+          views: 0,
+          streams: 0,
+          downloads: 0,
+          shares: 0,
+          artistEarnings: 0,
+          platformEarnings: 0,
+          createdAt: Date.now()
+        });
+
+        state.transactions.unshift({
+          id: txId,
+          proofRef,
+          txKind: 'publish',
+          label: `Publication : ${title}`,
+          trackId,
+          trackTitle: title,
+          artistName,
+          amount: 0,
+          artistShare: 0,
+          platformShare: 0,
+          timestamp: Date.now(),
+          date: new Date().toLocaleString('fr-FR')
+        });
 
         selectedGalleryAvatarUrl = '';
         selectedGalleryAvatarFile = null;
@@ -2167,6 +2171,7 @@
         state.viewedArtistId = artistId;
         state.activeView = 'artist';
         saveSession();
+        await persistStateToSupabase();
         renderCurrentView();
         showToast(`« ${title} » publié sur le profil de ${artistName} (${price} FCFA).`, 'success');
       } catch (err) {
@@ -2196,40 +2201,33 @@
       const proofRef = 'PAY-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-dl-' + Date.now();
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.update(fb.ref(fb.db, `tracks/${track.id}`), {
-            downloads: fb.increment(1),
-            artistEarnings: fb.increment(artistShare),
-            platformEarnings: fb.increment(platformShare)
-          });
-          if (track.artistId) {
-            await fb.update(fb.ref(fb.db, `artists/${track.artistId}`), {
-              downloads: fb.increment(1),
-              artistEarnings: fb.increment(artistShare),
-              platformEarnings: fb.increment(platformShare)
-            });
-          }
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'download',
-            label: `Paiement téléchargement : ${track.title}`,
-            trackId: track.id,
-            trackTitle: track.title,
-            artistName: track.artistName,
-            amount: price,
-            artistShare,
-            platformShare,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
-        } catch (err) {
-          showToast('Erreur Firebase lors du téléchargement.', 'error');
-          return;
-        }
+      track.downloads = Number(track.downloads || 0) + 1;
+      track.artistEarnings = Number(track.artistEarnings || 0) + artistShare;
+      track.platformEarnings = Number(track.platformEarnings || 0) + platformShare;
+
+      if (track.artistId && state.artists[track.artistId]) {
+        state.artists[track.artistId].downloads = Number(state.artists[track.artistId].downloads || 0) + 1;
+        state.artists[track.artistId].artistEarnings = Number(state.artists[track.artistId].artistEarnings || 0) + artistShare;
+        state.artists[track.artistId].platformEarnings = Number(state.artists[track.artistId].platformEarnings || 0) + platformShare;
       }
+
+      state.transactions.unshift({
+        id: txId,
+        proofRef,
+        txKind: 'download',
+        label: `Paiement téléchargement : ${track.title}`,
+        trackId: track.id,
+        trackTitle: track.title,
+        artistName: track.artistName,
+        amount: price,
+        artistShare,
+        platformShare,
+        timestamp: Date.now(),
+        date: new Date().toLocaleString('fr-FR')
+      });
+
+      await persistStateToSupabase();
+      renderCurrentView();
 
       const audioSrc = track.audioUrl || (activeTrack && activeTrack.id === track.id && activeTrack.localAudioUrl) || selectedAudioObjectUrl || ownerInnerAudioObjectUrl;
       if (audioSrc) {
@@ -2245,13 +2243,11 @@
       showToast(`Téléchargement (${price.toLocaleString()} FCFA) • Preuve ${proofRef} : ${artistShare.toLocaleString()} FCFA artiste • ${platformShare.toLocaleString()} FCFA (10 %) Gab Music.`, 'success');
     }
 
-    function shareTrackById(trackId) {
+    async function shareTrackById(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
-      const fb = window.gabFirebase;
-      if (fb) {
-        fb.update(fb.ref(fb.db, `tracks/${track.id}`), { shares: fb.increment(1) }).catch(() => {});
-      }
+      track.shares = Number(track.shares || 0) + 1;
+      await persistStateToSupabase();
       const link = `${getShareableAppLink()}#track=${encodeURIComponent(track.id)}`;
       copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`);
     }
@@ -2285,17 +2281,8 @@
         updatePlayerUI();
       }
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.remove(fb.ref(fb.db, `tracks/${id}`));
-        } catch (err) {
-          showToast('Erreur lors de la suppression.', 'error');
-          return;
-        }
-      }
-
       state.tracks = state.tracks.filter(t => t.id !== id);
+      await persistStateToSupabase();
       showToast('Son supprimé. Comme prévu, la suppression n\'est pas remboursable.', 'info');
       renderCurrentView();
     }
@@ -2353,24 +2340,21 @@
       const proofRef = 'RET-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-wd-' + Date.now();
       const requesterName = state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}`.trim() : 'Artiste';
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'withdrawal',
-            label: `Retrait demandé (${artistTotal.toLocaleString()} FCFA)`,
-            artistName: requesterName,
-            amount: artistTotal,
-            artistShare: 0,
-            platformShare: 0,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
-        } catch (err) {}
-      }
 
+      state.transactions.unshift({
+        id: txId,
+        proofRef,
+        txKind: 'withdrawal',
+        label: `Retrait demandé (${artistTotal.toLocaleString()} FCFA)`,
+        artistName: requesterName,
+        amount: artistTotal,
+        artistShare: 0,
+        platformShare: 0,
+        timestamp: Date.now(),
+        date: new Date().toLocaleString('fr-FR')
+      });
+
+      await persistStateToSupabase();
       showToast(`Demande de retrait de ${artistTotal.toLocaleString()} FCFA enregistrée (Réf ${proofRef}).`, 'success');
     }
 
@@ -2499,23 +2483,24 @@
     }
 
     // Valide la vue/écoute UNE SEULE FOIS sur cette session de lecture dès 30s, puis laisse le son défiler normalement
-    function validate30sListenOnce() {
+    async function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        fb.update(fb.ref(fb.db, `tracks/${activeTrack.id}`), {
-          views: fb.increment(1),
-          streams: fb.increment(1)
-        }).catch(() => {});
-        if (activeTrack.artistId) {
-          fb.update(fb.ref(fb.db, `artists/${activeTrack.artistId}`), {
-            views: fb.increment(1),
-            streams: fb.increment(1)
-          }).catch(() => {});
-        }
+      const t = state.tracks.find(item => item.id === activeTrack.id);
+      if (t) {
+        t.views = Number(t.views || 0) + 1;
+        t.streams = Number(t.streams || 0) + 1;
       }
+      if (activeTrack.artistId && state.artists[activeTrack.artistId]) {
+        state.artists[activeTrack.artistId].views = Number(state.artists[activeTrack.artistId].views || 0) + 1;
+        state.artists[activeTrack.artistId].streams = Number(state.artists[activeTrack.artistId].streams || 0) + 1;
+      }
+
+      await persistStateToSupabase();
+      if (state.activeView === 'home') renderHomeView();
+      if (state.activeView === 'categories') renderCategoriesView();
+      if (state.activeView === 'artist') renderPersonalArtistProfile();
       showToast(`Vue validée (30s atteintes) pour « ${activeTrack.title} ». Le son continue normalement.`, 'success');
     }
 
@@ -2554,8 +2539,8 @@
 
     attachDynamicManifest();
     syncStageScreen();
-    if (window.gabFirebase && typeof window.initFirebaseSync === 'function') {
-      window.initFirebaseSync();
+    if (window.gabSupabase && typeof window.initSupabaseSync === 'function') {
+      window.initSupabaseSync();
     }
   </script>
 </body>
