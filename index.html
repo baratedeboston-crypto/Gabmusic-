@@ -1,175 +1,602 @@
-<script>
-const SUPABASE_URL = "https://ixyipxqhbiuwdcvhkkhp.supabase.co";
-const SUPABASE_KEY = "Sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk";
-const MEDIA_BUCKET = "gabmusic-media";
-const TRACKS_TABLE = "tracks";
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Gab Music — MELODIE D'AFRIQUE</title>
+  <style>
+    :root {
+      --bg: #0a0c10;
+      --surface: #12161f;
+      --surface-2: #181d29;
+      --border: rgba(255, 255, 255, 0.09);
+      --text: #f3f6fb;
+      --muted: #9aa4b8;
+      --accent: #10b981;
+      --accent-dark: #059669;
+      --warn: #f59e0b;
+      --danger: #ef4444;
+    }
 
-let gabTracksCache = [];
-let gabTracksLoadedOnce = false;
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
-function gabHeaders(extra = {}) {
-  return {
-    "apikey": SUPABASE_KEY,
-    "Authorization": `Bearer ${SUPABASE_KEY}`,
-    ...extra
-  };
-}
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      line-height: 1.45;
+      min-height: 100vh;
+      padding-bottom: 110px;
+    }
 
-function sanitizeFileName(name, fallbackExt) {
-  const clean = String(name || "fichier")
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-zA-Z0-9._-]/g, "_")
-    .replace(/_+/g, "_");
-  return clean.includes(".") ? clean : `${clean}.${fallbackExt}`;
-}
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(10, 12, 16, 0.92);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 14px;
+    }
 
-async function uploadMediaToSupabase(file, folder) {
-  if (!file) return "";
-  const ext = (file.name && file.name.split(".").pop()) || (folder === "covers" ? "jpg" : "mp3");
-  const filePath = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${sanitizeFileName(file.name, ext)}`;
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
 
-  const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${filePath}`, {
-    method: "POST",
-    headers: gabHeaders({
-      "Content-Type": file.type || (folder === "covers" ? "image/jpeg" : "audio/mpeg"),
-      "x-upsert": "true"
-    }),
-    body: file
-  });
+    .brand {
+      font-weight: 800;
+      font-size: 16px;
+      letter-spacing: 0.2px;
+    }
 
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Échec envoi fichier (${folder}) : ${errText || res.status}`);
-  }
+    .brand span {
+      color: var(--accent);
+      font-size: 12px;
+      display: block;
+      font-weight: 600;
+    }
 
-  return `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${filePath}`;
-}
+    .nav-actions {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
 
-async function loadTracksFromSupabase() {
-  try {
-    const res = await fetch(
-      `${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}?select=*&order=created_at.desc&t=${Date.now()}`,
-      {
-        method: "GET",
-        headers: gabHeaders({ "Cache-Control": "no-store" }),
-        cache: "no-store"
+    button, input {
+      font-family: inherit;
+      color: var(--text);
+    }
+
+    .btn {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      padding: 8px 12px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #04130d;
+    }
+
+    .btn-primary:hover { background: var(--accent-dark); }
+
+    .container {
+      max-width: 960px;
+      margin: 16px auto;
+      padding: 0 14px;
+    }
+
+    .status-bar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 16px;
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .card h2 {
+      font-size: 16px;
+      margin-bottom: 10px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .form-grid { grid-template-columns: 1fr 1fr; }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .field input {
+      background: var(--surface-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 14px;
+    }
+
+    .tracks-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    @media (min-width: 640px) {
+      .tracks-list { grid-template-columns: 1fr 1fr; }
+    }
+
+    .track-item {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      gap: 12px;
+      align-items: center;
+    }
+
+    .cover {
+      width: 64px;
+      height: 64px;
+      border-radius: 10px;
+      object-fit: cover;
+      background: var(--surface-2);
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 22px;
+    }
+
+    .track-meta {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .track-title {
+      font-weight: 700;
+      font-size: 15px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .track-artist {
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .track-stats {
+      font-size: 12px;
+      color: var(--accent);
+      margin-top: 4px;
+    }
+
+    .track-btns {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .player-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(18, 22, 31, 0.96);
+      border-top: 1px solid var(--border);
+      padding: 10px 14px;
+    }
+
+    .player-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    audio {
+      height: 36px;
+      max-width: 100%;
+    }
+
+    .msg-ok { color: var(--accent); font-size: 13px; margin-top: 8px; }
+    .msg-err { color: var(--danger); font-size: 13px; margin-top: 8px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="brand">
+        Gab Music
+        <span>MELODIE D'AFRIQUE</span>
+      </div>
+      <div class="nav-actions">
+        <button class="btn" id="togglePublishBtn" type="button">Publier un son</button>
+        <button class="btn" id="refreshBtn" type="button">Actualiser</button>
+        <button class="btn" id="ownerBtn" type="button">Mode Propriétaire</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="status-bar">
+      <span id="statusText">Connexion à Supabase...</span>
+      <span id="roleBadge">Mode Visiteur / Artiste</span>
+    </div>
+
+    <section class="card hidden" id="publishSection">
+      <h2>Publier un morceau</h2>
+      <form id="publishForm">
+        <div class="form-grid">
+          <div class="field">
+            <label for="titleInput">Titre du morceau *</label>
+            <input id="titleInput" type="text" required placeholder="Ex: Celebration" />
+          </div>
+          <div class="field">
+            <label for="artistInput">Nom de l'artiste *</label>
+            <input id="artistInput" type="text" required placeholder="Nom de l'artiste" />
+          </div>
+          <div class="field">
+            <label for="priceInput">Prix de téléchargement (FCFA, &lt; 500)</label>
+            <input id="priceInput" type="number" min="0" max="499" value="100" />
+          </div>
+          <div class="field">
+            <label for="coverInput">Pochette (image)</label>
+            <input id="coverInput" type="file" accept="image/*" />
+          </div>
+          <div class="field" style="grid-column: 1 / -1;">
+            <label for="audioInput">Fichier audio *</label>
+            <input id="audioInput" type="file" accept="audio/*" required />
+          </div>
+        </div>
+        <div style="margin-top: 12px; display: flex; gap: 8px; align-items: center;">
+          <button class="btn btn-primary" id="submitPublishBtn" type="submit">Envoyer et publier</button>
+        </div>
+        <div id="publishFeedback"></div>
+      </form>
+    </section>
+
+    <section class="card">
+      <h2>Sons disponibles</h2>
+      <div class="tracks-list" id="tracksList">
+        <p style="color: var(--muted); font-size: 14px;">Chargement des sons...</p>
+      </div>
+    </section>
+  </main>
+
+  <div class="player-bar">
+    <div class="player-inner">
+      <div>
+        <strong id="nowPlayingTitle">Aucun morceau en lecture</strong>
+        <div id="nowPlayingSub" style="font-size: 12px; color: var(--muted);">Choisissez un son pour démarrer</div>
+      </div>
+      <audio id="mainAudio" controls preload="metadata"></audio>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = "https://ixyipxqhbiuwdcvhkkhp.supabase.co";
+    const SUPABASE_KEY = "Sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk";
+    const MEDIA_BUCKET = "gabmusic-media";
+    const TRACKS_TABLE = "tracks";
+    const OWNER_CODE = "1970";
+
+    let isOwnerMode = false;
+    let tracksCache = [];
+    let hasLoadedOnce = false;
+    let activeTrack = null;
+    let countedCurrentSession = false;
+
+    const statusText = document.getElementById("statusText");
+    const roleBadge = document.getElementById("roleBadge");
+    const publishSection = document.getElementById("publishSection");
+    const publishForm = document.getElementById("publishForm");
+    const submitPublishBtn = document.getElementById("submitPublishBtn");
+    const publishFeedback = document.getElementById("publishFeedback");
+    const tracksList = document.getElementById("tracksList");
+    const mainAudio = document.getElementById("mainAudio");
+    const nowPlayingTitle = document.getElementById("nowPlayingTitle");
+    const nowPlayingSub = document.getElementById("nowPlayingSub");
+
+    function sbHeaders(extra = {}) {
+      return {
+        "apikey": SUPABASE_KEY,
+        "Authorization": `Bearer ${SUPABASE_KEY}`,
+        ...extra
+      };
+    }
+
+    function escapeHtml(value) {
+      return String(value ?? "").replace(/[&<>"']/g, ch => ({
+        "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+      }[ch]));
+    }
+
+    function cleanFileName(name, fallbackExt) {
+      const base = String(name || "media")
+        .normalize("NFD")
+        .replace(/[\u0300-\u036f]/g, "")
+        .replace(/[^a-zA-Z0-9._-]/g, "_")
+        .replace(/_+/g, "_");
+      return base.includes(".") ? base : `${base}.${fallbackExt}`;
+    }
+
+    async function uploadFileToStorage(file, folder) {
+      if (!file) return "";
+      const ext = (file.name && file.name.split(".").pop()) || (folder === "covers" ? "jpg" : "mp3");
+      const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 7)}_${cleanFileName(file.name, ext)}`;
+
+      const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${MEDIA_BUCKET}/${path}`, {
+        method: "POST",
+        headers: sbHeaders({
+          "Content-Type": file.type || (folder === "covers" ? "image/jpeg" : "audio/mpeg"),
+          "x-upsert": "true"
+        }),
+        body: file
+      });
+
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`Envoi ${folder} impossible (${res.status}) : ${txt}`);
       }
-    );
 
-    if (!res.ok) {
-      throw new Error(`Erreur lecture tracks (${res.status})`);
+      return `${SUPABASE_URL}/storage/v1/object/public/${MEDIA_BUCKET}/${path}`;
     }
 
-    const rows = await res.json();
-    if (Array.isArray(rows)) {
-      if (rows.length > 0 || gabTracksLoadedOnce) {
-        gabTracksCache = rows;
-        gabTracksLoadedOnce = true;
-      }
-      if (typeof window.renderGabTracks === "function") {
-        window.renderGabTracks(gabTracksCache);
-      }
-      return gabTracksCache;
-    }
-  } catch (err) {
-    console.error("Lecture Supabase échouée :", err);
-    if (gabTracksCache.length > 0 && typeof window.renderGabTracks === "function") {
-      window.renderGabTracks(gabTracksCache);
-    }
-  }
-  return gabTracksCache;
-}
+    async function fetchTracks() {
+      statusText.textContent = "Synchronisation avec Supabase...";
+      try {
+        const res = await fetch(
+          `${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}?select=*&order=created_at.desc&_t=${Date.now()}`,
+          {
+            method: "GET",
+            headers: sbHeaders({ "Cache-Control": "no-store" }),
+            cache: "no-store"
+          }
+        );
 
-async function publishTrackToSupabase({ title, artist, price, audioFile, coverFile, isOwner }) {
-  const cleanTitle = String(title || "").trim();
-  const cleanArtist = String(artist || "").trim();
-  const numericPrice = Number(price) || 0;
+        if (!res.ok) {
+          throw new Error(`Code ${res.status}`);
+        }
 
-  if (!cleanTitle || !cleanArtist || !audioFile) {
-    throw new Error("Veuillez renseigner le titre, l'artiste et le fichier audio.");
-  }
-
-  if (!isOwner && (numericPrice < 0 || numericPrice >= 500)) {
-    throw new Error("Le prix de téléchargement doit être inférieur à 500 FCFA.");
-  }
-
-  const audioUrl = await uploadMediaToSupabase(audioFile, "audio");
-  const coverUrl = coverFile ? await uploadMediaToSupabase(coverFile, "covers") : "";
-
-  const newTrack = {
-    id: `track-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
-    title: cleanTitle,
-    artist: cleanArtist,
-    price: numericPrice,
-    audio_url: audioUrl,
-    cover_url: coverUrl,
-    views: 0,
-    downloads: 0,
-    created_at: Date.now()
-  };
-
-  const res = await fetch(`${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}`, {
-    method: "POST",
-    headers: gabHeaders({
-      "Content-Type": "application/json",
-      "Prefer": "return=representation"
-    }),
-    body: JSON.stringify(newTrack)
-  });
-
-  if (!res.ok) {
-    const errText = await res.text().catch(() => "");
-    throw new Error(`Impossible d'enregistrer le son : ${errText || res.status}`);
-  }
-
-  const inserted = await res.json();
-  const savedTrack = Array.isArray(inserted) && inserted[0] ? inserted[0] : newTrack;
-
-  await loadTracksFromSupabase();
-  return savedTrack;
-}
-
-async function incrementTrackViewOnce(trackId, currentViews = 0) {
-  const nextViews = (Number(currentViews) || 0) + 1;
-  const res = await fetch(
-    `${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}?id=eq.${encodeURIComponent(trackId)}`,
-    {
-      method: "PATCH",
-      headers: gabHeaders({
-        "Content-Type": "application/json",
-        "Prefer": "return=minimal"
-      }),
-      body: JSON.stringify({ views: nextViews })
-    }
-  );
-  if (res.ok) {
-    gabTracksCache = gabTracksCache.map(t => (t.id === trackId ? { ...t, views: nextViews } : t));
-  }
-  return nextViews;
-}
-
-function attachSingle30sViewRule(audioEl, track, onCounted) {
-  if (!audioEl || !track) return;
-  let countedInThisPlaySession = false;
-
-  audioEl.addEventListener("play", () => {
-    countedInThisPlaySession = false;
-  });
-
-  audioEl.addEventListener("timeupdate", async () => {
-    if (!countedInThisPlaySession && audioEl.currentTime >= 30) {
-      countedInThisPlaySession = true;
-      const updatedViews = await incrementTrackViewOnce(track.id, track.views);
-      track.views = updatedViews;
-      if (typeof onCounted === "function") {
-        onCounted(updatedViews);
+        const rows = await res.json();
+        if (Array.isArray(rows)) {
+          if (rows.length > 0 || hasLoadedOnce) {
+            tracksCache = rows;
+            hasLoadedOnce = true;
+          }
+          renderTracks(tracksCache);
+          statusText.textContent = `Connecté — ${tracksCache.length} son(s) disponible(s)`;
+        }
+      } catch (err) {
+        console.error(err);
+        statusText.textContent = "Mode hors ligne / lecture locale conservée";
+        if (tracksCache.length > 0) {
+          renderTracks(tracksCache);
+        } else {
+          tracksList.innerHTML = `<p style="color: var(--muted); font-size: 14px;">Aucun son chargé pour le moment.</p>`;
+        }
       }
     }
-  });
-}
 
-document.addEventListener("DOMContentLoaded", () => {
-  loadTracksFromSupabase();
-});
-</script>
+    function renderTracks(list) {
+      if (!Array.isArray(list) || list.length === 0) {
+        tracksList.innerHTML = `<p style="color: var(--muted); font-size: 14px;">Aucun son publié pour le moment.</p>`;
+        return;
+      }
+
+      tracksList.innerHTML = list.map((track, idx) => {
+        const coverHtml = track.cover_url
+          ? `<img class="cover" src="${escapeHtml(track.cover_url)}" alt="${escapeHtml(track.title)}" loading="lazy" />`
+          : `<div class="cover">♪</div>`;
+
+        return `
+          <article class="track-item">
+            ${coverHtml}
+            <div class="track-meta">
+              <div class="track-title">${escapeHtml(track.title)}</div>
+              <div class="track-artist">${escapeHtml(track.artist)}</div>
+              <div class="track-stats">
+                Vues: <span id="views-${escapeHtml(track.id)}">${Number(track.views) || 0}</span> • Téléchargement: ${Number(track.price) || 0} FCFA
+              </div>
+            </div>
+            <div class="track-btns">
+              <button class="btn btn-primary" type="button" onclick="playTrackByIndex(${idx})">Lire</button>
+              <button class="btn" type="button" onclick="shareTrack('${escapeHtml(track.id)}')">Partager</button>
+            </div>
+          </article>
+        `;
+      }).join("");
+    }
+
+    window.playTrackByIndex = function(index) {
+      const track = tracksCache[index];
+      if (!track || !track.audio_url) return;
+      activeTrack = { ...track };
+      countedCurrentSession = false;
+      mainAudio.src = track.audio_url;
+      nowPlayingTitle.textContent = track.title;
+      nowPlayingSub.textContent = `${track.artist} — validation à 30s`;
+      mainAudio.play().catch(() => {});
+    };
+
+    window.shareTrack = function(trackId) {
+      const url = `${window.location.origin}${window.location.pathname}#track=${encodeURIComponent(trackId)}`;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).catch(() => {});
+      }
+      alert(`Lien du morceau :\n${url}`);
+    };
+
+    async function recordViewOnce(track) {
+      if (!track || !track.id) return;
+      const nextViews = (Number(track.views) || 0) + 1;
+      track.views = nextViews;
+      tracksCache = tracksCache.map(item => item.id === track.id ? { ...item, views: nextViews } : item);
+
+      const el = document.getElementById(`views-${track.id}`);
+      if (el) el.textContent = String(nextViews);
+
+      try {
+        await fetch(`${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}?id=eq.${encodeURIComponent(track.id)}`, {
+          method: "PATCH",
+          headers: sbHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=minimal"
+          }),
+          body: JSON.stringify({ views: nextViews })
+        });
+      } catch (err) {
+        console.error("Mise à jour vue échouée :", err);
+      }
+    }
+
+    mainAudio.addEventListener("play", () => {
+      countedCurrentSession = false;
+    });
+
+    mainAudio.addEventListener("timeupdate", () => {
+      if (activeTrack && !countedCurrentSession && mainAudio.currentTime >= 30) {
+        countedCurrentSession = true;
+        recordViewOnce(activeTrack);
+      }
+    });
+
+    publishForm.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      publishFeedback.innerHTML = "";
+
+      const title = document.getElementById("titleInput").value.trim();
+      const artist = document.getElementById("artistInput").value.trim();
+      const rawPrice = Number(document.getElementById("priceInput").value || 0);
+      const coverFile = document.getElementById("coverInput").files[0] || null;
+      const audioFile = document.getElementById("audioInput").files[0] || null;
+
+      if (!title || !artist || !audioFile) {
+        publishFeedback.innerHTML = `<div class="msg-err">Titre, artiste et fichier audio obligatoires.</div>`;
+        return;
+      }
+
+      if (!isOwnerMode && (rawPrice < 0 || rawPrice >= 500)) {
+        publishFeedback.innerHTML = `<div class="msg-err">Le prix de téléchargement doit être inférieur à 500 FCFA.</div>`;
+        return;
+      }
+
+      submitPublishBtn.disabled = true;
+      submitPublishBtn.textContent = "Envoi en cours...";
+
+      try {
+        const audioUrl = await uploadFileToStorage(audioFile, "audio");
+        const coverUrl = coverFile ? await uploadFileToStorage(coverFile, "covers") : "";
+
+        const payload = {
+          id: `track-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+          title,
+          artist,
+          price: rawPrice,
+          audio_url: audioUrl,
+          cover_url: coverUrl,
+          views: 0,
+          downloads: 0,
+          created_at: Date.now()
+        };
+
+        const res = await fetch(`${SUPABASE_URL}/rest/v1/${TRACKS_TABLE}`, {
+          method: "POST",
+          headers: sbHeaders({
+            "Content-Type": "application/json",
+            "Prefer": "return=representation"
+          }),
+          body: JSON.stringify(payload)
+        });
+
+        if (!res.ok) {
+          const errText = await res.text().catch(() => "");
+          throw new Error(`Enregistrement table impossible (${res.status}) : ${errText}`);
+        }
+
+        publishForm.reset();
+        publishFeedback.innerHTML = `<div class="msg-ok">Son publié et enregistré durablement sur Supabase.</div>`;
+        await fetchTracks();
+      } catch (err) {
+        publishFeedback.innerHTML = `<div class="msg-err">${escapeHtml(err.message || "Erreur lors de la publication.")}</div>`;
+      } finally {
+        submitPublishBtn.disabled = false;
+        submitPublishBtn.textContent = "Envoyer et publier";
+      }
+    });
+
+    document.getElementById("togglePublishBtn").addEventListener("click", () => {
+      publishSection.classList.toggle("hidden");
+    });
+
+    document.getElementById("refreshBtn").addEventListener("click", () => {
+      fetchTracks();
+    });
+
+    document.getElementById("ownerBtn").addEventListener("click", () => {
+      if (isOwnerMode) {
+        isOwnerMode = false;
+        roleBadge.textContent = "Mode Visiteur / Artiste";
+        return;
+      }
+      const code = prompt("Entrez le code Propriétaire :");
+      if (code === OWNER_CODE) {
+        isOwnerMode = true;
+        roleBadge.textContent = "Mode Propriétaire actif";
+        alert("Mode Propriétaire activé.");
+      } else if (code !== null) {
+        alert("Code incorrect.");
+      }
+    });
+
+    window.addEventListener("DOMContentLoaded", () => {
+      fetchTracks();
+    });
+  </script>
+</body>
+</html>
