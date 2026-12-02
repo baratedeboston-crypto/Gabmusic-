@@ -82,7 +82,7 @@
 
     <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 text-[11px] font-bold text-amber-300 animate-in">
       <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
-      <span id="firebase-status-label">Connexion Firebase Realtime DB...</span>
+      <span id="firebase-status-label">Connexion Cloud (Firebase + Supabase)...</span>
     </div>
 
     <div class="relative z-10 max-w-xl w-full text-center space-y-6 my-auto py-6 animate-in">
@@ -687,7 +687,7 @@
               <div class="text-xs text-slate-300" id="owner-in-media-summary">Aucune pochette ou audio sélectionné (optionnel).</div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+            <button id="owner-in-submit-btn" type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
               Publier gratuitement avec pochette, audio &amp; prix
             </button>
           </form>
@@ -794,7 +794,7 @@
     </div>
   </div>
 
-  <!-- Firebase Realtime Database & Storage SDK -->
+  <!-- Firebase Realtime Database & Supabase Storage SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -806,24 +806,21 @@
       onValue,
       increment
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-database.js";
-    import {
-      getStorage,
-      ref as storageRef,
-      uploadBytes,
-      getDownloadURL
-    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-storage.js";
+    import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 
     const firebaseConfig = {
       apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
       authDomain: "gabmusic-13ef1.firebaseapp.com",
       databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
-      projectId: "gabmusic-13ef1",
-      storageBucket: "gabmusic-13ef1.firebasestorage.app"
+      projectId: "gabmusic-13ef1"
     };
 
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
-    const storage = getStorage(app);
+
+    const SUPABASE_URL = "https://ixyipxqhbiuwdcvhkkhp.supabase.co";
+    const SUPABASE_PUBLISHABLE_KEY = "Sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk";
+    const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
 
     window.gabFirebase = {
       db,
@@ -832,11 +829,12 @@
       update,
       remove,
       onValue,
-      increment,
-      storage,
-      storageRef,
-      uploadBytes,
-      getDownloadURL
+      increment
+    };
+
+    window.gabSupabase = {
+      client: supabase,
+      bucket: "gabmusic-media"
     };
 
     if (typeof window.initFirebaseSync === 'function') {
@@ -845,7 +843,7 @@
   </script>
 
   <script>
-    const SESSION_KEY = 'GABMUSIC_SESSION_V13';
+    const SESSION_KEY = 'GABMUSIC_SESSION_V14';
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const MAX_ARTIST_PRICE_FCFA = 499;
@@ -943,9 +941,11 @@
 
     let pendingDeleteTrackId = null;
     let selectedGalleryAvatarUrl = '';
+    let selectedGalleryAvatarFile = null;
     let selectedAudioFile = null;
     let selectedAudioObjectUrl = null;
     let ownerInnerCoverUrl = '';
+    let ownerInnerCoverFile = null;
     let ownerInnerAudioFile = null;
     let ownerInnerAudioObjectUrl = null;
     let ownerInnerAudioName = '';
@@ -1058,15 +1058,27 @@
       document.body.removeChild(ta);
     }
 
-    async function uploadAudioToStorage(file, trackId, fallbackUrl = null) {
-      const fb = window.gabFirebase;
-      if (!file || !fb || !fb.storage) return fallbackUrl;
+    // Upload des médias (audio / pochettes) vers Supabase Storage avec repli local
+    async function uploadMediaToSupabase(file, folder = 'audio', fallbackUrl = null) {
+      const sb = window.gabSupabase;
+      if (!file || !sb || !sb.client) return fallbackUrl;
       try {
-        const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
-        const path = `tracks/${trackId}/${Date.now()}_${safeName}`;
-        const refObj = fb.storageRef(fb.storage, path);
-        await fb.uploadBytes(refObj, file);
-        return await fb.getDownloadURL(refObj);
+        const safeName = String(file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const filePath = `${folder}/${Date.now()}_${safeName}`;
+        const { error } = await sb.client.storage
+          .from(sb.bucket)
+          .upload(filePath, file, { upsert: false });
+
+        if (error) {
+          console.warn('Supabase Storage upload:', error.message);
+          return fallbackUrl;
+        }
+
+        const { data } = sb.client.storage
+          .from(sb.bucket)
+          .getPublicUrl(filePath);
+
+        return data?.publicUrl || fallbackUrl;
       } catch (err) {
         return fallbackUrl;
       }
@@ -1097,7 +1109,7 @@
         const label = document.getElementById('firebase-status-label');
         const pill = document.getElementById('cloud-sync-pill');
         if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-        if (label) label.textContent = connected ? 'Firebase Realtime DB connecté' : 'Connexion Firebase...';
+        if (label) label.textContent = connected ? 'Cloud connecté (Firebase + Supabase)' : 'Connexion Cloud...';
         if (pill) pill.textContent = connected ? 'CLOUD ✓' : 'SYNC...';
       });
 
@@ -1396,6 +1408,7 @@
     function handleInnerOwnerCover(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      ownerInnerCoverFile = file;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -1462,17 +1475,29 @@
         return;
       }
 
-      const artistId = slugifyArtist(artistName);
-      const existingArtist = state.artists[artistId] || {};
-      const finalCover = ownerInnerCoverUrl || existingArtist.avatar || makeGaLogoDataUrl(256);
-      const trackId = 'track-' + Date.now();
-      const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
-      const txId = 'tx-owner-' + Date.now();
-      const uploadedAudioUrl = await uploadAudioToStorage(ownerInnerAudioFile, trackId, ownerInnerAudioObjectUrl);
+      const submitBtn = document.getElementById('owner-in-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Envoi en cours sur Supabase...';
+      }
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
+      try {
+        const artistId = slugifyArtist(artistName);
+        const existingArtist = state.artists[artistId] || {};
+        const fallbackCover = ownerInnerCoverUrl || existingArtist.avatar || makeGaLogoDataUrl(256);
+        const finalCover = ownerInnerCoverFile
+          ? await uploadMediaToSupabase(ownerInnerCoverFile, 'covers', fallbackCover)
+          : fallbackCover;
+        const uploadedAudioUrl = ownerInnerAudioFile
+          ? await uploadMediaToSupabase(ownerInnerAudioFile, 'audio', ownerInnerAudioObjectUrl)
+          : null;
+
+        const trackId = 'track-' + Date.now();
+        const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
+        const txId = 'tx-owner-' + Date.now();
+
+        const fb = window.gabFirebase;
+        if (fb) {
           await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
             id: artistId,
             ownerGmail: existingArtist.ownerGmail || 'proprietaire@gabmusic',
@@ -1521,20 +1546,25 @@
             timestamp: Date.now(),
             date: new Date().toLocaleString('fr-FR')
           });
-        } catch (err) {
-          showToast('Erreur Firebase lors de la publication.', 'error');
-          return;
+        }
+
+        ownerInnerCoverUrl = '';
+        ownerInnerCoverFile = null;
+        ownerInnerAudioFile = null;
+        ownerInnerAudioName = '';
+        document.getElementById('owner-inner-publish-form').reset();
+        document.getElementById('owner-in-price').value = '0';
+        document.getElementById('owner-in-cover-preview').src = makeGaLogoDataUrl(256);
+        updateInnerOwnerMediaSummary();
+        showToast(`« ${title} » publié gratuitement (Prix : ${price.toLocaleString()} FCFA).`, 'success');
+      } catch (err) {
+        showToast('Erreur lors de la publication.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Publier gratuitement avec pochette, audio & prix';
         }
       }
-
-      ownerInnerCoverUrl = '';
-      ownerInnerAudioFile = null;
-      ownerInnerAudioName = '';
-      document.getElementById('owner-inner-publish-form').reset();
-      document.getElementById('owner-in-price').value = '0';
-      document.getElementById('owner-in-cover-preview').src = makeGaLogoDataUrl(256);
-      updateInnerOwnerMediaSummary();
-      showToast(`« ${title} » publié gratuitement (Prix : ${price.toLocaleString()} FCFA).`, 'success');
     }
 
     function renderInnerOwnerDashboard() {
@@ -1996,6 +2026,7 @@
     function handleAvatarGalleryUpload(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
+      selectedGalleryAvatarFile = file;
       const reader = new FileReader();
       reader.onload = () => {
         const img = new Image();
@@ -2051,17 +2082,29 @@
         return;
       }
 
-      const artistId = slugifyArtist(artistName);
-      const existingArtist = state.artists[artistId] || {};
-      const finalAvatar = selectedGalleryAvatarUrl || existingArtist.avatar || makeGaLogoDataUrl(256);
-      const trackId = 'track-' + Date.now();
-      const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
-      const txId = 'tx-pub-' + Date.now();
-      const uploadedAudioUrl = await uploadAudioToStorage(selectedAudioFile, trackId, selectedAudioObjectUrl);
+      const submitBtn = document.getElementById('publish-submit-btn');
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = 'Publication en cours sur Supabase...';
+      }
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
+      try {
+        const artistId = slugifyArtist(artistName);
+        const existingArtist = state.artists[artistId] || {};
+        const fallbackAvatar = selectedGalleryAvatarUrl || existingArtist.avatar || makeGaLogoDataUrl(256);
+        const finalAvatar = selectedGalleryAvatarFile
+          ? await uploadMediaToSupabase(selectedGalleryAvatarFile, 'avatars', fallbackAvatar)
+          : fallbackAvatar;
+        const uploadedAudioUrl = selectedAudioFile
+          ? await uploadMediaToSupabase(selectedAudioFile, 'audio', selectedAudioObjectUrl)
+          : null;
+
+        const trackId = 'track-' + Date.now();
+        const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
+        const txId = 'tx-pub-' + Date.now();
+
+        const fb = window.gabFirebase;
+        if (fb) {
           await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
             id: artistId,
             ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
@@ -2115,20 +2158,25 @@
             timestamp: Date.now(),
             date: new Date().toLocaleString('fr-FR')
           });
-        } catch (err) {
-          showToast('Erreur Firebase lors de la publication.', 'error');
-          return;
+        }
+
+        selectedGalleryAvatarUrl = '';
+        selectedGalleryAvatarFile = null;
+        selectedAudioFile = null;
+        document.getElementById('publish-form').reset();
+        state.viewedArtistId = artistId;
+        state.activeView = 'artist';
+        saveSession();
+        renderCurrentView();
+        showToast(`« ${title} » publié sur le profil de ${artistName} (${price} FCFA).`, 'success');
+      } catch (err) {
+        showToast('Erreur lors de la publication.', 'error');
+      } finally {
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.textContent = 'Valider et publier le son';
         }
       }
-
-      selectedGalleryAvatarUrl = '';
-      selectedAudioFile = null;
-      document.getElementById('publish-form').reset();
-      state.viewedArtistId = artistId;
-      state.activeView = 'artist';
-      saveSession();
-      renderCurrentView();
-      showToast(`« ${title} » publié sur le profil de ${artistName} (${price} FCFA).`, 'success');
     }
 
     // =====================================================================
@@ -2187,6 +2235,7 @@
       if (audioSrc) {
         const a = document.createElement('a');
         a.href = audioSrc;
+        a.target = '_blank';
         a.download = `${track.artistName} - ${track.title}.mp3`;
         document.body.appendChild(a);
         a.click();
