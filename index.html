@@ -20,6 +20,7 @@
     * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, sans-serif; }
     body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 96px; }
     .hidden { display: none !important; }
+    .stack { display: grid; gap: 10px; }
 
     /* === ANIMATION D'INTRODUCTION AVEC LOGO === */
     #splashScreen {
@@ -30,7 +31,7 @@
         var(--bg);
       display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px;
       padding: 24px; text-align: center;
-      transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1), transform 0.65s cubic-bezier(0.22, 1, 0.36, 1);
+      transition: opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1), transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     }
     #splashScreen.splash-exit {
       opacity: 0;
@@ -62,9 +63,7 @@
       border: 2px solid rgba(239, 68, 68, 0.55);
       animation: ringExpand 2s ease-out infinite;
     }
-    @keyframes haloSpin {
-      to { transform: rotate(360deg); }
-    }
+    @keyframes haloSpin { to { transform: rotate(360deg); } }
     @keyframes ringExpand {
       0% { transform: scale(0.92); opacity: 0.85; }
       100% { transform: scale(1.32); opacity: 0; }
@@ -110,8 +109,7 @@
     }
 
     .splash-title-wrap {
-      opacity: 0;
-      transform: translateY(12px);
+      opacity: 0; transform: translateY(12px);
       animation: fadeUp 0.7s ease 0.35s forwards;
     }
     .brand-name { font-size: 1.75rem; font-weight: 900; letter-spacing: 0.6px; }
@@ -125,12 +123,10 @@
     .splash-progress-track {
       width: 210px; height: 5px; border-radius: 999px;
       background: var(--surface-2); overflow: hidden; margin-top: 4px;
-      opacity: 0;
-      animation: fadeUp 0.6s ease 0.5s forwards;
+      opacity: 0; animation: fadeUp 0.6s ease 0.5s forwards;
     }
     .splash-progress-fill {
-      height: 100%; width: 0%;
-      border-radius: 999px;
+      height: 100%; width: 0%; border-radius: 999px;
       background: linear-gradient(90deg, var(--accent), var(--accent-2), var(--gold));
       animation: loadBar 2.1s cubic-bezier(0.4, 0, 0.2, 1) 0.2s forwards;
     }
@@ -143,7 +139,9 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* === ÉCRAN D'AUTHENTIFICATION === */
     #authScreen {
+      position: relative; z-index: 10;
       max-width: 540px; margin: 0 auto; padding: 20px 16px 32px;
       display: flex; flex-direction: column; justify-content: space-between; min-height: 100vh; gap: 20px;
     }
@@ -154,25 +152,31 @@
     .row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
     .tabs-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     input, select {
-      width: 100%; padding: 10px 12px; border-radius: 10px;
+      width: 100%; padding: 11px 12px; border-radius: 10px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text);
+      font-size: 0.95rem;
     }
     button {
       background: var(--accent); color: #fff; border: none; border-radius: 10px;
-      padding: 10px 14px; font-weight: 700; cursor: pointer;
+      padding: 11px 14px; font-weight: 700; cursor: pointer; font-size: 0.92rem;
+      touch-action: manipulation;
     }
+    button:active { transform: scale(0.99); }
     button.ghost { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
     button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
     button.promo-btn { background: var(--gold); color: #111; }
     .small { font-size: 0.82rem; color: var(--muted); }
     .err { color: #f87171; font-weight: 600; }
     .ok { color: var(--ok); font-weight: 600; }
+    .warn { color: #fbbf24; font-weight: 600; }
 
+    /* === APPLICATION PRINCIPALE === */
+    #appScreen { position: relative; z-index: 10; }
     header {
       position: sticky; top: 0; z-index: 25;
-      background: rgba(11, 13, 18, 0.94); backdrop-filter: blur(8px);
+      background: rgba(11, 13, 18, 0.95); backdrop-filter: blur(8px);
       border-bottom: 1px solid var(--border); padding: 12px 16px;
-      display: flex; justify-content: space-between; align-items: center; gap: 8px;
+      display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
     }
     .logo-inline { display: flex; align-items: center; gap: 8px; }
     .logo-mini {
@@ -258,10 +262,11 @@
       <div class="splash-progress-fill"></div>
     </div>
     <div class="small">Chargement de la plateforme...</div>
+    <button type="button" id="btnSkipSplash" class="ghost" style="margin-top:4px;padding:7px 14px;font-size:0.8rem;">Passer l'intro</button>
   </div>
 
   <div id="authScreen" class="hidden">
-    <div style="display:grid; gap:14px;">
+    <div class="stack" style="gap:14px;">
       <div style="text-align:center;">
         <div class="logo-badge" style="width:72px;height:72px;font-size:1.75rem;margin:0 auto 8px;opacity:1;transform:none;animation:none;">♪</div>
         <div class="brand-name">Gab-<span>Music</span></div>
@@ -270,12 +275,12 @@
 
       <div class="card">
         <div class="tabs-3">
-          <button id="tabRegister" class="active">Inscription</button>
-          <button id="tabLogin" class="ghost">Connexion</button>
-          <button id="tabForgot" class="ghost">Mot de passe oublié</button>
+          <button type="button" id="tabRegister" class="active">Inscription</button>
+          <button type="button" id="tabLogin" class="ghost">Connexion</button>
+          <button type="button" id="tabForgot" class="ghost">Mot de passe oublié</button>
         </div>
 
-        <div id="formRegister" style="display:grid; gap:10px;">
+        <div id="formRegister" class="stack">
           <div class="row-2">
             <input type="text" id="regLastName" placeholder="Nom" />
             <input type="text" id="regFirstName" placeholder="Prénom" />
@@ -290,20 +295,20 @@
             <option value="artist">Compte Artiste</option>
             <option value="visitor">Compte Visiteur</option>
           </select>
-          <button id="btnRegister">Créer mon compte</button>
+          <button type="button" id="btnRegister">Créer mon compte</button>
         </div>
 
-        <div id="formLogin" class="hidden" style="display:grid; gap:10px;">
+        <div id="formLogin" class="stack hidden">
           <input type="email" id="loginEmail" placeholder="Adresse e-mail" />
           <input type="password" id="loginPassword" placeholder="Mot de passe" />
-          <button id="btnLogin">Se connecter</button>
+          <button type="button" id="btnLogin">Se connecter</button>
         </div>
 
-        <div id="formForgot" class="hidden" style="display:grid; gap:10px;">
+        <div id="formForgot" class="stack hidden">
           <input type="email" id="forgotEmail" placeholder="Votre adresse e-mail inscrite" />
           <input type="tel" id="forgotPhone" placeholder="Votre numéro de téléphone inscrit" />
           <input type="password" id="forgotNewPass" placeholder="Nouveau mot de passe" />
-          <button id="btnResetPass">Réinitialiser le mot de passe</button>
+          <button type="button" id="btnResetPass">Réinitialiser le mot de passe</button>
         </div>
 
         <p id="authFeedback" class="small"></p>
@@ -311,10 +316,10 @@
     </div>
 
     <div class="card">
-      <button id="btnEntryOwnerToggle" class="ghost">Mode Propriétaire</button>
-      <div id="entryOwnerBox" class="hidden" style="display:grid; gap:8px;">
-        <input type="password" id="entryOwnerPass" placeholder="Mot de passe propriétaire" />
-        <button id="btnEntryOwnerGo">Entrer dans Gab-Music</button>
+      <button type="button" id="btnEntryOwnerToggle" class="ghost">Mode Propriétaire</button>
+      <div id="entryOwnerBox" class="stack hidden">
+        <input type="password" id="entryOwnerPass" placeholder="Mot de passe propriétaire (1970)" autocomplete="current-password" />
+        <button type="button" id="btnEntryOwnerGo">Entrer dans Gab-Music</button>
         <p id="entryOwnerMsg" class="small"></p>
       </div>
     </div>
@@ -326,30 +331,32 @@
         <div class="logo-mini">♪</div>
         <div class="brand-name" style="font-size:1.1rem;">Gab-<span>Music</span></div>
       </div>
-      <div style="display:flex; gap:6px; align-items:center;">
+      <div style="display:flex; gap:6px; align-items:center; flex-wrap:wrap;">
         <span id="sessionBadge" class="small"></span>
-        <button id="btnInnerOwnerToggle" class="ghost">Mode Propriétaire</button>
+        <span id="syncStatusBadge" class="small"></span>
+        <button type="button" id="btnManualSync" class="ghost" style="padding:7px 10px;font-size:0.8rem;">Synchro</button>
+        <button type="button" id="btnInnerOwnerToggle" class="ghost" style="padding:7px 10px;font-size:0.8rem;">Mode Propriétaire</button>
       </div>
     </header>
 
     <main>
       <div class="nav-bar" id="mainNav">
-        <button class="active" data-sec="secCatalog">Catégories & Sons</button>
-        <button class="ghost" data-sec="secArtists">Partie Artiste</button>
-        <button class="ghost" data-sec="secPublish">Publier le son</button>
-        <button class="ghost" data-sec="secAds">Publicité</button>
-        <button class="ghost" data-sec="secHelp">Aide</button>
+        <button type="button" class="active" data-sec="secCatalog">Catégories & Sons</button>
+        <button type="button" class="ghost" data-sec="secArtists">Partie Artiste</button>
+        <button type="button" class="ghost" data-sec="secPublish">Publier le son</button>
+        <button type="button" class="ghost" data-sec="secAds">Publicité</button>
+        <button type="button" class="ghost" data-sec="secHelp">Aide</button>
       </div>
 
       <section id="innerOwnerSection" class="card hidden">
         <div style="display:flex; justify-content:space-between; align-items:center;">
           <div class="section-title">Espace Propriétaire (Accès strict)</div>
-          <button id="btnLockOwner" class="ghost hidden">Verrouiller & Sortir</button>
+          <button type="button" id="btnLockOwner" class="ghost hidden">Verrouiller & Sortir</button>
         </div>
 
-        <div id="innerOwnerAuthBox" style="display:grid; gap:8px;">
-          <input type="password" id="innerOwnerPass" placeholder="Mot de passe propriétaire" />
-          <button id="btnInnerOwnerUnlock">Déverrouiller</button>
+        <div id="innerOwnerAuthBox" class="stack">
+          <input type="password" id="innerOwnerPass" placeholder="Mot de passe propriétaire (1970)" />
+          <button type="button" id="btnInnerOwnerUnlock">Déverrouiller</button>
           <p id="innerOwnerMsg" class="small"></p>
         </div>
 
@@ -363,14 +370,14 @@
             <input type="file" id="ownerAudio" accept="audio/*" />
             <label class="small">Pochette</label>
             <input type="file" id="ownerCover" accept="image/*" />
-            <button id="btnOwnerPublish">Publier gratuitement</button>
+            <button type="button" id="btnOwnerPublish">Publier gratuitement</button>
             <p id="ownerPublishStatus" class="small"></p>
           </div>
 
           <div class="card" style="background:var(--surface-2);">
             <div class="section-title">Tableau de bord — Activité de la plateforme</div>
             <div class="dash-grid" id="ownerKpis"></div>
-            <div style="display:grid; gap:8px; margin-top:8px;" id="ownerActivityLog"></div>
+            <div class="stack" style="margin-top:8px;" id="ownerActivityLog"></div>
           </div>
         </div>
       </section>
@@ -407,7 +414,7 @@
         <input type="file" id="pubAudio" accept="audio/*" />
         <label class="small">Pochette</label>
         <input type="file" id="pubCover" accept="image/*" />
-        <button id="btnArtistPublish">Valider la référence & Publier le son</button>
+        <button type="button" id="btnArtistPublish">Valider la référence & Publier le son</button>
         <p id="pubFeedback" class="small"></p>
       </section>
 
@@ -425,7 +432,7 @@
             <option value="1000_7">1 000 FCFA — 7 jours</option>
           </select>
           <input type="text" id="promoRefInput" placeholder="Référence de paiement (dépôt sur 065 72 44 56)" />
-          <button id="btnActivatePromo" class="promo-btn">Activer la promotion</button>
+          <button type="button" id="btnActivatePromo" class="promo-btn">Activer la promotion</button>
           <p id="promoFeedback" class="small"></p>
         </div>
 
@@ -462,12 +469,19 @@
     const DEPOSIT_NUMBER = "065 72 44 56";
     const LISTEN_VALIDATE_MS = 30 * 60 * 1000;
     const MEDIA_BUCKET = "gabmusic-media";
+    const LOCAL_CACHE_KEY = "gabmusic_sync_cache_v1";
 
     // Remplacez par l'URL et la clé publique (anon key) de votre projet Supabase
     const SUPABASE_URL = "https://VOTRE_PROJET.supabase.co";
     const SUPABASE_ANON_KEY = "VOTRE_CLE_ANON_SUPABASE";
 
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const hasRealSupabaseConfig =
+      SUPABASE_URL &&
+      SUPABASE_ANON_KEY &&
+      !SUPABASE_URL.includes("VOTRE_PROJET") &&
+      !SUPABASE_ANON_KEY.includes("VOTRE_CLE_ANON");
+
+    const supabase = hasRealSupabaseConfig ? createClient(SUPABASE_URL, SUPABASE_ANON_KEY) : null;
 
     let usersData = [];
     let tracksData = [];
@@ -477,15 +491,57 @@
     let ownerUnlockedInside = false;
     let listenTimeout = null;
     let activeTrackId = null;
+    let introFinished = false;
 
-    setTimeout(() => {
+    function loadLocalCache() {
+      try {
+        const raw = localStorage.getItem(LOCAL_CACHE_KEY);
+        if (!raw) return;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.users)) usersData = parsed.users;
+        if (Array.isArray(parsed.tracks)) tracksData = parsed.tracks;
+        if (Array.isArray(parsed.usedRefs)) usedRefsSet = new Set(parsed.usedRefs);
+      } catch (_) {}
+    }
+
+    function saveLocalCache() {
+      try {
+        localStorage.setItem(
+          LOCAL_CACHE_KEY,
+          JSON.stringify({
+            users: usersData,
+            tracks: tracksData,
+            usedRefs: [...usedRefsSet]
+          })
+        );
+      } catch (_) {}
+    }
+
+    function setSyncBadge(text, cls = "small") {
+      const el = document.getElementById("syncStatusBadge");
+      if (el) {
+        el.className = cls;
+        el.textContent = text;
+      }
+    }
+
+    function finishSplash() {
+      if (introFinished) return;
+      introFinished = true;
       const splash = document.getElementById("splashScreen");
+      const auth = document.getElementById("authScreen");
       splash.classList.add("splash-exit");
       setTimeout(() => {
         splash.classList.add("hidden");
-        document.getElementById("authScreen").classList.remove("hidden");
-      }, 650);
-    }, 2350);
+        auth.classList.remove("hidden");
+      }, 350);
+    }
+
+    document.getElementById("btnSkipSplash").addEventListener("click", finishSplash);
+    setTimeout(finishSplash, 2200);
+
+    loadLocalCache();
+    renderAllViews();
 
     const authTabs = [
       { btn: "tabRegister", box: "formRegister" },
@@ -503,59 +559,85 @@
       });
     });
 
-    async function loadAllFromSupabase() {
-      const [uRes, tRes, rRes] = await Promise.all([
-        supabase.from("users").select("*").order("created_at", { ascending: false }),
-        supabase.from("tracks").select("*").order("created_at", { ascending: false }),
-        supabase.from("used_references").select("ref_key")
-      ]);
-
-      if (!uRes.error && uRes.data) {
-        usersData = uRes.data.map((u) => ({
-          id: u.id,
-          lastName: u.last_name || "",
-          firstName: u.first_name || "",
-          stageName: u.stage_name || `${u.first_name || ""} ${u.last_name || ""}`.trim(),
-          phone: u.phone || "",
-          quarter: u.quarter || "",
-          email: u.email || "",
-          password: u.password || "",
-          role: u.role || "visitor",
-          avatarUrl: u.avatar_url || "",
-          createdAt: u.created_at || 0
-        }));
+    async function syncWithSupabase() {
+      if (!supabase) {
+        setSyncBadge("Mode local (Supabase non configuré)", "warn");
+        return false;
       }
+      setSyncBadge("Synchronisation...", "small");
+      try {
+        const [uRes, tRes, rRes] = await Promise.all([
+          supabase.from("users").select("*").order("created_at", { ascending: false }),
+          supabase.from("tracks").select("*").order("created_at", { ascending: false }),
+          supabase.from("used_references").select("ref_key")
+        ]);
 
-      if (!tRes.error && tRes.data) {
-        tracksData = tRes.data.map((t) => ({
-          id: t.id,
-          title: t.title || "",
-          artist: t.artist || "",
-          category: t.category || "Général",
-          price: Number(t.price || 0),
-          uploadFee: Number(t.upload_fee || 0),
-          paymentRef: t.payment_ref || "",
-          audioUrl: t.audio_url || "",
-          coverUrl: t.cover_url || "",
-          plays: Number(t.plays || 0),
-          downloads: Number(t.downloads || 0),
-          shares: Number(t.shares || 0),
-          promoUntil: Number(t.promo_until || 0),
-          promoPlanLabel: t.promo_plan_label || "",
-          createdAt: Number(t.created_at || 0)
-        }));
+        if (uRes.error || tRes.error || rRes.error) {
+          setSyncBadge("Synchro locale active", "warn");
+          return false;
+        }
+
+        if (uRes.data) {
+          usersData = uRes.data.map((u) => ({
+            id: u.id,
+            lastName: u.last_name || "",
+            firstName: u.first_name || "",
+            stageName: u.stage_name || `${u.first_name || ""} ${u.last_name || ""}`.trim(),
+            phone: u.phone || "",
+            quarter: u.quarter || "",
+            email: u.email || "",
+            password: u.password || "",
+            role: u.role || "visitor",
+            avatarUrl: u.avatar_url || "",
+            createdAt: u.created_at || 0
+          }));
+        }
+
+        if (tRes.data) {
+          tracksData = tRes.data.map((t) => ({
+            id: t.id,
+            title: t.title || "",
+            artist: t.artist || "",
+            category: t.category || "Général",
+            price: Number(t.price || 0),
+            uploadFee: Number(t.upload_fee || 0),
+            paymentRef: t.payment_ref || "",
+            audioUrl: t.audio_url || "",
+            coverUrl: t.cover_url || "",
+            plays: Number(t.plays || 0),
+            downloads: Number(t.downloads || 0),
+            shares: Number(t.shares || 0),
+            promoUntil: Number(t.promo_until || 0),
+            promoPlanLabel: t.promo_plan_label || "",
+            createdAt: Number(t.created_at || 0)
+          }));
+        }
+
+        if (rRes.data) {
+          usedRefsSet = new Set(rRes.data.map((r) => String(r.ref_key || "").trim().toUpperCase()));
+        }
+
+        saveLocalCache();
+        renderAllViews();
+        setSyncBadge("Synchronisé", "ok");
+        return true;
+      } catch (_) {
+        setSyncBadge("Hors ligne / Local", "warn");
+        return false;
       }
+    }
 
-      if (!rRes.error && rRes.data) {
-        usedRefsSet = new Set(rRes.data.map((r) => String(r.ref_key || "").trim().toUpperCase()));
-      }
-
+    function renderAllViews() {
       rebuildCategories();
       renderCatalog();
       renderArtistProfiles();
       renderPromoOptions();
       renderOwnerDashboard();
     }
+
+    document.getElementById("btnManualSync").addEventListener("click", () => {
+      syncWithSupabase();
+    });
 
     document.getElementById("btnRegister").addEventListener("click", async () => {
       const lastName = document.getElementById("regLastName").value.trim();
@@ -574,30 +656,33 @@
 
       const stageName = `${firstName} ${lastName}`.trim();
       const createdAt = Date.now();
-      const { data, error } = await supabase
-        .from("users")
-        .insert({
-          last_name: lastName,
-          first_name: firstName,
-          stage_name: stageName,
-          phone,
-          quarter,
-          email,
-          password,
-          role,
-          avatar_url: "",
-          created_at: createdAt
-        })
-        .select()
-        .single();
+      let userId = `local_${createdAt}`;
 
-      if (error) {
-        fb.innerHTML = `<span class="err">Erreur d'enregistrement : ${esc(error.message)}</span>`;
-        return;
+      if (supabase) {
+        const { data, error } = await supabase
+          .from("users")
+          .insert({
+            last_name: lastName,
+            first_name: firstName,
+            stage_name: stageName,
+            phone,
+            quarter,
+            email,
+            password,
+            role,
+            avatar_url: "",
+            created_at: createdAt
+          })
+          .select()
+          .single();
+
+        if (!error && data) {
+          userId = data.id;
+        }
       }
 
       currentUser = {
-        id: data.id,
+        id: userId,
         lastName,
         firstName,
         stageName,
@@ -609,12 +694,14 @@
         avatarUrl: "",
         createdAt
       };
-      await loadAllFromSupabase();
+      usersData.unshift(currentUser);
+      saveLocalCache();
       openMainApp(`${role === "artist" ? "Artiste" : "Visiteur"} : ${stageName}`);
+      syncWithSupabase();
     });
 
     document.getElementById("btnLogin").addEventListener("click", async () => {
-      await loadAllFromSupabase();
+      await syncWithSupabase();
       const email = document.getElementById("loginEmail").value.trim().toLowerCase();
       const password = document.getElementById("loginPassword").value;
       const fb = document.getElementById("authFeedback");
@@ -629,7 +716,7 @@
     });
 
     document.getElementById("btnResetPass").addEventListener("click", async () => {
-      await loadAllFromSupabase();
+      await syncWithSupabase();
       const email = document.getElementById("forgotEmail").value.trim().toLowerCase();
       const phone = document.getElementById("forgotPhone").value.trim();
       const newPass = document.getElementById("forgotNewPass").value;
@@ -640,33 +727,66 @@
         fb.innerHTML = `<span class="err">E-mail ou numéro introuvable, ou mot de passe vide.</span>`;
         return;
       }
-      await supabase.from("users").update({ password: newPass }).eq("id", found.id);
+      found.password = newPass;
+      saveLocalCache();
+      if (supabase && !String(found.id).startsWith("local_")) {
+        await supabase.from("users").update({ password: newPass }).eq("id", found.id);
+      }
       fb.innerHTML = `<span class="ok">Mot de passe mis à jour. Vous pouvez vous connecter.</span>`;
     });
 
-    document.getElementById("btnEntryOwnerToggle").addEventListener("click", () => {
-      document.getElementById("entryOwnerBox").classList.toggle("hidden");
+    // Ouverture / fermeture fluide de la boîte mot de passe propriétaire sur l'écran d'entrée
+    const entryOwnerToggleBtn = document.getElementById("btnEntryOwnerToggle");
+    const entryOwnerBox = document.getElementById("entryOwnerBox");
+    const entryOwnerPassInput = document.getElementById("entryOwnerPass");
+    const entryOwnerGoBtn = document.getElementById("btnEntryOwnerGo");
+    const entryOwnerMsg = document.getElementById("entryOwnerMsg");
+
+    entryOwnerToggleBtn.addEventListener("click", () => {
+      const willOpen = entryOwnerBox.classList.contains("hidden");
+      entryOwnerBox.classList.toggle("hidden", !willOpen);
+      entryOwnerMsg.textContent = "";
+      if (willOpen) {
+        setTimeout(() => entryOwnerPassInput.focus(), 40);
+      }
     });
 
-    document.getElementById("btnEntryOwnerGo").addEventListener("click", async () => {
-      const pass = document.getElementById("entryOwnerPass").value.trim();
-      const msg = document.getElementById("entryOwnerMsg");
+    function submitEntryOwnerPassword() {
+      const pass = entryOwnerPassInput.value.trim();
       if (pass !== OWNER_SECRET) {
-        msg.innerHTML = `<span class="err">Mot de passe propriétaire incorrect.</span>`;
+        entryOwnerMsg.innerHTML = `<span class="err">Mot de passe propriétaire incorrect. (Code attendu : 1970)</span>`;
+        entryOwnerPassInput.focus();
         return;
       }
-      await loadAllFromSupabase();
+      entryOwnerMsg.textContent = "";
+      entryOwnerPassInput.value = "";
+      ownerUnlockedInside = true;
       openMainApp("Propriétaire");
+      document.getElementById("innerOwnerSection").classList.remove("hidden");
+      document.getElementById("innerOwnerAuthBox").classList.add("hidden");
+      document.getElementById("innerOwnerWorkspace").classList.remove("hidden");
+      document.getElementById("btnLockOwner").classList.remove("hidden");
+      renderOwnerDashboard();
+      syncWithSupabase();
+    }
+
+    entryOwnerGoBtn.addEventListener("click", submitEntryOwnerPassword);
+    entryOwnerPassInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        submitEntryOwnerPassword();
+      }
     });
 
     function openMainApp(badgeText) {
+      document.getElementById("splashScreen").classList.add("hidden");
       document.getElementById("authScreen").classList.add("hidden");
       document.getElementById("appScreen").classList.remove("hidden");
       document.getElementById("sessionBadge").textContent = badgeText;
       if (currentUser?.stageName) {
         document.getElementById("pubArtist").value = currentUser.stageName;
       }
-      loadAllFromSupabase();
+      renderAllViews();
     }
 
     const sections = ["secCatalog", "secArtists", "secPublish", "secAds", "secHelp"];
@@ -687,7 +807,7 @@
       document.getElementById("innerOwnerSection").classList.toggle("hidden");
     });
 
-    document.getElementById("btnInnerOwnerUnlock").addEventListener("click", async () => {
+    function unlockInnerOwner() {
       const pass = document.getElementById("innerOwnerPass").value.trim();
       const msg = document.getElementById("innerOwnerMsg");
       if (pass !== OWNER_SECRET) {
@@ -700,7 +820,16 @@
       document.getElementById("innerOwnerAuthBox").classList.add("hidden");
       document.getElementById("innerOwnerWorkspace").classList.remove("hidden");
       document.getElementById("btnLockOwner").classList.remove("hidden");
-      await loadAllFromSupabase();
+      renderOwnerDashboard();
+      syncWithSupabase();
+    }
+
+    document.getElementById("btnInnerOwnerUnlock").addEventListener("click", unlockInnerOwner);
+    document.getElementById("innerOwnerPass").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        unlockInnerOwner();
+      }
     });
 
     function lockOwnerWorkspace() {
@@ -713,11 +842,17 @@
     }
     document.getElementById("btnLockOwner").addEventListener("click", lockOwnerWorkspace);
 
-    async function uploadToBucket(path, file) {
-      const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { upsert: true });
-      if (error) throw error;
-      const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path);
-      return data.publicUrl;
+    async function resolveMediaUrl(folder, file) {
+      if (!file) return "";
+      if (supabase) {
+        const path = `${folder}/${Date.now()}_${file.name}`;
+        const { error } = await supabase.storage.from(MEDIA_BUCKET).upload(path, file, { upsert: true });
+        if (!error) {
+          const { data } = supabase.storage.from(MEDIA_BUCKET).getPublicUrl(path);
+          if (data?.publicUrl) return data.publicUrl;
+        }
+      }
+      return URL.createObjectURL(file);
     }
 
     document.getElementById("btnOwnerPublish").addEventListener("click", async () => {
@@ -734,38 +869,60 @@
         return;
       }
 
-      try {
-        status.textContent = "Envoi des fichiers vers le stockage...";
-        const stamp = Date.now();
-        const audioUrl = await uploadToBucket(`audios/${stamp}_${audioFile.name}`, audioFile);
-        const coverUrl = coverFile ? await uploadToBucket(`covers/${stamp}_${coverFile.name}`, coverFile) : "";
+      status.textContent = "Publication en cours...";
+      const stamp = Date.now();
+      const audioUrl = await resolveMediaUrl("audios", audioFile);
+      const coverUrl = coverFile ? await resolveMediaUrl("covers", coverFile) : "";
 
-        await supabase.from("tracks").insert({
-          title,
-          artist,
-          category,
-          price: 0,
-          upload_fee: 0,
-          payment_ref: "OWNER_FREE",
-          audio_url: audioUrl,
-          cover_url: coverUrl,
-          plays: 0,
-          downloads: 0,
-          shares: 0,
-          promo_until: 0,
-          promo_plan_label: "",
-          created_at: stamp
-        });
-
-        status.innerHTML = `<span class="ok">Son publié gratuitement.</span>`;
-        await loadAllFromSupabase();
-      } catch (err) {
-        status.innerHTML = `<span class="err">Erreur : ${esc(err.message)}</span>`;
+      let trackId = `local_tr_${stamp}`;
+      if (supabase) {
+        const { data, error } = await supabase
+          .from("tracks")
+          .insert({
+            title,
+            artist,
+            category,
+            price: 0,
+            upload_fee: 0,
+            payment_ref: "OWNER_FREE",
+            audio_url: audioUrl,
+            cover_url: coverUrl,
+            plays: 0,
+            downloads: 0,
+            shares: 0,
+            promo_until: 0,
+            promo_plan_label: "",
+            created_at: stamp
+          })
+          .select()
+          .single();
+        if (!error && data) trackId = data.id;
       }
+
+      tracksData.unshift({
+        id: trackId,
+        title,
+        artist,
+        category,
+        price: 0,
+        uploadFee: 0,
+        paymentRef: "OWNER_FREE",
+        audioUrl,
+        coverUrl,
+        plays: 0,
+        downloads: 0,
+        shares: 0,
+        promoUntil: 0,
+        promoPlanLabel: "",
+        createdAt: stamp
+      });
+      saveLocalCache();
+      renderAllViews();
+      status.innerHTML = `<span class="ok">Son publié gratuitement.</span>`;
     });
 
     document.getElementById("btnArtistPublish").addEventListener("click", async () => {
-      await loadAllFromSupabase();
+      await syncWithSupabase();
       const title = document.getElementById("pubTitle").value.trim();
       const artist = document.getElementById("pubArtist").value.trim();
       const category = document.getElementById("pubCategory").value.trim() || "Général";
@@ -786,12 +943,13 @@
         return;
       }
 
-      try {
-        fb.textContent = "Validation de la référence et transfert des fichiers...";
-        const stamp = Date.now();
-        const audioUrl = await uploadToBucket(`audios/${stamp}_${audioFile.name}`, audioFile);
-        const coverUrl = coverFile ? await uploadToBucket(`covers/${stamp}_${coverFile.name}`, coverFile) : "";
+      fb.textContent = "Validation de la référence et publication...";
+      const stamp = Date.now();
+      const audioUrl = await resolveMediaUrl("audios", audioFile);
+      const coverUrl = coverFile ? await resolveMediaUrl("covers", coverFile) : "";
+      let trackId = `local_tr_${stamp}`;
 
+      if (supabase) {
         const { data: createdTrack, error: trackErr } = await supabase
           .from("tracks")
           .insert({
@@ -813,23 +971,41 @@
           .select()
           .single();
 
-        if (trackErr) throw trackErr;
-
-        await supabase.from("used_references").insert({
-          ref_key: refKey,
-          reference_raw: refCodeRaw,
-          purpose: "upload_1000",
-          amount: 1000,
-          deposit_number: DEPOSIT_NUMBER,
-          track_id: createdTrack.id,
-          created_at: stamp
-        });
-
-        fb.innerHTML = `<span class="ok">Son publié avec la référence ${esc(refCodeRaw)}.</span>`;
-        await loadAllFromSupabase();
-      } catch (err) {
-        fb.innerHTML = `<span class="err">Erreur : ${esc(err.message)}</span>`;
+        if (!trackErr && createdTrack) {
+          trackId = createdTrack.id;
+          await supabase.from("used_references").insert({
+            ref_key: refKey,
+            reference_raw: refCodeRaw,
+            purpose: "upload_1000",
+            amount: 1000,
+            deposit_number: DEPOSIT_NUMBER,
+            track_id: createdTrack.id,
+            created_at: stamp
+          });
+        }
       }
+
+      usedRefsSet.add(refKey);
+      tracksData.unshift({
+        id: trackId,
+        title,
+        artist,
+        category,
+        price,
+        uploadFee: 1000,
+        paymentRef: refCodeRaw,
+        audioUrl,
+        coverUrl,
+        plays: 0,
+        downloads: 0,
+        shares: 0,
+        promoUntil: 0,
+        promoPlanLabel: "",
+        createdAt: stamp
+      });
+      saveLocalCache();
+      renderAllViews();
+      fb.innerHTML = `<span class="ok">Son publié avec la référence ${esc(refCodeRaw)}.</span>`;
     });
 
     function rebuildCategories() {
@@ -881,10 +1057,10 @@
             <span>Partages : <strong>${track.shares || 0}</strong></span>
           </div>
           <div class="actions">
-            <button class="act-audio">Audio</button>
-            <button class="ghost act-dl">Téléchargement</button>
-            <button class="ghost act-share">Lien</button>
-            <button class="promo-btn act-promo">Promouvoir</button>
+            <button type="button" class="act-audio">Audio</button>
+            <button type="button" class="ghost act-dl">Téléchargement</button>
+            <button type="button" class="ghost act-share">Lien</button>
+            <button type="button" class="promo-btn act-promo">Promouvoir</button>
           </div>
         `;
 
@@ -907,24 +1083,32 @@
       document.getElementById("playerTitle").textContent = track.title;
       document.getElementById("playerArtist").textContent = track.artist;
       audio.src = track.audioUrl;
-      audio.play();
+      audio.play().catch(() => {});
 
       listenTimeout = setTimeout(async () => {
         if (activeTrackId === track.id) {
-          await supabase.from("tracks").update({ plays: (track.plays || 0) + 1 }).eq("id", track.id);
-          await loadAllFromSupabase();
+          track.plays = (track.plays || 0) + 1;
+          saveLocalCache();
+          renderAllViews();
+          if (supabase && !String(track.id).startsWith("local_")) {
+            await supabase.from("tracks").update({ plays: track.plays }).eq("id", track.id);
+          }
         }
       }, LISTEN_VALIDATE_MS);
     }
 
     async function downloadTrack(track) {
-      await supabase.from("tracks").update({ downloads: (track.downloads || 0) + 1 }).eq("id", track.id);
+      track.downloads = (track.downloads || 0) + 1;
+      saveLocalCache();
+      renderAllViews();
+      if (supabase && !String(track.id).startsWith("local_")) {
+        await supabase.from("tracks").update({ downloads: track.downloads }).eq("id", track.id);
+      }
       const a = document.createElement("a");
       a.href = track.audioUrl;
       a.download = `${track.title}.mp3`;
       a.target = "_blank";
       a.click();
-      await loadAllFromSupabase();
     }
 
     async function shareTrack(track) {
@@ -932,9 +1116,13 @@
       if (navigator.clipboard?.writeText) {
         try { await navigator.clipboard.writeText(shareUrl); } catch (_) {}
       }
-      await supabase.from("tracks").update({ shares: (track.shares || 0) + 1 }).eq("id", track.id);
+      track.shares = (track.shares || 0) + 1;
+      saveLocalCache();
+      renderAllViews();
+      if (supabase && !String(track.id).startsWith("local_")) {
+        await supabase.from("tracks").update({ shares: track.shares }).eq("id", track.id);
+      }
       alert(`Lien copié : ${shareUrl}`);
-      await loadAllFromSupabase();
     }
 
     function renderArtistProfiles() {
@@ -978,9 +1166,13 @@
           avatarInput.addEventListener("change", async (e) => {
             const file = e.target.files[0];
             if (!file) return;
-            const url = await uploadToBucket(`avatars/${prof.id}_${Date.now()}_${file.name}`, file);
-            await supabase.from("users").update({ avatar_url: url }).eq("id", prof.id);
-            await loadAllFromSupabase();
+            const url = await resolveMediaUrl("avatars", file);
+            prof.avatarUrl = url;
+            saveLocalCache();
+            renderAllViews();
+            if (supabase && !String(prof.id).startsWith("local_")) {
+              await supabase.from("users").update({ avatar_url: url }).eq("id", prof.id);
+            }
           });
         }
 
@@ -997,9 +1189,9 @@
               </div>
             </div>
             <div class="actions">
-              <button class="p-audio">Audio</button>
-              <button class="ghost p-dl">Téléchargement</button>
-              <button class="ghost p-share">Lien</button>
+              <button type="button" class="p-audio">Audio</button>
+              <button type="button" class="ghost p-dl">Téléchargement</button>
+              <button type="button" class="ghost p-share">Lien</button>
             </div>
           `;
           item.querySelector(".p-audio").addEventListener("click", () => playTrack(tr));
@@ -1031,7 +1223,7 @@
     }
 
     document.getElementById("btnActivatePromo").addEventListener("click", async () => {
-      await loadAllFromSupabase();
+      await syncWithSupabase();
       const trackId = document.getElementById("promoTrackSelect").value;
       const plan = document.getElementById("promoPlanSelect").value;
       const refCodeRaw = document.getElementById("promoRefInput").value.trim();
@@ -1053,24 +1245,35 @@
       const label = `${amount} FCFA (${days} jours)`;
       const until = Date.now() + days * 24 * 60 * 60 * 1000;
 
-      await supabase.from("used_references").insert({
-        ref_key: refKey,
-        reference_raw: refCodeRaw,
-        purpose: "promo",
-        amount,
-        days,
-        deposit_number: DEPOSIT_NUMBER,
-        track_id: trackId,
-        created_at: Date.now()
-      });
+      usedRefsSet.add(refKey);
+      const target = tracksData.find((t) => String(t.id) === String(trackId));
+      if (target) {
+        target.promoUntil = until;
+        target.promoPlanLabel = label;
+      }
+      saveLocalCache();
+      renderAllViews();
 
-      await supabase
-        .from("tracks")
-        .update({ promo_until: until, promo_plan_label: label })
-        .eq("id", trackId);
+      if (supabase) {
+        await supabase.from("used_references").insert({
+          ref_key: refKey,
+          reference_raw: refCodeRaw,
+          purpose: "promo",
+          amount,
+          days,
+          deposit_number: DEPOSIT_NUMBER,
+          track_id: trackId,
+          created_at: Date.now()
+        });
+        if (!String(trackId).startsWith("local_")) {
+          await supabase
+            .from("tracks")
+            .update({ promo_until: until, promo_plan_label: label })
+            .eq("id", trackId);
+        }
+      }
 
       fb.innerHTML = `<span class="ok">Promotion activée (${label}) sur le morceau sélectionné.</span>`;
-      await loadAllFromSupabase();
     });
 
     function renderOwnerDashboard() {
