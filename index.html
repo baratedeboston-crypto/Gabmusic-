@@ -796,11 +796,11 @@
   </div>
 
   <script>
-    const SUPABASE_URL = 'https://ixyipxqhbiuwdcvhkkhp.supabase.co';
-    const SUPABASE_ANON_KEY = 'sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk';
-    const STORAGE_BUCKET = 'GABMUSIC_MEDIA';
-    const STORE_TABLE = 'gabmusic_store';
-    const STORE_ROW_ID = 'main_state';
+    const SUPABASE_URL = "https://ixyipxqhbiuwdcvhkkhp.supabase.co";
+    const SUPABASE_ANON_KEY = "sb_publishable_w_JyBUdeku6y007S7yQ5Mw_-9RIk-rk";
+    const STORE_TABLE = "gabmusic_store";
+    const STORE_ROW_ID = "main_state";
+    const STORAGE_BUCKET = "GABMUSIC_MEDIA";
 
     const SESSION_KEY = 'GABMUSIC_SESSION_V13';
     const OWNER_PASSWORD = '1970';
@@ -818,7 +818,7 @@
       'Traditionnel'
     ];
 
-    const sb = (window.supabase && typeof window.supabase.createClient === 'function')
+    const sbClient = (window.supabase && typeof window.supabase.createClient === 'function')
       ? window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY)
       : null;
 
@@ -1021,18 +1021,18 @@
     }
 
     // =====================================================================
-    // SUPABASE PERSISTANCE (TABLE gabmusic_store + BUCKET GABMUSIC_MEDIA)
+    // SUPABASE STORAGE & PERSISTENCE (gabmusic_store -> main_state)
     // =====================================================================
-    function updateSupabaseIndicators(connected) {
+    function setSupabaseBadge(connected, labelText, pillText) {
       const dot = document.getElementById('supabase-status-dot');
       const label = document.getElementById('supabase-status-label');
       const pill = document.getElementById('cloud-sync-pill');
       if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
-      if (label) label.textContent = connected ? 'Supabase connecté (GABMUSIC_MEDIA)' : 'Connexion Supabase...';
-      if (pill) pill.textContent = connected ? 'SUPABASE ✓' : 'SYNC...';
+      if (label) label.textContent = labelText;
+      if (pill) pill.textContent = pillText;
     }
 
-    function buildPayloadSnapshot() {
+    function buildStorePayload() {
       return {
         ownerVaultLock: state.ownerVaultLock || { locked: true, activeInside: false, updatedAt: Date.now() },
         accounts: state.accounts || {},
@@ -1042,112 +1042,128 @@
       };
     }
 
-    function applyPayloadSnapshot(payload) {
+    function applyStorePayload(payload) {
       if (!payload || typeof payload !== 'object') return;
-      if (payload.ownerVaultLock) {
+      if (payload.ownerVaultLock && typeof payload.ownerVaultLock === 'object') {
         state.ownerVaultLock = payload.ownerVaultLock;
         if (!payload.ownerVaultLock.activeInside && state.innerOwnerOpen) {
           state.innerOwnerOpen = false;
-          if (state.activeView === 'owner') state.activeView = 'home';
-        }
-      }
-      if (payload.accounts && typeof payload.accounts === 'object') {
-        state.accounts = payload.accounts;
-      }
-      if (payload.artists && typeof payload.artists === 'object') {
-        state.artists = payload.artists;
-      }
-      if (Array.isArray(payload.tracks)) {
-        const sorted = [...payload.tracks].sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
-        state.tracks = sorted;
-
-        if (activeTrack) {
-          const updated = state.tracks.find(t => t.id === activeTrack.id);
-          if (updated) {
-            activeTrack = {
-              ...updated,
-              localAudioUrl: updated.audioUrl || activeTrack.localAudioUrl || null
-            };
-          } else {
-            stopPlayback();
-            activeTrack = null;
-            session30sValidated = false;
-            updatePlayerUI();
+          if (state.activeView === 'owner') {
+            state.activeView = 'home';
           }
         }
       }
-      if (Array.isArray(payload.transactions)) {
-        state.transactions = [...payload.transactions].sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      state.accounts = (payload.accounts && typeof payload.accounts === 'object') ? payload.accounts : {};
+      state.artists = (payload.artists && typeof payload.artists === 'object') ? payload.artists : {};
+
+      const list = Array.isArray(payload.tracks) ? payload.tracks.slice() : [];
+      list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
+      state.tracks = list;
+
+      const txs = Array.isArray(payload.transactions) ? payload.transactions.slice() : [];
+      txs.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+      state.transactions = txs;
+
+      if (activeTrack) {
+        const updated = state.tracks.find(t => t.id === activeTrack.id);
+        if (updated) {
+          activeTrack = {
+            ...updated,
+            playbackSessionId: activeTrack.playbackSessionId,
+            localAudioUrl: updated.audioUrl || activeTrack.localAudioUrl || null
+          };
+        } else {
+          stopPlayback();
+          activeTrack = null;
+          session30sValidated = false;
+          updatePlayerUI();
+        }
+      }
+
+      if (state.stage === 'app') {
+        renderCurrentView();
       }
     }
 
-    async function persistStoreToSupabase(insertRowIfMissing = false) {
-      if (!sb) return false;
+    async function persistStoreState() {
+      if (!sbClient) {
+        setSupabaseBadge(false, 'SDK Supabase indisponible', 'OFFLINE');
+        return false;
+      }
       try {
-        const payload = buildPayloadSnapshot();
-        const { error } = await sb
+        const { error } = await sbClient
           .from(STORE_TABLE)
           .upsert(
             {
               id: STORE_ROW_ID,
-              payload,
+              payload: buildStorePayload(),
               updated_at: new Date().toISOString()
             },
             { onConflict: 'id' }
           );
-        if (error) throw error;
-        updateSupabaseIndicators(true);
+
+        if (error) {
+          console.error('Supabase upsert error:', error);
+          setSupabaseBadge(false, 'Erreur écriture Supabase (RLS/Table)', 'ERR');
+          return false;
+        }
+        setSupabaseBadge(true, 'Supabase connecté & synchronisé', 'SUPABASE ✓');
         return true;
       } catch (err) {
-        console.error('Supabase persist error:', err);
-        updateSupabaseIndicators(false);
+        console.error('Supabase persist exception:', err);
+        setSupabaseBadge(false, 'Connexion Supabase interrompue', 'ERR');
         return false;
       }
     }
 
     async function loadStoreFromSupabase() {
-      if (!sb) return;
+      if (!sbClient) {
+        setSupabaseBadge(false, 'SDK Supabase indisponible', 'OFFLINE');
+        return;
+      }
+      setSupabaseBadge(false, 'Connexion Supabase...', 'SYNC...');
       try {
-        const { data, error } = await sb
+        const { data, error } = await sbClient
           .from(STORE_TABLE)
           .select('payload')
           .eq('id', STORE_ROW_ID)
           .maybeSingle();
 
-        if (error) throw error;
+        if (error) {
+          console.error('Supabase select error:', error);
+          setSupabaseBadge(false, 'Vérifier table gabmusic_store / RLS', 'ERR');
+          return;
+        }
 
-        if (data && data.payload) {
-          applyPayloadSnapshot(data.payload);
+        if (data && data.payload && typeof data.payload === 'object') {
+          applyStorePayload(data.payload);
         } else {
-          await persistStoreToSupabase(true);
+          await persistStoreState();
         }
-        updateSupabaseIndicators(true);
-        if (state.stage === 'app') {
-          renderCurrentView();
-          updatePlayerUI();
-        }
+        setSupabaseBadge(true, 'Supabase connecté & synchronisé', 'SUPABASE ✓');
       } catch (err) {
-        console.error('Supabase load error:', err);
-        updateSupabaseIndicators(false);
+        console.error('Supabase load exception:', err);
+        setSupabaseBadge(false, 'Erreur chargement Supabase', 'ERR');
       }
     }
 
-    async function uploadFileToSupabaseBucket(file, folder, fallbackUrl = null) {
-      if (!file || !sb) return fallbackUrl;
+    async function uploadAudioToStorage(file, trackId, fallbackUrl = null) {
+      if (!file || !sbClient) return fallbackUrl;
       try {
-        const safeName = String(file.name || 'media').replace(/[^a-zA-Z0-9._-]/g, '_');
-        const path = `${folder}/${Date.now()}_${Math.random().toString(36).slice(2, 8)}_${safeName}`;
-        const { error } = await sb.storage
+        const safeName = String(file.name || 'audio.mp3').replace(/[^a-zA-Z0-9._-]/g, '_');
+        const path = `tracks/${trackId}/${Date.now()}_${safeName}`;
+        const { error: upErr } = await sbClient.storage
           .from(STORAGE_BUCKET)
-          .upload(path, file, {
-            cacheControl: '3600',
-            upsert: false
-          });
-        if (error) throw error;
-        const { data } = sb.storage.from(STORAGE_BUCKET).getPublicUrl(path);
-        return (data && data.publicUrl) ? data.publicUrl : fallbackUrl;
+          .upload(path, file, { upsert: true });
+        if (upErr) {
+          console.error('Supabase storage upload error:', upErr);
+          return fallbackUrl;
+        }
+        const { data: urlData } = sbClient.storage
+          .from(STORAGE_BUCKET)
+          .getPublicUrl(path);
+        return (urlData && urlData.publicUrl) ? urlData.publicUrl : fallbackUrl;
       } catch (err) {
-        console.error('Supabase storage upload error:', err);
         return fallbackUrl;
       }
     }
@@ -1158,37 +1174,8 @@
         activeInside: Boolean(activeInside),
         updatedAt: Date.now()
       };
-      await persistStoreToSupabase();
+      await persistStoreState();
     }
-
-    window.initSupabaseSync = function () {
-      loadStoreFromSupabase();
-      if (sb && typeof sb.channel === 'function') {
-        try {
-          sb.channel('gabmusic-store-realtime')
-            .on(
-              'postgres_changes',
-              { event: '*', schema: 'public', table: STORE_TABLE, filter: `id=eq.${STORE_ROW_ID}` },
-              (payload) => {
-                const nextPayload = payload && payload.new && payload.new.payload;
-                if (nextPayload) {
-                  applyPayloadSnapshot(nextPayload);
-                  if (state.stage === 'app') {
-                    renderCurrentView();
-                    updatePlayerUI();
-                  }
-                }
-              }
-            )
-            .subscribe();
-        } catch (err) {}
-      }
-      document.addEventListener('visibilitychange', () => {
-        if (!document.hidden) {
-          loadStoreFromSupabase();
-        }
-      });
-    };
 
     // =====================================================================
     // ÉCRANS & AUTHENTIFICATION
@@ -1255,7 +1242,6 @@
       state.stage = 'app';
       state.activeView = 'home';
       syncStageScreen();
-      loadStoreFromSupabase();
       showToast('Bienvenue dans Gab Music. Cliquez sur « Mode Propriétaire » à l\'intérieur pour ouvrir votre espace.', 'success');
     }
 
@@ -1300,11 +1286,12 @@
       saveSession();
       syncStageScreen();
 
-      const savedOk = await persistStoreToSupabase();
+      const savedOk = await persistStoreState();
       if (!savedOk) {
-        showToast('Erreur de connexion Supabase.', 'error');
+        showToast('Compte créé localement, vérifiez la synchronisation Supabase.', 'info');
+      } else {
+        showToast(`Bienvenue ${fullName} ! Votre profil artiste personnel est prêt.`, 'success');
       }
-      showToast(`Bienvenue ${fullName} ! Votre profil artiste personnel est prêt.`, 'success');
     }
 
     function handleLogin(e) {
@@ -1324,7 +1311,6 @@
       state.activeView = 'home';
       saveSession();
       syncStageScreen();
-      loadStoreFromSupabase();
       showToast(`Connexion réussie, ${found.prenom}.`, 'success');
     }
 
@@ -1341,9 +1327,8 @@
       }
 
       found.password = newPassword;
-      await persistStoreToSupabase();
-
       saveSession();
+      await persistStoreState();
       switchAuthTab('login');
       document.getElementById('login-gmail').value = gmail;
       showToast('Mot de passe mis à jour.', 'success');
@@ -1491,7 +1476,7 @@
       const trackId = 'track-' + Date.now();
       const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-owner-' + Date.now();
-      const uploadedAudioUrl = await uploadFileToSupabaseBucket(ownerInnerAudioFile, `tracks/${trackId}`, ownerInnerAudioObjectUrl);
+      const uploadedAudioUrl = await uploadAudioToStorage(ownerInnerAudioFile, trackId, ownerInnerAudioObjectUrl);
 
       state.artists[artistId] = {
         id: artistId,
@@ -1542,12 +1527,6 @@
         date: new Date().toLocaleString('fr-FR')
       });
 
-      const savedOk = await persistStoreToSupabase();
-      if (!savedOk) {
-        showToast('Erreur Supabase lors de la publication.', 'error');
-        return;
-      }
-
       ownerInnerCoverUrl = '';
       ownerInnerAudioFile = null;
       ownerInnerAudioName = '';
@@ -1556,7 +1535,13 @@
       document.getElementById('owner-in-cover-preview').src = makeGaLogoDataUrl(256);
       updateInnerOwnerMediaSummary();
       renderCurrentView();
-      showToast(`« ${title} » publié gratuitement (Prix : ${price.toLocaleString()} FCFA).`, 'success');
+
+      const ok = await persistStoreState();
+      if (!ok) {
+        showToast('Son publié localement, vérifiez la sauvegarde Supabase.', 'info');
+      } else {
+        showToast(`« ${title} » publié gratuitement (Prix : ${price.toLocaleString()} FCFA).`, 'success');
+      }
     }
 
     function renderInnerOwnerDashboard() {
@@ -2079,7 +2064,7 @@
       const trackId = 'track-' + Date.now();
       const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-pub-' + Date.now();
-      const uploadedAudioUrl = await uploadFileToSupabaseBucket(selectedAudioFile, `tracks/${trackId}`, selectedAudioObjectUrl);
+      const uploadedAudioUrl = await uploadAudioToStorage(selectedAudioFile, trackId, selectedAudioObjectUrl);
 
       state.artists[artistId] = {
         id: artistId,
@@ -2098,11 +2083,10 @@
 
       if (state.currentUser && state.currentUser.gmail) {
         state.currentUser.artistId = artistId;
-        state.accounts[emailToKey(state.currentUser.gmail)] = {
-          ...(state.accounts[emailToKey(state.currentUser.gmail)] || state.currentUser),
-          artistId
-        };
-        saveSession();
+        const accKey = emailToKey(state.currentUser.gmail);
+        if (state.accounts[accKey]) {
+          state.accounts[accKey].artistId = artistId;
+        }
       }
 
       state.tracks.unshift({
@@ -2138,12 +2122,6 @@
         date: new Date().toLocaleString('fr-FR')
       });
 
-      const savedOk = await persistStoreToSupabase();
-      if (!savedOk) {
-        showToast('Erreur Supabase lors de la publication.', 'error');
-        return;
-      }
-
       selectedGalleryAvatarUrl = '';
       selectedAudioFile = null;
       document.getElementById('publish-form').reset();
@@ -2151,7 +2129,13 @@
       state.activeView = 'artist';
       saveSession();
       renderCurrentView();
-      showToast(`« ${title} » publié sur le profil de ${artistName} (${price} FCFA).`, 'success');
+
+      const ok = await persistStoreState();
+      if (!ok) {
+        showToast('Son publié localement, vérifiez la sauvegarde Supabase.', 'info');
+      } else {
+        showToast(`« ${title} » publié sur le profil de ${artistName} (${price} FCFA).`, 'success');
+      }
     }
 
     // =====================================================================
@@ -2176,10 +2160,10 @@
       track.platformEarnings = Number(track.platformEarnings || 0) + platformShare;
 
       if (track.artistId && state.artists[track.artistId]) {
-        const art = state.artists[track.artistId];
-        art.downloads = Number(art.downloads || 0) + 1;
-        art.artistEarnings = Number(art.artistEarnings || 0) + artistShare;
-        art.platformEarnings = Number(art.platformEarnings || 0) + platformShare;
+        const a = state.artists[track.artistId];
+        a.downloads = Number(a.downloads || 0) + 1;
+        a.artistEarnings = Number(a.artistEarnings || 0) + artistShare;
+        a.platformEarnings = Number(a.platformEarnings || 0) + platformShare;
       }
 
       state.transactions.unshift({
@@ -2197,13 +2181,8 @@
         date: new Date().toLocaleString('fr-FR')
       });
 
-      const savedOk = await persistStoreToSupabase();
-      if (!savedOk) {
-        showToast('Erreur Supabase lors du téléchargement.', 'error');
-        return;
-      }
-
       renderCurrentView();
+      await persistStoreState();
 
       const audioSrc = track.audioUrl || (activeTrack && activeTrack.id === track.id && activeTrack.localAudioUrl) || selectedAudioObjectUrl || ownerInnerAudioObjectUrl;
       if (audioSrc) {
@@ -2222,7 +2201,8 @@
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
       track.shares = Number(track.shares || 0) + 1;
-      await persistStoreToSupabase();
+      renderCurrentView();
+      await persistStoreState();
       const link = `${getShareableAppLink()}#track=${encodeURIComponent(track.id)}`;
       copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`);
     }
@@ -2257,14 +2237,9 @@
       }
 
       state.tracks = state.tracks.filter(t => t.id !== id);
-      const savedOk = await persistStoreToSupabase();
-      if (!savedOk) {
-        showToast('Erreur lors de la suppression.', 'error');
-        return;
-      }
-
-      showToast('Son supprimé. Comme prévu, la suppression n\'est pas remboursable.', 'info');
       renderCurrentView();
+      await persistStoreState();
+      showToast('Son supprimé. Comme prévu, la suppression n\'est pas remboursable.', 'info');
     }
 
     // =====================================================================
@@ -2334,7 +2309,7 @@
         date: new Date().toLocaleString('fr-FR')
       });
 
-      await persistStoreToSupabase();
+      await persistStoreState();
       showToast(`Demande de retrait de ${artistTotal.toLocaleString()} FCFA enregistrée (Réf ${proofRef}).`, 'success');
     }
 
@@ -2467,19 +2442,19 @@
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
 
-      const storeTrack = state.tracks.find(t => t.id === activeTrack.id);
-      if (storeTrack) {
-        storeTrack.views = Number(storeTrack.views || 0) + 1;
-        storeTrack.streams = Number(storeTrack.streams || 0) + 1;
+      const track = state.tracks.find(t => t.id === activeTrack.id);
+      if (track) {
+        track.views = Number(track.views || 0) + 1;
+        track.streams = Number(track.streams || 0) + 1;
       }
       if (activeTrack.artistId && state.artists[activeTrack.artistId]) {
-        const art = state.artists[activeTrack.artistId];
-        art.views = Number(art.views || 0) + 1;
-        art.streams = Number(art.streams || 0) + 1;
+        const a = state.artists[activeTrack.artistId];
+        a.views = Number(a.views || 0) + 1;
+        a.streams = Number(a.streams || 0) + 1;
       }
 
-      await persistStoreToSupabase();
       if (state.stage === 'app') renderCurrentView();
+      await persistStoreState();
       showToast(`Vue validée (30s atteintes) pour « ${activeTrack.title} ». Le son continue normalement.`, 'success');
     }
 
@@ -2518,7 +2493,7 @@
 
     attachDynamicManifest();
     syncStageScreen();
-    window.initSupabaseSync();
+    loadStoreFromSupabase();
   </script>
 </body>
 </html>
