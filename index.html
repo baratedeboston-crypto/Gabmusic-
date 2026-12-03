@@ -960,6 +960,7 @@
     let ownerInnerAudioFile = null;
     let ownerInnerAudioName = '';
 
+    // Stockage des médias uniquement : l'interface et les écrans restent inchangés.
     const CLOUDINARY_CLOUD_NAME = 'sohcwgtu';
     const CLOUDINARY_UPLOAD_PRESET = 'Gabmusic';
 
@@ -1173,7 +1174,10 @@
         const val = snap.val() || {};
         const list = Object.keys(val).map(id => ({ id, ...val[id] }));
         list.sort((a, b) => (b.timestamp || 0) - (a.timestamp || 0));
+        const previousTransactions = state.transactions || [];
+        const newlyApprovedForMe = list.find(tx => tx.txKind === 'download_payment_pending' && tx.paymentStatus === 'approved' && tx.buyerEmail && tx.buyerEmail === state.currentUser?.gmail && previousTransactions.some(old => old.id === tx.id && old.paymentStatus === 'pending'));
         state.transactions = list;
+        if (newlyApprovedForMe && state.stage === 'app') showToast(`Paiement confirmé pour « ${newlyApprovedForMe.trackTitle} ». Appuie à nouveau sur Télécharger et saisis la même référence pour récupérer le son.`, 'success');
         if (state.stage === 'app' && state.activeView === 'owner' && state.innerOwnerOpen) {
           renderInnerOwnerDashboard();
         }
@@ -1651,7 +1655,9 @@
             </div>
             <div class="sm:text-right shrink-0">
               <div class="text-sm font-black text-white">${Number(tx.amount || 0).toLocaleString()} FCFA</div>
-              <div class="text-[11px] text-slate-300">Artiste : ${Number(tx.artistShare || 0).toLocaleString()} • 10 % Entreprise : ${Number(tx.platformShare || 0).toLocaleString()}</div>
+              <div class="text-[11px] text-slate-300">Artiste : ${Number(tx.artistShare || 0).toLocaleString()} • Gab Music : ${Number(tx.platformShare || 0).toLocaleString()}</div>
+              ${tx.txKind === 'download_payment_pending' && tx.paymentStatus === 'pending' ? `<button type="button" onclick="approveDownloadPayment('${tx.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold cursor-pointer">Valider paiement et autoriser téléchargement</button>` : ''}
+              ${tx.txKind === 'download_payment_pending' ? `<div class="text-[10px] ${tx.paymentStatus === 'approved' ? 'text-emerald-300' : 'text-amber-300'} mt-1">${tx.paymentStatus === 'approved' ? 'PAIEMENT VALIDÉ' : 'EN ATTENTE DE VALIDATION'}</div>` : ''}
             </div>
           </div>
         `).join('');
@@ -2236,63 +2242,92 @@
     async function downloadTrackWithCommission(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
-
+      if (track.publicationStatus === 'pending') {
+        showToast('Ce son attend encore la validation du propriétaire.', 'error');
+        return;
+      }
       const rawPrice = Number(track.downloadPrice ?? 100);
-      const price = track.publishedByOwnerFree
-        ? Math.max(0, rawPrice)
-        : Math.min(MAX_ARTIST_PRICE_FCFA, Math.max(1, rawPrice));
-
-      const platformShare = Math.round(price * PLATFORM_COMMISSION_RATE);
-      const artistShare = price - platformShare;
-      const proofRef = 'PAY-' + Date.now().toString(36).toUpperCase();
-      const txId = 'tx-dl-' + Date.now();
-
+      const price = track.publishedByOwnerFree ? Math.max(0, rawPrice) : Math.max(1, rawPrice);
       const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.update(fb.ref(fb.db, `tracks/${track.id}`), {
-            downloads: fb.increment(1),
-            artistEarnings: fb.increment(artistShare),
-            platformEarnings: fb.increment(platformShare)
-          });
-          if (track.artistId) {
-            await fb.update(fb.ref(fb.db, `artists/${track.artistId}`), {
-              downloads: fb.increment(1),
-              artistEarnings: fb.increment(artistShare),
-              platformEarnings: fb.increment(platformShare)
-            });
-          }
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'download',
-            label: `Paiement téléchargement : ${track.title}`,
-            trackId: track.id,
-            trackTitle: track.title,
-            artistName: track.artistName,
-            amount: price,
-            artistShare,
-            platformShare,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
-        } catch (err) {
-          showToast('Erreur Firebase lors du téléchargement.', 'error');
-          return;
-        }
+      if (!fb) { showToast('Connexion sécurisée indisponible : paiement impossible.', 'error'); return; }
+
+      // Les sons gratuits publiés par le propriétaire gardent leur téléchargement gratuit.
+      if (price === 0 && track.publishedByOwnerFree) {
+        await deliverApprovedDownload(track, 'GRATUIT');
+        return;
       }
 
+      const enteredRef = window.prompt(`Téléchargement de « ${track.title} »\nMontant à payer : ${price.toLocaleString('fr-FR')} FCFA\nEnvoyez exactement ce montant par Moov Money au 065 72 44 56, puis saisissez la référence du transfert :`);
+      if (!enteredRef || !enteredRef.trim()) { showToast('Téléchargement annulé : référence de paiement manquante.', 'error'); return; }
+      const proofRef = enteredRef.trim();
+      const referenceKey = proofRef.toUpperCase().replace(/[^A-Z0-9]/g, '');
+      if (referenceKey.length < 4) { showToast('Référence de paiement invalide.', 'error'); return; }
+
+      const already = state.transactions.find(tx => tx.txKind === 'download_payment_pending' && tx.referenceKey === referenceKey && tx.trackId === track.id);
+      if (already && already.paymentStatus === 'approved') {
+        await deliverApprovedDownload(track, already.id);
+        return;
+      }
+      if (already && already.paymentStatus === 'pending') {
+        showToast('Cette demande est déjà en attente. Le propriétaire doit vérifier le paiement. Recommence après sa validation.', 'info');
+        return;
+      }
+
+      const claim = await fb.runTransaction(fb.ref(fb.db, `downloadPaymentReferences/${referenceKey}`), current => {
+        if (current) return;
+        return { status: 'pending', trackId: track.id, createdAt: Date.now() };
+      });
+      if (!claim.committed) { showToast('Cette référence de paiement a déjà été utilisée.', 'error'); return; }
+
+      const txId = `tx-download-${referenceKey}`;
+      try {
+        await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
+          id: txId, proofRef, referenceKey, txKind: 'download_payment_pending', paymentStatus: 'pending',
+          label: `Téléchargement en attente : ${track.title}`,
+          trackId: track.id, trackTitle: track.title, artistId: track.artistId || '', artistName: track.artistName,
+          buyerEmail: state.currentUser?.gmail || '', amount: price, artistShare: 0, platformShare: 0,
+          timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
+        });
+        showToast(`Demande enregistrée. Paie ${price.toLocaleString('fr-FR')} FCFA au 065 72 44 56. Le téléchargement sera débloqué après vérification du paiement.`, 'success');
+      } catch (err) {
+        showToast('Impossible d’enregistrer la demande de paiement.', 'error');
+      }
+    }
+
+    async function approveDownloadPayment(txId) {
+      if (!state.innerOwnerOpen || state.activeView !== 'owner') { showToast('Accès propriétaire requis.', 'error'); return; }
+      const tx = state.transactions.find(item => item.id === txId);
+      if (!tx || tx.txKind !== 'download_payment_pending' || tx.paymentStatus !== 'pending') { showToast('Cette demande n’est plus en attente.', 'error'); return; }
+      const ok = window.confirm(`As-tu vérifié dans ton compte Moov Money la réception de ${Number(tx.amount).toLocaleString('fr-FR')} FCFA au 065 72 44 56 ?\nRéférence : ${tx.proofRef}\n\nOK = valider et autoriser le téléchargement.`);
+      if (!ok) return;
+      const fb = window.gabFirebase;
+      const track = state.tracks.find(t => t.id === tx.trackId);
+      if (!fb || !track || track.publicationStatus === 'pending') { showToast('Son introuvable ou pas encore validé par le propriétaire.', 'error'); return; }
+      try {
+        const price = Number(tx.amount || 0);
+        const platformShare = Math.round(price * PLATFORM_COMMISSION_RATE);
+        const artistShare = price - platformShare;
+        const approval = await fb.runTransaction(fb.ref(fb.db, `transactions/${txId}`), current => {
+          if (!current || current.paymentStatus !== 'pending') return;
+          return { ...current, paymentStatus: 'approved', artistShare, platformShare, approvedAt: Date.now(), label: `Téléchargement payé et validé : ${tx.trackTitle}` };
+        });
+        if (!approval.committed) { showToast('Ce paiement a déjà été validé ou modifié.', 'error'); return; }
+        await fb.update(fb.ref(fb.db, `downloadPaymentReferences/${tx.referenceKey}`), { status: 'approved', approvedAt: Date.now(), transactionId: txId });
+        await fb.update(fb.ref(fb.db, `tracks/${tx.trackId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistShare), platformEarnings: fb.increment(platformShare) });
+        if (tx.artistId) await fb.update(fb.ref(fb.db, `artists/${tx.artistId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistShare), platformEarnings: fb.increment(platformShare) });
+        showToast(`Paiement confirmé. Téléchargement autorisé. Part artiste : ${artistShare} FCFA • Gab Music : ${platformShare} FCFA.`, 'success');
+        renderInnerOwnerDashboard();
+      } catch (err) { showToast('Erreur pendant la validation du paiement.', 'error'); }
+    }
+
+    async function deliverApprovedDownload(track, proofRef) {
       const audioSrc = track.audioUrl || (activeTrack && activeTrack.id === track.id && activeTrack.localAudioUrl) || selectedAudioObjectUrl || ownerInnerAudioObjectUrl;
-      if (audioSrc) {
-        const a = document.createElement('a');
-        a.href = audioSrc;
-        a.download = `${track.artistName} - ${track.title}.mp3`;
-        document.body.appendChild(a);
-        a.click();
-        document.body.removeChild(a);
-      }
-
-      showToast(`Téléchargement (${price.toLocaleString()} FCFA) • Preuve ${proofRef} : ${artistShare.toLocaleString()} FCFA artiste • ${platformShare.toLocaleString()} FCFA (10 %) Gab Music.`, 'success');
+      if (!audioSrc) { showToast('Fichier audio indisponible.', 'error'); return; }
+      const a = document.createElement('a');
+      a.href = audioSrc;
+      a.download = `${track.artistName} - ${track.title}.mp3`;
+      document.body.appendChild(a); a.click(); document.body.removeChild(a);
+      showToast(`Paiement validé : téléchargement autorisé. Référence ${proofRef}.`, 'success');
     }
 
     function shareTrackById(trackId) {
@@ -2548,6 +2583,7 @@
       updatePlayerUI();
     }
 
+    // Valide la vue/écoute UNE SEULE FOIS sur cette session de lecture dès 30s, puis laisse le son défiler normalement
     function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
