@@ -1173,24 +1173,31 @@
     }
 
     function getShareableAppLink() {
-      const current = window.location.href.split('#')[0];
-      if (current && current.startsWith('http')) {
-        return current;
+      const base = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
+        ? window.location.origin + window.location.pathname
+        : PLATFORM_APP_URL;
+      return base.endsWith('/') ? base : base + '/';
+    }
+
+    async function sharePayload(payload, fallbackMessage) {
+      try {
+        if (navigator.share) {
+          await navigator.share(payload);
+          return;
+        }
+      } catch (err) {
+        if (err && err.name === 'AbortError') return;
       }
-      return PLATFORM_APP_URL;
+      copyTextToClipboard(payload.url, fallbackMessage + payload.url);
     }
 
     function sharePlatformLink() {
       const link = getShareableAppLink();
-      if (navigator.share) {
-        navigator.share({
-          title: 'Gab Music — MELODIE D\'AFRIQUE',
-          text: 'Installe et découvre Gab Music sur ton téléphone :',
-          url: link
-        }).catch(() => copyTextToClipboard(link, 'Lien de l\'application copié : ' + link));
-      } else {
-        copyTextToClipboard(link, 'Lien de l\'application copié : ' + link);
-      }
+      sharePayload({
+        title: 'GAB_MUSIC — La musique gabonaise',
+        text: 'Découvre les chansons et les artistes sur GAB_MUSIC :',
+        url: link
+      }, 'Lien de GAB_MUSIC copié : ');
     }
 
     function copyTextToClipboard(text, toastMsg) {
@@ -1217,9 +1224,6 @@
       document.body.removeChild(ta);
     }
 
-    // =====================================================================
-    // FIREBASE REALTIME DB SYNC & VERROU PROPRIÉTAIRE
-    // =====================================================================
     async function writeOwnerLockToFirebase(locked, activeInside) {
       const fb = window.gabFirebase;
       if (!fb) return;
@@ -1305,9 +1309,6 @@
       });
     };
 
-    // =====================================================================
-    // ÉCRANS & AUTHENTIFICATION
-    // =====================================================================
     function syncStageScreen() {
       const splash = document.getElementById('splash-screen');
       const auth = document.getElementById('auth-screen');
@@ -1488,9 +1489,6 @@
       syncStageScreen();
     }
 
-    // =====================================================================
-    // MODE PROPRIÉTAIRE À L'INTÉRIEUR DE L'APPLICATION (VERROU ENTRÉE/SORTIE)
-    // =====================================================================
     async function requestInnerOwnerMode() {
       state.innerOwnerOpen = false;
       await writeOwnerLockToFirebase(true, false);
@@ -1847,9 +1845,6 @@
         `).join('');
     }
 
-    // =====================================================================
-    // RECHERCHE D'ARTISTES & SONS
-    // =====================================================================
     function handleSearchInput() {
       const input = document.getElementById('artist-search-input');
       const clearBtn = document.getElementById('clear-search-btn');
@@ -1886,9 +1881,6 @@
       renderCurrentView();
     }
 
-    // =====================================================================
-    // NAVIGATION & RENDU DES VUES
-    // =====================================================================
     function navigateTo(viewName) {
       if (viewName === 'owner') {
         requestInnerOwnerMode();
@@ -1998,7 +1990,7 @@
               onclick="shareTrackById('${track.id}')"
               class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-emerald-300 transition cursor-pointer"
             >
-              🔗 Partager
+              🔗 Partager ce son
             </button>
 
             ${track.artistId && state.artists[track.artistId] ? (() => {
@@ -2137,9 +2129,6 @@
       }
     }
 
-    // =====================================================================
-    // PROFIL ARTISTE PERSONNEL
-    // =====================================================================
     function renderPersonalArtistProfile() {
       const container = document.getElementById('personal-artist-profile-card');
       if (!container) return;
@@ -2201,9 +2190,6 @@
       `;
     }
 
-    // =====================================================================
-    // PUBLICATION ARTISTE (1 000 FCFA + PARTAGE 50/50)
-    // =====================================================================
     function preparePublishForm() {
       const catSelect = document.getElementById('pub-category');
       if (catSelect && catSelect.options.length === 0) {
@@ -2437,9 +2423,6 @@
       showToast(`« ${title} » envoyé. Visibilité après vérification du paiement de ${publicationTotalFee.toLocaleString('fr-FR')} FCFA.`, 'success');
     }
 
-    // =====================================================================
-    // TÉLÉCHARGEMENT & PARTAGE
-    // =====================================================================
     async function downloadTrackWithCommission(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
@@ -2568,27 +2551,23 @@
     window.addEventListener('hashchange', openTrackFromSharedLink);
 
     function shareTrackById(trackId) {
-      const track = state.tracks.find(t => t.id === trackId);
-      if (!track) return;
+      const track = state.tracks.find(t => String(t.id) === String(trackId));
+      if (!track || track.publicationStatus === 'pending') {
+        showToast('Ce son n’est pas encore disponible au partage.', 'error');
+        return;
+      }
       const fb = window.gabFirebase;
       if (fb) {
         fb.update(fb.ref(fb.db, `tracks/${track.id}`), { shares: fb.increment(1) }).catch(() => {});
       }
       const link = `${getShareableAppLink()}#track=${encodeURIComponent(track.id)}`;
-      if (navigator.share) {
-        navigator.share({
-          title: `${track.title} — ${track.artistName} | GAB_MUSIC`,
-          text: `Écoute « ${track.title} » de ${track.artistName} sur GAB_MUSIC :`,
-          url: link
-        }).catch(() => copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`));
-      } else {
-        copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`);
-      }
+      sharePayload({
+        title: `${track.title} — ${track.artistName} | GAB_MUSIC`,
+        text: `Écoute « ${track.title} » de ${track.artistName} directement sur GAB_MUSIC :`,
+        url: link
+      }, `Lien direct de « ${track.title} » copié : `);
     }
 
-    // =====================================================================
-    // PROMOTION D'UN SON DEJA PUBLIE
-    // =====================================================================
     async function promoteArtistTrack(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track || track.publicationStatus === 'pending') return;
@@ -2615,9 +2594,6 @@
       } catch (err) { showToast('Impossible d’enregistrer la demande de promotion.', 'error'); }
     }
 
-    // =====================================================================
-    // SUPPRESSION DE SON (PAIEMENT NON REMBOURSABLE)
-    // =====================================================================
     function openDeleteTrackModal(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
@@ -2661,9 +2637,6 @@
       renderCurrentView();
     }
 
-    // =====================================================================
-    // REVENUS & RETRAIT
-    // =====================================================================
     function renderRevenueView() {
       const sumGrid = document.getElementById('revenue-summary-grid');
       const listEl = document.getElementById('revenue-tracks-list');
@@ -2735,9 +2708,6 @@
       showToast(`Demande de retrait de ${artistTotal.toLocaleString()} FCFA enregistrée (Réf ${proofRef}).`, 'success');
     }
 
-    // =====================================================================
-    // LECTEUR AUDIO (VALIDATION VUE / ÉCOUTE : UNE SEULE FOIS À 30s)
-    // =====================================================================
     function togglePlayerDetails() {
       playerExpanded = !playerExpanded;
       document.getElementById('player-details')?.classList.toggle('hidden', !playerExpanded);
