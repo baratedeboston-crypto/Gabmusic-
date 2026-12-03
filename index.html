@@ -546,9 +546,22 @@
               <div id="pub-audio-label" class="text-[11px] text-slate-400">Aucun fichier audio sélectionné (lecture test disponible).</div>
             </div>
 
+            <div class="rounded-2xl bg-[#161622] border border-fuchsia-400/30 p-4 space-y-3">
+              <div class="text-xs font-black uppercase tracking-wider text-fuchsia-300">Mettre mon son en avant-première</div>
+              <p class="text-xs text-slate-300">Choisissez une durée pour mettre votre morceau en avant sur GAB_MUSIC. Cette option est facultative.</p>
+              <label for="pub-promotion-plan" class="block text-xs font-semibold text-slate-200">Durée de la publicité</label>
+              <select id="pub-promotion-plan" onchange="updatePublishFeePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-fuchsia-400">
+                <option value="none">Pas de publicité — 0 FCFA</option>
+                <option value="3">3 jours — 500 FCFA</option>
+                <option value="7">1 semaine — 1 000 FCFA</option>
+                <option value="30">1 mois — 3 000 FCFA</option>
+              </select>
+              <div id="publish-total-preview" class="text-sm font-black text-fuchsia-200">Total à payer : 500 FCFA</div>
+            </div>
+
             <div class="rounded-2xl bg-amber-400/10 border border-amber-400/30 p-4 space-y-2">
-              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Frais de publication : 500 FCFA par son</div>
-              <p class="text-xs text-slate-200">Payez par Moov Money au <strong class="text-white">065 72 44 56</strong>, puis saisissez la référence de votre transfert. Votre son restera invisible jusqu'à la vérification manuelle du paiement par le propriétaire.</p>
+              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Paiement avant publication</div>
+              <p class="text-xs text-slate-200">1. Payez d'abord le total affiché par Moov Money au <strong class="text-white">065 72 44 56</strong>. 2. Saisissez la référence du transfert. 3. Appuyez sur publier. Le fichier ne sera envoyé et enregistré qu'après la saisie de la référence. Le son restera invisible jusqu'à la vérification manuelle du paiement par le propriétaire.</p>
               <label for="pub-payment-reference" class="block text-xs font-semibold text-slate-200">Référence Moov Money du paiement <span class="text-rose-400">*</span></label>
               <input id="pub-payment-reference" type="text" required maxlength="80" placeholder="Saisir la référence du transfert" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
             </div>
@@ -947,7 +960,6 @@
     let ownerInnerAudioFile = null;
     let ownerInnerAudioName = '';
 
-    // Stockage des médias uniquement : l'interface et les écrans restent inchangés.
     const CLOUDINARY_CLOUD_NAME = 'sohcwgtu';
     const CLOUDINARY_UPLOAD_PRESET = 'Gabmusic';
 
@@ -1559,16 +1571,20 @@
         showToast('Ce son n’est pas en attente de validation.', 'error');
         return;
       }
-      const confirmed = window.confirm(`As-tu vérifié dans ton compte Moov Money que 500 FCFA ont bien été reçus au 065 72 44 56 pour la référence ${track.publicationReference || 'indiquée'} ?\n\nOK = confirmer la réception et rendre le son visible.`);
+      const expectedTotal = Number(track.publicationTotalFee || 500);
+      const confirmed = window.confirm(`As-tu vérifié dans ton compte Moov Money que ${expectedTotal.toLocaleString('fr-FR')} FCFA ont bien été reçus au 065 72 44 56 pour la référence ${track.publicationReference || 'indiquée'} ?\n\nOK = confirmer la réception et rendre le son visible.`);
       if (!confirmed) return;
       const fb = window.gabFirebase;
       if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
       try {
         const referenceKey = String(track.publicationReference || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        await fb.update(fb.ref(fb.db, `tracks/${trackId}`), { publicationStatus: 'approved', publicationApprovedAt: Date.now() });
+        const now = Date.now();
+        const promoDays = Number(track.promotionDays || 0);
+        const featuredUntil = promoDays > 0 ? now + promoDays * 24 * 60 * 60 * 1000 : 0;
+        await fb.update(fb.ref(fb.db, `tracks/${trackId}`), { publicationStatus: 'approved', publicationApprovedAt: now, promotionStatus: promoDays > 0 ? 'active' : 'none', featuredUntil });
         if (referenceKey) await fb.update(fb.ref(fb.db, `publicationReferences/${referenceKey}`), { status: 'approved', approvedAt: Date.now(), trackId });
         const txId = `tx-pubfee-${trackId}`;
-        await fb.set(fb.ref(fb.db, `transactions/${txId}`), { id: txId, proofRef: track.publicationReference || '', txKind: 'artist_publication_fee_approved', label: `Frais de publication reçus : ${track.title}`, trackId, trackTitle: track.title, artistName: track.artistName, amount: 500, artistShare: 0, platformShare: 500, timestamp: Date.now(), date: new Date().toLocaleString('fr-FR') });
+        await fb.set(fb.ref(fb.db, `transactions/${txId}`), { id: txId, proofRef: track.publicationReference || '', txKind: 'artist_publication_fee_approved', label: `Publication + publicité (${promoDays} jour(s)) : ${track.title}`, trackId, trackTitle: track.title, artistName: track.artistName, amount: expectedTotal, artistShare: 0, platformShare: expectedTotal, timestamp: now, date: new Date().toLocaleString('fr-FR') });
         showToast(`Paiement confirmé. « ${track.title} » est maintenant visible.`, 'success');
         renderInnerOwnerDashboard();
       } catch (err) {
@@ -1654,7 +1670,7 @@
           <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10 flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">
               <div class="font-black text-white truncate">${escapeHtml(t.title)} <span class="text-amber-300">— ${escapeHtml(t.artistName)}</span></div>
-              <div class="text-[11px] text-slate-400">${t.publicationStatus === 'pending' ? '<span class="text-amber-300 font-bold">EN ATTENTE DE VÉRIFICATION • Réf. : ' + escapeHtml(t.publicationReference || '-') + '</span> • ' : ''}Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • 👁 ${t.views || 0} • 🎧 ${t.streams || 0} • ⬇ ${t.downloads || 0} • 🔗 ${t.shares || 0}</div>
+              <div class="text-[11px] text-slate-400">${t.publicationStatus === 'pending' ? '<span class="text-amber-300 font-bold">EN ATTENTE • Réf. : ' + escapeHtml(t.publicationReference || '-') + ' • Total : ' + Number(t.publicationTotalFee || 500).toLocaleString('fr-FR') + ' FCFA</span> • ' : ''}${Number(t.promotionDays || 0) > 0 ? '<span class="text-fuchsia-300 font-bold">Publicité : ' + Number(t.promotionDays) + ' jour(s)</span> • ' : ''}Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • 👁 ${t.views || 0} • 🎧 ${t.streams || 0} • ⬇ ${t.downloads || 0} • 🔗 ${t.shares || 0}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
               ${t.publicationStatus === 'pending' ? `<button type="button" onclick="approveArtistPublication('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold cursor-pointer">Valider paiement</button>` : ''}
@@ -1784,6 +1800,7 @@
             <div class="min-w-0">
               <div class="text-sm font-black text-white truncate">
                 ${escapeHtml(track.title)}
+                ${Number(track.featuredUntil || 0) > Date.now() ? '<span class="ml-1 text-[10px] font-black text-fuchsia-300">✦ À LA UNE</span>' : ''}
                 <span class="text-xs font-semibold text-amber-300">• ${priceFcfa > 0 ? `${priceFcfa.toLocaleString()} FCFA` : 'Gratuit'}</span>
               </div>
               <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
@@ -1876,7 +1893,7 @@
         artistsSection.classList.add('hidden');
       }
 
-      const filteredTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && matchesSearch(t));
+      const filteredTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && matchesSearch(t)).sort((a, b) => Number((b.featuredUntil || 0) > Date.now()) - Number((a.featuredUntil || 0) > Date.now()) || Number(b.featuredUntil || 0) - Number(a.featuredUntil || 0));
       if (statusEl) {
         statusEl.textContent = q ? `${filteredTracks.length} son(s) pour « ${q} »` : `${filteredTracks.length} son(s)`;
       }
@@ -1916,7 +1933,7 @@
         `;
       }).join('');
 
-      const list = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.category === state.selectedCategory && matchesSearch(t));
+      const list = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.category === state.selectedCategory && matchesSearch(t)).sort((a, b) => Number((b.featuredUntil || 0) > Date.now()) - Number((a.featuredUntil || 0) > Date.now()) || Number(b.featuredUntil || 0) - Number(a.featuredUntil || 0));
       tracksList.innerHTML = list.length === 0
         ? `<p class="text-xs text-slate-400">Aucun son dans la catégorie « ${escapeHtml(state.selectedCategory)} ».</p>`
         : list.map(t => renderTrackRowWithSideActions(t, true)).join('');
@@ -2002,6 +2019,7 @@
       }
 
       updatePriceCommissionPreview();
+      updatePublishFeePreview();
     }
 
     function syncPublishArtistPreview() {
@@ -2016,6 +2034,14 @@
           if (label) label.textContent = `Photo de ${existing.name}`;
         }
       }
+    }
+
+    function updatePublishFeePreview() {
+      const plan = document.getElementById('pub-promotion-plan')?.value || 'none';
+      const promoFee = plan === '3' ? 500 : plan === '7' ? 1000 : plan === '30' ? 3000 : 0;
+      const total = 500 + promoFee;
+      const out = document.getElementById('publish-total-preview');
+      if (out) out.textContent = `Total à payer avant publication : ${total.toLocaleString('fr-FR')} FCFA (publication 500 + publicité ${promoFee.toLocaleString('fr-FR')})`;
     }
 
     function updatePriceCommissionPreview() {
@@ -2088,6 +2114,10 @@
         return;
       }
 
+      const promotionPlanValue = document.getElementById('pub-promotion-plan')?.value || 'none';
+      const promotionDays = promotionPlanValue === 'none' ? 0 : Number(promotionPlanValue);
+      const promotionFee = promotionDays === 3 ? 500 : promotionDays === 7 ? 1000 : promotionDays === 30 ? 3000 : 0;
+      const publicationTotalFee = 500 + promotionFee;
       const paymentReference = (document.getElementById('pub-payment-reference')?.value || '').trim();
       if (!paymentReference) {
         showToast('Saisissez la référence de votre paiement Moov Money.', 'error');
@@ -2099,7 +2129,7 @@
       if (referenceKey.length < 5) { showToast('La référence Moov Money semble trop courte.', 'error'); return; }
       const referenceClaim = await fb.runTransaction(fb.ref(fb.db, `publicationReferences/${referenceKey}`), current => {
         if (current) return;
-        return { reference: paymentReference, status: 'pending', amountExpected: 500, paymentNumber: '065 72 44 56', createdAt: Date.now() };
+        return { reference: paymentReference, status: 'pending', amountExpected: publicationTotalFee, publicationFee: 500, promotionFee, promotionDays, paymentNumber: '065 72 44 56', createdAt: Date.now() };
       });
       if (!referenceClaim.committed) { showToast('Cette référence de paiement a déjà été utilisée.', 'error'); return; }
 
@@ -2154,6 +2184,10 @@
             publicationStatus: 'pending',
             publicationReference: paymentReference,
             publicationFee: 500,
+            promotionDays,
+            promotionFee,
+            publicationTotalFee,
+            promotionStatus: promotionDays > 0 ? 'pending' : 'none',
             publicationPaymentNumber: '065 72 44 56',
             views: 0,
             streams: 0,
@@ -2168,11 +2202,11 @@
             id: txId,
             proofRef,
             txKind: 'artist_publication_fee_pending',
-            label: `Publication en attente de vérification (500 FCFA) : ${title}`,
+            label: `Publication + publicité en attente (${publicationTotalFee.toLocaleString('fr-FR')} FCFA) : ${title}`,
             trackId,
             trackTitle: title,
             artistName,
-            amount: 500,
+            amount: publicationTotalFee,
             artistShare: 0,
             platformShare: 0,
             timestamp: Date.now(),
@@ -2193,7 +2227,7 @@
       state.activeView = 'artist';
       saveSession();
       renderCurrentView();
-      showToast(`« ${title} » envoyé. Il sera visible après vérification du paiement de 500 FCFA.`, 'success');
+      showToast(`« ${title} » envoyé. Visibilité après vérification du paiement de ${publicationTotalFee.toLocaleString('fr-FR')} FCFA.`, 'success');
     }
 
     // =====================================================================
@@ -2514,7 +2548,6 @@
       updatePlayerUI();
     }
 
-    // Valide la vue/écoute UNE SEULE FOIS sur cette session de lecture dès 30s, puis laisse le son défiler normalement
     function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
