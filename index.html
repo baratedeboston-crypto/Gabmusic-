@@ -404,7 +404,7 @@
               Découvre les artistes &amp; leurs sons sur <span class="text-amber-400">Gab Music</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Chaque artiste a son profil personnel avec ses morceaux. Une vue est validée <strong>une seule fois après 30 secondes</strong>, puis le son continue normalement. L'artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit <strong>10 %</strong>.
+              Chaque artiste a son profil personnel avec ses morceaux. Une vue est validée <strong>une seule fois après 30 secondes</strong>, puis le son continue normalement. L'artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit <strong>40 %</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
@@ -456,7 +456,7 @@
               <h2 class="text-2xl font-black text-white mt-0.5">Publier un son</h2>
             </div>
             <span class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black">
-              Prix téléchargement : &lt; 500 FCFA (10 % Gab Music)
+              Prix téléchargement : &lt; 500 FCFA (40 % Gab Music)
             </span>
           </div>
 
@@ -506,7 +506,7 @@
                   class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-amber-400"
                 />
                 <p id="price-commission-preview" class="text-[11px] text-emerald-300 mt-1">
-                  Pour 150 FCFA : 15 FCFA (10 %) pour Gab Music • 135 FCFA pour l'artiste.
+                  Pour 150 FCFA : 60 FCFA (40 %) pour Gab Music • 90 FCFA pour l'artiste.
                 </p>
               </div>
             </div>
@@ -609,7 +609,7 @@
             <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-[#171723] border border-emerald-400/30 space-y-2">
               <div class="text-xs font-black uppercase text-emerald-300">Validation &amp; Téléchargement</div>
               <div class="text-base font-black text-white">Écoute validée une fois à 30 secondes</div>
-              <p class="text-xs text-slate-300">Chaque artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit 10 % par téléchargement.</p>
+              <p class="text-xs text-slate-300">Chaque artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit 40 % par téléchargement.</p>
             </div>
           </div>
         </div>
@@ -624,7 +624,7 @@
             <div>
               <h2 class="text-2xl font-black text-white">Revenus &amp; Retrait</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                L'artiste fixe son prix (&lt; 500 FCFA). L'entreprise perçoit <strong>10 %</strong> sur chaque téléchargement.
+                L'artiste fixe son prix (&lt; 500 FCFA). L'entreprise perçoit <strong>40 %</strong> sur chaque téléchargement.
               </p>
             </div>
             <button
@@ -859,7 +859,7 @@
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const MAX_ARTIST_PRICE_FCFA = 499;
-    const PLATFORM_COMMISSION_RATE = 0.10;
+    const PLATFORM_COMMISSION_RATE = 0.40;
     const REQUIRED_30S = 30;
 
     const CATEGORIES = [
@@ -1625,7 +1625,7 @@
           <div class="text-lg font-black text-white mt-0.5">${totalShares}</div>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#171723] border border-amber-400/25">
-          <div class="text-[10px] text-amber-300">10 % Gab Music</div>
+          <div class="text-[10px] text-amber-300">40 % Gab Music</div>
           <div class="text-lg font-black text-amber-300 mt-0.5">${totalPlatformGain.toLocaleString()} FCFA</div>
         </div>
         <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10">
@@ -2005,7 +2005,7 @@
     }
 
     // =====================================================================
-    // PUBLICATION ARTISTE (< 500 FCFA + 10 % POUR GAB MUSIC)
+    // PUBLICATION ARTISTE (< 500 FCFA + 40 % POUR GAB MUSIC)
     // =====================================================================
     function preparePublishForm() {
       const catSelect = document.getElementById('pub-category');
@@ -2062,7 +2062,7 @@
       const companyCut = Math.round(rawPrice * PLATFORM_COMMISSION_RATE);
       const artistCut = rawPrice - companyCut;
       out.className = 'text-[11px] text-emerald-300 mt-1';
-      out.textContent = `Pour ${rawPrice} FCFA : ${companyCut} FCFA (10 %) pour Gab Music • ${artistCut} FCFA pour l'artiste.`;
+      out.textContent = `Pour ${rawPrice} FCFA : ${companyCut} FCFA (40 %) pour Gab Music • ${artistCut} FCFA pour l'artiste.`;
     }
 
     function handleAvatarGalleryUpload(e) {
@@ -2287,7 +2287,7 @@
           trackId: track.id, trackTitle: track.title, artistId: track.artistId || '', artistName: track.artistName,
           buyerEmail: state.currentUser?.gmail || '', amount: price, artistShare: 0, platformShare: 0,
           publishedByOwnerFree: track.publishedByOwnerFree === true,
-          revenueRule: track.publishedByOwnerFree === true ? 'gabmusic_100' : 'artist_90_gabmusic_10',
+          revenueRule: track.publishedByOwnerFree === true ? 'gabmusic_100' : 'artist_60_gabmusic_40',
           timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
         });
         showToast(`Demande enregistrée. Paie ${price.toLocaleString('fr-FR')} FCFA au 065 72 44 56. Le téléchargement sera débloqué après vérification du paiement.`, 'success');
@@ -2309,7 +2309,7 @@
         const price = Number(tx.amount || 0);
         // Répartition selon l'origine du son :
         // - publié par le propriétaire : 100 % Gab Music
-        // - publié par un artiste : 10 % Gab Music, 90 % artiste
+        // - publié par un artiste : 40 % Gab Music, 60 % artiste
         const ownerPublishedTrack = track.publishedByOwnerFree === true || tx.publishedByOwnerFree === true;
         const platformShare = ownerPublishedTrack ? price : Math.round(price * PLATFORM_COMMISSION_RATE);
         const artistShare = ownerPublishedTrack ? 0 : price - platformShare;
@@ -2325,7 +2325,7 @@
         }
         showToast(ownerPublishedTrack
           ? `Paiement confirmé. Téléchargement autorisé. 100 % pour Gab Music : ${platformShare} FCFA.`
-          : `Paiement confirmé. Téléchargement autorisé. Artiste : ${artistShare} FCFA • Gab Music (10 %) : ${platformShare} FCFA.`, 'success');
+          : `Paiement confirmé. Téléchargement autorisé. Artiste : ${artistShare} FCFA • Gab Music (40 %) : ${platformShare} FCFA.`, 'success');
         renderInnerOwnerDashboard();
       } catch (err) { showToast('Erreur pendant la validation du paiement.', 'error'); }
     }
@@ -2413,11 +2413,11 @@
           <div class="text-xl font-black text-white mt-1">${downloadsTotal}</div>
         </div>
         <div class="p-4 rounded-2xl bg-[#171723] border border-emerald-400/25">
-          <div class="text-[11px] text-emerald-300">Part Artistes (90 %)</div>
+          <div class="text-[11px] text-emerald-300">Part Artistes (60 %)</div>
           <div class="text-xl font-black text-emerald-300 mt-1">${artistTotal.toLocaleString()} FCFA</div>
         </div>
         <div class="p-4 rounded-2xl bg-[#171723] border border-amber-400/25">
-          <div class="text-[11px] text-amber-300">Part Entreprise (10 %)</div>
+          <div class="text-[11px] text-amber-300">Part Entreprise (40 %)</div>
           <div class="text-xl font-black text-amber-300 mt-1">${companyTotal.toLocaleString()} FCFA</div>
         </div>
       `;
@@ -2432,7 +2432,7 @@
             </div>
             <div class="text-right font-bold">
               <div class="text-emerald-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</div>
-              <div class="text-amber-300">10 % Gab Music : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
+              <div class="text-amber-300">40 % Gab Music : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
             </div>
           </div>
         `).join('');
