@@ -69,39 +69,11 @@
     .anim-modal { animation: animModal 0.22s ease-out forwards; }
   </style>
 
-
-  <style id="gabmusic-streaming-experience">
-    :root{--gm-violet:#9b7bff;--gm-pink:#ed7bf5;--gm-ink:#0b0715}
-    .gm-featured-stage{position:relative;min-height:245px;overflow:hidden;border-radius:1.65rem;border:1px solid rgba(196,181,253,.22);background:linear-gradient(115deg,#241344,#120d22 58%,#35103b);box-shadow:0 22px 60px rgba(0,0,0,.28)}
-    .gm-featured-content{position:relative;display:flex;align-items:center;min-height:245px;padding:1.35rem;isolation:isolate}
-    .gm-featured-art{position:absolute;z-index:-2;inset:0 0 0 35%;background-size:cover;background-position:center;opacity:.48;mask-image:linear-gradient(90deg,transparent 0%,#000 35%)}
-    .gm-featured-content:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(16,9,30,.98) 0%,rgba(16,9,30,.84) 43%,rgba(16,9,30,.18) 100%)}
-    .gm-featured-copy{max-width:62%;padding:.45rem 0;animation:gmFeatureIn .55s ease both}
-    .gm-featured-cover{position:absolute;right:7%;top:50%;width:clamp(118px,24%,205px);aspect-ratio:1;object-fit:cover;border-radius:1.2rem;transform:translateY(-50%) rotate(5deg);box-shadow:0 20px 48px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);animation:gmCoverFloat 5s ease-in-out infinite}
-    .gm-featured-play{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.7rem 1.05rem;border-radius:999px;background:linear-gradient(100deg,#c4a8ff,#f0a1f4);color:#170d25;font-size:.75rem;font-weight:900;box-shadow:0 8px 24px rgba(190,130,255,.24)}
-    .gm-shelf{min-width:0}
-    .gm-shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:.75rem}
-    .gm-shelf-hint{font-size:.68rem;color:#a99bc6;font-weight:700;white-space:nowrap}
-    .gm-artists-rail,.gm-covers-rail,.gm-playlists-rail{display:flex;gap:.85rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:.25rem .1rem .8rem;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.45) transparent}
-    .gm-artists-rail::-webkit-scrollbar,.gm-covers-rail::-webkit-scrollbar,.gm-playlists-rail::-webkit-scrollbar{height:4px}
-    .gm-artists-rail::-webkit-scrollbar-thumb,.gm-covers-rail::-webkit-scrollbar-thumb,.gm-playlists-rail::-webkit-scrollbar-thumb{background:rgba(167,139,250,.38);border-radius:99px}
-    .gm-artist-tile{flex:0 0 112px;scroll-snap-align:start;text-align:center;padding:.55rem .35rem .7rem;border-radius:1.1rem;transition:background .2s,transform .2s}
-    .gm-artist-tile:hover{background:rgba(167,139,250,.10);transform:translateY(-3px)}
-    .gm-artist-avatar-wrap{width:82px;height:82px;margin:0 auto .65rem;padding:3px;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#ec78e8,#6d4aff);box-shadow:0 8px 26px rgba(124,58,237,.22)}
-    .gm-artist-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #100b1d}
-    .gm-cover-tile{flex:0 0 148px;scroll-snap-align:start;text-align:left;min-width:0}
-    .gm-cover-art{width:148px;aspect-ratio:1;object-fit:cover;border-radius:1.05rem;border:1px solid rgba(196,181,253,.18);box-shadow:0 12px 28px rgba(0,0,0,.25);transition:transform .25s,box-shadow .25s}
-    .gm-cover-tile:hover .gm-cover-art{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 35px rgba(112,65,205,.25)}
-    .gm-playlist-tile{position:relative;flex:0 0 220px;height:126px;overflow:hidden;scroll-snap-align:start;text-align:left;border-radius:1.1rem;border:1px solid rgba(255,255,255,.12);background:#211637}
-    .gm-playlist-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;transition:transform .4s}
-    .gm-playlist-tile:hover img{transform:scale(1.08)}
-    .gm-playlist-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,7,23,.92),rgba(12,7,23,.18))}
-    .gm-playlist-label{position:absolute;z-index:1;left:1rem;right:.8rem;bottom:.85rem;font-size:1rem;font-weight:900;color:#fff;text-shadow:0 2px 12px #000}
-    .gm-empty-rail{padding:1rem 1.1rem;border:1px dashed rgba(196,181,253,.22);border-radius:1rem;color:#a99fba;font-size:.75rem;min-width:100%}
-    @keyframes gmFeatureIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
-    @keyframes gmCoverFloat{0%,100%{transform:translateY(-50%) rotate(5deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(2deg)}}
-    @media(max-width:600px){.gm-featured-stage,.gm-featured-content{min-height:215px}.gm-featured-content{padding:1.05rem}.gm-featured-copy{max-width:66%}.gm-featured-cover{right:5%;width:34%;border-radius:.9rem}.gm-featured-content:after{background:linear-gradient(90deg,rgba(16,9,30,.98) 0%,rgba(16,9,30,.83) 56%,rgba(16,9,30,.3) 100%)}.gm-artist-tile{flex-basis:98px}.gm-artist-avatar-wrap{width:72px;height:72px}.gm-cover-tile{flex-basis:132px}.gm-cover-art{width:132px}.gm-playlist-tile{flex-basis:195px;height:116px}}
-    @media(prefers-reduced-motion:reduce){.gm-featured-copy,.gm-featured-cover{animation:none!important}.gm-artist-tile,.gm-cover-art,.gm-playlist-tile img{transition:none!important}}
+  <style id="gabmusic-artist-gallery">
+    .gm-artist-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+    .gm-artist-card{flex:0 0 148px;scroll-snap-align:start;text-align:center;background:linear-gradient(160deg,#21163d,#12101f);border:1px solid rgba(196,181,253,.18);border-radius:20px;padding:12px;min-height:190px}
+    .gm-artist-card img{width:112px;height:112px;object-fit:cover;border-radius:999px;border:2px solid rgba(167,139,250,.65);margin:0 auto 10px}
+    .gm-artist-card.featured{border-color:rgba(232,121,249,.65);box-shadow:0 0 28px rgba(217,70,239,.13)}
   </style>
 
   <style id="gabmusic-pro-theme">
@@ -490,28 +462,10 @@
             <button type="button" onclick="navigateTo('publish')" class="px-5 py-3 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
               + Publier un son
             </button>
+            <button type="button" onclick="requestInnerOwnerMode()" class="px-4 py-3 rounded-2xl bg-white/5 border border-fuchsia-400/35 text-fuchsia-200 font-black text-xs sm:text-sm cursor-pointer">Mode propriétaire</button>
           </div>
         </div>
 
-
-        <section id="gm-featured-stage" class="gm-featured-stage" aria-label="Sélection à la une">
-          <div id="gm-featured-content" class="gm-featured-content"></div>
-        </section>
-
-        <section id="gm-artists-shelf" class="gm-shelf space-y-3" aria-label="Artistes à découvrir">
-          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">La scène musicale</div><h3 class="text-lg font-black text-white mt-1">Artistes à découvrir</h3></div><span class="gm-shelf-hint">Fais défiler →</span></div>
-          <div id="gm-artists-rail" class="gm-artists-rail"></div>
-        </section>
-
-        <section id="gm-new-releases-shelf" class="gm-shelf space-y-3" aria-label="Nouveautés musicales">
-          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">Fraîchement publiés</div><h3 class="text-lg font-black text-white mt-1">Les nouveautés</h3></div><span class="gm-shelf-hint">Fais défiler →</span></div>
-          <div id="gm-releases-rail" class="gm-covers-rail"></div>
-        </section>
-
-        <section id="gm-playlists-shelf" class="gm-shelf space-y-3" aria-label="Playlists par ambiance">
-          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">Trouve ton ambiance</div><h3 class="text-lg font-black text-white mt-1">Playlists &amp; univers musicaux</h3></div><span class="gm-shelf-hint">Explorer →</span></div>
-          <div id="gm-playlists-rail" class="gm-playlists-rail"></div>
-        </section>
 
         <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Aperçu de Gab Music">
           <div class="gm-stat-card"><div class="gm-stat-label">Titres disponibles</div><div id="home-stat-tracks" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">Catalogue public</div></div>
@@ -519,6 +473,15 @@
           <div class="gm-stat-card"><div class="gm-stat-label">Écoutes validées</div><div id="home-stat-views" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">À partir de 30 secondes</div></div>
           <div class="gm-stat-card"><div class="gm-stat-label">Téléchargements</div><div id="home-stat-downloads" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">Paiements confirmés</div></div>
         </section>
+        <section id="home-promoted-artists-section" class="space-y-3">
+          <div class="flex items-end justify-between gap-3"><div><div class="gm-section-kicker">Artistes en publicité</div><h3 class="text-xl sm:text-2xl font-black text-white mt-1">À la une sur GAB_MUSIC</h3><p class="text-xs text-slate-400 mt-1">Les artistes qui ont activé une promotion en cours.</p></div></div>
+          <div id="home-promoted-artists" class="gm-artist-strip"></div>
+        </section>
+        <section id="home-all-artists-section" class="space-y-3">
+          <div><div class="gm-section-kicker">Talents présents</div><h3 class="text-lg font-black text-white mt-1">Artistes qui ont publié un son</h3></div>
+          <div id="home-all-artists" class="gm-artist-strip"></div>
+        </section>
+
         <section id="home-trending-section" class="space-y-3">
           <div class="flex items-end justify-between gap-3">
             <div><div class="gm-section-kicker">À découvrir</div><h3 class="text-lg font-black text-white mt-1">Les titres populaires</h3></div>
@@ -1645,6 +1608,9 @@
             audioFileName: ownerInnerAudioName || '',
             downloadPrice: price,
             publishedByOwnerFree: true,
+            publicationStatus: 'approved',
+            promotionStatus: 'none',
+            featuredUntil: 0,
             views: 0,
             streams: 0,
             downloads: 0,
@@ -1715,6 +1681,24 @@
       }
     }
 
+    async function approveTrackPromotion(txId) {
+      if (!state.innerOwnerOpen || !state.ownerSessionUnlocked) { showToast('Accès propriétaire requis.', 'error'); return; }
+      const tx = state.transactions.find(x=>x.id===txId);
+      const track = tx && state.tracks.find(t=>t.id===tx.trackId);
+      if (!tx || !track || tx.paymentStatus !== 'pending') { showToast('Demande de promotion introuvable.', 'error'); return; }
+      const amount = Number(tx.amount||0);
+      if (!window.confirm(`Confirmer la réception de ${amount.toLocaleString('fr-FR')} FCFA pour promouvoir « ${track.title} » ?`)) return;
+      const fb=window.gabFirebase; if(!fb){showToast('Connexion Firebase indisponible.','error');return;}
+      try {
+        const now=Date.now(); const days=Number(track.promotionDays||0);
+        await fb.update(fb.ref(fb.db,`tracks/${track.id}`),{promotionStatus:'active',featuredUntil:now+days*86400000});
+        await fb.update(fb.ref(fb.db,`transactions/${txId}`),{paymentStatus:'approved',platformShare:amount,approvedAt:now});
+        const key=String(tx.proofRef||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(key) await fb.update(fb.ref(fb.db,`publicationReferences/${key}`),{status:'approved',approvedAt:now});
+        showToast('Publicité activée.', 'success'); renderInnerOwnerDashboard();
+      } catch(e){showToast('Impossible de valider la publicité.','error');}
+    }
+
     function renderInnerOwnerDashboard() {
       populateInnerOwnerCategories();
       const kpisEl = document.getElementById('inner-owner-kpis');
@@ -1776,6 +1760,7 @@
               <div class="text-sm font-black text-white">${Number(tx.amount || 0).toLocaleString()} FCFA</div>
               <div class="text-[11px] text-slate-300">Artiste : ${Number(tx.artistShare || 0).toLocaleString()} • Gab Music : ${Number(tx.platformShare || 0).toLocaleString()}</div>
               ${tx.txKind === 'download_payment_pending' && tx.paymentStatus === 'pending' ? `<button type="button" onclick="approveDownloadPayment('${tx.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-300 font-bold cursor-pointer">Valider paiement et autoriser téléchargement</button>` : ''}
+              ${tx.txKind === 'artist_promotion_pending' && tx.paymentStatus === 'pending' ? `<button type="button" onclick="approveTrackPromotion('${tx.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-300 font-bold cursor-pointer">Valider publicité</button>` : ''}
               ${tx.txKind === 'download_payment_pending' ? `<div class="text-[10px] ${tx.paymentStatus === 'approved' ? 'text-fuchsia-300' : 'text-violet-300'} mt-1">${tx.paymentStatus === 'approved' ? 'PAIEMENT VALIDÉ' : 'EN ATTENTE DE VALIDATION'}</div>` : ''}
             </div>
           </div>
@@ -1974,146 +1959,52 @@
       `;
     }
 
-    function openPlaylistCategory(category) {
-      state.selectedCategory = category;
-      navigateTo('categories');
-    }
-
-    function renderHomeShowcase(publicTracks) {
-      const artists = Object.values(state.artists || {}).filter(a => a && a.name)
-        .sort((a,b) => (Number(b.streams||0)+Number(b.views||0)) - (Number(a.streams||0)+Number(a.views||0)));
-      const recent = [...publicTracks].sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
-      const popular = [...publicTracks].sort((a,b) => (Number(b.downloads||0)*3+Number(b.streams||0)+Number(b.views||0)) - (Number(a.downloads||0)*3+Number(a.streams||0)+Number(a.views||0)));
-      const featured = popular[0] || recent[0];
-      const featuredBox = document.getElementById('gm-featured-content');
-      const artistRail = document.getElementById('gm-artists-rail');
-      const releaseRail = document.getElementById('gm-releases-rail');
-      const playlistRail = document.getElementById('gm-playlists-rail');
-      const fallback = makeGaLogoDataUrl(512);
-      const safeImg = value => escapeHtml(String(value || fallback));
-
-      if (featuredBox) {
-        if (featured) {
-          const artist = state.artists[featured.artistId];
-          const art = featured.coverUrl || (artist && artist.avatar) || fallback;
-          featuredBox.innerHTML = `
-            <div class="gm-featured-art" style="background-image:url('${safeImg(art)}')"></div>
-            <div class="gm-featured-copy">
-              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-400/15 border border-fuchsia-300/25 text-fuchsia-200 text-[10px] font-black tracking-widest uppercase">✦ Sélection GAB_MUSIC</div>
-              <div class="text-[11px] text-violet-200 font-bold mt-3">À écouter maintenant</div>
-              <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight mt-1">${escapeHtml(featured.title || 'Titre à découvrir')}</h3>
-              <p class="text-xs sm:text-sm text-slate-200 mt-1">${escapeHtml(featured.artistName || 'Artiste GAB_MUSIC')}</p>
-              <button type="button" class="gm-featured-play" onclick="playTrackById('${String(featured.id).replace(/'/g,"\\'")}')">▶ Écouter le titre</button>
-            </div>
-            <img class="gm-featured-cover" src="${safeImg(art)}" alt="Pochette ${escapeHtml(featured.title || '')}" onerror="this.src='${fallback}'" />
-          `;
-        } else {
-          featuredBox.innerHTML = `<div class="gm-featured-copy"><div class="gm-section-kicker">Bienvenue dans ton univers musical</div><h3 class="text-2xl sm:text-3xl font-black text-white mt-2">La musique gabonaise prend sa place.</h3><p class="text-xs text-slate-300 mt-2">Les sélections et les artistes apparaîtront ici dès les premières publications.</p><button type="button" class="gm-featured-play" onclick="navigateTo('categories')">Explorer GAB_MUSIC →</button></div>`;
-        }
-      }
-
-      if (artistRail) {
-        artistRail.innerHTML = artists.length ? artists.slice(0,18).map(a => {
-          const count = publicTracks.filter(t => t.artistId === a.id).length;
-          const avatar = a.avatar || fallback;
-          return `<button type="button" class="gm-artist-tile" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\\'")}')"><span class="gm-artist-avatar-wrap block"><img class="gm-artist-avatar" src="${safeImg(avatar)}" alt="${escapeHtml(a.name)}" loading="lazy" onerror="this.src='${fallback}'"></span><span class="block text-xs font-black text-white truncate">${escapeHtml(a.name)}</span><span class="block text-[10px] text-slate-400 mt-1">${count} titre${count>1?'s':''}</span></button>`;
-        }).join('') : '<div class="gm-empty-rail">Les portraits des artistes apparaîtront ici dès qu’un profil sera créé.</div>';
-      }
-
-      if (releaseRail) {
-        releaseRail.innerHTML = recent.length ? recent.slice(0,12).map(t => {
-          const artist = state.artists[t.artistId]; const art = t.coverUrl || (artist && artist.avatar) || fallback;
-          return `<button type="button" class="gm-cover-tile" onclick="playTrackById('${String(t.id).replace(/'/g,"\\'")}')"><img class="gm-cover-art" src="${safeImg(art)}" alt="Pochette ${escapeHtml(t.title||'')}" loading="lazy" onerror="this.src='${fallback}'"><span class="block text-xs font-black text-white truncate mt-2">${escapeHtml(t.title||'Sans titre')}</span><span class="block text-[10px] text-slate-400 truncate mt-1">${escapeHtml(t.artistName||'Artiste')}</span></button>`;
-        }).join('') : '<div class="gm-empty-rail">Les nouvelles pochettes apparaîtront ici après publication des premiers morceaux.</div>';
-      }
-
-      if (playlistRail) {
-        const cats = (Array.isArray(CATEGORIES) ? CATEGORIES : []).map(cat => ({cat, tracks:publicTracks.filter(t => t.category === cat)})).filter(x => x.tracks.length);
-        const curated = cats.length ? cats : [];
-        playlistRail.innerHTML = curated.length ? curated.slice(0,12).map((item,i) => {
-          const chosen = [...item.tracks].sort((a,b)=>Number(b.streams||0)-Number(a.streams||0))[0];
-          const artist = state.artists[chosen.artistId]; const art = chosen.coverUrl || (artist && artist.avatar) || fallback;
-          return `<button type="button" class="gm-playlist-tile" onclick="openPlaylistCategory('${String(item.cat).replace(/'/g,"\\'")}')"><img src="${safeImg(art)}" alt="" loading="lazy" onerror="this.src='${fallback}'"><span class="gm-playlist-label">${escapeHtml(item.cat)}<span class="block text-[10px] font-semibold text-violet-100/80 mt-1">${item.tracks.length} titre${item.tracks.length>1?'s':''} · Écouter →</span></span></button>`;
-        }).join('') : '<div class="gm-empty-rail">Les playlists par style se rempliront automatiquement avec les titres publiés par les artistes.</div>';
-      }
-    }
-
     function renderHomeView() {
-      const q = state.searchQuery;
+      const q = String(state.searchQuery || '').trim().toLowerCase();
       const artistsSection = document.getElementById('matched-artists-section');
       const artistsGrid = document.getElementById('matched-artists-grid');
       const statusEl = document.getElementById('home-search-status');
       const tracksContainer = document.getElementById('home-tracks-list');
-
       const publicTracks = state.tracks.filter(t => t.publicationStatus !== 'pending');
-      renderHomeShowcase(publicTracks);
+      const tracksByArtist = new Map();
+      publicTracks.forEach(t => {
+        if (!t.artistId) return;
+        if (!tracksByArtist.has(t.artistId)) tracksByArtist.set(t.artistId, []);
+        tracksByArtist.get(t.artistId).push(t);
+      });
+      const activeArtistIds = new Set(publicTracks.filter(t =>
+        (t.promotionStatus === 'active' || Number(t.featuredUntil || 0) > Date.now()) && Number(t.featuredUntil || 0) > Date.now()
+      ).map(t => t.artistId));
+      const artistsWithTracks = [...tracksByArtist.entries()].map(([id, tracks]) => ({
+        ...(state.artists[id] || {id, name: tracks[0]?.artistName || 'Artiste'}), id, tracks,
+        promoted: activeArtistIds.has(id),
+        totalViews: tracks.reduce((n,t)=>n+Number(t.views||0),0),
+        totalShares: tracks.reduce((n,t)=>n+Number(t.shares||0),0)
+      })).filter(a => !q || String(a.name||'').toLowerCase().includes(q) || String(a.city||'').toLowerCase().includes(q) || a.tracks.some(t=>String(t.title||'').toLowerCase().includes(q)));
       const setStat = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = Number(value || 0).toLocaleString('fr-FR'); };
       setStat('home-stat-tracks', publicTracks.length);
-      setStat('home-stat-artists', Object.keys(state.artists).length);
+      setStat('home-stat-artists', tracksByArtist.size);
       setStat('home-stat-views', publicTracks.reduce((sum, track) => sum + Number(track.views || 0), 0));
       setStat('home-stat-downloads', publicTracks.reduce((sum, track) => sum + Number(track.downloads || 0), 0));
+      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\'")}')" class="gm-artist-card ${a.promoted?'featured':''}"><img src="${a.avatar || a.tracks[0]?.coverUrl || makeGaLogoDataUrl(256)}" alt="${escapeHtml(a.name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div><div class="text-[11px] text-slate-400 mt-1">${a.tracks.length} son(s) • ${a.totalViews} écoutes</div>${a.promoted?'<div class="text-[10px] font-black text-fuchsia-300 mt-2">✦ PUBLICITÉ ACTIVE</div>':''}</button>`;
+      const promotedEl = document.getElementById('home-promoted-artists');
+      const allArtistsEl = document.getElementById('home-all-artists');
+      const promoted = artistsWithTracks.filter(a=>a.promoted);
+      if (promotedEl) promotedEl.innerHTML = promoted.length ? promoted.map(card).join('') : '<p class="text-xs text-slate-400 py-3">Aucune publicité active pour le moment.</p>';
+      if (allArtistsEl) allArtistsEl.innerHTML = artistsWithTracks.length ? artistsWithTracks.map(card).join('') : '<p class="text-xs text-slate-400 py-3">Les artistes apparaîtront ici après la publication de leur premier son.</p>';
+      const matchedArtists = q ? artistsWithTracks : [];
+      if (q && matchedArtists.length && artistsSection && artistsGrid) {
+        artistsSection.classList.remove('hidden');
+        artistsGrid.innerHTML = matchedArtists.map(a=>card(a)).join('');
+      } else if (artistsSection) artistsSection.classList.add('hidden');
       const trendingEl = document.getElementById('home-trending-list');
       if (trendingEl) {
-        const popular = [...publicTracks].sort((a,b) =>
-          (Number(b.downloads || 0) * 3 + Number(b.views || 0)) -
-          (Number(a.downloads || 0) * 3 + Number(a.views || 0))
-        ).slice(0,4);
-        trendingEl.innerHTML = popular.length
-          ? popular.map(track => renderTrackRowWithSideActions(track, true)).join('')
-          : '<div class="gm-stat-card col-span-full text-sm text-slate-400">Les titres populaires apparaîtront ici dès que des morceaux seront publiés.</div>';
+        const popular = [...publicTracks].sort((a,b)=>(Number(b.downloads||0)*3+Number(b.views||0))-(Number(a.downloads||0)*3+Number(a.views||0))).slice(0,4);
+        trendingEl.innerHTML = popular.length ? popular.map(track=>renderTrackRowWithSideActions(track,true)).join('') : '<div class="gm-stat-card col-span-full text-sm text-slate-400">Les titres populaires apparaîtront ici dès que des morceaux seront publiés.</div>';
       }
-
-      const allArtists = Object.values(state.artists);
-      const matchedArtists = q
-        ? allArtists.filter(a => String(a.name || '').toLowerCase().includes(q) || String(a.city || '').toLowerCase().includes(q))
-        : [];
-
-      if (q && matchedArtists.length > 0) {
-        artistsSection.classList.remove('hidden');
-        artistsGrid.innerHTML = matchedArtists.map(a => {
-          const count = state.tracks.filter(t => t.artistId === a.id).length;
-          return `
-            <button
-              type="button"
-              onclick="openArtistPersonalProfile('${a.id}')"
-              class="p-4 rounded-2xl bg-[#17112b] hover:bg-[#181826] border border-violet-400/30 flex items-center gap-3.5 text-left transition cursor-pointer"
-            >
-              <img
-                src="${a.avatar || makeGaLogoDataUrl(256)}"
-                alt="${escapeHtml(a.name)}"
-                onerror="this.src='${makeGaLogoDataUrl(256)}'"
-                class="w-14 h-14 rounded-full object-cover border border-violet-400/40 shrink-0"
-              />
-              <div class="min-w-0">
-                <div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div>
-                <div class="text-xs text-slate-400">${escapeHtml(a.city || 'Libreville')} • ${count} son(s)</div>
-                <div class="text-[11px] text-violet-300 font-bold mt-0.5">Voir le profil artiste →</div>
-              </div>
-            </button>
-          `;
-        }).join('');
-      } else {
-        artistsSection.classList.add('hidden');
-      }
-
-      const filteredTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && matchesSearch(t)).sort((a, b) => Number((b.featuredUntil || 0) > Date.now()) - Number((a.featuredUntil || 0) > Date.now()) || Number(b.featuredUntil || 0) - Number(a.featuredUntil || 0));
-      if (statusEl) {
-        statusEl.textContent = q ? `${filteredTracks.length} son(s) pour « ${q} »` : `${filteredTracks.length} son(s)`;
-      }
-
-      if (filteredTracks.length === 0) {
-        tracksContainer.innerHTML = `
-          <div class="rounded-2xl bg-[#151027] border border-white/10 p-8 text-center space-y-3">
-            <div class="text-sm font-bold text-white">${q ? 'Aucun résultat trouvé' : 'Aucun son publié pour le moment'}</div>
-            <p class="text-xs text-slate-400">Publiez un son pour créer votre profil artiste et afficher vos titres.</p>
-            <button type="button" onclick="navigateTo('publish')" class="px-4 py-2 rounded-xl bg-violet-400 text-slate-950 text-xs font-black cursor-pointer">
-              + Publier un son
-            </button>
-          </div>
-        `;
-      } else {
-        tracksContainer.innerHTML = filteredTracks.map(t => renderTrackRowWithSideActions(t, true)).join('');
-      }
+      const filteredTracks = publicTracks.filter(matchesSearch).sort((a,b)=>Number((b.featuredUntil||0)>Date.now())-Number((a.featuredUntil||0)>Date.now())||Number(b.featuredUntil||0)-Number(a.featuredUntil||0));
+      if (statusEl) statusEl.textContent = q ? `${filteredTracks.length} son(s) pour « ${q} »` : `${filteredTracks.length} son(s)`;
+      if (tracksContainer) tracksContainer.innerHTML = filteredTracks.length ? filteredTracks.map(t=>renderTrackRowWithSideActions(t,true)).join('') : '<div class="rounded-2xl bg-[#151027] border border-white/10 p-8 text-center"><div class="text-sm font-bold text-white">Aucun son publié pour le moment</div><p class="text-xs text-slate-400 mt-2">Les comptes abonnés ne sont pas affichés comme artistes. Un profil apparaît après la publication d’un son.</p></div>';
     }
 
     function renderCategoriesView() {
@@ -2163,6 +2054,8 @@
       };
 
       const artistTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.artistId === artist.id && matchesSearch(t));
+      const isOwnArtistProfile = Boolean(state.ownerSessionUnlocked || (state.currentUser && (artist.id === state.currentUser.artistId || (state.artists[artist.id] && state.artists[artist.id].ownerGmail === state.currentUser.gmail))));
+      const pendingArtistTracks = isOwnArtistProfile ? state.tracks.filter(t => t.publicationStatus === 'pending' && t.artistId === artist.id) : [];
 
       container.innerHTML = `
         <div class="flex items-center justify-between gap-4">
@@ -2189,13 +2082,17 @@
           </button>
         </div>
 
+        ${pendingArtistTracks.length ? `<div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2"><div class="text-xs font-black text-amber-200 uppercase">Paiement à effectuer / en attente</div>${pendingArtistTracks.map(t=>`<div class="text-xs text-slate-200"><strong>${escapeHtml(t.title)}</strong> — Montant à payer : <strong class="text-amber-200">${Number(t.publicationTotalFee || 500).toLocaleString('fr-FR')} FCFA</strong><div class="text-slate-400 mt-1">Référence : ${escapeHtml(t.publicationReference || 'non renseignée')} • En attente de vérification par GAB_MUSIC</div></div>`).join('')}</div>` : ''}
         <hr class="border-white/15 my-2" />
 
         <div class="space-y-3">
           <h3 class="text-sm font-black uppercase tracking-wider text-violet-300">Titres de ${escapeHtml(artist.name)}</h3>
           ${artistTracks.length === 0
             ? `<p class="text-xs text-slate-400 py-4">Aucun titre publié sur ce profil pour le moment.</p>`
-            : `<div class="space-y-2.5">${artistTracks.map(t => renderTrackRowWithSideActions(t, false)).join('')}</div>`
+            : `<div class="space-y-3">${artistTracks.map(t => {
+                const canManage = Boolean(state.ownerSessionUnlocked || (state.currentUser && (t.artistId === state.currentUser.artistId || (state.artists[t.artistId] && state.artists[t.artistId].ownerGmail === state.currentUser.gmail))));
+                return `<div class="space-y-2">${renderTrackRowWithSideActions(t, false)}<div class="flex flex-wrap items-center justify-between gap-2 px-1 text-[11px] text-slate-300"><span>👁 ${Number(t.views||0)} vues • 🎧 ${Number(t.streams||0)} écoutes • 🔗 ${Number(t.shares||0)} partages</span>${canManage ? `<div class="flex gap-2"><button type="button" onclick="promoteArtistTrack('${t.id}')" class="px-3 py-2 rounded-xl bg-fuchsia-500/15 border border-fuchsia-400/35 text-fuchsia-200 font-black">📢 Promouvoir</button><button type="button" onclick="openDeleteTrackModal('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-500/15 border border-rose-400/35 text-rose-200 font-black">Supprimer</button></div>` : ''}</div></div>`;
+              }).join('')}</div>`
           }
         </div>
       `;
@@ -2549,11 +2446,42 @@
     }
 
     // =====================================================================
+    // PROMOTION D'UN SON DEJA PUBLIE
+    // =====================================================================
+    async function promoteArtistTrack(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track || track.publicationStatus === 'pending') return;
+      const canManage = Boolean(state.ownerSessionUnlocked || (state.currentUser && (track.artistId === state.currentUser.artistId || (state.artists[track.artistId] && state.artists[track.artistId].ownerGmail === state.currentUser.gmail))));
+      if (!canManage) { showToast('Seul l’artiste propriétaire du son peut demander sa promotion.', 'error'); return; }
+      const choice = window.prompt('Durée de la publicité : tape 3, 7 ou 30 jours.');
+      if (choice === null) return;
+      const days = Number(choice);
+      const fee = days === 3 ? 500 : days === 7 ? 1000 : days === 30 ? 3000 : 0;
+      if (!fee) { showToast('Choisis 3, 7 ou 30 jours.', 'error'); return; }
+      const reference = window.prompt(`Montant à payer : ${fee.toLocaleString('fr-FR')} FCFA au 065 72 44 56. Saisis la référence Moov Money après paiement :`);
+      if (!reference || reference.trim().length < 5) { showToast('Référence de paiement manquante ou trop courte.', 'error'); return; }
+      const fb = window.gabFirebase;
+      if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      const key = reference.toUpperCase().replace(/[^A-Z0-9]/g,'');
+      try {
+        const claim = await fb.runTransaction(fb.ref(fb.db, `publicationReferences/${key}`), current => current ? undefined : ({reference, status:'pending_promotion', amountExpected:fee, promotionFee:fee, promotionDays:days, paymentNumber:'065 72 44 56', trackId, createdAt:Date.now()}));
+        if (!claim.committed) { showToast('Cette référence de paiement a déjà été utilisée.', 'error'); return; }
+        await fb.update(fb.ref(fb.db, `tracks/${trackId}`), {promotionStatus:'pending', promotionDays:days, promotionFee:fee, promotionTotalFee:fee, promotionReference:reference, promotionRequestedAt:Date.now()});
+        const txId = `tx-promo-${trackId}-${Date.now()}`;
+        await fb.set(fb.ref(fb.db, `transactions/${txId}`), {id:txId, proofRef:reference, txKind:'artist_promotion_pending', label:`Promotion demandée (${days} jours) : ${track.title}`, trackId, trackTitle:track.title, artistName:track.artistName, amount:fee, artistShare:0, platformShare:0, paymentStatus:'pending', timestamp:Date.now(), date:new Date().toLocaleString('fr-FR')});
+        showToast(`Demande enregistrée. Montant à payer : ${fee.toLocaleString('fr-FR')} FCFA. La publicité sera activée après vérification.`, 'success');
+        renderCurrentView();
+      } catch (err) { showToast('Impossible d’enregistrer la demande de promotion.', 'error'); }
+    }
+
+    // =====================================================================
     // SUPPRESSION DE SON (PAIEMENT NON REMBOURSABLE)
     // =====================================================================
     function openDeleteTrackModal(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
+      const canManage = Boolean(state.ownerSessionUnlocked || (state.currentUser && (track.artistId === state.currentUser.artistId || (state.artists[track.artistId] && state.artists[track.artistId].ownerGmail === state.currentUser.gmail))));
+      if (!canManage) { showToast('Seul l’artiste propriétaire du son ou le propriétaire de GAB_MUSIC peut le supprimer.', 'error'); return; }
       pendingDeleteTrackId = trackId;
       document.getElementById('del-modal-title').textContent = `Supprimer « ${track.title} » ?`;
       document.getElementById('del-modal-desc').textContent = `${track.artistName} — ${track.category}. Voulez-vous vraiment supprimer ce son ?`;
