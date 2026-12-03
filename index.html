@@ -1069,6 +1069,9 @@
       transactions: []
     };
 
+    let publicTrackAccess = false;
+    let lastDeepLinkedTrackId = null;
+
     let pendingDeleteTrackId = null;
     let selectedGalleryAvatarUrl = '';
     let selectedAudioObjectUrl = null;
@@ -1078,7 +1081,6 @@
     let ownerInnerAudioFile = null;
     let ownerInnerAudioName = '';
 
-    // Stockage des médias uniquement : l'interface et les écrans restent inchangés.
     const CLOUDINARY_CLOUD_NAME = 'sohcwgtu';
     const CLOUDINARY_UPLOAD_PRESET = 'Gabmusic';
 
@@ -1260,6 +1262,7 @@
         const list = Object.keys(val).map(id => ({ id, ...val[id] }));
         list.sort((a, b) => (b.createdAt || 0) - (a.createdAt || 0));
         state.tracks = list;
+        openTrackFromSharedLink();
 
         if (activeTrack) {
           const updated = state.tracks.find(t => t.id === activeTrack.id);
@@ -1314,7 +1317,7 @@
       auth.classList.add('hidden');
       mainApp.classList.add('hidden');
 
-      if (state.stage === 'app' && (state.ownerSessionUnlocked || (state.currentUser && state.currentUser.gmail))) {
+      if (state.stage === 'app' && (publicTrackAccess || state.ownerSessionUnlocked || (state.currentUser && state.currentUser.gmail))) {
         mainApp.classList.remove('hidden');
         renderCurrentView();
         updatePlayerUI();
@@ -1946,7 +1949,7 @@
       const coverUrl = track.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
 
       return `
-        <div class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-400/30 transition animate-in">
+        <div data-track-id="${escapeHtml(track.id)}" class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-400/30 transition animate-in">
           <div class="flex items-center gap-3 min-w-0">
             <img
               src="${coverUrl}"
@@ -2090,7 +2093,6 @@
       renderCategoriesView();
     }
 
-    // Abonnement unique par compte et par artiste : une même personne ne peut pas s'abonner deux fois.
     async function subscribeToArtist(artistId) {
       if (!state.currentUser || !state.currentUser.gmail) {
         showToast('Connectez-vous ou créez un compte pour vous abonner à cet artiste.', 'error');
@@ -2116,7 +2118,7 @@
         const result = await fb.runTransaction(fb.ref(fb.db, `artists/${artistId}`), current => {
           if (!current) return current;
           const subscribers = current.subscribers && typeof current.subscribers === 'object' ? current.subscribers : {};
-          if (subscribers[subscriberKey]) return; // Abonnement déjà enregistré : aucune seconde inscription.
+          if (subscribers[subscriberKey]) return;
           subscribers[subscriberKey] = true;
           current.subscribers = subscribers;
           current.followers = Object.keys(subscribers).length;
@@ -2450,7 +2452,6 @@
       const fb = window.gabFirebase;
       if (!fb) { showToast('Connexion sécurisée indisponible : paiement impossible.', 'error'); return; }
 
-      // Les sons gratuits publiés par le propriétaire gardent leur téléchargement gratuit.
       if (price === 0 && track.publishedByOwnerFree) {
         await deliverApprovedDownload(track, 'GRATUIT');
         return;
@@ -2506,9 +2507,6 @@
       if (!fb || !track || track.publicationStatus === 'pending') { showToast('Son introuvable ou pas encore validé par le propriétaire.', 'error'); return; }
       try {
         const price = Number(tx.amount || 0);
-        // Répartition selon l'origine du son :
-        // - publié par le propriétaire : 100 % Gab Music
-        // - publié par un artiste : 50 % Gab Music, 50 % artiste
         const ownerPublishedTrack = track.publishedByOwnerFree === true || tx.publishedByOwnerFree === true;
         const platformShare = ownerPublishedTrack ? price : Math.round(price * PLATFORM_COMMISSION_RATE);
         const artistShare = ownerPublishedTrack ? 0 : price - platformShare;
@@ -2539,6 +2537,36 @@
       showToast(`Paiement validé : téléchargement autorisé. Référence ${proofRef}.`, 'success');
     }
 
+    function openTrackFromSharedLink() {
+      const match = window.location.hash.match(/(?:^|[&#])track=([^&]+)/);
+      if (!match) {
+        publicTrackAccess = false;
+        lastDeepLinkedTrackId = null;
+        return;
+      }
+      let trackId = '';
+      try { trackId = decodeURIComponent(match[1]); } catch (err) { trackId = match[1]; }
+      if (!trackId || lastDeepLinkedTrackId === trackId) return;
+      const track = state.tracks.find(item => String(item.id) === String(trackId) && item.publicationStatus !== 'pending');
+      if (!track) return;
+      lastDeepLinkedTrackId = trackId;
+      publicTrackAccess = true;
+      state.stage = 'app';
+      state.activeView = 'home';
+      syncStageScreen();
+      window.setTimeout(() => {
+        const row = Array.from(document.querySelectorAll('[data-track-id]')).find(el => el.getAttribute('data-track-id') === trackId);
+        if (row) {
+          row.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          row.classList.add('ring-2', 'ring-amber-300');
+          window.setTimeout(() => row.classList.remove('ring-2', 'ring-amber-300'), 4500);
+        }
+        showToast(`Tu es sur le son « ${track.title} » de ${track.artistName}. Appuie sur Écouter pour lancer le morceau.`, 'success');
+      }, 350);
+    }
+
+    window.addEventListener('hashchange', openTrackFromSharedLink);
+
     function shareTrackById(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
@@ -2547,7 +2575,15 @@
         fb.update(fb.ref(fb.db, `tracks/${track.id}`), { shares: fb.increment(1) }).catch(() => {});
       }
       const link = `${getShareableAppLink()}#track=${encodeURIComponent(track.id)}`;
-      copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`);
+      if (navigator.share) {
+        navigator.share({
+          title: `${track.title} — ${track.artistName} | GAB_MUSIC`,
+          text: `Écoute « ${track.title} » de ${track.artistName} sur GAB_MUSIC :`,
+          url: link
+        }).catch(() => copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`));
+      } else {
+        copyTextToClipboard(link, `Lien de « ${track.title} » copié : ${link}`);
+      }
     }
 
     // =====================================================================
@@ -2823,7 +2859,6 @@
       updatePlayerUI();
     }
 
-    // Valide la vue/écoute UNE SEULE FOIS sur cette session de lecture dès 30s, puis laisse le son défiler normalement
     function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
@@ -2878,6 +2913,7 @@
     }
 
     window.subscribeToArtist = subscribeToArtist;
+    openTrackFromSharedLink();
     attachDynamicManifest();
     syncStageScreen();
     if (window.gabFirebase && typeof window.initFirebaseSync === 'function') {
