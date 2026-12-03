@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="theme-color" content="#09090e" />
+  <meta name="theme-color" content="#090613" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gab Music" />
   <title>Gab Music — MELODIE D'AFRIQUE</title>
@@ -17,7 +17,7 @@
     }
     body {
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
-      background-color: #09090e;
+      background-color: #090613;
       color: #f8fafc;
       overflow-x: hidden;
     }
@@ -68,8 +68,84 @@
     }
     .anim-modal { animation: animModal 0.22s ease-out forwards; }
   </style>
+
+
+  <style id="gabmusic-streaming-experience">
+    :root{--gm-violet:#9b7bff;--gm-pink:#ed7bf5;--gm-ink:#0b0715}
+    .gm-featured-stage{position:relative;min-height:245px;overflow:hidden;border-radius:1.65rem;border:1px solid rgba(196,181,253,.22);background:linear-gradient(115deg,#241344,#120d22 58%,#35103b);box-shadow:0 22px 60px rgba(0,0,0,.28)}
+    .gm-featured-content{position:relative;display:flex;align-items:center;min-height:245px;padding:1.35rem;isolation:isolate}
+    .gm-featured-art{position:absolute;z-index:-2;inset:0 0 0 35%;background-size:cover;background-position:center;opacity:.48;mask-image:linear-gradient(90deg,transparent 0%,#000 35%)}
+    .gm-featured-content:after{content:"";position:absolute;z-index:-1;inset:0;background:linear-gradient(90deg,rgba(16,9,30,.98) 0%,rgba(16,9,30,.84) 43%,rgba(16,9,30,.18) 100%)}
+    .gm-featured-copy{max-width:62%;padding:.45rem 0;animation:gmFeatureIn .55s ease both}
+    .gm-featured-cover{position:absolute;right:7%;top:50%;width:clamp(118px,24%,205px);aspect-ratio:1;object-fit:cover;border-radius:1.2rem;transform:translateY(-50%) rotate(5deg);box-shadow:0 20px 48px rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.2);animation:gmCoverFloat 5s ease-in-out infinite}
+    .gm-featured-play{display:inline-flex;align-items:center;gap:.5rem;margin-top:1rem;padding:.7rem 1.05rem;border-radius:999px;background:linear-gradient(100deg,#c4a8ff,#f0a1f4);color:#170d25;font-size:.75rem;font-weight:900;box-shadow:0 8px 24px rgba(190,130,255,.24)}
+    .gm-shelf{min-width:0}
+    .gm-shelf-heading{display:flex;align-items:end;justify-content:space-between;gap:.75rem}
+    .gm-shelf-hint{font-size:.68rem;color:#a99bc6;font-weight:700;white-space:nowrap}
+    .gm-artists-rail,.gm-covers-rail,.gm-playlists-rail{display:flex;gap:.85rem;overflow-x:auto;overscroll-behavior-x:contain;scroll-snap-type:x mandatory;padding:.25rem .1rem .8rem;scrollbar-width:thin;scrollbar-color:rgba(167,139,250,.45) transparent}
+    .gm-artists-rail::-webkit-scrollbar,.gm-covers-rail::-webkit-scrollbar,.gm-playlists-rail::-webkit-scrollbar{height:4px}
+    .gm-artists-rail::-webkit-scrollbar-thumb,.gm-covers-rail::-webkit-scrollbar-thumb,.gm-playlists-rail::-webkit-scrollbar-thumb{background:rgba(167,139,250,.38);border-radius:99px}
+    .gm-artist-tile{flex:0 0 112px;scroll-snap-align:start;text-align:center;padding:.55rem .35rem .7rem;border-radius:1.1rem;transition:background .2s,transform .2s}
+    .gm-artist-tile:hover{background:rgba(167,139,250,.10);transform:translateY(-3px)}
+    .gm-artist-avatar-wrap{width:82px;height:82px;margin:0 auto .65rem;padding:3px;border-radius:50%;background:linear-gradient(145deg,#a78bfa,#ec78e8,#6d4aff);box-shadow:0 8px 26px rgba(124,58,237,.22)}
+    .gm-artist-avatar{width:100%;height:100%;object-fit:cover;border-radius:50%;border:3px solid #100b1d}
+    .gm-cover-tile{flex:0 0 148px;scroll-snap-align:start;text-align:left;min-width:0}
+    .gm-cover-art{width:148px;aspect-ratio:1;object-fit:cover;border-radius:1.05rem;border:1px solid rgba(196,181,253,.18);box-shadow:0 12px 28px rgba(0,0,0,.25);transition:transform .25s,box-shadow .25s}
+    .gm-cover-tile:hover .gm-cover-art{transform:translateY(-4px) scale(1.02);box-shadow:0 18px 35px rgba(112,65,205,.25)}
+    .gm-playlist-tile{position:relative;flex:0 0 220px;height:126px;overflow:hidden;scroll-snap-align:start;text-align:left;border-radius:1.1rem;border:1px solid rgba(255,255,255,.12);background:#211637}
+    .gm-playlist-tile img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:.48;transition:transform .4s}
+    .gm-playlist-tile:hover img{transform:scale(1.08)}
+    .gm-playlist-tile:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(12,7,23,.92),rgba(12,7,23,.18))}
+    .gm-playlist-label{position:absolute;z-index:1;left:1rem;right:.8rem;bottom:.85rem;font-size:1rem;font-weight:900;color:#fff;text-shadow:0 2px 12px #000}
+    .gm-empty-rail{padding:1rem 1.1rem;border:1px dashed rgba(196,181,253,.22);border-radius:1rem;color:#a99fba;font-size:.75rem;min-width:100%}
+    @keyframes gmFeatureIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+    @keyframes gmCoverFloat{0%,100%{transform:translateY(-50%) rotate(5deg)}50%{transform:translateY(calc(-50% - 7px)) rotate(2deg)}}
+    @media(max-width:600px){.gm-featured-stage,.gm-featured-content{min-height:215px}.gm-featured-content{padding:1.05rem}.gm-featured-copy{max-width:66%}.gm-featured-cover{right:5%;width:34%;border-radius:.9rem}.gm-featured-content:after{background:linear-gradient(90deg,rgba(16,9,30,.98) 0%,rgba(16,9,30,.83) 56%,rgba(16,9,30,.3) 100%)}.gm-artist-tile{flex-basis:98px}.gm-artist-avatar-wrap{width:72px;height:72px}.gm-cover-tile{flex-basis:132px}.gm-cover-art{width:132px}.gm-playlist-tile{flex-basis:195px;height:116px}}
+    @media(prefers-reduced-motion:reduce){.gm-featured-copy,.gm-featured-cover{animation:none!important}.gm-artist-tile,.gm-cover-art,.gm-playlist-tile img{transition:none!important}}
+  </style>
+
+  <style id="gabmusic-pro-theme">
+    :root{color-scheme:dark;--gm-bg:#090613;--gm-line:rgba(196,181,253,.14)}
+    html{scroll-behavior:smooth}
+    body{background:radial-gradient(ellipse at 12% -8%,rgba(124,58,237,.20),transparent 36%),radial-gradient(ellipse at 92% 8%,rgba(217,70,239,.10),transparent 28%),var(--gm-bg)!important}
+    button,input,select{-webkit-tap-highlight-color:transparent}
+    button{transition:transform .18s ease,filter .18s ease,border-color .18s ease,background .18s ease}
+    button:active{transform:scale(.975)}
+    input,select{min-height:44px}
+    section.app-view{animation:gmEnter .28s ease both}
+    @keyframes gmEnter{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+    #main-app header{background:rgba(9,6,19,.88)!important;border-color:var(--gm-line)!important}
+    #main-app main{padding-top:1.25rem}
+    #view-home>div:first-child{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(120deg,rgba(91,33,182,.42),rgba(30,20,55,.96) 58%,rgba(131,24,146,.26))!important;border:1px solid rgba(196,181,253,.24)!important;box-shadow:0 24px 70px rgba(0,0,0,.25),inset 0 1px rgba(255,255,255,.06)}
+    #view-home>div:first-child:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(217,70,239,.22),transparent 68%)}
+    #view-home h2,#view-categories h2,#view-publish h2,#view-revenue h2{letter-spacing:-.035em}
+    #matched-artists-grid>button,#home-tracks-list>div,#categories-tracks-list>div,#revenue-tracks-list>div,#inner-owner-proofs-list>div,#inner-owner-tracks-list>div{border-color:var(--gm-line)!important;box-shadow:0 10px 28px rgba(0,0,0,.16)}
+    #view-publish>div,#view-categories>div,#view-ads>div,#view-revenue>div,#personal-artist-profile-card,#view-owner>div{border-color:var(--gm-line)!important;box-shadow:0 18px 48px rgba(0,0,0,.16)}
+    #discreet-player{bottom:5.4rem!important;border-color:rgba(167,139,250,.32)!important;box-shadow:0 18px 55px rgba(0,0,0,.55)}
+    .gm-stat-card{background:linear-gradient(145deg,rgba(139,92,246,.15),rgba(24,17,43,.94));border:1px solid var(--gm-line);border-radius:1.1rem;padding:1rem}
+    .gm-stat-value{font-size:1.25rem;line-height:1.3;font-weight:900;color:#fff}
+    .gm-stat-label{color:#a8a1b9;font-size:.68rem;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
+    .gm-section-kicker{color:#c4b5fd;font-size:.68rem;font-weight:900;letter-spacing:.16em;text-transform:uppercase}
+    .gm-bottom-nav{display:none}
+    @media(max-width:767px){
+      #main-app{padding-bottom:8.5rem!important}
+      #main-app header>div:first-child{padding-top:.7rem;padding-bottom:.7rem}
+      #main-app header>div:last-child{display:none;scrollbar-width:none}
+      #main-app header>div:last-child::-webkit-scrollbar{display:none}
+      #main-app main{padding-left:.85rem;padding-right:.85rem}
+      #view-home>div:first-child{padding:1.2rem!important;border-radius:1.45rem!important}
+      #view-home h2{font-size:1.75rem!important}
+      #discreet-player{left:.65rem!important;right:.65rem!important;width:auto!important;max-width:none!important;bottom:5.15rem!important}
+      .gm-bottom-nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem;position:fixed;z-index:45;left:.6rem;right:.6rem;bottom:.55rem;padding:.55rem .35rem calc(.55rem + env(safe-area-inset-bottom));border:1px solid rgba(196,181,253,.2);border-radius:1.25rem;background:rgba(17,11,32,.94);backdrop-filter:blur(18px);box-shadow:0 15px 45px rgba(0,0,0,.5)}
+      .gm-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;min-width:0;padding:.38rem .1rem;border-radius:.8rem;color:#aaa2bd;font-size:.58rem;font-weight:800}
+      .gm-bottom-nav button span:first-child{font-size:1.05rem;line-height:1.2}
+      .gm-bottom-nav button.active{color:#e9d5ff;background:rgba(139,92,246,.22)}
+    }
+    @media(min-width:768px){#discreet-player{bottom:1.25rem!important}}
+  </style>
+
 </head>
-<body class="min-h-screen bg-[#09090e] text-slate-100 antialiased selection:bg-amber-400 selection:text-slate-950">
+<body class="min-h-screen bg-[#090613] text-slate-100 antialiased selection:bg-violet-400 selection:text-slate-950">
 
   <!-- Notifications toast -->
   <div id="toast-container" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
@@ -80,25 +156,25 @@
   <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-between px-4 py-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.20),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.16),transparent_50%)] pointer-events-none"></div>
 
-    <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-amber-400/30 text-[11px] font-bold text-amber-300 animate-in">
-      <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-ping"></span>
+    <div class="relative z-10 inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-white/5 border border-violet-400/30 text-[11px] font-bold text-violet-300 animate-in">
+      <span id="firebase-status-dot" class="w-2 h-2 rounded-full bg-violet-400 animate-ping"></span>
       <span id="firebase-status-label">Connexion Firebase Realtime DB...</span>
     </div>
 
     <div class="relative z-10 max-w-xl w-full text-center space-y-6 my-auto py-6 animate-in">
-      <div class="mx-auto w-36 h-36 sm:w-40 sm:h-40 rounded-[2.2rem] bg-gradient-to-br from-amber-400 via-amber-500 to-emerald-500 p-[3px] splash-glow float-slow select-none">
-        <div class="w-full h-full rounded-[2rem] bg-[#0e0e16] flex flex-col items-center justify-center relative overflow-hidden px-3">
+      <div class="mx-auto w-36 h-36 sm:w-40 sm:h-40 rounded-[2.2rem] bg-gradient-to-br from-violet-400 via-violet-500 to-fuchsia-500 p-[3px] splash-glow float-slow select-none">
+        <div class="w-full h-full rounded-[2rem] bg-[#100b20] flex flex-col items-center justify-center relative overflow-hidden px-3">
           <div class="flex items-baseline justify-center leading-none tracking-tighter">
-            <span class="text-5xl sm:text-6xl font-black text-amber-400">G</span>
-            <span class="text-5xl sm:text-6xl font-black text-emerald-400 -ml-1">A</span>
+            <span class="text-5xl sm:text-6xl font-black text-violet-400">G</span>
+            <span class="text-5xl sm:text-6xl font-black text-fuchsia-400 -ml-1">A</span>
           </div>
           <div class="flex items-end justify-center gap-1 h-3.5 mt-1.5" aria-hidden="true">
-            <span class="eq-bar w-1 h-full rounded-full bg-amber-400"></span>
-            <span class="eq-bar w-1 h-full rounded-full bg-emerald-400"></span>
-            <span class="eq-bar w-1 h-full rounded-full bg-amber-300"></span>
-            <span class="eq-bar w-1 h-full rounded-full bg-emerald-400"></span>
-            <span class="eq-bar w-1 h-full rounded-full bg-amber-400"></span>
-            <span class="eq-bar w-1 h-full rounded-full bg-emerald-300"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-violet-400"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-fuchsia-400"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-violet-300"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-fuchsia-400"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-violet-400"></span>
+            <span class="eq-bar w-1 h-full rounded-full bg-fuchsia-300"></span>
           </div>
           <span class="text-xs font-black tracking-[0.14em] text-white mt-1.5">Gab Music</span>
         </div>
@@ -106,13 +182,13 @@
 
       <div class="space-y-2">
         <h1 class="text-4xl sm:text-5xl font-black tracking-tight text-white">
-          Gab <span class="text-amber-400">Music</span>
+          Gab <span class="text-violet-400">Music</span>
         </h1>
-        <p class="text-sm sm:text-base font-extrabold tracking-[0.24em] text-emerald-400 uppercase">
+        <p class="text-sm sm:text-base font-extrabold tracking-[0.24em] text-fuchsia-400 uppercase">
           MELODIE D'AFRIQUE
         </p>
         <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto leading-relaxed pt-1">
-          Plateforme musicale africaine : profils artistes individuels, recherche d'artistes, prix personnalisés (&lt; 500 FCFA) et validation d'écoute à 30s.
+          La scène musicale gabonaise et africaine : découvre des artistes, écoute leurs titres et soutiens-les avec des téléchargements payants.
         </p>
       </div>
     </div>
@@ -122,14 +198,14 @@
         id="splash-next-btn"
         type="button"
         onclick="goToAuthFromSplash()"
-        class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-amber-400 via-amber-300 to-emerald-400 hover:brightness-105 text-slate-950 font-black text-base shadow-xl shadow-amber-500/25 transition transform hover:scale-[1.01] active:scale-95 cursor-pointer"
+        class="w-full py-4 px-8 rounded-2xl bg-gradient-to-r from-violet-400 via-violet-300 to-fuchsia-400 hover:brightness-105 text-slate-950 font-black text-base shadow-xl shadow-violet-500/25 transition transform hover:scale-[1.01] active:scale-95 cursor-pointer"
       >
         Suivant →
       </button>
       <button
         type="button"
         onclick="sharePlatformLink()"
-        class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-amber-300 transition cursor-pointer"
+        class="w-full py-2.5 px-4 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-violet-300 transition cursor-pointer"
       >
         📲 Partager le lien de l'application (Installation mobile)
       </button>
@@ -140,15 +216,15 @@
   <!-- ÉCRAN 2 : INSCRIPTION / CONNEXION + MODE PROPRIÉTAIRE EN BAS        -->
   <!-- ===================================================================== -->
   <section id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
-    <div class="max-w-xl w-full rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 shadow-2xl animate-in space-y-6">
+    <div class="max-w-xl w-full rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 shadow-2xl animate-in space-y-6">
       <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
         <div class="flex items-center gap-3">
-          <div class="w-11 h-11 rounded-2xl bg-amber-400/15 border border-amber-400/30 flex items-center justify-center text-amber-400 font-black text-base tracking-tighter float-slow">
+          <div class="w-11 h-11 rounded-2xl bg-violet-400/15 border border-violet-400/30 flex items-center justify-center text-violet-400 font-black text-base tracking-tighter float-slow">
             GA
           </div>
           <div>
             <h2 class="text-xl font-black text-white">Gab Music</h2>
-            <p class="text-[11px] font-bold tracking-widest text-emerald-400 uppercase">MELODIE D'AFRIQUE</p>
+            <p class="text-[11px] font-bold tracking-widest text-fuchsia-400 uppercase">MELODIE D'AFRIQUE</p>
           </div>
         </div>
         <button
@@ -160,8 +236,8 @@
         </button>
       </div>
 
-      <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-[#09090e] border border-white/10 text-xs font-bold">
-        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-amber-400 text-slate-950 transition cursor-pointer">
+      <div class="grid grid-cols-3 gap-2 p-1 rounded-2xl bg-[#090613] border border-white/10 text-xs font-bold">
+        <button id="tab-register" type="button" onclick="switchAuthTab('register')" class="py-2.5 rounded-xl bg-violet-400 text-slate-950 transition cursor-pointer">
           Inscription
         </button>
         <button id="tab-login" type="button" onclick="switchAuthTab('login')" class="py-2.5 rounded-xl text-slate-300 hover:text-white transition cursor-pointer">
@@ -177,36 +253,36 @@
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="reg-nom" class="block text-xs font-semibold text-slate-300 mb-1">Nom <span class="text-rose-400">*</span></label>
-            <input id="reg-nom" type="text" required placeholder="Votre nom" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="reg-nom" type="text" required placeholder="Votre nom" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
           <div>
             <label for="reg-prenom" class="block text-xs font-semibold text-slate-300 mb-1">Prénom <span class="text-rose-400">*</span></label>
-            <input id="reg-prenom" type="text" required placeholder="Votre prénom" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="reg-prenom" type="text" required placeholder="Votre prénom" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label for="reg-ville" class="block text-xs font-semibold text-slate-300 mb-1">Ville <span class="text-rose-400">*</span></label>
-            <input id="reg-ville" type="text" required placeholder="Ex: Libreville" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="reg-ville" type="text" required placeholder="Ex: Libreville" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
           <div>
             <label for="reg-numero" class="block text-xs font-semibold text-slate-300 mb-1">Numéro Libertis <span class="text-rose-400">*</span></label>
-            <input id="reg-numero" type="tel" required placeholder="Ex: 065724456" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+            <input id="reg-numero" type="tel" required placeholder="Ex: 065724456" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
           </div>
         </div>
 
         <div>
           <label for="reg-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail <span class="text-rose-400">*</span></label>
-          <input id="reg-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="reg-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
 
         <div>
           <label for="reg-password" class="block text-xs font-semibold text-slate-300 mb-1">Mot de passe <span class="text-rose-400">*</span></label>
-          <input id="reg-password" type="password" required minlength="4" placeholder="Mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="reg-password" type="password" required minlength="4" placeholder="Mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
 
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-sm transition cursor-pointer">
           Créer mon compte et entrer
         </button>
       </form>
@@ -215,13 +291,13 @@
       <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4 animate-in">
         <div>
           <label for="login-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail</label>
-          <input id="login-gmail" type="email" required placeholder="votre.compte@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="login-gmail" type="email" required placeholder="votre.compte@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
         <div>
           <label for="login-password" class="block text-xs font-semibold text-slate-300 mb-1">Mot de passe</label>
-          <input id="login-password" type="password" required placeholder="Votre mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="login-password" type="password" required placeholder="Votre mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-sm transition cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-black text-sm transition cursor-pointer">
           Se connecter
         </button>
       </form>
@@ -230,13 +306,13 @@
       <form id="form-reset" onsubmit="handleResetPassword(event)" class="hidden space-y-4 animate-in">
         <div>
           <label for="reset-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail</label>
-          <input id="reset-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="reset-gmail" type="email" required placeholder="exemple@gmail.com" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
         <div>
           <label for="reset-new-password" class="block text-xs font-semibold text-slate-300 mb-1">Nouveau mot de passe</label>
-          <input id="reset-new-password" type="password" required minlength="4" placeholder="Nouveau mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+          <input id="reset-new-password" type="password" required minlength="4" placeholder="Nouveau mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
         </div>
-        <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+        <button type="submit" class="w-full py-3.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-sm transition cursor-pointer">
           Réinitialiser le mot de passe
         </button>
       </form>
@@ -244,8 +320,8 @@
       <!-- EN BAS DE L'INSCRIPTION : MODE PROPRIÉTAIRE -> ACCÈS DIRECT À L'APPLICATION -->
       <div class="pt-4 border-t border-white/10 space-y-3">
         <div class="flex items-center justify-between text-[11px]">
-          <span class="font-black uppercase tracking-wider text-amber-300">Mode propriétaire</span>
-          <button type="button" onclick="sharePlatformLink()" class="text-slate-400 hover:text-amber-300 transition cursor-pointer">
+          <span class="font-black uppercase tracking-wider text-violet-300">Mode propriétaire</span>
+          <button type="button" onclick="sharePlatformLink()" class="text-slate-400 hover:text-violet-300 transition cursor-pointer">
             Partager le lien de l'app
           </button>
         </div>
@@ -258,11 +334,11 @@
             autocomplete="off"
             placeholder="Mot de passe propriétaire"
             aria-label="Mot de passe propriétaire"
-            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 font-mono focus:outline-none focus:border-amber-400"
+            class="flex-1 px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 font-mono focus:outline-none focus:border-violet-400"
           />
           <button
             type="submit"
-            class="px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs shrink-0 transition cursor-pointer"
+            class="px-5 py-2.5 rounded-xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-xs shrink-0 transition cursor-pointer"
           >
             Entrer dans l'app
           </button>
@@ -275,10 +351,10 @@
   <!-- MODALE MOT DE PASSE POUR OUVRIR LE MODE PROPRIÉTAIRE INTERNE         -->
   <!-- ===================================================================== -->
   <div id="inner-owner-lock-modal" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-sm w-full rounded-3xl bg-[#12121c] border border-amber-400/30 p-6 space-y-4 shadow-2xl anim-modal">
+    <div class="max-w-sm w-full rounded-3xl bg-[#17112b] border border-violet-400/30 p-6 space-y-4 shadow-2xl anim-modal">
       <div class="flex items-center justify-between">
         <div>
-          <div class="text-[10px] font-black uppercase tracking-wider text-amber-400">Verrouillage actif</div>
+          <div class="text-[10px] font-black uppercase tracking-wider text-violet-400">Verrouillage actif</div>
           <h3 class="text-base font-black text-white">Mode Propriétaire</h3>
         </div>
         <button type="button" onclick="closeInnerOwnerLockModal()" class="w-8 h-8 rounded-xl bg-white/5 hover:bg-white/10 text-slate-300 text-xs font-bold cursor-pointer">✕</button>
@@ -293,9 +369,9 @@
           required
           autocomplete="off"
           placeholder="Mot de passe propriétaire"
-          class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-amber-400"
+          class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-violet-400"
         />
-        <button type="submit" class="w-full py-3 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black transition cursor-pointer">
+        <button type="submit" class="w-full py-3 rounded-xl bg-violet-400 hover:bg-violet-300 text-slate-950 text-xs font-black transition cursor-pointer">
           Déverrouiller et entrer
         </button>
       </form>
@@ -306,18 +382,18 @@
   <!-- APPLICATION PRINCIPALE GAB MUSIC                                      -->
   <!-- ===================================================================== -->
   <div id="main-app" class="hidden min-h-screen pb-24">
-    <header class="sticky top-0 z-40 bg-[#09090e]/90 backdrop-blur-xl border-b border-white/10">
+    <header class="sticky top-0 z-40 bg-[#090613]/90 backdrop-blur-xl border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
         <button type="button" onclick="navigateTo('home')" class="flex items-center gap-2.5 text-left cursor-pointer shrink-0">
-          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-400 to-emerald-500 flex items-center justify-center text-slate-950 font-black text-sm tracking-tighter float-slow">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-violet-400 to-fuchsia-500 flex items-center justify-center text-slate-950 font-black text-sm tracking-tighter float-slow">
             GA
           </div>
           <div>
             <div class="text-sm font-black tracking-tight text-white leading-none flex items-center gap-1.5">
               <span>Gab Music</span>
-              <span id="cloud-sync-pill" class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[9px] font-bold">CLOUD</span>
+              <span id="cloud-sync-pill" class="px-1.5 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 text-[9px] font-bold">CLOUD</span>
             </div>
-            <div class="text-[9px] font-bold tracking-[0.18em] text-emerald-400 uppercase mt-0.5">MELODIE D'AFRIQUE</div>
+            <div class="text-[9px] font-bold tracking-[0.18em] text-fuchsia-400 uppercase mt-0.5">MELODIE D'AFRIQUE</div>
           </div>
         </button>
 
@@ -328,7 +404,7 @@
             type="search"
             oninput="handleSearchInput()"
             placeholder="Rechercher un artiste, un son ou une catégorie..."
-            class="w-full pl-3.5 pr-8 py-2 rounded-xl bg-[#151520] border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-amber-400"
+            class="w-full pl-3.5 pr-8 py-2 rounded-xl bg-[#1b1532] border border-white/10 text-xs text-white placeholder-slate-400 focus:outline-none focus:border-violet-400"
           />
           <button
             id="clear-search-btn"
@@ -349,7 +425,7 @@
           <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Profil Artiste</button>
           <button data-nav="ads" type="button" onclick="navigateTo('ads')" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Publicité</button>
           <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Revenus &amp; Retrait</button>
-          <button data-nav="owner" type="button" onclick="requestInnerOwnerMode()" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-black border border-amber-400/35 text-amber-300 hover:bg-amber-400/15 transition cursor-pointer">
+          <button data-nav="owner" type="button" onclick="requestInnerOwnerMode()" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-black border border-violet-400/35 text-violet-300 hover:bg-violet-400/15 transition cursor-pointer">
             🔒 Mode Propriétaire
           </button>
         </nav>
@@ -359,7 +435,7 @@
           <button
             type="button"
             onclick="sharePlatformLink()"
-            class="px-3 py-1.5 rounded-xl bg-amber-400/15 hover:bg-amber-400/25 border border-amber-400/30 text-xs font-bold text-amber-300 transition cursor-pointer"
+            class="px-3 py-1.5 rounded-xl bg-violet-400/15 hover:bg-violet-400/25 border border-violet-400/30 text-xs font-bold text-violet-300 transition cursor-pointer"
           >
             Partager l'app
           </button>
@@ -374,14 +450,14 @@
       </div>
 
       <!-- Navigation Mobile / Tablette -->
-      <div class="xl:hidden flex items-center gap-1.5 px-3 py-2 overflow-x-auto border-t border-white/5 bg-[#0c0c14]">
+      <div class="xl:hidden flex items-center gap-1.5 px-3 py-2 overflow-x-auto border-t border-white/5 bg-[#100b20]">
         <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Accueil</button>
         <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Catégories</button>
         <button data-nav="publish" type="button" onclick="navigateTo('publish')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publier un son</button>
         <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Profil Artiste</button>
         <button data-nav="ads" type="button" onclick="navigateTo('ads')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Publicité</button>
         <button data-nav="revenue" type="button" onclick="navigateTo('revenue')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Revenus &amp; Retrait</button>
-        <button data-nav="owner" type="button" onclick="requestInnerOwnerMode()" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border border-amber-400/35 text-amber-300 cursor-pointer">
+        <button data-nav="owner" type="button" onclick="requestInnerOwnerMode()" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-black border border-violet-400/35 text-violet-300 cursor-pointer">
           🔒 Mode Propriétaire
         </button>
       </div>
@@ -395,37 +471,71 @@
       <section id="view-home" class="app-view space-y-7 animate-in">
         <div class="rounded-3xl bg-gradient-to-br from-[#181524] via-[#121622] to-[#0f2120] border border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-amber-400/15 border border-amber-400/30 text-amber-300 text-[11px] font-bold">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-violet-400/15 border border-violet-400/30 text-violet-300 text-[11px] font-bold">
               <span>MELODIE D'AFRIQUE</span>
               <span>•</span>
               <span>Gab Music</span>
             </div>
             <h2 class="text-2xl sm:text-4xl font-black text-white leading-tight">
-              Découvre les artistes &amp; leurs sons sur <span class="text-amber-400">Gab Music</span>
+              Découvre les artistes &amp; leurs sons sur <span class="text-violet-400">Gab Music</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Chaque artiste a son profil personnel avec ses morceaux. Une vue est validée <strong>une seule fois après 30 secondes</strong>, puis le son continue normalement. L'artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit <strong>40 %</strong>.
+              Découvre les nouveautés, explore les styles et écoute les talents gabonais et africains. Les téléchargements des titres publiés par les artistes sont partagés à parts égales : <strong>50 % pour l'artiste et 50 % pour GAB_MUSIC</strong>.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
-            <button type="button" onclick="navigateTo('artist')" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-amber-400/30 text-amber-300 font-bold text-xs sm:text-sm transition cursor-pointer">
+            <button type="button" onclick="navigateTo('artist')" class="px-4 py-3 rounded-2xl bg-white/10 hover:bg-white/15 border border-violet-400/30 text-violet-300 font-bold text-xs sm:text-sm transition cursor-pointer">
               Profil Artiste
             </button>
-            <button type="button" onclick="navigateTo('publish')" class="px-5 py-3 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
+            <button type="button" onclick="navigateTo('publish')" class="px-5 py-3 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-xs sm:text-sm transition cursor-pointer">
               + Publier un son
             </button>
           </div>
         </div>
 
+
+        <section id="gm-featured-stage" class="gm-featured-stage" aria-label="Sélection à la une">
+          <div id="gm-featured-content" class="gm-featured-content"></div>
+        </section>
+
+        <section id="gm-artists-shelf" class="gm-shelf space-y-3" aria-label="Artistes à découvrir">
+          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">La scène musicale</div><h3 class="text-lg font-black text-white mt-1">Artistes à découvrir</h3></div><span class="gm-shelf-hint">Fais défiler →</span></div>
+          <div id="gm-artists-rail" class="gm-artists-rail"></div>
+        </section>
+
+        <section id="gm-new-releases-shelf" class="gm-shelf space-y-3" aria-label="Nouveautés musicales">
+          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">Fraîchement publiés</div><h3 class="text-lg font-black text-white mt-1">Les nouveautés</h3></div><span class="gm-shelf-hint">Fais défiler →</span></div>
+          <div id="gm-releases-rail" class="gm-covers-rail"></div>
+        </section>
+
+        <section id="gm-playlists-shelf" class="gm-shelf space-y-3" aria-label="Playlists par ambiance">
+          <div class="gm-shelf-heading"><div><div class="gm-section-kicker">Trouve ton ambiance</div><h3 class="text-lg font-black text-white mt-1">Playlists &amp; univers musicaux</h3></div><span class="gm-shelf-hint">Explorer →</span></div>
+          <div id="gm-playlists-rail" class="gm-playlists-rail"></div>
+        </section>
+
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-3" aria-label="Aperçu de Gab Music">
+          <div class="gm-stat-card"><div class="gm-stat-label">Titres disponibles</div><div id="home-stat-tracks" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">Catalogue public</div></div>
+          <div class="gm-stat-card"><div class="gm-stat-label">Artistes</div><div id="home-stat-artists" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">Profils sur la plateforme</div></div>
+          <div class="gm-stat-card"><div class="gm-stat-label">Écoutes validées</div><div id="home-stat-views" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">À partir de 30 secondes</div></div>
+          <div class="gm-stat-card"><div class="gm-stat-label">Téléchargements</div><div id="home-stat-downloads" class="gm-stat-value mt-1">0</div><div class="text-[11px] text-slate-400 mt-1">Paiements confirmés</div></div>
+        </section>
+        <section id="home-trending-section" class="space-y-3">
+          <div class="flex items-end justify-between gap-3">
+            <div><div class="gm-section-kicker">À découvrir</div><h3 class="text-lg font-black text-white mt-1">Les titres populaires</h3></div>
+            <button type="button" onclick="navigateTo('categories')" class="text-xs font-bold text-violet-300">Explorer tout →</button>
+          </div>
+          <div id="home-trending-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </section>
+
         <div id="matched-artists-section" class="hidden space-y-3">
-          <h3 class="text-base font-black text-amber-300">Artistes trouvés</h3>
+          <h3 class="text-base font-black text-violet-300">Artistes trouvés</h3>
           <div id="matched-artists-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
 
         <div class="space-y-4">
           <div class="flex items-center justify-between gap-2">
             <h3 id="home-tracks-heading" class="text-lg font-black text-white">Sons publiés</h3>
-            <span id="home-search-status" class="text-xs font-bold text-emerald-300"></span>
+            <span id="home-search-status" class="text-xs font-bold text-fuchsia-300"></span>
           </div>
           <div id="home-tracks-list" class="space-y-3"></div>
         </div>
@@ -435,7 +545,7 @@
       <!-- CATÉGORIES                                                        -->
       <!-- ================================================================= -->
       <section id="view-categories" class="app-view hidden space-y-6 animate-in">
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-5">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div>
             <h2 class="text-2xl font-black text-white">Catégories musicales</h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">Filtrez les sons par style musical.</p>
@@ -449,14 +559,14 @@
       <!-- PUBLICATION ARTISTE                                              -->
       <!-- ================================================================= -->
       <section id="view-publish" class="app-view hidden max-w-3xl mx-auto space-y-6 animate-in">
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Mise en ligne artiste</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-violet-400">Mise en ligne artiste</span>
               <h2 class="text-2xl font-black text-white mt-0.5">Publier un son</h2>
             </div>
-            <span class="px-3.5 py-1.5 rounded-xl bg-amber-400/15 border border-amber-400/30 text-amber-300 text-xs font-black">
-              Prix téléchargement : &lt; 500 FCFA (40 % Gab Music)
+            <span class="px-3.5 py-1.5 rounded-xl bg-violet-400/15 border border-violet-400/30 text-violet-300 text-xs font-black">
+              Prix téléchargement : &lt; 500 FCFA (50 % Gab Music)
             </span>
           </div>
 
@@ -470,7 +580,7 @@
                   required
                   oninput="syncPublishArtistPreview()"
                   placeholder="Nom de l'artiste"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
                 />
               </div>
               <div>
@@ -480,7 +590,7 @@
                   type="text"
                   required
                   placeholder="Titre du morceau"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
                 />
               </div>
             </div>
@@ -488,7 +598,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label for="pub-category" class="block text-xs font-semibold text-slate-300 mb-1">Catégorie <span class="text-rose-400">*</span></label>
-                <select id="pub-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                <select id="pub-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400"></select>
               </div>
               <div>
                 <label for="pub-download-price" class="block text-xs font-semibold text-slate-300 mb-1">
@@ -503,16 +613,16 @@
                   required
                   value="150"
                   oninput="updatePriceCommissionPreview()"
-                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-amber-400"
+                  class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-violet-400"
                 />
-                <p id="price-commission-preview" class="text-[11px] text-emerald-300 mt-1">
-                  Pour 150 FCFA : 60 FCFA (40 %) pour Gab Music • 90 FCFA pour l'artiste.
+                <p id="price-commission-preview" class="text-[11px] text-fuchsia-300 mt-1">
+                  Pour 150 FCFA : 75 FCFA pour GAB_MUSIC • 75 FCFA pour l'artiste.
                 </p>
               </div>
             </div>
 
-            <div class="rounded-2xl bg-[#161622] border border-white/10 p-4 space-y-3">
-              <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Photo de profil de l'artiste (Galerie)</div>
+            <div class="rounded-2xl bg-[#1b1530] border border-white/10 p-4 space-y-3">
+              <div class="text-xs font-black uppercase tracking-wider text-fuchsia-300">Photo de profil de l'artiste (Galerie)</div>
               <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 items-center">
                 <div>
                   <label for="pub-avatar-file" class="block text-xs font-semibold text-slate-300 mb-1">Choisir dans votre galerie</label>
@@ -521,11 +631,11 @@
                     type="file"
                     accept="image/*"
                     onchange="handleAvatarGalleryUpload(event)"
-                    class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 hover:file:bg-emerald-400 cursor-pointer"
+                    class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-fuchsia-500 file:text-slate-950 hover:file:bg-fuchsia-400 cursor-pointer"
                   />
                 </div>
-                <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#101018] border border-white/10">
-                  <img id="pub-avatar-preview" src="" alt="Photo de profil" class="w-14 h-14 rounded-full object-cover bg-white/5 border border-emerald-400/30 shrink-0" />
+                <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#120d22] border border-white/10">
+                  <img id="pub-avatar-preview" src="" alt="Photo de profil" class="w-14 h-14 rounded-full object-cover bg-white/5 border border-fuchsia-400/30 shrink-0" />
                   <div class="min-w-0">
                     <div id="pub-avatar-label" class="text-xs font-bold text-white truncate">Aucune photo sélectionnée</div>
                     <div class="text-[11px] text-slate-400">Affichée en haut de votre profil personnel.</div>
@@ -541,16 +651,16 @@
                 type="file"
                 accept="audio/*"
                 onchange="handleAudioFileChange(event)"
-                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 hover:file:bg-amber-300 cursor-pointer"
+                class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-violet-400 file:text-slate-950 hover:file:bg-violet-300 cursor-pointer"
               />
               <div id="pub-audio-label" class="text-[11px] text-slate-400">Aucun fichier audio sélectionné (lecture test disponible).</div>
             </div>
 
-            <div class="rounded-2xl bg-[#161622] border border-fuchsia-400/30 p-4 space-y-3">
+            <div class="rounded-2xl bg-[#1b1530] border border-fuchsia-400/30 p-4 space-y-3">
               <div class="text-xs font-black uppercase tracking-wider text-fuchsia-300">Mettre mon son en avant-première</div>
               <p class="text-xs text-slate-300">Choisissez une durée pour mettre votre morceau en avant sur GAB_MUSIC. Cette option est facultative.</p>
               <label for="pub-promotion-plan" class="block text-xs font-semibold text-slate-200">Durée de la publicité</label>
-              <select id="pub-promotion-plan" onchange="updatePublishFeePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-fuchsia-400">
+              <select id="pub-promotion-plan" onchange="updatePublishFeePreview()" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white focus:outline-none focus:border-fuchsia-400">
                 <option value="none">Pas de publicité — 0 FCFA</option>
                 <option value="3">3 jours — 500 FCFA</option>
                 <option value="7">1 semaine — 1 000 FCFA</option>
@@ -559,11 +669,11 @@
               <div id="publish-total-preview" class="text-sm font-black text-fuchsia-200">Total à payer : 500 FCFA</div>
             </div>
 
-            <div class="rounded-2xl bg-amber-400/10 border border-amber-400/30 p-4 space-y-2">
-              <div class="text-xs font-black uppercase tracking-wider text-amber-300">Paiement avant publication</div>
+            <div class="rounded-2xl bg-violet-400/10 border border-violet-400/30 p-4 space-y-2">
+              <div class="text-xs font-black uppercase tracking-wider text-violet-300">Paiement avant publication</div>
               <p class="text-xs text-slate-200">1. Payez d'abord le total affiché par Moov Money au <strong class="text-white">065 72 44 56</strong>. 2. Saisissez la référence du transfert. 3. Appuyez sur publier. Le fichier ne sera envoyé et enregistré qu'après la saisie de la référence. Le son restera invisible jusqu'à la vérification manuelle du paiement par le propriétaire.</p>
               <label for="pub-payment-reference" class="block text-xs font-semibold text-slate-200">Référence Moov Money du paiement <span class="text-rose-400">*</span></label>
-              <input id="pub-payment-reference" type="text" required maxlength="80" placeholder="Saisir la référence du transfert" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-amber-400" />
+              <input id="pub-payment-reference" type="text" required maxlength="80" placeholder="Saisir la référence du transfert" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-violet-400" />
             </div>
 
             <div class="rounded-2xl bg-rose-500/10 border border-rose-500/25 p-3.5 text-xs text-rose-200">
@@ -573,7 +683,7 @@
             <button
               id="publish-submit-btn"
               type="submit"
-              class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm shadow-lg shadow-amber-500/20 transition cursor-pointer"
+              class="w-full py-3.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-sm shadow-lg shadow-violet-500/20 transition cursor-pointer"
             >
               Valider et publier le son
             </button>
@@ -585,31 +695,31 @@
       <!-- PROFIL ARTISTE PERSONNEL                                          -->
       <!-- ================================================================= -->
       <section id="view-artist" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
-        <div id="personal-artist-profile-card" class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-5"></div>
+        <div id="personal-artist-profile-card" class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5"></div>
       </section>
 
       <!-- ================================================================= -->
       <!-- PUBLICITÉ                                                         -->
       <!-- ================================================================= -->
       <section id="view-ads" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-5">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div>
             <h2 class="text-2xl font-black text-white">Publicité &amp; Mise en avant</h2>
             <p class="text-xs sm:text-sm text-slate-400 mt-1">Annonces et campagnes de visibilité sur Gab Music (MELODIE D'AFRIQUE).</p>
           </div>
           <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 to-[#171723] border border-amber-400/30 space-y-2">
-              <div class="text-xs font-black uppercase text-amber-300">Bannière Accueil</div>
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-violet-500/15 to-[#1c1633] border border-violet-400/30 space-y-2">
+              <div class="text-xs font-black uppercase text-violet-300">Bannière Accueil</div>
               <div class="text-base font-black text-white">Soutenez les talents d'Afrique sur Gab Music</div>
               <p class="text-xs text-slate-300">Partagez le lien de l'application avec vos proches pour faire découvrir les morceaux.</p>
-              <button type="button" onclick="sharePlatformLink()" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+              <button type="button" onclick="sharePlatformLink()" class="px-4 py-2 rounded-xl bg-violet-400 text-slate-950 text-xs font-black cursor-pointer">
                 Partager Gab Music
               </button>
             </div>
-            <div class="p-5 rounded-2xl bg-gradient-to-br from-emerald-500/15 to-[#171723] border border-emerald-400/30 space-y-2">
-              <div class="text-xs font-black uppercase text-emerald-300">Validation &amp; Téléchargement</div>
+            <div class="p-5 rounded-2xl bg-gradient-to-br from-fuchsia-500/15 to-[#1c1633] border border-fuchsia-400/30 space-y-2">
+              <div class="text-xs font-black uppercase text-fuchsia-300">Validation &amp; Téléchargement</div>
               <div class="text-base font-black text-white">Écoute validée une fois à 30 secondes</div>
-              <p class="text-xs text-slate-300">Chaque artiste fixe son prix (&lt; 500 FCFA) et l'entreprise perçoit 40 % par téléchargement.</p>
+              <p class="text-xs text-slate-300">Chaque artiste fixe son prix (&lt; 500 FCFA). Chaque téléchargement est partagé à 50 % pour l'artiste et 50 % pour GAB_MUSIC.</p>
             </div>
           </div>
         </div>
@@ -619,18 +729,18 @@
       <!-- REVENUS & RETRAIT                                                 -->
       <!-- ================================================================= -->
       <section id="view-revenue" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-black text-white">Revenus &amp; Retrait</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                L'artiste fixe son prix (&lt; 500 FCFA). L'entreprise perçoit <strong>40 %</strong> sur chaque téléchargement.
+                Les revenus des téléchargements des titres artistes sont partagés à parts égales : <strong>50 % artiste / 50 % GAB_MUSIC</strong>.
               </p>
             </div>
             <button
               type="button"
               onclick="submitWithdrawalRequest()"
-              class="px-4 py-3 rounded-2xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs shrink-0 transition cursor-pointer"
+              class="px-4 py-3 rounded-2xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 font-black text-xs shrink-0 transition cursor-pointer"
             >
               Demander un retrait
             </button>
@@ -644,11 +754,11 @@
       <!-- MODE PROPRIÉTAIRE À L'INTÉRIEUR DE L'APPLICATION                  -->
       <!-- ================================================================= -->
       <section id="view-owner" class="app-view hidden space-y-8 animate-in">
-        <div class="rounded-3xl bg-[#11111a] border border-amber-400/35 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div class="rounded-3xl bg-[#151027] border border-violet-400/35 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
-            <div class="text-[11px] font-black uppercase tracking-wider text-amber-400">Mode Propriétaire • Verrouillé à l'entrée et à la sortie</div>
+            <div class="text-[11px] font-black uppercase tracking-wider text-violet-400">Mode Propriétaire • Verrouillé à l'entrée et à la sortie</div>
             <h2 class="text-2xl font-black text-white mt-0.5">Espace Propriétaire Interne</h2>
-            <p class="text-xs text-slate-400 mt-0.5">Publication gratuite (pochette + audio + prix libre), tableau de bord global et preuves de paiement.</p>
+            <p class="text-xs text-slate-400 mt-0.5">Publication propriétaire, validation des paiements, suivi des sons et tableau de bord global.</p>
           </div>
           <button
             type="button"
@@ -660,13 +770,13 @@
         </div>
 
         <!-- Publication gratuite propriétaire : pochette + audio + prix libre -->
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-5">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
             <div>
-              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Publication Gratuite Propriétaire</span>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-400">Publication Gratuite Propriétaire</span>
               <h3 class="text-xl font-black text-white mt-0.5">Ajouter un son avec pochette, audio &amp; prix libre</h3>
             </div>
-            <span class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 text-xs font-black">
+            <span class="px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/30 text-fuchsia-300 text-xs font-black">
               Gratuit pour le propriétaire
             </span>
           </div>
@@ -675,46 +785,46 @@
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
               <div>
                 <label for="owner-in-artist" class="block text-xs font-semibold text-slate-300 mb-1">Nom de l'artiste <span class="text-rose-400">*</span></label>
-                <input id="owner-in-artist" type="text" required placeholder="Nom de l'artiste" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400" />
+                <input id="owner-in-artist" type="text" required placeholder="Nom de l'artiste" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400" />
               </div>
               <div>
                 <label for="owner-in-title" class="block text-xs font-semibold text-slate-300 mb-1">Titre du son <span class="text-rose-400">*</span></label>
-                <input id="owner-in-title" type="text" required placeholder="Titre du son" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400" />
+                <input id="owner-in-title" type="text" required placeholder="Titre du son" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400" />
               </div>
               <div>
                 <label for="owner-in-price" class="block text-xs font-semibold text-slate-300 mb-1">Fixer le prix (FCFA) <span class="text-rose-400">*</span></label>
-                <input id="owner-in-price" type="number" min="0" step="10" required value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-amber-400" />
+                <input id="owner-in-price" type="number" min="0" step="10" required value="0" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white font-mono focus:outline-none focus:border-violet-400" />
               </div>
             </div>
 
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-center">
               <div>
                 <label for="owner-in-category" class="block text-xs font-semibold text-slate-300 mb-1">Catégorie</label>
-                <select id="owner-in-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-sm text-white focus:outline-none focus:border-amber-400"></select>
+                <select id="owner-in-category" class="w-full px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-sm text-white focus:outline-none focus:border-violet-400"></select>
               </div>
               <div>
                 <label for="owner-in-cover" class="block text-xs font-semibold text-slate-300 mb-1">Pochette (Image galerie)</label>
-                <input id="owner-in-cover" type="file" accept="image/*" onchange="handleInnerOwnerCover(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-500 file:text-slate-950 cursor-pointer" />
+                <input id="owner-in-cover" type="file" accept="image/*" onchange="handleInnerOwnerCover(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-fuchsia-500 file:text-slate-950 cursor-pointer" />
               </div>
               <div>
                 <label for="owner-in-audio" class="block text-xs font-semibold text-slate-300 mb-1">Fichier audio (MP3 / WAV / M4A)</label>
-                <input id="owner-in-audio" type="file" accept="audio/*" onchange="handleInnerOwnerAudio(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-amber-400 file:text-slate-950 cursor-pointer" />
+                <input id="owner-in-audio" type="file" accept="audio/*" onchange="handleInnerOwnerAudio(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-violet-400 file:text-slate-950 cursor-pointer" />
               </div>
             </div>
 
-            <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#171723] border border-white/10">
+            <div class="flex items-center gap-3 p-3 rounded-2xl bg-[#1c1633] border border-white/10">
               <img id="owner-in-cover-preview" src="" alt="Pochette" class="w-12 h-12 rounded-xl object-cover bg-white/5 shrink-0" />
               <div class="text-xs text-slate-300" id="owner-in-media-summary">Aucune pochette ou audio sélectionné (optionnel).</div>
             </div>
 
-            <button type="submit" class="w-full py-3.5 rounded-2xl bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-sm transition cursor-pointer">
+            <button type="submit" class="w-full py-3.5 rounded-2xl bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-sm transition cursor-pointer">
               Publier gratuitement avec pochette, audio &amp; prix
             </button>
           </form>
         </div>
 
         <!-- Tableau de bord : statistiques, transactions & preuves de paiement -->
-        <div class="rounded-3xl bg-[#11111a] border border-white/10 p-6 sm:p-8 space-y-6">
+        <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h3 class="text-xl font-black text-white">Tableau de bord &amp; Preuves de paiement</h3>
@@ -725,7 +835,7 @@
               type="search"
               oninput="renderInnerOwnerDashboard()"
               placeholder="Filtrer par artiste, son ou preuve..."
-              class="w-full sm:w-72 px-3.5 py-2.5 rounded-xl bg-[#181824] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
+              class="w-full sm:w-72 px-3.5 py-2.5 rounded-xl bg-[#20183a] border border-white/10 text-xs text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
             />
           </div>
 
@@ -733,13 +843,13 @@
 
           <!-- Preuves de paiement -->
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-wider text-amber-300">Preuves de paiement (Reçus &amp; Transactions)</h4>
+            <h4 class="text-sm font-black uppercase tracking-wider text-violet-300">Preuves de paiement (Reçus &amp; Transactions)</h4>
             <div id="inner-owner-proofs-list" class="space-y-2.5"></div>
           </div>
 
           <!-- Tous les sons avec stats d'écoute, téléchargement et partage -->
           <div class="space-y-3">
-            <h4 class="text-sm font-black uppercase tracking-wider text-emerald-300">Suivi complet des sons (Écoutes 30s+, Téléchargements, Partages)</h4>
+            <h4 class="text-sm font-black uppercase tracking-wider text-fuchsia-300">Suivi complet des sons (Écoutes 30s+, Téléchargements, Partages)</h4>
             <div id="inner-owner-tracks-list" class="space-y-2.5"></div>
           </div>
 
@@ -755,18 +865,27 @@
     <!-- =================================================================== -->
     <!-- LECTEUR AUDIO DISCRET (VALIDATION VUE / ÉCOUTE À 30 SECONDES)      -->
     <!-- =================================================================== -->
-    <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#12121c]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 animate-in">
+
+    <nav class="gm-bottom-nav" aria-label="Navigation principale">
+      <button type="button" data-bottom-nav="home" onclick="navigateTo('home')"><span>⌂</span><span>Accueil</span></button>
+      <button type="button" data-bottom-nav="categories" onclick="navigateTo('categories')"><span>♫</span><span>Explorer</span></button>
+      <button type="button" data-bottom-nav="publish" onclick="navigateTo('publish')"><span>＋</span><span>Publier</span></button>
+      <button type="button" data-bottom-nav="artist" onclick="navigateTo('artist')"><span>◉</span><span>Artiste</span></button>
+      <button type="button" data-bottom-nav="revenue" onclick="navigateTo('revenue')"><span>▤</span><span>Revenus</span></button>
+    </nav>
+
+    <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#17112b]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 animate-in">
       <div id="player-details" class="hidden pb-2 mb-2 border-b border-white/10 space-y-1.5">
         <div class="flex items-center justify-between text-[11px] gap-2">
-          <span id="player-30s-badge" class="font-bold text-amber-300">Écoute : 0/30s (Non validée)</span>
-          <button type="button" onclick="fastForward30s()" class="px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold cursor-pointer">
+          <span id="player-30s-badge" class="font-bold text-violet-300">Écoute : 0/30s (Non validée)</span>
+          <button type="button" onclick="fastForward30s()" class="px-2 py-0.5 rounded bg-fuchsia-500/20 text-fuchsia-300 text-[10px] font-bold cursor-pointer">
             +30s
           </button>
         </div>
         <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
           <span id="player-elapsed">00:00</span>
           <div class="flex-1 h-1.5 rounded-full bg-white/10 overflow-hidden">
-            <div id="player-progress-bar" class="h-full w-0 bg-gradient-to-r from-amber-400 to-emerald-400 transition-all duration-200"></div>
+            <div id="player-progress-bar" class="h-full w-0 bg-gradient-to-r from-violet-400 to-fuchsia-400 transition-all duration-200"></div>
           </div>
           <span id="player-duration">00:45</span>
         </div>
@@ -781,7 +900,7 @@
           </div>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="player-play-btn" type="button" onclick="togglePlayPause()" class="w-8 h-8 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 font-black text-xs flex items-center justify-center transition cursor-pointer">
+          <button id="player-play-btn" type="button" onclick="togglePlayPause()" class="w-8 h-8 rounded-full bg-violet-400 hover:bg-violet-300 text-slate-950 font-black text-xs flex items-center justify-center transition cursor-pointer">
             ▶
           </button>
           <button type="button" onclick="togglePlayerDetails()" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 cursor-pointer">
@@ -794,7 +913,7 @@
 
   <!-- MODALE CONFIRMATION SUPPRESSION -->
   <div id="delete-track-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
-    <div class="max-w-md w-full rounded-3xl bg-[#12121c] border border-rose-500/35 p-6 space-y-5 shadow-2xl anim-modal">
+    <div class="max-w-md w-full rounded-3xl bg-[#17112b] border border-rose-500/35 p-6 space-y-5 shadow-2xl anim-modal">
       <div class="space-y-1.5">
         <span class="text-[10px] font-black uppercase tracking-widest text-rose-400">Suppression de son</span>
         <h3 id="del-modal-title" class="text-lg font-black text-white">Supprimer ce son ?</h3>
@@ -859,7 +978,7 @@
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const MAX_ARTIST_PRICE_FCFA = 499;
-    const PLATFORM_COMMISSION_RATE = 0.40;
+    const PLATFORM_COMMISSION_RATE = 0.50;
     const REQUIRED_30S = 30;
 
     const CATEGORIES = [
@@ -876,17 +995,17 @@
         <defs>
           <linearGradient id="bgGrad" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0%" stop-color="#171426"/>
-            <stop offset="100%" stop-color="#09090e"/>
+            <stop offset="100%" stop-color="#090613"/>
           </linearGradient>
           <linearGradient id="borderGrad" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0%" stop-color="#fbbf24"/>
-            <stop offset="100%" stop-color="#10b981"/>
+            <stop offset="0%" stop-color="#a78bfa"/>
+            <stop offset="100%" stop-color="#d946ef"/>
           </linearGradient>
         </defs>
         <rect width="512" height="512" rx="116" fill="url(#bgGrad)"/>
         <rect x="14" y="14" width="484" height="484" rx="104" fill="none" stroke="url(#borderGrad)" stroke-width="10"/>
         <text x="256" y="255" text-anchor="middle" font-family="Inter,Arial,sans-serif" font-size="185" font-weight="900" letter-spacing="-10">
-          <tspan fill="#fbbf24">G</tspan><tspan fill="#34d399">A</tspan>
+          <tspan fill="#a78bfa">G</tspan><tspan fill="#e879f9">A</tspan>
         </text>
         <text x="256" y="348" text-anchor="middle" fill="#ffffff" font-family="Inter,Arial,sans-serif" font-size="56" font-weight="900" letter-spacing="3">Gab Music</text>
       </svg>`;
@@ -909,8 +1028,8 @@
           short_name: 'Gab Music',
           start_url: '.',
           display: 'standalone',
-          background_color: '#09090e',
-          theme_color: '#09090e',
+          background_color: '#090613',
+          theme_color: '#090613',
           icons: [{ src: iconUrl, sizes: '192x192 512x512', type: 'image/svg+xml', purpose: 'any maskable' }]
         };
         const blob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
@@ -1037,9 +1156,9 @@
       const container = document.getElementById('toast-container');
       if (!container) return;
       const styles = {
-        success: 'bg-emerald-950/95 border-emerald-400/50 text-emerald-200',
+        success: 'bg-fuchsia-950/95 border-fuchsia-400/50 text-fuchsia-200',
         error: 'bg-rose-950/95 border-rose-400/50 text-rose-200',
-        info: 'bg-[#161622]/95 border-amber-400/40 text-amber-100'
+        info: 'bg-[#1b1530]/95 border-violet-400/40 text-violet-100'
       };
       const el = document.createElement('div');
       el.className = `pointer-events-auto px-4 py-3 rounded-2xl border text-xs font-semibold shadow-xl animate-in ${styles[type] || styles.info}`;
@@ -1121,7 +1240,7 @@
         const dot = document.getElementById('firebase-status-dot');
         const label = document.getElementById('firebase-status-label');
         const pill = document.getElementById('cloud-sync-pill');
-        if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-amber-400 animate-ping';
+        if (dot) dot.className = connected ? 'w-2 h-2 rounded-full bg-fuchsia-400' : 'w-2 h-2 rounded-full bg-violet-400 animate-ping';
         if (label) label.textContent = connected ? 'Firebase Realtime DB connecté' : 'Connexion Firebase...';
         if (pill) pill.textContent = connected ? 'CLOUD ✓' : 'SYNC...';
       });
@@ -1224,7 +1343,7 @@
         const btn = document.getElementById(`tab-${t}`);
         const form = document.getElementById(`form-${t}`);
         if (t === tab) {
-          btn.className = 'py-2.5 rounded-xl bg-amber-400 text-slate-950 font-bold transition cursor-pointer';
+          btn.className = 'py-2.5 rounded-xl bg-violet-400 text-slate-950 font-bold transition cursor-pointer';
           form.classList.remove('hidden');
         } else {
           btn.className = 'py-2.5 rounded-xl text-slate-300 hover:text-white font-bold transition cursor-pointer';
@@ -1612,23 +1731,23 @@
       const totalPlatformGain = state.transactions.reduce((s, t) => s + Number(t.platformShare || 0), 0);
 
       kpisEl.innerHTML = `
-        <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10">
+        <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
           <div class="text-[10px] text-slate-400">Écoutes / Vues (30s+)</div>
           <div class="text-lg font-black text-white mt-0.5">${totalStreams} / ${totalViews}</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#171723] border border-emerald-400/25">
-          <div class="text-[10px] text-emerald-300">Téléchargements</div>
-          <div class="text-lg font-black text-emerald-300 mt-0.5">${totalDownloads}</div>
+        <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-fuchsia-400/25">
+          <div class="text-[10px] text-fuchsia-300">Téléchargements</div>
+          <div class="text-lg font-black text-fuchsia-300 mt-0.5">${totalDownloads}</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10">
+        <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
           <div class="text-[10px] text-slate-400">Partages</div>
           <div class="text-lg font-black text-white mt-0.5">${totalShares}</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#171723] border border-amber-400/25">
-          <div class="text-[10px] text-amber-300">40 % Gab Music</div>
-          <div class="text-lg font-black text-amber-300 mt-0.5">${totalPlatformGain.toLocaleString()} FCFA</div>
+        <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-violet-400/25">
+          <div class="text-[10px] text-violet-300">50 % Gab Music</div>
+          <div class="text-lg font-black text-violet-300 mt-0.5">${totalPlatformGain.toLocaleString()} FCFA</div>
         </div>
-        <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10">
+        <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
           <div class="text-[10px] text-slate-400">Transactions</div>
           <div class="text-lg font-black text-white mt-0.5">${state.transactions.length}</div>
         </div>
@@ -1647,17 +1766,17 @@
       proofsEl.innerHTML = filteredTx.length === 0
         ? `<p class="text-xs text-slate-400">Aucune preuve de paiement ou transaction enregistrée.</p>`
         : filteredTx.map(tx => `
-          <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div class="space-y-0.5">
-              <div class="font-black text-amber-300 font-mono">Preuve : ${escapeHtml(tx.proofRef || tx.id)}</div>
+              <div class="font-black text-violet-300 font-mono">Preuve : ${escapeHtml(tx.proofRef || tx.id)}</div>
               <div class="font-bold text-white">${escapeHtml(tx.label || tx.trackTitle || 'Transaction')}</div>
-              <div class="text-[11px] text-slate-400">Artiste : <span class="text-emerald-300">${escapeHtml(tx.artistName || '-')}</span> • ${escapeHtml(tx.date || '')}</div>
+              <div class="text-[11px] text-slate-400">Artiste : <span class="text-fuchsia-300">${escapeHtml(tx.artistName || '-')}</span> • ${escapeHtml(tx.date || '')}</div>
             </div>
             <div class="sm:text-right shrink-0">
               <div class="text-sm font-black text-white">${Number(tx.amount || 0).toLocaleString()} FCFA</div>
               <div class="text-[11px] text-slate-300">Artiste : ${Number(tx.artistShare || 0).toLocaleString()} • Gab Music : ${Number(tx.platformShare || 0).toLocaleString()}</div>
-              ${tx.txKind === 'download_payment_pending' && tx.paymentStatus === 'pending' ? `<button type="button" onclick="approveDownloadPayment('${tx.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold cursor-pointer">Valider paiement et autoriser téléchargement</button>` : ''}
-              ${tx.txKind === 'download_payment_pending' ? `<div class="text-[10px] ${tx.paymentStatus === 'approved' ? 'text-emerald-300' : 'text-amber-300'} mt-1">${tx.paymentStatus === 'approved' ? 'PAIEMENT VALIDÉ' : 'EN ATTENTE DE VALIDATION'}</div>` : ''}
+              ${tx.txKind === 'download_payment_pending' && tx.paymentStatus === 'pending' ? `<button type="button" onclick="approveDownloadPayment('${tx.id}')" class="mt-2 px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-300 font-bold cursor-pointer">Valider paiement et autoriser téléchargement</button>` : ''}
+              ${tx.txKind === 'download_payment_pending' ? `<div class="text-[10px] ${tx.paymentStatus === 'approved' ? 'text-fuchsia-300' : 'text-violet-300'} mt-1">${tx.paymentStatus === 'approved' ? 'PAIEMENT VALIDÉ' : 'EN ATTENTE DE VALIDATION'}</div>` : ''}
             </div>
           </div>
         `).join('');
@@ -1673,13 +1792,13 @@
       tracksEl.innerHTML = filteredTracks.length === 0
         ? `<p class="text-xs text-slate-400">Aucun son publié.</p>`
         : filteredTracks.map(t => `
-          <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10 flex items-center justify-between gap-3 text-xs">
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10 flex items-center justify-between gap-3 text-xs">
             <div class="min-w-0">
-              <div class="font-black text-white truncate">${escapeHtml(t.title)} <span class="text-amber-300">— ${escapeHtml(t.artistName)}</span></div>
-              <div class="text-[11px] text-slate-400">${t.publicationStatus === 'pending' ? '<span class="text-amber-300 font-bold">EN ATTENTE • Réf. : ' + escapeHtml(t.publicationReference || '-') + ' • Total : ' + Number(t.publicationTotalFee || 500).toLocaleString('fr-FR') + ' FCFA</span> • ' : ''}${Number(t.promotionDays || 0) > 0 ? '<span class="text-fuchsia-300 font-bold">Publicité : ' + Number(t.promotionDays) + ' jour(s)</span> • ' : ''}Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • 👁 ${t.views || 0} • 🎧 ${t.streams || 0} • ⬇ ${t.downloads || 0} • 🔗 ${t.shares || 0}</div>
+              <div class="font-black text-white truncate">${escapeHtml(t.title)} <span class="text-violet-300">— ${escapeHtml(t.artistName)}</span></div>
+              <div class="text-[11px] text-slate-400">${t.publicationStatus === 'pending' ? '<span class="text-violet-300 font-bold">EN ATTENTE • Réf. : ' + escapeHtml(t.publicationReference || '-') + ' • Total : ' + Number(t.publicationTotalFee || 500).toLocaleString('fr-FR') + ' FCFA</span> • ' : ''}${Number(t.promotionDays || 0) > 0 ? '<span class="text-fuchsia-300 font-bold">Publicité : ' + Number(t.promotionDays) + ' jour(s)</span> • ' : ''}Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • 👁 ${t.views || 0} • 🎧 ${t.streams || 0} • ⬇ ${t.downloads || 0} • 🔗 ${t.shares || 0}</div>
             </div>
             <div class="flex items-center gap-2 shrink-0">
-              ${t.publicationStatus === 'pending' ? `<button type="button" onclick="approveArtistPublication('${t.id}')" class="px-3 py-1.5 rounded-xl bg-emerald-500/15 border border-emerald-500/35 text-emerald-300 font-bold cursor-pointer">Valider paiement</button>` : ''}
+              ${t.publicationStatus === 'pending' ? `<button type="button" onclick="approveArtistPublication('${t.id}')" class="px-3 py-1.5 rounded-xl bg-fuchsia-500/15 border border-fuchsia-500/35 text-fuchsia-300 font-bold cursor-pointer">Valider paiement</button>` : ''}
               <button type="button" onclick="openDeleteTrackModal('${t.id}')" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-rose-300 font-bold cursor-pointer">Supprimer</button>
             </div>
           </div>
@@ -1689,9 +1808,9 @@
       membersEl.innerHTML = members.length === 0
         ? `<p class="text-xs text-slate-400">Aucune personne inscrite.</p>`
         : members.map(m => `
-          <div class="p-3.5 rounded-2xl bg-[#171723] border border-white/10 text-xs space-y-0.5">
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10 text-xs space-y-0.5">
             <div class="font-black text-white">${escapeHtml(`${m.prenom || ''} ${m.nom || ''}`.trim())}</div>
-            <div class="text-amber-300">${escapeHtml(m.gmail)}</div>
+            <div class="text-violet-300">${escapeHtml(m.gmail)}</div>
             <div class="text-slate-400">${escapeHtml(m.ville || '-')} • Libertis : ${escapeHtml(m.numero || '-')}</div>
           </div>
         `).join('');
@@ -1766,16 +1885,20 @@
         if (el) el.classList.toggle('hidden', v !== state.activeView);
       });
 
+      document.querySelectorAll('[data-bottom-nav]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-bottom-nav') === state.activeView);
+      });
+
       document.querySelectorAll('.nav-btn').forEach(btn => {
         const navName = btn.getAttribute('data-nav');
         const active = navName === state.activeView;
         if (navName === 'owner') {
           btn.className = active
-            ? 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition cursor-pointer'
-            : 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black border border-amber-400/35 text-amber-300 hover:bg-amber-400/15 transition cursor-pointer';
+            ? 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black bg-violet-400 text-slate-950 transition cursor-pointer'
+            : 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black border border-violet-400/35 text-violet-300 hover:bg-violet-400/15 transition cursor-pointer';
         } else {
           btn.className = active
-            ? 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black bg-amber-400 text-slate-950 transition cursor-pointer'
+            ? 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-black bg-violet-400 text-slate-950 transition cursor-pointer'
             : 'nav-btn shrink-0 px-2.5 py-1.5 rounded-xl text-xs font-bold text-slate-300 hover:text-white hover:bg-white/5 transition cursor-pointer';
         }
       });
@@ -1795,29 +1918,29 @@
       const coverUrl = track.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
 
       return `
-        <div class="p-4 rounded-2xl bg-[#12121b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-amber-400/30 transition animate-in">
+        <div class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-violet-400/30 transition animate-in">
           <div class="flex items-center gap-3 min-w-0">
             <img
               src="${coverUrl}"
               alt="${escapeHtml(track.title)}"
               onerror="this.src='${makeGaLogoDataUrl(256)}'"
-              class="w-12 h-12 rounded-xl object-cover border border-amber-400/30 shrink-0"
+              class="w-12 h-12 rounded-xl object-cover border border-violet-400/30 shrink-0"
             />
             <div class="min-w-0">
               <div class="text-sm font-black text-white truncate">
                 ${escapeHtml(track.title)}
                 ${Number(track.featuredUntil || 0) > Date.now() ? '<span class="ml-1 text-[10px] font-black text-fuchsia-300">✦ À LA UNE</span>' : ''}
-                <span class="text-xs font-semibold text-amber-300">• ${priceFcfa > 0 ? `${priceFcfa.toLocaleString()} FCFA` : 'Gratuit'}</span>
+                <span class="text-xs font-semibold text-violet-300">• ${priceFcfa > 0 ? `${priceFcfa.toLocaleString()} FCFA` : 'Gratuit'}</span>
               </div>
               <div class="text-[11px] text-slate-400 flex flex-wrap items-center gap-x-2 gap-y-0.5 mt-0.5">
-                ${showArtistLink ? `<button type="button" onclick="openArtistPersonalProfile('${track.artistId}')" class="text-emerald-300 font-bold hover:underline cursor-pointer">${escapeHtml(track.artistName)}</button><span>•</span>` : ''}
+                ${showArtistLink ? `<button type="button" onclick="openArtistPersonalProfile('${track.artistId}')" class="text-fuchsia-300 font-bold hover:underline cursor-pointer">${escapeHtml(track.artistName)}</button><span>•</span>` : ''}
                 <span>${escapeHtml(track.category)}</span>
                 <span>•</span>
                 <span>👁 ${track.views || 0}</span>
                 <span>•</span>
                 <span>🎧 ${track.streams || 0}</span>
                 <span>•</span>
-                <span class="text-emerald-300 font-bold">⬇ ${track.downloads || 0}</span>
+                <span class="text-fuchsia-300 font-bold">⬇ ${track.downloads || 0}</span>
               </div>
             </div>
           </div>
@@ -1826,7 +1949,7 @@
             <button
               type="button"
               onclick="playTrackById('${track.id}')"
-              class="px-3 py-2 rounded-xl ${isPlayingCurrent ? 'bg-emerald-400 text-slate-950' : 'bg-amber-400 hover:bg-amber-300 text-slate-950'} text-xs font-black transition cursor-pointer"
+              class="px-3 py-2 rounded-xl ${isPlayingCurrent ? 'bg-fuchsia-400 text-slate-950' : 'bg-violet-400 hover:bg-violet-300 text-slate-950'} text-xs font-black transition cursor-pointer"
             >
               ${isPlayingCurrent ? '❚❚ Pause' : '▶ Écouter'}
             </button>
@@ -1834,7 +1957,7 @@
             <button
               type="button"
               onclick="downloadTrackWithCommission('${track.id}')"
-              class="px-3 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black transition cursor-pointer"
+              class="px-3 py-2 rounded-xl bg-fuchsia-500 hover:bg-fuchsia-400 text-slate-950 text-xs font-black transition cursor-pointer"
             >
               ⬇ Télécharger ${priceFcfa > 0 ? `(${priceFcfa})` : '(Gratuit)'}
             </button>
@@ -1842,21 +1965,77 @@
             <button
               type="button"
               onclick="shareTrackById('${track.id}')"
-              class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-amber-300 transition cursor-pointer"
+              class="px-3 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/15 text-xs font-bold text-violet-300 transition cursor-pointer"
             >
               🔗 Partager
-            </button>
-
-            <button
-              type="button"
-              onclick="openDeleteTrackModal('${track.id}')"
-              class="px-2.5 py-2 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/35 text-xs font-bold text-rose-300 transition cursor-pointer"
-            >
-              🗑
             </button>
           </div>
         </div>
       `;
+    }
+
+    function openPlaylistCategory(category) {
+      state.selectedCategory = category;
+      navigateTo('categories');
+    }
+
+    function renderHomeShowcase(publicTracks) {
+      const artists = Object.values(state.artists || {}).filter(a => a && a.name)
+        .sort((a,b) => (Number(b.streams||0)+Number(b.views||0)) - (Number(a.streams||0)+Number(a.views||0)));
+      const recent = [...publicTracks].sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
+      const popular = [...publicTracks].sort((a,b) => (Number(b.downloads||0)*3+Number(b.streams||0)+Number(b.views||0)) - (Number(a.downloads||0)*3+Number(a.streams||0)+Number(a.views||0)));
+      const featured = popular[0] || recent[0];
+      const featuredBox = document.getElementById('gm-featured-content');
+      const artistRail = document.getElementById('gm-artists-rail');
+      const releaseRail = document.getElementById('gm-releases-rail');
+      const playlistRail = document.getElementById('gm-playlists-rail');
+      const fallback = makeGaLogoDataUrl(512);
+      const safeImg = value => escapeHtml(String(value || fallback));
+
+      if (featuredBox) {
+        if (featured) {
+          const artist = state.artists[featured.artistId];
+          const art = featured.coverUrl || (artist && artist.avatar) || fallback;
+          featuredBox.innerHTML = `
+            <div class="gm-featured-art" style="background-image:url('${safeImg(art)}')"></div>
+            <div class="gm-featured-copy">
+              <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-fuchsia-400/15 border border-fuchsia-300/25 text-fuchsia-200 text-[10px] font-black tracking-widest uppercase">✦ Sélection GAB_MUSIC</div>
+              <div class="text-[11px] text-violet-200 font-bold mt-3">À écouter maintenant</div>
+              <h3 class="text-2xl sm:text-3xl font-black text-white leading-tight mt-1">${escapeHtml(featured.title || 'Titre à découvrir')}</h3>
+              <p class="text-xs sm:text-sm text-slate-200 mt-1">${escapeHtml(featured.artistName || 'Artiste GAB_MUSIC')}</p>
+              <button type="button" class="gm-featured-play" onclick="playTrackById('${String(featured.id).replace(/'/g,"\\'")}')">▶ Écouter le titre</button>
+            </div>
+            <img class="gm-featured-cover" src="${safeImg(art)}" alt="Pochette ${escapeHtml(featured.title || '')}" onerror="this.src='${fallback}'" />
+          `;
+        } else {
+          featuredBox.innerHTML = `<div class="gm-featured-copy"><div class="gm-section-kicker">Bienvenue dans ton univers musical</div><h3 class="text-2xl sm:text-3xl font-black text-white mt-2">La musique gabonaise prend sa place.</h3><p class="text-xs text-slate-300 mt-2">Les sélections et les artistes apparaîtront ici dès les premières publications.</p><button type="button" class="gm-featured-play" onclick="navigateTo('categories')">Explorer GAB_MUSIC →</button></div>`;
+        }
+      }
+
+      if (artistRail) {
+        artistRail.innerHTML = artists.length ? artists.slice(0,18).map(a => {
+          const count = publicTracks.filter(t => t.artistId === a.id).length;
+          const avatar = a.avatar || fallback;
+          return `<button type="button" class="gm-artist-tile" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\\'")}')"><span class="gm-artist-avatar-wrap block"><img class="gm-artist-avatar" src="${safeImg(avatar)}" alt="${escapeHtml(a.name)}" loading="lazy" onerror="this.src='${fallback}'"></span><span class="block text-xs font-black text-white truncate">${escapeHtml(a.name)}</span><span class="block text-[10px] text-slate-400 mt-1">${count} titre${count>1?'s':''}</span></button>`;
+        }).join('') : '<div class="gm-empty-rail">Les portraits des artistes apparaîtront ici dès qu’un profil sera créé.</div>';
+      }
+
+      if (releaseRail) {
+        releaseRail.innerHTML = recent.length ? recent.slice(0,12).map(t => {
+          const artist = state.artists[t.artistId]; const art = t.coverUrl || (artist && artist.avatar) || fallback;
+          return `<button type="button" class="gm-cover-tile" onclick="playTrackById('${String(t.id).replace(/'/g,"\\'")}')"><img class="gm-cover-art" src="${safeImg(art)}" alt="Pochette ${escapeHtml(t.title||'')}" loading="lazy" onerror="this.src='${fallback}'"><span class="block text-xs font-black text-white truncate mt-2">${escapeHtml(t.title||'Sans titre')}</span><span class="block text-[10px] text-slate-400 truncate mt-1">${escapeHtml(t.artistName||'Artiste')}</span></button>`;
+        }).join('') : '<div class="gm-empty-rail">Les nouvelles pochettes apparaîtront ici après publication des premiers morceaux.</div>';
+      }
+
+      if (playlistRail) {
+        const cats = (Array.isArray(CATEGORIES) ? CATEGORIES : []).map(cat => ({cat, tracks:publicTracks.filter(t => t.category === cat)})).filter(x => x.tracks.length);
+        const curated = cats.length ? cats : [];
+        playlistRail.innerHTML = curated.length ? curated.slice(0,12).map((item,i) => {
+          const chosen = [...item.tracks].sort((a,b)=>Number(b.streams||0)-Number(a.streams||0))[0];
+          const artist = state.artists[chosen.artistId]; const art = chosen.coverUrl || (artist && artist.avatar) || fallback;
+          return `<button type="button" class="gm-playlist-tile" onclick="openPlaylistCategory('${String(item.cat).replace(/'/g,"\\'")}')"><img src="${safeImg(art)}" alt="" loading="lazy" onerror="this.src='${fallback}'"><span class="gm-playlist-label">${escapeHtml(item.cat)}<span class="block text-[10px] font-semibold text-violet-100/80 mt-1">${item.tracks.length} titre${item.tracks.length>1?'s':''} · Écouter →</span></span></button>`;
+        }).join('') : '<div class="gm-empty-rail">Les playlists par style se rempliront automatiquement avec les titres publiés par les artistes.</div>';
+      }
     }
 
     function renderHomeView() {
@@ -1865,6 +2044,24 @@
       const artistsGrid = document.getElementById('matched-artists-grid');
       const statusEl = document.getElementById('home-search-status');
       const tracksContainer = document.getElementById('home-tracks-list');
+
+      const publicTracks = state.tracks.filter(t => t.publicationStatus !== 'pending');
+      renderHomeShowcase(publicTracks);
+      const setStat = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = Number(value || 0).toLocaleString('fr-FR'); };
+      setStat('home-stat-tracks', publicTracks.length);
+      setStat('home-stat-artists', Object.keys(state.artists).length);
+      setStat('home-stat-views', publicTracks.reduce((sum, track) => sum + Number(track.views || 0), 0));
+      setStat('home-stat-downloads', publicTracks.reduce((sum, track) => sum + Number(track.downloads || 0), 0));
+      const trendingEl = document.getElementById('home-trending-list');
+      if (trendingEl) {
+        const popular = [...publicTracks].sort((a,b) =>
+          (Number(b.downloads || 0) * 3 + Number(b.views || 0)) -
+          (Number(a.downloads || 0) * 3 + Number(a.views || 0))
+        ).slice(0,4);
+        trendingEl.innerHTML = popular.length
+          ? popular.map(track => renderTrackRowWithSideActions(track, true)).join('')
+          : '<div class="gm-stat-card col-span-full text-sm text-slate-400">Les titres populaires apparaîtront ici dès que des morceaux seront publiés.</div>';
+      }
 
       const allArtists = Object.values(state.artists);
       const matchedArtists = q
@@ -1879,18 +2076,18 @@
             <button
               type="button"
               onclick="openArtistPersonalProfile('${a.id}')"
-              class="p-4 rounded-2xl bg-[#12121b] hover:bg-[#181826] border border-amber-400/30 flex items-center gap-3.5 text-left transition cursor-pointer"
+              class="p-4 rounded-2xl bg-[#17112b] hover:bg-[#181826] border border-violet-400/30 flex items-center gap-3.5 text-left transition cursor-pointer"
             >
               <img
                 src="${a.avatar || makeGaLogoDataUrl(256)}"
                 alt="${escapeHtml(a.name)}"
                 onerror="this.src='${makeGaLogoDataUrl(256)}'"
-                class="w-14 h-14 rounded-full object-cover border border-amber-400/40 shrink-0"
+                class="w-14 h-14 rounded-full object-cover border border-violet-400/40 shrink-0"
               />
               <div class="min-w-0">
                 <div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div>
                 <div class="text-xs text-slate-400">${escapeHtml(a.city || 'Libreville')} • ${count} son(s)</div>
-                <div class="text-[11px] text-amber-300 font-bold mt-0.5">Voir le profil artiste →</div>
+                <div class="text-[11px] text-violet-300 font-bold mt-0.5">Voir le profil artiste →</div>
               </div>
             </button>
           `;
@@ -1906,10 +2103,10 @@
 
       if (filteredTracks.length === 0) {
         tracksContainer.innerHTML = `
-          <div class="rounded-2xl bg-[#11111a] border border-white/10 p-8 text-center space-y-3">
+          <div class="rounded-2xl bg-[#151027] border border-white/10 p-8 text-center space-y-3">
             <div class="text-sm font-bold text-white">${q ? 'Aucun résultat trouvé' : 'Aucun son publié pour le moment'}</div>
             <p class="text-xs text-slate-400">Publiez un son pour créer votre profil artiste et afficher vos titres.</p>
-            <button type="button" onclick="navigateTo('publish')" class="px-4 py-2 rounded-xl bg-amber-400 text-slate-950 text-xs font-black cursor-pointer">
+            <button type="button" onclick="navigateTo('publish')" class="px-4 py-2 rounded-xl bg-violet-400 text-slate-950 text-xs font-black cursor-pointer">
               + Publier un son
             </button>
           </div>
@@ -1931,7 +2128,7 @@
             type="button"
             onclick="selectCategory('${cat.replace(/'/g, "\\'")}')"
             class="px-3.5 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
-              active ? 'bg-amber-400 text-slate-950' : 'bg-[#171723] text-slate-300 hover:text-white border border-white/10'
+              active ? 'bg-violet-400 text-slate-950' : 'bg-[#1c1633] text-slate-300 hover:text-white border border-white/10'
             }"
           >
             ${escapeHtml(cat)}
@@ -1974,10 +2171,10 @@
               src="${artist.avatar || makeGaLogoDataUrl(256)}"
               alt="${escapeHtml(artist.name)}"
               onerror="this.src='${makeGaLogoDataUrl(256)}'"
-              class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-amber-400/50 shrink-0"
+              class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-violet-400/50 shrink-0"
             />
             <div class="min-w-0">
-              <div class="text-[11px] font-bold uppercase tracking-wider text-emerald-400">Profil Artiste Personnel</div>
+              <div class="text-[11px] font-bold uppercase tracking-wider text-fuchsia-400">Profil Artiste Personnel</div>
               <h2 class="text-2xl sm:text-3xl font-black text-white truncate">${escapeHtml(artist.name)}</h2>
               <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div>
             </div>
@@ -1986,7 +2183,7 @@
           <button
             type="button"
             onclick="navigateTo('publish')"
-            class="px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs font-black shrink-0 cursor-pointer"
+            class="px-4 py-2.5 rounded-xl bg-violet-400 hover:bg-violet-300 text-slate-950 text-xs font-black shrink-0 cursor-pointer"
           >
             + Ajouter un son
           </button>
@@ -1995,7 +2192,7 @@
         <hr class="border-white/15 my-2" />
 
         <div class="space-y-3">
-          <h3 class="text-sm font-black uppercase tracking-wider text-amber-300">Titres de ${escapeHtml(artist.name)}</h3>
+          <h3 class="text-sm font-black uppercase tracking-wider text-violet-300">Titres de ${escapeHtml(artist.name)}</h3>
           ${artistTracks.length === 0
             ? `<p class="text-xs text-slate-400 py-4">Aucun titre publié sur ce profil pour le moment.</p>`
             : `<div class="space-y-2.5">${artistTracks.map(t => renderTrackRowWithSideActions(t, false)).join('')}</div>`
@@ -2005,7 +2202,7 @@
     }
 
     // =====================================================================
-    // PUBLICATION ARTISTE (< 500 FCFA + 40 % POUR GAB MUSIC)
+    // PUBLICATION ARTISTE (< 500 FCFA + 50 % POUR GAB MUSIC)
     // =====================================================================
     function preparePublishForm() {
       const catSelect = document.getElementById('pub-category');
@@ -2061,8 +2258,8 @@
       }
       const companyCut = Math.round(rawPrice * PLATFORM_COMMISSION_RATE);
       const artistCut = rawPrice - companyCut;
-      out.className = 'text-[11px] text-emerald-300 mt-1';
-      out.textContent = `Pour ${rawPrice} FCFA : ${companyCut} FCFA (40 %) pour Gab Music • ${artistCut} FCFA pour l'artiste.`;
+      out.className = 'text-[11px] text-fuchsia-300 mt-1';
+      out.textContent = `Pour ${rawPrice} FCFA : ${companyCut} FCFA (50 %) pour GAB_MUSIC • ${artistCut} FCFA (50 %) pour l'artiste.`;
     }
 
     function handleAvatarGalleryUpload(e) {
@@ -2287,7 +2484,7 @@
           trackId: track.id, trackTitle: track.title, artistId: track.artistId || '', artistName: track.artistName,
           buyerEmail: state.currentUser?.gmail || '', amount: price, artistShare: 0, platformShare: 0,
           publishedByOwnerFree: track.publishedByOwnerFree === true,
-          revenueRule: track.publishedByOwnerFree === true ? 'gabmusic_100' : 'artist_60_gabmusic_40',
+          revenueRule: track.publishedByOwnerFree === true ? 'gabmusic_100' : 'artist_50_gabmusic_50',
           timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
         });
         showToast(`Demande enregistrée. Paie ${price.toLocaleString('fr-FR')} FCFA au 065 72 44 56. Le téléchargement sera débloqué après vérification du paiement.`, 'success');
@@ -2309,7 +2506,7 @@
         const price = Number(tx.amount || 0);
         // Répartition selon l'origine du son :
         // - publié par le propriétaire : 100 % Gab Music
-        // - publié par un artiste : 40 % Gab Music, 60 % artiste
+        // - publié par un artiste : 50 % Gab Music, 50 % artiste
         const ownerPublishedTrack = track.publishedByOwnerFree === true || tx.publishedByOwnerFree === true;
         const platformShare = ownerPublishedTrack ? price : Math.round(price * PLATFORM_COMMISSION_RATE);
         const artistShare = ownerPublishedTrack ? 0 : price - platformShare;
@@ -2325,7 +2522,7 @@
         }
         showToast(ownerPublishedTrack
           ? `Paiement confirmé. Téléchargement autorisé. 100 % pour Gab Music : ${platformShare} FCFA.`
-          : `Paiement confirmé. Téléchargement autorisé. Artiste : ${artistShare} FCFA • Gab Music (40 %) : ${platformShare} FCFA.`, 'success');
+          : `Paiement confirmé. Téléchargement autorisé. Artiste : ${artistShare} FCFA • Gab Music (50 %) : ${platformShare} FCFA.`, 'success');
         renderInnerOwnerDashboard();
       } catch (err) { showToast('Erreur pendant la validation du paiement.', 'error'); }
     }
@@ -2408,31 +2605,31 @@
       const downloadsTotal = state.tracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
 
       sumGrid.innerHTML = `
-        <div class="p-4 rounded-2xl bg-[#171723] border border-white/10">
+        <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10">
           <div class="text-[11px] text-slate-400">Téléchargements</div>
           <div class="text-xl font-black text-white mt-1">${downloadsTotal}</div>
         </div>
-        <div class="p-4 rounded-2xl bg-[#171723] border border-emerald-400/25">
-          <div class="text-[11px] text-emerald-300">Part Artistes (60 %)</div>
-          <div class="text-xl font-black text-emerald-300 mt-1">${artistTotal.toLocaleString()} FCFA</div>
+        <div class="p-4 rounded-2xl bg-[#1c1633] border border-fuchsia-400/25">
+          <div class="text-[11px] text-fuchsia-300">Part Artistes (50 %)</div>
+          <div class="text-xl font-black text-fuchsia-300 mt-1">${artistTotal.toLocaleString()} FCFA</div>
         </div>
-        <div class="p-4 rounded-2xl bg-[#171723] border border-amber-400/25">
-          <div class="text-[11px] text-amber-300">Part Entreprise (40 %)</div>
-          <div class="text-xl font-black text-amber-300 mt-1">${companyTotal.toLocaleString()} FCFA</div>
+        <div class="p-4 rounded-2xl bg-[#1c1633] border border-violet-400/25">
+          <div class="text-[11px] text-violet-300">Part Entreprise (50 %)</div>
+          <div class="text-xl font-black text-violet-300 mt-1">${companyTotal.toLocaleString()} FCFA</div>
         </div>
       `;
 
       listEl.innerHTML = state.tracks.length === 0
         ? `<p class="text-xs text-slate-400">Aucun son publié pour le moment.</p>`
         : state.tracks.map(t => `
-          <div class="p-4 rounded-2xl bg-[#171723] border border-white/10 flex items-center justify-between gap-3 text-xs">
+          <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10 flex items-center justify-between gap-3 text-xs">
             <div>
-              <div class="font-black text-white">${escapeHtml(t.title)} <span class="text-amber-300">— ${escapeHtml(t.artistName)}</span></div>
+              <div class="font-black text-white">${escapeHtml(t.title)} <span class="text-violet-300">— ${escapeHtml(t.artistName)}</span></div>
               <div class="text-slate-400 mt-0.5">Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • ⬇ ${t.downloads || 0} téléchargement(s)</div>
             </div>
             <div class="text-right font-bold">
-              <div class="text-emerald-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</div>
-              <div class="text-amber-300">40 % Gab Music : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
+              <div class="text-fuchsia-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</div>
+              <div class="text-violet-300">50 % Gab Music : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
             </div>
           </div>
         `).join('');
