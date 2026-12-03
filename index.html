@@ -1396,6 +1396,8 @@
         avatar: makeGaLogoDataUrl(256),
         views: 0,
         streams: 0,
+        followers: 0,
+        subscribers: {},
         downloads: 0,
         artistEarnings: 0,
         platformEarnings: 0,
@@ -2027,7 +2029,7 @@
       setStat('home-stat-artists', tracksByArtist.size);
       setStat('home-stat-views', publicTracks.reduce((sum, track) => sum + Number(track.views || 0), 0));
       setStat('home-stat-downloads', publicTracks.reduce((sum, track) => sum + Number(track.downloads || 0), 0));
-      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\'")}')" class="gm-artist-card ${a.promoted?'featured':''}"><img src="${a.avatar || a.tracks[0]?.coverUrl || makeGaLogoDataUrl(256)}" alt="${escapeHtml(a.name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div><div class="text-[11px] text-slate-400 mt-1">${a.tracks.length} son(s) • ${a.totalViews} écoutes</div>${a.promoted?'<div class="text-[10px] font-black text-amber-300 mt-2">✦ PUBLICITÉ ACTIVE</div>':''}</button>`;
+      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\'")}')" class="gm-artist-card ${a.promoted?'featured':''}"><img src="${a.avatar || a.tracks[0]?.coverUrl || makeGaLogoDataUrl(256)}" alt="${escapeHtml(a.name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div><div class="text-[11px] text-slate-400 mt-1">${a.tracks.length} son(s) • ${a.totalViews} écoutes</div><div class="text-[11px] text-emerald-300 mt-1">♥ ${Number(a.followers || a.subscriberCount || 0).toLocaleString('fr-FR')} abonnés</div>${a.promoted?'<div class="text-[10px] font-black text-amber-300 mt-2">✦ PUBLICITÉ ACTIVE</div>':''}</button>`;
       const promotedEl = document.getElementById('home-promoted-artists');
       const allArtistsEl = document.getElementById('home-all-artists');
       const promoted = artistsWithTracks.filter(a=>a.promoted);
@@ -2079,6 +2081,51 @@
       renderCategoriesView();
     }
 
+    // Abonnement unique par compte et par artiste : une même personne ne peut pas s'abonner deux fois.
+    async function subscribeToArtist(artistId) {
+      if (!state.currentUser || !state.currentUser.gmail) {
+        showToast('Connectez-vous ou créez un compte pour vous abonner à cet artiste.', 'error');
+        return;
+      }
+      if (!artistId || !state.artists[artistId]) {
+        showToast('Profil artiste introuvable.', 'error');
+        return;
+      }
+      const artist = state.artists[artistId];
+      const ownProfile = artist.ownerGmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase();
+      if (ownProfile) {
+        showToast('Vous ne pouvez pas vous abonner à votre propre profil.', 'error');
+        return;
+      }
+      const fb = window.gabFirebase;
+      if (!fb) {
+        showToast('Connexion Firebase indisponible. Réessayez plus tard.', 'error');
+        return;
+      }
+      const subscriberKey = emailToKey(state.currentUser.gmail);
+      try {
+        const result = await fb.runTransaction(fb.ref(fb.db, `artists/${artistId}`), current => {
+          if (!current) return current;
+          const subscribers = current.subscribers && typeof current.subscribers === 'object' ? current.subscribers : {};
+          if (subscribers[subscriberKey]) return; // Abonnement déjà enregistré : aucune seconde inscription.
+          subscribers[subscriberKey] = true;
+          current.subscribers = subscribers;
+          current.followers = Object.keys(subscribers).length;
+          return current;
+        });
+        if (result.committed) {
+          state.artists[artistId] = result.snapshot.val();
+          renderCurrentView();
+          showToast(`Vous suivez maintenant ${artist.name || 'cet artiste'} !`, 'success');
+        } else {
+          showToast('Vous êtes déjà abonné(e) à cet artiste. Un seul abonnement est autorisé par personne.', 'success');
+        }
+      } catch (err) {
+        console.error('Abonnement artiste impossible', err);
+        showToast('Impossible d’enregistrer votre abonnement. Vérifiez la connexion puis réessayez.', 'error');
+      }
+    }
+
     // =====================================================================
     // PROFIL ARTISTE PERSONNEL
     // =====================================================================
@@ -2123,6 +2170,10 @@
           </button>
         </div>
 
+        <div class="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 p-4">
+          <div><div class="text-xs font-black text-white">♥ ${Number(artist.followers || artist.subscriberCount || 0).toLocaleString('fr-FR')} abonnés</div><div class="text-[11px] text-slate-400 mt-1">${Number(artist.views || 0).toLocaleString('fr-FR')} vues du profil</div></div>
+          ${isOwnArtistProfile ? '<span class="text-xs font-bold text-emerald-300">Votre profil artiste</span>' : `<button type="button" onclick="subscribeToArtist('${String(artist.id).replace(/'/g,"\'")}')" class="px-5 py-3 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black">♥ S'abonner</button>`}
+        </div>
         ${pendingArtistTracks.length ? `<div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2"><div class="text-xs font-black text-amber-200 uppercase">Paiement à effectuer / en attente</div>${pendingArtistTracks.map(t=>`<div class="text-xs text-slate-200"><strong>${escapeHtml(t.title)}</strong> — Montant à payer : <strong class="text-amber-200">${Number(t.publicationTotalFee || 1000).toLocaleString('fr-FR')} FCFA</strong><div class="text-slate-400 mt-1">Référence : ${escapeHtml(t.publicationReference || 'non renseignée')} • En attente de vérification par GAB_MUSIC</div></div>`).join('')}</div>` : ''}
         <hr class="border-white/15 my-2" />
 
@@ -2817,6 +2868,7 @@
       if (barEl) barEl.style.width = `${Math.min(100, (elapsedSec / totalSec) * 100)}%`;
     }
 
+    window.subscribeToArtist = subscribeToArtist;
     attachDynamicManifest();
     syncStageScreen();
     if (window.gabFirebase && typeof window.initFirebaseSync === 'function') {
