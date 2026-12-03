@@ -1997,6 +1997,15 @@
             >
               🔗 Partager
             </button>
+
+            ${track.artistId && state.artists[track.artistId] ? (() => {
+              const artistId = String(track.artistId);
+              const artist = state.artists[artistId];
+              const subscriberKey = state.currentUser && state.currentUser.gmail ? emailToKey(state.currentUser.gmail) : '';
+              const alreadySubscribed = Boolean(subscriberKey && artist.subscribers && artist.subscribers[subscriberKey]);
+              const isOwnArtist = Boolean(state.currentUser && artist.ownerGmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase());
+              return `<button type="button" ${alreadySubscribed || isOwnArtist ? 'disabled' : ''} onclick="subscribeToArtist('${artistId.replace(/'/g, "\\'")}')" class="px-3 py-2 rounded-xl ${alreadySubscribed || isOwnArtist ? 'bg-white/5 border border-white/10 text-slate-400 cursor-not-allowed' : 'bg-emerald-400/15 hover:bg-emerald-400/25 border border-emerald-400/35 text-emerald-300 cursor-pointer'} text-xs font-black transition">${isOwnArtist ? 'Votre artiste' : alreadySubscribed ? '♥ Déjà abonné' : '♥ S’abonner'}</button>`;
+            })() : ''}
           </div>
         </div>
       `;
