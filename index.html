@@ -2286,6 +2286,8 @@
           label: `Téléchargement en attente : ${track.title}`,
           trackId: track.id, trackTitle: track.title, artistId: track.artistId || '', artistName: track.artistName,
           buyerEmail: state.currentUser?.gmail || '', amount: price, artistShare: 0, platformShare: 0,
+          publishedByOwnerFree: track.publishedByOwnerFree === true,
+          revenueRule: track.publishedByOwnerFree === true ? 'gabmusic_100' : 'artist_90_gabmusic_10',
           timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
         });
         showToast(`Demande enregistrée. Paie ${price.toLocaleString('fr-FR')} FCFA au 065 72 44 56. Le téléchargement sera débloqué après vérification du paiement.`, 'success');
@@ -2305,8 +2307,12 @@
       if (!fb || !track || track.publicationStatus === 'pending') { showToast('Son introuvable ou pas encore validé par le propriétaire.', 'error'); return; }
       try {
         const price = Number(tx.amount || 0);
-        const platformShare = Math.round(price * PLATFORM_COMMISSION_RATE);
-        const artistShare = price - platformShare;
+        // Répartition selon l'origine du son :
+        // - publié par le propriétaire : 100 % Gab Music
+        // - publié par un artiste : 10 % Gab Music, 90 % artiste
+        const ownerPublishedTrack = track.publishedByOwnerFree === true || tx.publishedByOwnerFree === true;
+        const platformShare = ownerPublishedTrack ? price : Math.round(price * PLATFORM_COMMISSION_RATE);
+        const artistShare = ownerPublishedTrack ? 0 : price - platformShare;
         const approval = await fb.runTransaction(fb.ref(fb.db, `transactions/${txId}`), current => {
           if (!current || current.paymentStatus !== 'pending') return;
           return { ...current, paymentStatus: 'approved', artistShare, platformShare, approvedAt: Date.now(), label: `Téléchargement payé et validé : ${tx.trackTitle}` };
@@ -2314,8 +2320,12 @@
         if (!approval.committed) { showToast('Ce paiement a déjà été validé ou modifié.', 'error'); return; }
         await fb.update(fb.ref(fb.db, `downloadPaymentReferences/${tx.referenceKey}`), { status: 'approved', approvedAt: Date.now(), transactionId: txId });
         await fb.update(fb.ref(fb.db, `tracks/${tx.trackId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistShare), platformEarnings: fb.increment(platformShare) });
-        if (tx.artistId) await fb.update(fb.ref(fb.db, `artists/${tx.artistId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistShare), platformEarnings: fb.increment(platformShare) });
-        showToast(`Paiement confirmé. Téléchargement autorisé. Part artiste : ${artistShare} FCFA • Gab Music : ${platformShare} FCFA.`, 'success');
+        if (tx.artistId && !ownerPublishedTrack) {
+          await fb.update(fb.ref(fb.db, `artists/${tx.artistId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistShare), platformEarnings: fb.increment(platformShare) });
+        }
+        showToast(ownerPublishedTrack
+          ? `Paiement confirmé. Téléchargement autorisé. 100 % pour Gab Music : ${platformShare} FCFA.`
+          : `Paiement confirmé. Téléchargement autorisé. Artiste : ${artistShare} FCFA • Gab Music (10 %) : ${platformShare} FCFA.`, 'success');
         renderInnerOwnerDashboard();
       } catch (err) { showToast('Erreur pendant la validation du paiement.', 'error'); }
     }
