@@ -116,7 +116,6 @@
     @media(min-width:768px){#discreet-player{bottom:1.25rem!important}}
   </style>
 
-
   <style id="gabmusic-africa-edition">
     :root{color-scheme:dark;--gm-bg:#080d0b;--gm-panel:#101a15;--gm-panel2:#14231b;--gm-green:#16d879;--gm-gold:#ffd447;--gm-red:#ff514d;--gm-border:rgba(255,255,255,.10)}
     html{scroll-behavior:smooth;background:var(--gm-bg)}
@@ -508,8 +507,6 @@
           </div>
         </div>
 
-
-
         <section id="home-promoted-artists-section" class="space-y-3">
           <div class="flex items-end justify-between gap-3"><div><div class="gm-section-kicker">Artistes en publicité</div><h3 class="text-xl sm:text-2xl font-black text-white mt-1">À la une sur GAB_MUSIC</h3><p class="text-xs text-slate-400 mt-1">Les titres dont la promotion a été payée et validée apparaissent en priorité.</p></div></div>
           <div id="home-promoted-artists" class="gm-artist-strip"></div>
@@ -876,10 +873,8 @@
     <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#17112b]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 animate-in">
       <div id="player-details" class="hidden pb-2 mb-2 border-b border-white/10 space-y-1.5">
         <div class="flex items-center justify-between text-[11px] gap-2">
-          <span id="player-30s-badge" class="font-bold text-emerald-300">Écoute : 0/30s (Non validée)</span>
-          <button type="button" onclick="fastForward30s()" class="px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-bold cursor-pointer">
-            +30s
-          </button>
+          <span id="player-30s-badge" class="font-bold text-emerald-300">Écoute : 00:00 / 00:30</span>
+
         </div>
         <div class="flex items-center gap-2 text-[11px] font-mono text-slate-400">
           <span id="player-elapsed">00:00</span>
@@ -891,24 +886,60 @@
       </div>
 
       <div class="flex items-center justify-between gap-2">
-        <div class="flex items-center gap-2.5 min-w-0 flex-1">
-          <img id="player-thumb" src="" alt="Pochette" class="w-9 h-9 rounded-xl object-cover bg-white/10 shrink-0" />
-          <div class="min-w-0">
-            <div id="player-track-title" class="text-xs font-extrabold text-white truncate">Lecteur Gab Music</div>
-            <div id="player-track-artist" class="text-[11px] text-slate-400 truncate">LE SON DU GABON • LE SON DE L’AFRIQUE</div>
-          </div>
-        </div>
+        <button type="button" onclick="openFullPlayer()" class="flex items-center gap-2.5 min-w-0 flex-1 text-left cursor-pointer" aria-label="Ouvrir le lecteur complet">
+          <img id="player-thumb" src="" alt="Pochette" class="w-10 h-10 rounded-xl object-cover bg-white/10 shrink-0" />
+          <span class="min-w-0 block">
+            <span id="player-track-title" class="block text-xs font-extrabold text-white truncate">Lecteur Gab Music</span>
+            <span id="player-track-artist" class="block text-[11px] text-slate-400 truncate">LE SON DU GABON • LE SON DE L’AFRIQUE</span>
+          </span>
+        </button>
         <div class="flex items-center gap-1.5 shrink-0">
           <button id="player-play-btn" type="button" onclick="togglePlayPause()" class="w-8 h-8 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs flex items-center justify-center transition cursor-pointer">
             ▶
           </button>
-          <button type="button" onclick="togglePlayerDetails()" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 cursor-pointer">
-            ⌃
+          <button type="button" onclick="openFullPlayer()" class="px-2 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 border border-white/10 text-[11px] font-bold text-slate-300 cursor-pointer" aria-label="Ouvrir le lecteur complet">
+            ⤢
           </button>
         </div>
       </div>
     </div>
   </div>
+
+  <!-- LECTEUR COMPLET GAB MUSIC -->
+  <section id="full-player-modal" class="hidden fixed inset-0 z-[85] bg-[#08070d]/95 backdrop-blur-xl overflow-y-auto" role="dialog" aria-modal="true" aria-label="Lecteur Gab Music">
+    <div class="min-h-full max-w-3xl mx-auto px-4 pt-5 pb-28 sm:px-8">
+      <div class="flex items-center justify-between mb-7">
+        <button type="button" onclick="closeFullPlayer()" class="w-11 h-11 rounded-full bg-white/10 border border-white/10 text-white text-xl" aria-label="Fermer le lecteur">⌄</button>
+        <div class="text-center"><div class="text-[10px] uppercase tracking-[.3em] text-amber-300 font-black">GAB MUSIC</div><div class="text-xs text-slate-400">LECTEUR EN COURS</div></div>
+        <span class="w-11"></span>
+      </div>
+      <div class="rounded-[2rem] border border-white/10 bg-gradient-to-b from-[#211735] to-[#100d19] p-5 sm:p-8 shadow-2xl">
+        <div class="max-w-sm mx-auto">
+          <img id="full-player-cover" src="" alt="Pochette du morceau" class="w-full aspect-square object-cover rounded-3xl bg-white/5 shadow-2xl border border-white/10" />
+          <div class="flex items-start justify-between gap-3 mt-6">
+            <div class="min-w-0"><h2 id="full-player-title" class="text-xl sm:text-2xl font-black text-white break-words">Choisis un morceau</h2><p id="full-player-artist" class="text-sm text-amber-300 mt-1">Gab Music</p></div>
+            <span class="text-[10px] font-black text-emerald-300 border border-emerald-400/25 bg-emerald-400/10 rounded-full px-3 py-1">AUDIO</span>
+          </div>
+          <div class="mt-6">
+            <input id="full-player-seek" type="range" min="0" max="100" value="0" step="0.1" oninput="seekFullPlayer(this.value)" class="w-full accent-amber-400 cursor-pointer" aria-label="Position du morceau" />
+            <div class="flex justify-between text-[11px] font-mono text-slate-400"><span id="full-player-elapsed">00:00</span><span id="full-player-duration">--:--</span></div>
+          </div>
+          <div class="flex items-center justify-center gap-7 mt-5">
+            <button type="button" onclick="playPreviousTrack()" class="text-2xl text-slate-200" aria-label="Morceau précédent">|◀</button>
+            <button id="full-player-play-btn" type="button" onclick="togglePlayPause()" class="w-16 h-16 rounded-full bg-amber-400 text-slate-950 text-2xl font-black shadow-lg shadow-amber-500/20" aria-label="Lecture ou pause">▶</button>
+            <button type="button" onclick="playNextTrack()" class="text-2xl text-slate-200" aria-label="Morceau suivant">▶|</button>
+          </div>
+          <div class="mt-6 rounded-2xl bg-black/25 border border-white/10 px-4 py-3 text-center">
+            <div id="full-player-30s-badge" class="text-xs font-bold text-emerald-300">L'écoute sera validée après 30 secondes réelles.</div>
+          </div>
+        </div>
+      </div>
+      <div class="mt-7">
+        <div class="flex items-center justify-between mb-3"><h3 class="text-base font-black text-white">À suivre</h3><span id="full-player-queue-count" class="text-xs text-slate-400">0 morceau</span></div>
+        <div id="full-player-queue" class="space-y-2"></div>
+      </div>
+    </div>
+  </section>
 
   <!-- MODALE CONFIRMATION SUPPRESSION -->
   <div id="delete-track-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
@@ -1127,10 +1158,7 @@
     let isPlaying = false;
     let playerExpanded = false;
     let elapsedSec = 0;
-    const totalSec = 45;
-    let timerId = null;
-    let audioCtx = null;
-    let synthInterval = null;
+    let totalSec = 0;
     let htmlAudioEl = null;
 
     function slugifyArtist(name) {
@@ -2802,145 +2830,165 @@
       showToast(`Demande de retrait de ${artistTotal.toLocaleString()} FCFA enregistrée (Réf ${proofRef}).`, 'success');
     }
 
-    function togglePlayerDetails() {
-      playerExpanded = !playerExpanded;
-      document.getElementById('player-details')?.classList.toggle('hidden', !playerExpanded);
+    function getPlayableTracks() {
+      return state.tracks.filter(track => track.publicationStatus !== 'pending');
+    }
+
+    function openFullPlayer() {
+      const modal = document.getElementById('full-player-modal');
+      if (!modal) return;
+      modal.classList.remove('hidden');
+      renderFullPlayerQueue();
+      updatePlayerUI();
+    }
+
+    function closeFullPlayer() {
+      document.getElementById('full-player-modal')?.classList.add('hidden');
+    }
+
+    function renderFullPlayerQueue() {
+      const queue = document.getElementById('full-player-queue');
+      const count = document.getElementById('full-player-queue-count');
+      if (!queue) return;
+      const tracks = getPlayableTracks();
+      if (count) count.textContent = `${tracks.length} morceau${tracks.length > 1 ? 's' : ''}`;
+      if (!tracks.length) {
+        queue.innerHTML = '<div class="rounded-2xl border border-white/10 bg-white/5 p-4 text-sm text-slate-400">Aucun morceau disponible pour le moment.</div>';
+        return;
+      }
+      queue.innerHTML = tracks.map((track, index) => {
+        const current = activeTrack && activeTrack.id === track.id;
+        const artist = state.artists[track.artistId];
+        const cover = track.coverUrl || (artist && artist.avatar) || makeGaLogoDataUrl(256);
+        const safeId = String(track.id).replace(/\'/g, "\\\'");
+        return `<button type="button" onclick="playTrackById('${safeId}')" class="w-full flex items-center gap-3 rounded-2xl p-3 text-left border ${current ? 'border-amber-400/50 bg-amber-400/10' : 'border-white/10 bg-white/[.04] hover:bg-white/[.08]'}">
+          <span class="w-6 text-center text-xs font-bold ${current ? 'text-amber-300' : 'text-slate-500'}">${current && isPlaying ? '♫' : String(index + 1).padStart(2, '0')}</span>
+          <img src="${cover}" alt="" class="w-12 h-12 rounded-xl object-cover bg-white/10" onerror="this.src='${makeGaLogoDataUrl(256)}'" />
+          <span class="min-w-0 flex-1"><span class="block text-sm font-bold text-white truncate">${escapeHtml(track.title)}</span><span class="block text-xs text-slate-400 truncate">${escapeHtml(track.artistName || 'Artiste')}</span></span>
+          <span class="text-xs font-black ${current ? 'text-amber-300' : 'text-slate-400'}">${current ? (isPlaying ? '❚❚' : '▶') : '▶'}</span>
+        </button>`;
+      }).join('');
     }
 
     function playTrackById(trackId) {
-      const track = state.tracks.find(t => t.id === trackId);
-      if (!track) return;
-      if (activeTrack && activeTrack.id === track.id && isPlaying) {
-        pausePlayback();
+      const track = state.tracks.find(t => String(t.id) === String(trackId) && t.publicationStatus !== 'pending');
+      if (!track) { showToast('Ce morceau n’est pas disponible.', 'error'); return; }
+      if (activeTrack && String(activeTrack.id) === String(track.id)) {
+        if (isPlaying) pausePlayback(); else startPlayback();
+        openFullPlayer();
         return;
       }
       stopPlayback();
-      activeTrack = {
-        ...track,
-        playbackSessionId: 'sess-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
-        localAudioUrl: track.audioUrl || selectedAudioObjectUrl || ownerInnerAudioObjectUrl
-      };
+      activeTrack = { ...track, localAudioUrl: track.audioUrl || '' };
       session30sValidated = false;
       elapsedSec = 0;
+      totalSec = 0;
+      openFullPlayer();
       startPlayback();
+    }
+
+    function getAdjacentTrack(direction) {
+      const tracks = getPlayableTracks();
+      if (!tracks.length) return null;
+      const index = activeTrack ? tracks.findIndex(t => String(t.id) === String(activeTrack.id)) : -1;
+      const nextIndex = index < 0 ? 0 : (index + direction + tracks.length) % tracks.length;
+      return tracks[nextIndex];
+    }
+
+    function playNextTrack() {
+      const next = getAdjacentTrack(1);
+      if (next) { if (activeTrack && String(next.id) === String(activeTrack.id) && getPlayableTracks().length === 1) { stopPlayback(); activeTrack = null; updatePlayerUI(); return; } activeTrack = null; playTrackById(next.id); }
+    }
+
+    function playPreviousTrack() {
+      if (htmlAudioEl && htmlAudioEl.currentTime > 3) { htmlAudioEl.currentTime = 0; return; }
+      const previous = getAdjacentTrack(-1);
+      if (previous) { activeTrack = null; playTrackById(previous.id); }
     }
 
     function togglePlayPause() {
       if (!activeTrack) {
-        if (state.tracks.length > 0) playTrackById(state.tracks[0].id);
+        const first = getPlayableTracks()[0];
+        if (first) playTrackById(first.id);
         return;
       }
-      if (isPlaying) pausePlayback();
-      else startPlayback();
+      if (isPlaying) pausePlayback(); else startPlayback();
     }
 
     function startPlayback() {
       if (!activeTrack) return;
-      isPlaying = true;
-
-      if (activeTrack.localAudioUrl) {
-        try {
-          htmlAudioEl = new Audio(activeTrack.localAudioUrl);
-          htmlAudioEl.play().catch(() => startSynthTone());
-        } catch (err) {
-          startSynthTone();
-        }
-      } else {
-        startSynthTone();
-      }
-
-      clearInterval(timerId);
-      timerId = setInterval(() => {
-        elapsedSec += 1;
-        if (!session30sValidated && elapsedSec >= REQUIRED_30S) {
-          validate30sListenOnce();
-        }
-        if (elapsedSec >= totalSec) elapsedSec = 0;
+      const audioUrl = activeTrack.audioUrl || activeTrack.localAudioUrl;
+      if (!audioUrl) {
+        isPlaying = false;
+        showToast('Le fichier audio de ce morceau n’est pas disponible. Aucun faux son ne sera joué.', 'error');
         updatePlayerUI();
-      }, 1000);
-
+        return;
+      }
+      if (!htmlAudioEl || htmlAudioEl.dataset.trackId !== String(activeTrack.id)) {
+        if (htmlAudioEl) { try { htmlAudioEl.pause(); } catch (err) {} }
+        htmlAudioEl = new Audio(audioUrl);
+        htmlAudioEl.preload = 'metadata';
+        htmlAudioEl.dataset.trackId = String(activeTrack.id);
+        htmlAudioEl.addEventListener('loadedmetadata', () => {
+          totalSec = Number.isFinite(htmlAudioEl.duration) ? htmlAudioEl.duration : 0;
+          updatePlayerUI();
+        });
+        htmlAudioEl.addEventListener('timeupdate', () => {
+          elapsedSec = htmlAudioEl.currentTime || 0;
+          totalSec = Number.isFinite(htmlAudioEl.duration) ? htmlAudioEl.duration : totalSec;
+          if (!session30sValidated && elapsedSec >= REQUIRED_30S) validate30sListenOnce();
+          updatePlayerUI();
+        });
+        htmlAudioEl.addEventListener('ended', () => { isPlaying = false; playNextTrack(); });
+        htmlAudioEl.addEventListener('error', () => {
+          isPlaying = false;
+          showToast('Impossible de lire ce fichier audio. Vérifie le lien du morceau.', 'error');
+          updatePlayerUI();
+        });
+      }
+      const playPromise = htmlAudioEl.play();
+      if (playPromise && typeof playPromise.then === 'function') {
+        playPromise.then(() => { isPlaying = true; updatePlayerUI(); })
+          .catch(() => { isPlaying = false; showToast('La lecture a échoué. Vérifie le fichier audio ou réessaie.', 'error'); updatePlayerUI(); });
+      } else { isPlaying = true; updatePlayerUI(); }
       updatePlayerUI();
-      if (state.activeView === 'home') renderHomeView();
-      if (state.activeView === 'categories') renderCategoriesView();
-      if (state.activeView === 'artist') renderPersonalArtistProfile();
-    }
-
-    function startSynthTone() {
-      try {
-        const AudioCtx = window.AudioContext || window.webkitAudioContext;
-        if (!AudioCtx) return;
-        if (!audioCtx) audioCtx = new AudioCtx();
-        if (audioCtx.state === 'suspended') audioCtx.resume();
-        const notes = [261.63, 329.63, 392.00, 440.00];
-        let step = 0;
-        clearInterval(synthInterval);
-        synthInterval = setInterval(() => {
-          if (!isPlaying || !audioCtx) return;
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'sine';
-          osc.frequency.value = notes[step % notes.length];
-          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0001, audioCtx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.36);
-          step += 1;
-        }, 450);
-      } catch (err) {}
     }
 
     function pausePlayback() {
       isPlaying = false;
-      clearInterval(timerId);
-      clearInterval(synthInterval);
-      if (htmlAudioEl) {
-        try { htmlAudioEl.pause(); } catch (err) {}
-      }
+      if (htmlAudioEl) { try { htmlAudioEl.pause(); } catch (err) {} }
       updatePlayerUI();
-      if (state.activeView === 'home') renderHomeView();
-      if (state.activeView === 'categories') renderCategoriesView();
-      if (state.activeView === 'artist') renderPersonalArtistProfile();
     }
 
     function stopPlayback() {
       isPlaying = false;
-      clearInterval(timerId);
-      clearInterval(synthInterval);
       if (htmlAudioEl) {
         try { htmlAudioEl.pause(); htmlAudioEl.currentTime = 0; } catch (err) {}
         htmlAudioEl = null;
       }
     }
 
-    function fastForward30s() {
-      if (!activeTrack) return;
-      elapsedSec = Math.max(elapsedSec, REQUIRED_30S);
-      if (!session30sValidated) {
-        validate30sListenOnce();
-      }
+    function seekFullPlayer(value) {
+      if (!htmlAudioEl || !Number.isFinite(htmlAudioEl.duration)) return;
+      htmlAudioEl.currentTime = (Number(value) / 100) * htmlAudioEl.duration;
+      elapsedSec = htmlAudioEl.currentTime;
       updatePlayerUI();
+    }
+
+    function fastForward30s() {
+      // La validation des écoutes ne peut pas être forcée : 30 secondes réelles sont nécessaires.
+      showToast('La validation se fait automatiquement après 30 secondes réelles d’écoute.', 'info');
     }
 
     function validate30sListenOnce() {
       if (!activeTrack || session30sValidated || elapsedSec < REQUIRED_30S) return;
       session30sValidated = true;
-
       const fb = window.gabFirebase;
       if (fb) {
-        fb.update(fb.ref(fb.db, `tracks/${activeTrack.id}`), {
-          views: fb.increment(1),
-          streams: fb.increment(1)
-        }).catch(() => {});
-        if (activeTrack.artistId) {
-          fb.update(fb.ref(fb.db, `artists/${activeTrack.artistId}`), {
-            views: fb.increment(1),
-            streams: fb.increment(1)
-          }).catch(() => {});
-        }
+        fb.update(fb.ref(fb.db, `tracks/${activeTrack.id}`), { views: fb.increment(1), streams: fb.increment(1) }).catch(() => {});
+        if (activeTrack.artistId) fb.update(fb.ref(fb.db, `artists/${activeTrack.artistId}`), { views: fb.increment(1), streams: fb.increment(1) }).catch(() => {});
       }
-      showToast(`Vue validée (30s atteintes) pour « ${activeTrack.title} ». Le son continue normalement.`, 'success');
+      showToast(`Écoute validée après 30 secondes réelles : « ${activeTrack.title} ».`, 'success');
     }
 
     function updatePlayerUI() {
@@ -2952,28 +3000,46 @@
       const elapsedEl = document.getElementById('player-elapsed');
       const durEl = document.getElementById('player-duration');
       const barEl = document.getElementById('player-progress-bar');
-
+      const coverFull = document.getElementById('full-player-cover');
+      const titleFull = document.getElementById('full-player-title');
+      const artistFull = document.getElementById('full-player-artist');
+      const playFull = document.getElementById('full-player-play-btn');
+      const seek = document.getElementById('full-player-seek');
+      const elapsedFull = document.getElementById('full-player-elapsed');
+      const durationFull = document.getElementById('full-player-duration');
+      const badgeFull = document.getElementById('full-player-30s-badge');
       if (!activeTrack) {
-        if (thumb) thumb.src = makeGaLogoDataUrl(256);
+        const logo = makeGaLogoDataUrl(256);
+        if (thumb) thumb.src = logo;
         if (titleEl) titleEl.textContent = 'Lecteur Gab Music';
-        if (artistEl) artistEl.textContent = "LE SON DU GABON • LE SON DE L’AFRIQUE";
+        if (artistEl) artistEl.textContent = 'LE SON DU GABON • LE SON DE L’AFRIQUE';
         if (btn) btn.textContent = '▶';
-        return;
+        if (coverFull) coverFull.src = logo;
+        if (titleFull) titleFull.textContent = 'Choisis un morceau';
+        if (artistFull) artistFull.textContent = 'Gab Music';
+      } else {
+        const artistObj = state.artists[activeTrack.artistId];
+        const cover = activeTrack.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
+        if (thumb) thumb.src = cover;
+        if (titleEl) titleEl.textContent = activeTrack.title;
+        if (artistEl) artistEl.textContent = activeTrack.artistName || 'Artiste';
+        if (coverFull) coverFull.src = cover;
+        if (titleFull) titleFull.textContent = activeTrack.title;
+        if (artistFull) artistFull.textContent = activeTrack.artistName || 'Artiste';
       }
-
-      const artistObj = state.artists[activeTrack.artistId];
-      if (thumb) thumb.src = activeTrack.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
-      if (titleEl) titleEl.textContent = activeTrack.title;
-      if (artistEl) artistEl.textContent = activeTrack.artistName;
+      const duration = totalSec || (htmlAudioEl && Number.isFinite(htmlAudioEl.duration) ? htmlAudioEl.duration : 0);
+      const progress = duration > 0 ? Math.min(100, (elapsedSec / duration) * 100) : 0;
       if (btn) btn.textContent = isPlaying ? '❚❚' : '▶';
-      if (badge30) {
-        badge30.textContent = session30sValidated
-          ? `Vue validée (1x à 30s) • ${elapsedSec}s`
-          : `Écoute : ${elapsedSec}/30s (Non validée)`;
-      }
+      if (playFull) playFull.textContent = isPlaying ? '❚❚' : '▶';
+      if (badge30) badge30.textContent = session30sValidated ? `Écoute validée • ${formatTime(elapsedSec)}` : `Écoute : ${formatTime(elapsedSec)} / 00:30`;
       if (elapsedEl) elapsedEl.textContent = formatTime(elapsedSec);
-      if (durEl) durEl.textContent = formatTime(totalSec);
-      if (barEl) barEl.style.width = `${Math.min(100, (elapsedSec / totalSec) * 100)}%`;
+      if (durEl) durEl.textContent = duration ? formatTime(duration) : '--:--';
+      if (barEl) barEl.style.width = `${progress}%`;
+      if (seek) seek.value = String(progress);
+      if (elapsedFull) elapsedFull.textContent = formatTime(elapsedSec);
+      if (durationFull) durationFull.textContent = duration ? formatTime(duration) : '--:--';
+      if (badgeFull) badgeFull.textContent = session30sValidated ? '✓ Écoute validée après 30 secondes réelles.' : 'L’écoute sera validée après 30 secondes réelles.';
+      if (!document.getElementById('full-player-modal')?.classList.contains('hidden')) renderFullPlayerQueue();
     }
 
     window.subscribeToArtist = subscribeToArtist;
