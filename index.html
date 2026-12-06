@@ -119,6 +119,7 @@
   <style id="gabmusic-expanded-player">
     #discreet-player.gm-player-expanded{left: max(.65rem, env(safe-area-inset-left))!important;right:max(.65rem, env(safe-area-inset-right))!important;bottom:5.2rem!important;top:auto!important;width:auto!important;max-width:760px!important;margin:0 auto!important;max-height:72vh;overflow:hidden;background:linear-gradient(150deg,rgba(13,30,20,.99),rgba(7,14,10,.99))!important;border:1px solid rgba(255,212,71,.48)!important}
     #discreet-player.gm-player-expanded #player-details{display:block!important;max-height:calc(72vh - 76px);overflow-y:auto}
+    #discreet-player.gm-player-expanded > div:not(#player-details){display:none!important}
     #player-artist-track-list button{width:100%;display:flex;align-items:center;gap:10px;text-align:left;padding:8px;border-radius:13px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
     #player-artist-track-list button.gm-track-active{border-color:rgba(255,212,71,.65);background:rgba(255,212,71,.10)}
     #player-artist-track-list img{width:42px;height:42px;border-radius:10px;object-fit:cover}
@@ -880,6 +881,10 @@
 
     <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#17112b]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 animate-in">
       <div id="player-details" class="hidden pb-2 mb-2 border-b border-white/10 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <span class="text-[10px] uppercase tracking-widest text-emerald-300 font-black">Lecteur GabMusic</span>
+          <button type="button" onclick="togglePlayerDetails()" class="px-3 py-1.5 rounded-lg bg-white/10 text-xs font-bold text-white">Réduire</button>
+        </div>
         <div class="flex items-center gap-3">
           <img id="player-large-cover" src="" alt="Pochette du morceau" class="w-20 h-20 rounded-2xl object-cover border border-amber-300/40 shadow-lg" />
           <div class="min-w-0 flex-1"><div class="text-[10px] uppercase tracking-widest text-emerald-300 font-black">Lecture en cours</div><div id="player-large-title" class="text-base font-black text-white truncate">Choisir un son</div><div id="player-large-artist" class="text-xs text-slate-400 truncate"></div></div>
@@ -1140,7 +1145,6 @@
       }
       return result.secure_url;
     }
-
     let activeTrack = null;
     let session30sValidated = false;
     let isPlaying = false;
@@ -1577,6 +1581,17 @@
       if (prev && !prev.src) prev.src = makeGaLogoDataUrl(256);
     }
 
+    function enhanceCoverImage(img, maxSize = 1200) {
+      const scale = Math.min(1, maxSize / Math.max(img.width || 1, img.height || 1));
+      const w = Math.max(1, Math.round((img.width || maxSize) * scale));
+      const h = Math.max(1, Math.round((img.height || maxSize) * scale));
+      const canvas = document.createElement('canvas'); canvas.width = w; canvas.height = h;
+      const ctx = canvas.getContext('2d');
+      ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)';
+      ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
+      return canvas.toDataURL('image/jpeg', 0.88);
+    }
+
     function handleInnerOwnerCover(e) {
       const file = e.target.files && e.target.files[0];
       if (!file) return;
@@ -1592,10 +1607,7 @@
           else if (h >= w && h > max) { w = Math.round((w * max) / h); h = max; }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)';
-          ctx.drawImage(img, 0, 0, w, h);
-          ctx.filter = 'none';
+          const ctx = canvas.getContext('2d'); ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)'; ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
           ownerInnerCoverUrl = canvas.toDataURL('image/jpeg', 0.88);
           document.getElementById('owner-in-cover-preview').src = ownerInnerCoverUrl;
           updateInnerOwnerMediaSummary();
@@ -1659,68 +1671,70 @@
       const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-owner-' + Date.now();
 
-      try {
-        if (ownerInnerCoverUrl) {
-          finalCover = await uploadGabMusicMedia(dataUrlToBlob(ownerInnerCoverUrl), 'cover', `${trackId}-cover.jpg`);
-        }
-        if (ownerInnerAudioFile) {
-          audioUrl = await uploadGabMusicMedia(ownerInnerAudioFile, 'audio', ownerInnerAudioFile.name);
-        }
-        await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
-          id: artistId,
-          ownerGmail: existingArtist.ownerGmail || 'proprietaire@gabmusic',
-          name: artistName,
-          city: existingArtist.city || 'Libreville',
-          phone: existingArtist.phone || '065724456',
-          avatar: finalCover,
-          views: existingArtist.views || 0,
-          streams: existingArtist.streams || 0,
-          downloads: existingArtist.downloads || 0,
-          artistEarnings: existingArtist.artistEarnings || 0,
-          platformEarnings: existingArtist.platformEarnings || 0,
-          createdAt: existingArtist.createdAt || Date.now()
-        });
+      {
+        try {
+          if (ownerInnerCoverUrl) {
+            finalCover = await uploadGabMusicMedia(dataUrlToBlob(ownerInnerCoverUrl), 'cover', `${trackId}-cover.jpg`);
+          }
+          if (ownerInnerAudioFile) {
+            audioUrl = await uploadGabMusicMedia(ownerInnerAudioFile, 'audio', ownerInnerAudioFile.name);
+          }
+          await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
+            id: artistId,
+            ownerGmail: existingArtist.ownerGmail || 'proprietaire@gabmusic',
+            name: artistName,
+            city: existingArtist.city || 'Libreville',
+            phone: existingArtist.phone || '065724456',
+            avatar: finalCover,
+            views: existingArtist.views || 0,
+            streams: existingArtist.streams || 0,
+            downloads: existingArtist.downloads || 0,
+            artistEarnings: existingArtist.artistEarnings || 0,
+            platformEarnings: existingArtist.platformEarnings || 0,
+            createdAt: existingArtist.createdAt || Date.now()
+          });
 
-        await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
-          id: trackId,
-          artistId,
-          artistName,
-          title,
-          category,
-          coverUrl: finalCover,
-          audioUrl,
-          audioFileName: ownerInnerAudioName || '',
-          downloadPrice: price,
-          publishedByOwnerFree: true,
-          publicationStatus: 'approved',
-          promotionStatus: 'none',
-          featuredUntil: 0,
-          views: 0,
-          streams: 0,
-          downloads: 0,
-          shares: 0,
-          artistEarnings: 0,
-          platformEarnings: 0,
-          createdAt: Date.now()
-        });
+          await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
+            id: trackId,
+            artistId,
+            artistName,
+            title,
+            category,
+            coverUrl: finalCover,
+            audioUrl,
+            audioFileName: ownerInnerAudioName || '',
+            downloadPrice: price,
+            publishedByOwnerFree: true,
+            publicationStatus: 'approved',
+            promotionStatus: 'none',
+            featuredUntil: 0,
+            views: 0,
+            streams: 0,
+            downloads: 0,
+            shares: 0,
+            artistEarnings: 0,
+            platformEarnings: 0,
+            createdAt: Date.now()
+          });
 
-        await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-          id: txId,
-          proofRef,
-          txKind: 'owner_free_publish',
-          label: `Publication gratuite propriétaire • Prix : ${price} FCFA • ${title}`,
-          trackId,
-          trackTitle: title,
-          artistName,
-          amount: 0,
-          artistShare: 0,
-          platformShare: 0,
-          timestamp: Date.now(),
-          date: new Date().toLocaleString('fr-FR')
-        });
-      } catch (err) {
-        showToast('Erreur Firebase lors de la publication.', 'error');
-        return;
+          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
+            id: txId,
+            proofRef,
+            txKind: 'owner_free_publish',
+            label: `Publication gratuite propriétaire • Prix : ${price} FCFA • ${title}`,
+            trackId,
+            trackTitle: title,
+            artistName,
+            amount: 0,
+            artistShare: 0,
+            platformShare: 0,
+            timestamp: Date.now(),
+            date: new Date().toLocaleString('fr-FR')
+          });
+        } catch (err) {
+          showToast('Erreur Firebase lors de la publication.', 'error');
+          return;
+        }
       }
 
       ownerInnerCoverUrl = '';
@@ -1914,6 +1928,19 @@
 
     function normalizeArtistName(name) {
       return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
+    function getTrackArtistName(track) {
+      return String(track?.artistName || state.artists[track?.artistId]?.name || 'Artiste').trim();
+    }
+
+    function getTracksByArtistName(track, includePending = false) {
+      if (!track) return [];
+      const artistKey = normalizeArtistName(getTrackArtistName(track));
+      return state.tracks.filter(t =>
+        (includePending || t.publicationStatus !== 'pending') &&
+        normalizeArtistName(getTrackArtistName(t)) === artistKey
+      ).sort((a,b) => Number(b.createdAt || 0) - Number(a.createdAt || 0));
     }
 
     function openArtistPersonalProfile(artistId) {
@@ -2241,9 +2268,10 @@
         bio: seedTrack?.artistBio || seedTrack?.bio || ''
       };
       const artistNameKey = normalizeArtistName(artist.name || seedTrack?.artistName);
-      const artistTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && (
-        String(t.artistId || '') === String(artist.id) || normalizeArtistName(t.artistName) === artistNameKey
-      )).sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
+      const artistTracks = state.tracks.filter(t =>
+        t.publicationStatus !== 'pending' &&
+        normalizeArtistName(getTrackArtistName(t)) === artistNameKey
+      ).sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
       const artistStreams = artistTracks.reduce((sum, t) => sum + Number(t.streams || 0), 0);
       const artistDownloads = artistTracks.reduce((sum, t) => sum + Number(t.downloads || 0), 0);
       const artistViews = artistTracks.reduce((sum, t) => sum + Number(t.views || 0), 0);
@@ -2258,28 +2286,21 @@
       const pendingArtistTracks = isOwnArtistProfile ? state.tracks.filter(t => t.publicationStatus === 'pending' && t.artistId === artist.id) : [];
 
       container.innerHTML = `
-        <div class="flex items-center justify-between gap-4">
-          <div class="flex items-center gap-4 min-w-0">
+        <div class="flex flex-col items-start gap-3">
+          <div class="flex items-center gap-4 w-full min-w-0">
             <img
               src="${artist.avatar || makeGaLogoDataUrl(256)}"
               alt="${escapeHtml(artist.name)}"
               onerror="this.src='${makeGaLogoDataUrl(256)}'"
               class="w-16 h-16 sm:w-20 sm:h-20 rounded-full object-cover border-2 border-emerald-400/50 shrink-0"
             />
-            <div class="min-w-0">
+            <div class="min-w-0 flex-1">
               <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Profil Artiste Personnel</div>
-              <h2 class="text-2xl sm:text-3xl font-black text-white truncate">${escapeHtml(artist.name)}</h2>
-              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div><p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHtml(artist.bio || artist.biography || 'Biographie non renseignée pour le moment.')}</p>
+              <h2 class="text-2xl sm:text-3xl font-black text-white break-words">${escapeHtml(artist.name)}</h2>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div>
             </div>
           </div>
-
-          <button
-            type="button"
-            onclick="navigateTo('publish')"
-            class="px-4 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black shrink-0 cursor-pointer"
-          >
-            + Ajouter un son
-          </button>
+          <p class="w-full text-sm text-slate-300 leading-relaxed whitespace-normal break-words">${escapeHtml(artist.bio || artist.biography || 'Biographie non renseignée pour le moment.')}</p>
         </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 p-3">
@@ -2384,10 +2405,7 @@
           else if (h >= w && h > max) { w = Math.round((w * max) / h); h = max; }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d');
-          ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)';
-          ctx.drawImage(img, 0, 0, w, h);
-          ctx.filter = 'none';
+          const ctx = canvas.getContext('2d'); ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)'; ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
           selectedGalleryAvatarUrl = canvas.toDataURL('image/jpeg', 0.88);
           document.getElementById('pub-avatar-preview').src = selectedGalleryAvatarUrl;
           document.getElementById('pub-avatar-label').textContent = file.name;
@@ -2457,84 +2475,86 @@
       const proofRef = 'PRV-' + Date.now().toString(36).toUpperCase();
       const txId = 'tx-pub-' + Date.now();
 
-      try {
-        let coverUrl = finalAvatar;
-        let audioUrl = '';
-        if (selectedGalleryAvatarUrl) {
-          coverUrl = await uploadGabMusicMedia(dataUrlToBlob(selectedGalleryAvatarUrl), 'cover', `${trackId}-cover.jpg`);
-        }
-        if (selectedAudioFile) {
-          audioUrl = await uploadGabMusicMedia(selectedAudioFile, 'audio', selectedAudioFile.name);
-        }
-        await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
-          id: artistId,
-          ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
-          name: artistName,
-          city: existingArtist.city || state.currentUser?.ville || 'Libreville',
-          phone: existingArtist.phone || state.currentUser?.numero || '',
-          avatar: coverUrl,
-          subscribers: existingArtist.subscribers || {},
-          followers: Object.keys(existingArtist.subscribers || {}).length || Number(existingArtist.followers || 0),
-          likesBy: existingArtist.likesBy || {},
-          artistLikes: Number(existingArtist.artistLikes || Object.keys(existingArtist.likesBy || {}).length || 0),
-          views: existingArtist.views || 0,
-          streams: existingArtist.streams || 0,
-          downloads: existingArtist.downloads || 0,
-          artistEarnings: existingArtist.artistEarnings || 0,
-          platformEarnings: existingArtist.platformEarnings || 0,
-          createdAt: existingArtist.createdAt || Date.now()
-        });
+      if (fb) {
+        try {
+          let coverUrl = finalAvatar;
+          let audioUrl = '';
+          if (selectedGalleryAvatarUrl) {
+            coverUrl = await uploadGabMusicMedia(dataUrlToBlob(selectedGalleryAvatarUrl), 'cover', `${trackId}-cover.jpg`);
+          }
+          if (selectedAudioFile) {
+            audioUrl = await uploadGabMusicMedia(selectedAudioFile, 'audio', selectedAudioFile.name);
+          }
+          await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
+            id: artistId,
+            ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
+            name: artistName,
+            city: existingArtist.city || state.currentUser?.ville || 'Libreville',
+            phone: existingArtist.phone || state.currentUser?.numero || '',
+            avatar: coverUrl,
+            subscribers: existingArtist.subscribers || {},
+            followers: Object.keys(existingArtist.subscribers || {}).length || Number(existingArtist.followers || 0),
+            likesBy: existingArtist.likesBy || {},
+            artistLikes: Number(existingArtist.artistLikes || Object.keys(existingArtist.likesBy || {}).length || 0),
+            views: existingArtist.views || 0,
+            streams: existingArtist.streams || 0,
+            downloads: existingArtist.downloads || 0,
+            artistEarnings: existingArtist.artistEarnings || 0,
+            platformEarnings: existingArtist.platformEarnings || 0,
+            createdAt: existingArtist.createdAt || Date.now()
+          });
 
-        if (state.currentUser && state.currentUser.gmail) {
-          state.currentUser.artistId = artistId;
-          saveSession();
-          await fb.update(fb.ref(fb.db, `accounts/${emailToKey(state.currentUser.gmail)}`), { artistId });
+          if (state.currentUser && state.currentUser.gmail) {
+            state.currentUser.artistId = artistId;
+            saveSession();
+            await fb.update(fb.ref(fb.db, `accounts/${emailToKey(state.currentUser.gmail)}`), { artistId });
+          }
+
+          await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
+            id: trackId,
+            artistId,
+            artistName,
+            title,
+            category,
+            coverUrl,
+            audioUrl,
+            audioFileName: selectedAudioFile?.name || '',
+            downloadPrice: price,
+            publicationStatus: 'pending',
+            publicationReference: paymentReference,
+            publicationFee: getArtistPublicationFeeFcfa(),
+            promotionDays,
+            promotionFee,
+            publicationTotalFee,
+            promotionStatus: promotionDays > 0 ? 'pending' : 'none',
+            publicationPaymentNumber: '065 72 44 56',
+            views: 0,
+            streams: 0,
+            downloads: 0,
+            shares: 0,
+            artistEarnings: 0,
+            platformEarnings: 0,
+            createdAt: Date.now()
+          });
+
+          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
+            id: txId,
+            proofRef,
+            txKind: 'artist_publication_fee_pending',
+            label: `Publication + publicité en attente (${publicationTotalFee.toLocaleString('fr-FR')} FCFA) : ${title}`,
+            trackId,
+            trackTitle: title,
+            artistName,
+            amount: publicationTotalFee,
+            artistShare: 0,
+            platformShare: 0,
+            timestamp: Date.now(),
+            date: new Date().toLocaleString('fr-FR')
+          });
+        } catch (err) {
+          showToast('Erreur Firebase lors de la publication.', 'error');
+          return;
         }
-
-        await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
-          id: trackId,
-          artistId,
-          artistName,
-          title,
-          category,
-          coverUrl,
-          audioUrl,
-          audioFileName: selectedAudioFile?.name || '',
-          downloadPrice: price,
-          publicationStatus: 'pending',
-          publicationReference: paymentReference,
-          publicationFee: getArtistPublicationFeeFcfa(),
-          promotionDays,
-          promotionFee,
-          publicationTotalFee,
-          promotionStatus: promotionDays > 0 ? 'pending' : 'none',
-          publicationPaymentNumber: '065 72 44 56',
-          views: 0,
-          streams: 0,
-          downloads: 0,
-          shares: 0,
-          artistEarnings: 0,
-          platformEarnings: 0,
-          createdAt: Date.now()
-        });
-
-        await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-          id: txId,
-          proofRef,
-          txKind: 'artist_publication_fee_pending',
-          label: `Publication + publicité en attente (${publicationTotalFee.toLocaleString('fr-FR')} FCFA) : ${title}`,
-          trackId,
-          trackTitle: title,
-          artistName,
-          amount: publicationTotalFee,
-          artistShare: 0,
-          platformShare: 0,
-          timestamp: Date.now(),
-          date: new Date().toLocaleString('fr-FR')
-        });
-      } catch (err) {
-        showToast('Erreur Firebase lors de la publication.', 'error');
-        return;
       }
 
       selectedGalleryAvatarUrl = '';
@@ -2875,7 +2895,7 @@
       const count = document.getElementById('player-artist-track-count');
       if (!list) return;
       if (!activeTrack) { list.innerHTML = '<div class="text-xs text-slate-500">Lancez un son pour afficher les morceaux de son artiste.</div>'; if(count) count.textContent='0 son'; return; }
-      const tracks = state.tracks.filter(t => String(t.artistId || '') === String(activeTrack.artistId || ''));
+      const tracks = getTracksByArtistName(activeTrack);
       if (count) count.textContent = `${tracks.length} son(s)`;
       if (!tracks.length) { list.innerHTML = '<div class="text-xs text-slate-500">Aucun autre son publié pour cet artiste.</div>'; return; }
       let heard = [];
@@ -2890,7 +2910,7 @@
 
     function toggleShufflePlayback(){shufflePlayback=!shufflePlayback;const b=document.getElementById('player-shuffle-btn');if(b){b.classList.toggle('text-amber-300',shufflePlayback);b.classList.toggle('bg-amber-400/15',shufflePlayback);}}
     function toggleRepeatPlayback(){repeatPlayback=!repeatPlayback;const b=document.getElementById('player-repeat-btn');if(b){b.classList.toggle('text-amber-300',repeatPlayback);b.classList.toggle('bg-amber-400/15',repeatPlayback);}}
-    function getArtistQueue(){return activeTrack?state.tracks.filter(t=>String(t.artistId||'')===String(activeTrack.artistId||'')):[];}
+    function getArtistQueue(){return activeTrack?getTracksByArtistName(activeTrack):[];}
     function playNextArtistTrack(){const q=getArtistQueue();if(!q.length)return;let i=q.findIndex(t=>String(t.id)===String(activeTrack.id));let n=shufflePlayback?Math.floor(Math.random()*q.length):(i+1)%q.length;playTrackById(q[n].id);}
     function playPreviousArtistTrack(){const q=getArtistQueue();if(!q.length)return;let i=q.findIndex(t=>String(t.id)===String(activeTrack.id));playTrackById(q[(i-1+q.length)%q.length].id);}
 
