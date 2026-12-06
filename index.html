@@ -168,8 +168,12 @@
 </head>
 <body class="min-h-screen bg-[#090613] text-slate-100 antialiased selection:bg-emerald-400 selection:text-slate-950">
 
+  <!-- Notifications toast -->
   <div id="toast-container" class="fixed top-4 right-4 z-[95] flex flex-col gap-2 max-w-sm w-full pointer-events-none px-3 sm:px-0"></div>
 
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN 1 : SPLASH LOGO GRAND G & A + GAB MUSIC + BOUTON SUIVANT       -->
+  <!-- ===================================================================== -->
   <section id="splash-screen" class="min-h-screen flex flex-col items-center justify-between px-4 py-10 relative overflow-hidden">
     <div class="absolute inset-0 bg-[radial-gradient(circle_at_top,rgba(245,158,11,0.20),transparent_55%),radial-gradient(circle_at_bottom_right,rgba(16,185,129,0.16),transparent_50%)] pointer-events-none"></div>
 
@@ -229,6 +233,9 @@
     </div>
   </section>
 
+  <!-- ===================================================================== -->
+  <!-- ÉCRAN 2 : INSCRIPTION / CONNEXION + MODE PROPRIÉTAIRE EN BAS        -->
+  <!-- ===================================================================== -->
   <section id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
     <div class="max-w-xl w-full rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 shadow-2xl animate-in space-y-6">
       <div class="flex items-start justify-between gap-4 border-b border-white/10 pb-4">
@@ -262,6 +269,7 @@
         </button>
       </div>
 
+      <!-- INSCRIPTION -->
       <form id="form-register" onsubmit="handleRegister(event)" class="space-y-4 animate-in">
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
@@ -300,6 +308,7 @@
         </button>
       </form>
 
+      <!-- CONNEXION -->
       <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-4 animate-in">
         <div>
           <label for="login-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail</label>
@@ -314,6 +323,7 @@
         </button>
       </form>
 
+      <!-- RÉINITIALISATION -->
       <form id="form-reset" onsubmit="handleResetPassword(event)" class="hidden space-y-4 animate-in">
         <div>
           <label for="reset-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail</label>
@@ -328,6 +338,7 @@
         </button>
       </form>
 
+      <!-- EN BAS DE L'INSCRIPTION : MODE PROPRIÉTAIRE -> ACCÈS DIRECT À L'APPLICATION -->
       <div class="pt-4 border-t border-white/10 space-y-3">
         <div class="flex items-center justify-between text-[11px]">
           <span class="font-black uppercase tracking-wider text-emerald-300">Mode propriétaire</span>
@@ -357,6 +368,9 @@
     </div>
   </section>
 
+  <!-- ===================================================================== -->
+  <!-- MODALE MOT DE PASSE POUR OUVRIR LE MODE PROPRIÉTAIRE INTERNE         -->
+  <!-- ===================================================================== -->
   <div id="inner-owner-lock-modal" class="hidden fixed inset-0 z-[85] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
     <div class="max-w-sm w-full rounded-3xl bg-[#17112b] border border-emerald-400/30 p-6 space-y-4 shadow-2xl anim-modal">
       <div class="flex items-center justify-between">
@@ -385,6 +399,9 @@
     </div>
   </div>
 
+  <!-- ===================================================================== -->
+  <!-- APPLICATION PRINCIPALE GAB MUSIC                                      -->
+  <!-- ===================================================================== -->
   <div id="main-app" class="hidden min-h-screen pb-24">
     <header class="sticky top-0 z-40 bg-[#090613]/90 backdrop-blur-xl border-b border-white/10">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
@@ -401,6 +418,7 @@
           </div>
         </button>
 
+        <!-- Barre de recherche artistes & sons -->
         <div class="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 max-w-md relative">
           <input
             id="artist-search-input"
@@ -420,6 +438,7 @@
           </button>
         </div>
 
+        <!-- Navigation Desktop -->
         <nav class="order-2 sm:order-3 hidden xl:flex items-center gap-1">
           <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Accueil</button>
           <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="nav-btn px-2.5 py-1.5 rounded-xl text-xs font-bold transition cursor-pointer">Catégories</button>
@@ -432,6 +451,7 @@
           </button>
         </nav>
 
+        <!-- Partager l'app & Quitter -->
         <div class="order-2 xl:order-4 flex items-center gap-2 shrink-0">
           <button
             type="button"
@@ -450,6 +470,7 @@
         </div>
       </div>
 
+      <!-- Navigation Mobile / Tablette -->
       <div class="xl:hidden flex items-center gap-1.5 px-3 py-2 overflow-x-auto border-t border-white/5 bg-[#100b20]">
         <button data-nav="home" type="button" onclick="navigateTo('home')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Accueil</button>
         <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="nav-btn shrink-0 px-3 py-1.5 rounded-xl text-xs font-bold cursor-pointer">Catégories</button>
@@ -465,6 +486,9 @@
 
     <main class="max-w-7xl mx-auto px-4 sm:px-6 pt-6 space-y-8">
 
+      <!-- ================================================================= -->
+      <!-- ACCUEIL                                                           -->
+      <!-- ================================================================= -->
       <section id="view-home" class="app-view space-y-7 animate-in">
         <div class="rounded-3xl bg-gradient-to-br from-[#181524] via-[#121622] to-[#0f2120] border border-white/10 p-6 sm:p-8 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
           <div class="space-y-2 max-w-2xl">
@@ -477,7 +501,7 @@
               Découvre les artistes &amp; leurs sons sur <span class="text-emerald-400">Gab Music</span>
             </h2>
             <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
-              Découvre les nouveautés, explore les styles et écoute les talents gabonais et africains. Pendant la promotion de lancement (2 mois), les téléchargements sont répartis à 50 % pour l'artiste et 50 % pour GAB_MUSIC. Après la promotion : 60 % pour l'artiste et 40 % pour GAB_MUSIC.
+              Découvre les nouveautés, explore les styles et écoute les talents gabonais et africains. Pendant le mois de lancement, les téléchargements sont répartis à 50 % pour l'artiste et 50 % pour GAB_MUSIC. Après la promotion : 60 % pour l'artiste et 40 % pour GAB_MUSIC.
             </p>
           </div>
           <div class="flex flex-wrap gap-3 shrink-0">
@@ -492,7 +516,7 @@
         </div>
 
         <section id="home-promoted-artists-section" class="space-y-3">
-          <div class="flex items-end justify-between gap-3"><div><div class="gm-section-kicker">Artistes en publicité</div><h3 class="text-xl sm:text-2xl font-black text-white mt-1">À la une sur GAB_MUSIC</h3><p class="text-xs text-slate-400 mt-1">Les titres dont la promotion a été payée et validée apparaissent en priorité.</p></div></div>
+          <div class="flex items-end justify-between gap-3"><div><div class="gm-section-kicker">Artistes en publicité</div><h3 class="text-xl sm:text-2xl font-black text-white mt-1">À la une sur GAB_MUSIC</h3><p class="text-xs text-slate-400 mt-1">Les titres mis en avant et validés apparaissent ici en priorité.</p></div></div>
           <div id="home-promoted-artists" class="gm-artist-strip"></div>
         </section>
         <section id="home-all-artists-section" class="space-y-3">
@@ -522,6 +546,9 @@
         </div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- CATÉGORIES                                                        -->
+      <!-- ================================================================= -->
       <section id="view-categories" class="app-view hidden space-y-6 animate-in">
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div>
@@ -533,6 +560,9 @@
         </div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- PUBLICATION ARTISTE                                              -->
+      <!-- ================================================================= -->
       <section id="view-publish" class="app-view hidden max-w-3xl mx-auto space-y-6 animate-in">
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="border-b border-white/10 pb-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
@@ -665,10 +695,16 @@
         </div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- PROFIL ARTISTE PERSONNEL                                          -->
+      <!-- ================================================================= -->
       <section id="view-artist" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
         <div id="personal-artist-profile-card" class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5"></div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- PUBLICITÉ                                                         -->
+      <!-- ================================================================= -->
       <section id="view-ads" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div>
@@ -687,19 +723,22 @@
             <div class="p-5 rounded-2xl bg-gradient-to-br from-amber-500/15 to-[#1c1633] border border-amber-400/30 space-y-2">
               <div class="text-xs font-black uppercase text-amber-300">Validation &amp; Téléchargement</div>
               <div class="text-base font-black text-white">Écoute validée une fois à 30 secondes</div>
-              <p class="text-xs text-slate-300">Chaque artiste fixe librement le prix de son téléchargement. Partage : 50/50 pendant les 2 mois de lancement, puis 60 % artiste / 40 % GAB_MUSIC.</p>
+              <p class="text-xs text-slate-300">Chaque artiste fixe librement le prix de son téléchargement. Partage : 50/50 pendant le mois de lancement, puis 60 % artiste / 40 % GAB_MUSIC.</p>
             </div>
           </div>
         </div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- REVENUS & RETRAIT                                                 -->
+      <!-- ================================================================= -->
       <section id="view-revenue" class="app-view hidden max-w-4xl mx-auto space-y-6 animate-in">
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
               <h2 class="text-2xl font-black text-white">Revenus &amp; Retrait</h2>
               <p class="text-xs sm:text-sm text-slate-400 mt-1">
-                Partage des téléchargements : 50 % artiste / 50 % GAB_MUSIC pendant les 2 mois de lancement, puis 60 % artiste / 40 % GAB_MUSIC.
+                Partage des téléchargements : 50 % artiste / 50 % GAB_MUSIC pendant le mois de lancement, puis 60 % artiste / 40 % GAB_MUSIC.
               </p>
             </div>
             <button
@@ -715,6 +754,9 @@
         </div>
       </section>
 
+      <!-- ================================================================= -->
+      <!-- MODE PROPRIÉTAIRE À L'INTÉRIEUR DE L'APPLICATION                  -->
+      <!-- ================================================================= -->
       <section id="view-owner" class="app-view hidden space-y-8 animate-in">
         <div class="rounded-3xl bg-[#151027] border border-emerald-400/35 p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div>
@@ -731,6 +773,7 @@
           </button>
         </div>
 
+        <!-- Publication gratuite propriétaire : pochette + audio + prix libre -->
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/10 pb-4">
             <div>
@@ -784,6 +827,7 @@
           </form>
         </div>
 
+        <!-- Tableau de bord : statistiques, transactions & preuves de paiement -->
         <div class="rounded-3xl bg-[#151027] border border-white/10 p-6 sm:p-8 space-y-6">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
             <div>
@@ -801,16 +845,19 @@
 
           <div id="inner-owner-kpis" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
 
+          <!-- Preuves de paiement -->
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-wider text-emerald-300">Preuves de paiement (Reçus &amp; Transactions)</h4>
             <div id="inner-owner-proofs-list" class="space-y-2.5"></div>
           </div>
 
+          <!-- Tous les sons avec stats d'écoute, téléchargement et partage -->
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-wider text-amber-300">Suivi complet des sons (Écoutes 30s+, Téléchargements, Partages)</h4>
             <div id="inner-owner-tracks-list" class="space-y-2.5"></div>
           </div>
 
+          <!-- Toutes les personnes inscrites -->
           <div class="space-y-3">
             <h4 class="text-sm font-black uppercase tracking-wider text-slate-300">Personnes inscrites</h4>
             <div id="inner-owner-members-list" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
@@ -819,12 +866,16 @@
       </section>
     </main>
 
+    <!-- =================================================================== -->
+    <!-- LECTEUR AUDIO DISCRET (VALIDATION VUE / ÉCOUTE À 30 SECONDES)      -->
+    <!-- =================================================================== -->
+
     <nav class="gm-bottom-nav" aria-label="Navigation principale">
       <button type="button" data-bottom-nav="home" onclick="navigateTo('home')"><span>⌂</span><span>Accueil</span></button>
       <button type="button" data-bottom-nav="categories" onclick="navigateTo('categories')"><span>♫</span><span>Explorer</span></button>
       <button type="button" data-bottom-nav="publish" onclick="navigateTo('publish')"><span>＋</span><span>Publier</span></button>
       <button type="button" data-bottom-nav="artist" onclick="navigateTo('artist')"><span>◉</span><span>Artiste</span></button>
-      <button type="button" data-bottom-nav="revenue" onclick="navigateTo('revenue')"><span>▤</span><span>Revenus</span></button>
+      <button type="button" data-bottom-nav="revenue" id="artist-revenue-nav" onclick="navigateTo('revenue')" class="hidden"><span>▤</span><span>Mes revenus</span></button>
     </nav>
 
     <div id="discreet-player" class="fixed bottom-3 right-3 sm:bottom-5 sm:right-5 z-50 max-w-[calc(100vw-1.5rem)] sm:max-w-sm w-full rounded-2xl bg-[#17112b]/95 backdrop-blur-xl border border-white/15 shadow-2xl px-3 py-2 animate-in">
@@ -879,6 +930,7 @@
     </div>
   </div>
 
+  <!-- MODALE CONFIRMATION SUPPRESSION -->
   <div id="delete-track-modal" class="hidden fixed inset-0 z-[90] bg-black/80 backdrop-blur-md flex items-center justify-center p-4">
     <div class="max-w-md w-full rounded-3xl bg-[#17112b] border border-rose-500/35 p-6 space-y-5 shadow-2xl anim-modal">
       <div class="space-y-1.5">
@@ -900,6 +952,7 @@
     </div>
   </div>
 
+  <!-- Firebase Realtime Database SDK -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
     import {
@@ -944,7 +997,7 @@
     const OWNER_PASSWORD = '1970';
     const PLATFORM_APP_URL = 'https://baratedeboston-crypto.github.io/Gabmusic-/';
     const GABMUSIC_LAUNCH_START_AT = new Date('2026-12-06T00:00:00+01:00').getTime();
-    const GABMUSIC_LAUNCH_END_AT = new Date('2027-02-06T00:00:00+01:00').getTime();
+    const GABMUSIC_LAUNCH_END_AT = new Date('2027-01-06T00:00:00+01:00').getTime();
 
     function isGabMusicLaunchActive(now = Date.now()) {
       return now >= GABMUSIC_LAUNCH_START_AT && now < GABMUSIC_LAUNCH_END_AT;
@@ -1087,6 +1140,7 @@
       }
       return result.secure_url;
     }
+
     let activeTrack = null;
     let session30sValidated = false;
     let isPlaying = false;
@@ -1538,7 +1592,10 @@
           else if (h >= w && h > max) { w = Math.round((w * max) / h); h = max; }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d'); ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)'; ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)';
+          ctx.drawImage(img, 0, 0, w, h);
+          ctx.filter = 'none';
           ownerInnerCoverUrl = canvas.toDataURL('image/jpeg', 0.88);
           document.getElementById('owner-in-cover-preview').src = ownerInnerCoverUrl;
           updateInnerOwnerMediaSummary();
@@ -1709,23 +1766,20 @@
 
     async function approveTrackPromotion(txId) {
       if (!state.innerOwnerOpen || !state.ownerSessionUnlocked) { showToast('Accès propriétaire requis.', 'error'); return; }
-      const tx = state.transactions.find(x => x.id === txId);
-      const track = tx && state.tracks.find(t => t.id === tx.trackId);
+      const tx = state.transactions.find(x=>x.id===txId);
+      const track = tx && state.tracks.find(t=>t.id===tx.trackId);
       if (!tx || !track || tx.paymentStatus !== 'pending') { showToast('Demande de promotion introuvable.', 'error'); return; }
-      const amount = Number(tx.amount || 0);
+      const amount = Number(tx.amount||0);
       if (!window.confirm(`Confirmer la réception de ${amount.toLocaleString('fr-FR')} FCFA pour promouvoir « ${track.title} » ?`)) return;
-      const fb = window.gabFirebase;
-      if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      const fb=window.gabFirebase; if(!fb){showToast('Connexion Firebase indisponible.','error');return;}
       try {
-        const now = Date.now();
-        const days = Number(track.promotionDays || 0);
-        await fb.update(fb.ref(fb.db, `tracks/${track.id}`), { promotionStatus: 'active', featuredUntil: now + days * 86400000 });
-        await fb.update(fb.ref(fb.db, `transactions/${txId}`), { paymentStatus: 'approved', platformShare: amount, approvedAt: now });
-        const key = String(tx.proofRef || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
-        if (key) await fb.update(fb.ref(fb.db, `publicationReferences/${key}`), { status: 'approved', approvedAt: now });
-        showToast('Publicité activée.', 'success');
-        renderInnerOwnerDashboard();
-      } catch (e) { showToast('Impossible de valider la publicité.', 'error'); }
+        const now=Date.now(); const days=Number(track.promotionDays||0);
+        await fb.update(fb.ref(fb.db,`tracks/${track.id}`),{promotionStatus:'active',featuredUntil:now+days*86400000});
+        await fb.update(fb.ref(fb.db,`transactions/${txId}`),{paymentStatus:'approved',platformShare:amount,approvedAt:now});
+        const key=String(tx.proofRef||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+        if(key) await fb.update(fb.ref(fb.db,`publicationReferences/${key}`),{status:'approved',approvedAt:now});
+        showToast('Publicité activée.', 'success'); renderInnerOwnerDashboard();
+      } catch(e){showToast('Impossible de valider la publicité.','error');}
     }
 
     function renderInnerOwnerDashboard() {
@@ -1858,8 +1912,18 @@
       );
     }
 
+    function normalizeArtistName(name) {
+      return String(name || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').trim().toLowerCase().replace(/\s+/g, ' ');
+    }
+
     function openArtistPersonalProfile(artistId) {
-      if (!artistId || !state.artists[artistId]) return;
+      if (!artistId) return;
+      const artistExists = Boolean(state.artists[artistId]);
+      const matchingTracks = state.tracks.filter(t => String(t.artistId || '') === String(artistId));
+      if (!artistExists && !matchingTracks.length) {
+        showToast('Aucun profil ni morceau trouvé pour cet artiste.', 'error');
+        return;
+      }
       state.viewedArtistId = artistId;
       state.activeView = 'artist';
       saveSession();
@@ -1893,6 +1957,11 @@
         if (el) el.classList.toggle('hidden', v !== state.activeView);
       });
 
+      const revenueNav = document.getElementById('artist-revenue-nav');
+      const loggedArtistId = state.currentUser?.artistId || (state.currentUser ? slugifyArtist(`${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`) : '');
+      const hasOwnArtistProfile = Boolean(state.currentUser && (state.artists[loggedArtistId] || state.tracks.some(t => t.artistId === loggedArtistId || state.artists[t.artistId]?.ownerGmail === state.currentUser.gmail)));
+      if (revenueNav) revenueNav.classList.toggle('hidden', !hasOwnArtistProfile || state.ownerSessionUnlocked);
+      if (state.activeView === 'revenue' && (!hasOwnArtistProfile || state.ownerSessionUnlocked)) state.activeView = 'home';
       document.querySelectorAll('[data-bottom-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-bottom-nav') === state.activeView);
       });
@@ -2000,21 +2069,26 @@
       const publicTracks = state.tracks.filter(t => t.publicationStatus !== 'pending');
       const tracksByArtist = new Map();
       publicTracks.forEach(t => {
-        if (!t.artistId) return;
-        if (!tracksByArtist.has(t.artistId)) tracksByArtist.set(t.artistId, []);
-        tracksByArtist.get(t.artistId).push(t);
+        const artistKey = normalizeArtistName(t.artistName || state.artists[t.artistId]?.name || 'Artiste');
+        if (!artistKey) return;
+        if (!tracksByArtist.has(artistKey)) tracksByArtist.set(artistKey, []);
+        tracksByArtist.get(artistKey).push(t);
       });
-      const activeArtistIds = new Set(publicTracks.filter(t =>
-        (t.promotionStatus === 'active' || Number(t.featuredUntil || 0) > Date.now()) && Number(t.featuredUntil || 0) > Date.now()
-      ).map(t => t.artistId));
-      const artistsWithTracks = [...tracksByArtist.entries()].map(([id, tracks]) => ({
-        ...(state.artists[id] || {id, name: tracks[0]?.artistName || 'Artiste'}), id, tracks,
-        promoted: activeArtistIds.has(id),
-        totalViews: tracks.reduce((n,t)=>n+Number(t.views||0),0),
-        totalStreams: tracks.reduce((n,t)=>n+Number(t.streams||0),0),
-        totalDownloads: tracks.reduce((n,t)=>n+Number(t.downloads||0),0),
-        totalShares: tracks.reduce((n,t)=>n+Number(t.shares||0),0)
-      })).filter(a => !q || String(a.name||'').toLowerCase().includes(q) || String(a.city||'').toLowerCase().includes(q) || a.tracks.some(t=>String(t.title||'').toLowerCase().includes(q)));
+      const artistsWithTracks = [...tracksByArtist.entries()].map(([key, tracks]) => {
+        const first = tracks[0];
+        const id = String(first.artistId || slugifyArtist(first.artistName));
+        const artistRecord = tracks.map(t => state.artists[t.artistId]).find(Boolean) || state.artists[id] || {};
+        return {
+          ...artistRecord, id, name: artistRecord.name || first.artistName || 'Artiste',
+          avatar: artistRecord.avatar || first.artistAvatar || first.coverUrl,
+          tracks,
+          promoted: tracks.some(t => (t.promotionStatus === 'active' || Number(t.featuredUntil || 0) > Date.now()) && Number(t.featuredUntil || 0) > Date.now()),
+          totalViews: tracks.reduce((n,t)=>n+Number(t.views||0),0),
+          totalStreams: tracks.reduce((n,t)=>n+Number(t.streams||0),0),
+          totalDownloads: tracks.reduce((n,t)=>n+Number(t.downloads||0),0),
+          totalShares: tracks.reduce((n,t)=>n+Number(t.shares||0),0)
+        };
+      }).filter(a => !q || String(a.name||'').toLowerCase().includes(q) || String(a.city||'').toLowerCase().includes(q) || a.tracks.some(t=>String(t.title||'').toLowerCase().includes(q)));
       const setStat = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = Number(value || 0).toLocaleString('fr-FR'); };
       setStat('home-stat-tracks', publicTracks.length);
       setStat('home-stat-artists', tracksByArtist.size);
@@ -2159,16 +2233,21 @@
       if (!container) return;
 
       const artistId = state.viewedArtistId || (state.currentUser ? (state.currentUser.artistId || slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`)) : null);
-      const artist = (artistId && state.artists[artistId]) || {
-        id: artistId || 'artist-perso',
-        name: state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}`.trim() : 'Profil Artiste',
-        city: state.currentUser?.ville || 'Libreville',
-        avatar: makeGaLogoDataUrl(256)
+      const rawArtist = (artistId && state.artists[artistId]) || null;
+      const seedTrack = state.tracks.find(t => String(t.artistId || '') === String(artistId)) || null;
+      const artist = rawArtist || {
+        id: artistId || 'artist-perso', name: seedTrack?.artistName || (state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}`.trim() : 'Profil Artiste'),
+        city: seedTrack?.city || state.currentUser?.ville || 'Libreville', avatar: seedTrack?.artistAvatar || seedTrack?.avatar || makeGaLogoDataUrl(256),
+        bio: seedTrack?.artistBio || seedTrack?.bio || ''
       };
-
-      const artistTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.artistId === artist.id);
+      const artistNameKey = normalizeArtistName(artist.name || seedTrack?.artistName);
+      const artistTracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && (
+        String(t.artistId || '') === String(artist.id) || normalizeArtistName(t.artistName) === artistNameKey
+      )).sort((a,b) => Number(b.createdAt||0)-Number(a.createdAt||0));
       const artistStreams = artistTracks.reduce((sum, t) => sum + Number(t.streams || 0), 0);
       const artistDownloads = artistTracks.reduce((sum, t) => sum + Number(t.downloads || 0), 0);
+      const artistViews = artistTracks.reduce((sum, t) => sum + Number(t.views || 0), 0);
+      const artistShares = artistTracks.reduce((sum, t) => sum + Number(t.shares || 0), 0);
       const subscriberCount = Object.keys(artist.subscribers || {}).length || Number(artist.followers || artist.subscriberCount || 0);
       const likesBy = artist.likesBy || {};
       const artistLikes = Object.keys(likesBy).length || Number(artist.artistLikes || 0);
@@ -2190,7 +2269,7 @@
             <div class="min-w-0">
               <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Profil Artiste Personnel</div>
               <h2 class="text-2xl sm:text-3xl font-black text-white truncate">${escapeHtml(artist.name)}</h2>
-              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div><p class="text-xs text-slate-300 mt-2 leading-relaxed">${escapeHtml(artist.bio || artist.biography || 'Biographie non renseignée pour le moment.')}</p>
             </div>
           </div>
 
@@ -2203,10 +2282,12 @@
           </button>
         </div>
 
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 p-3">
+        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 p-3">
           <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${subscriberCount.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Abonnés</div></div>
           <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistStreams.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Écoutes validées</div></div>
+          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistViews.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Vues</div></div>
           <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistDownloads.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Téléchargements</div></div>
+          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistShares.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Partages</div></div>
           <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistLikes.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">J'aime</div></div>
         </div>
         <div class="flex flex-wrap gap-2">
@@ -2303,7 +2384,10 @@
           else if (h >= w && h > max) { w = Math.round((w * max) / h); h = max; }
           canvas.width = w;
           canvas.height = h;
-          const ctx = canvas.getContext('2d'); ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)'; ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
+          const ctx = canvas.getContext('2d');
+          ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)';
+          ctx.drawImage(img, 0, 0, w, h);
+          ctx.filter = 'none';
           selectedGalleryAvatarUrl = canvas.toDataURL('image/jpeg', 0.88);
           document.getElementById('pub-avatar-preview').src = selectedGalleryAvatarUrl;
           document.getElementById('pub-avatar-label').textContent = file.name;
@@ -2633,6 +2717,18 @@
       if (!track || track.publicationStatus === 'pending') return;
       const canManage = Boolean(state.ownerSessionUnlocked || (state.currentUser && (track.artistId === state.currentUser.artistId || (state.artists[track.artistId] && state.artists[track.artistId].ownerGmail === state.currentUser.gmail))));
       if (!canManage) { showToast('Seul l’artiste propriétaire du son peut demander sa promotion.', 'error'); return; }
+      if (state.ownerSessionUnlocked) {
+        const days = 30;
+        const now = Date.now();
+        const fb = window.gabFirebase;
+        if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+        try {
+          await fb.update(fb.ref(fb.db, `tracks/${trackId}`), {promotionStatus:'active', promotionDays:days, promotionFee:0, promotionTotalFee:0, promotionReference:'OWNER_FREE', featuredUntil:now + days*86400000, ownerFreePromotion:true, promotionRequestedAt:now});
+          showToast('Promotion propriétaire activée gratuitement pour 30 jours.', 'success');
+          renderCurrentView();
+        } catch (err) { showToast('Impossible d’activer la promotion gratuite.', 'error'); }
+        return;
+      }
       const choice = window.prompt('Durée de la promotion : tape 3, 7 ou 30 jours (500 F / 1 000 F / 2 500 F).');
       if (choice === null) return;
       const days = Number(choice);
@@ -2702,9 +2798,10 @@
       const listEl = document.getElementById('revenue-tracks-list');
       if (!sumGrid || !listEl) return;
 
-      const artistTotal = state.tracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
-      const companyTotal = state.tracks.reduce((s, t) => s + Number(t.platformEarnings || 0), 0);
-      const downloadsTotal = state.tracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
+      if (!state.currentUser || state.ownerSessionUnlocked) { sumGrid.innerHTML = '<p class="text-xs text-slate-400">Connectez-vous avec votre compte artiste pour consulter vos revenus personnels.</p>'; listEl.innerHTML = ''; return; }
+      const ownTracks = state.tracks.filter(t => t.artistId === state.currentUser.artistId || state.artists[t.artistId]?.ownerGmail === state.currentUser.gmail);
+      const artistTotal = ownTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
+      const downloadsTotal = ownTracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
 
       sumGrid.innerHTML = `
         <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10">
@@ -2715,15 +2812,11 @@
           <div class="text-[11px] text-amber-300">Part Artistes (${Math.round(getDownloadRevenueRates().artistRate * 100)} %)</div>
           <div class="text-xl font-black text-amber-300 mt-1">${artistTotal.toLocaleString()} FCFA</div>
         </div>
-        <div class="p-4 rounded-2xl bg-[#1c1633] border border-emerald-400/25">
-          <div class="text-[11px] text-emerald-300">Part Entreprise (${Math.round(getDownloadRevenueRates().platformRate * 100)} %)</div>
-          <div class="text-xl font-black text-emerald-300 mt-1">${companyTotal.toLocaleString()} FCFA</div>
-        </div>
       `;
 
-      listEl.innerHTML = state.tracks.length === 0
-        ? `<p class="text-xs text-slate-400">Aucun son publié pour le moment.</p>`
-        : state.tracks.map(t => `
+      listEl.innerHTML = ownTracks.length === 0
+        ? `<p class="text-xs text-slate-400">Aucun son publié sur votre profil pour le moment.</p>`
+        : ownTracks.map(t => `
           <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10 flex items-center justify-between gap-3 text-xs">
             <div>
               <div class="font-black text-white">${escapeHtml(t.title)} <span class="text-emerald-300">— ${escapeHtml(t.artistName)}</span></div>
@@ -2731,14 +2824,14 @@
             </div>
             <div class="text-right font-bold">
               <div class="text-amber-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</div>
-              <div class="text-emerald-300">Gab Music : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
             </div>
           </div>
         `).join('');
     }
 
     async function submitWithdrawalRequest() {
-      const artistTotal = state.tracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
+      const ownTracks = state.currentUser ? state.tracks.filter(t => t.artistId === state.currentUser.artistId || state.artists[t.artistId]?.ownerGmail === state.currentUser.gmail) : [];
+      const artistTotal = ownTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
       if (artistTotal <= 0) {
         showToast('Aucun solde disponible pour un retrait.', 'error');
         return;
