@@ -169,7 +169,7 @@
     @keyframes gmEqualizer{0%,100%{transform:scaleY(.2);opacity:.55}50%{transform:scaleY(1);opacity:1}}
     .eq-bar{animation:gmEqualizer .75s ease-in-out infinite}
     .eq-bar:nth-child(2){animation-delay:.11s}.eq-bar:nth-child(3){animation-delay:.22s}.eq-bar:nth-child(4){animation-delay:.33s}.eq-bar:nth-child(5){animation-delay:.44s}.eq-bar:nth-child(6){animation-delay:.18s}
-    @media(max-width:767px){#main-app{padding-bottom:8.5rem!important}#main-app main{padding-left:.8rem;padding-right:.8rem}.gm-artist-card{flex-basis:155px;min-height:210px}.gm-artist-card img{height:128px}#view-home>div:first-child{border-radius:25px!important;padding:1.2rem!important}#discreet-player{left:.6rem!important;right:.6rem!important;width:auto!important;bottom:5.1rem!important}}
+    @media(max-width:767px){#main-app{padding-bottom:8.5rem!important}#main-app main{padding-left:.8rem;padding-right:.8rem}.gm-artist-card{flex-basis:155px;min-height:210px}.gm-artist-card img{height:128px}#view-home>div:first-child{border-radius:25px!important;padding:1.2rem!important}#discreet-player{left:.6rem!important;right:.6rem!important;width:auto!important;max-width:none!important;bottom:5.1rem!important}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
   </style>
 
@@ -236,7 +236,6 @@
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
   </style>
 
-
   <style id="gabmusic-final-premium-refresh">
     :root{color-scheme:dark;--gm-bg:#090b0a;--gm-panel:#121714;--gm-panel2:#1b211d;--gm-green:#1ed760;--gm-green-bright:#22e36f;--gm-text:#f5f7f5;--gm-muted:#a7b0aa;--gm-line:rgba(255,255,255,.09);--gm-gold:#1ed760}
     html,body{background:#090b0a!important;color:var(--gm-text)!important}
@@ -295,7 +294,6 @@
     }
   </style>
 
-
   <style id="gabmusic-artist-row-layout">
     .gm-artist-strip{display:flex!important;flex-direction:column!important;gap:8px!important;overflow:visible!important;padding:4px 0 12px!important}
     .gm-artist-card{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:0!important;flex:0 0 auto!important;text-align:left!important;padding:10px 12px!important;border-radius:16px!important;background:#151a17!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
@@ -311,7 +309,6 @@
     .gm-subscriber-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}.gm-subscriber-chip{display:flex;align-items:center;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
     .gm-subscriber-chip{padding:7px 10px;border-radius:999px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.18);font-size:11px;color:#d1fae5}
   </style>
-
 </head>
 <body class="min-h-screen bg-[#090613] text-slate-100 antialiased selection:bg-emerald-400 selection:text-slate-950">
 
@@ -897,6 +894,20 @@
               <div class="text-base font-black text-white">Écoute validée une fois à 30 secondes</div>
               <p class="text-xs text-slate-300">Chaque artiste fixe librement le prix de son téléchargement. Partage : 50/50 pendant le mois de lancement, puis 60 % artiste / 40 % GAB_MUSIC.</p>
             </div>
+          </div>
+
+          <div class="rounded-2xl bg-[#1c1633] border border-white/10 p-4 space-y-2">
+            <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Bloc d'annonce AdSense — Gabmusic écoute</div>
+            <!-- Gabmusic écoute -->
+            <ins class="adsbygoogle"
+                 style="display:block"
+                 data-ad-client="ca-pub-1825177645700241"
+                 data-ad-slot="1089461516"
+                 data-ad-format="auto"
+                 data-full-width-responsive="true"></ins>
+            <script>
+                 (adsbygoogle = window.adsbygoogle || []).push({});
+            </script>
           </div>
         </div>
       </section>
