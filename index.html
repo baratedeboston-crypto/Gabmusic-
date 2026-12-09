@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gab Music" />
   <title>Gab Music — LE SON DU GABON • LE SON DE L’AFRIQUE</title>
-  <meta name="gabmusic-version" content="roles-artiste-visiteur-2026-12-06" />
+  <meta name="gabmusic-version" content="roles-artiste-visiteur-hidden-fix-2026-12-09" />
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -70,6 +70,9 @@
     .anim-modal { animation: animModal 0.22s ease-out forwards; }
   </style>
 
+  <style id="gabmusic-role-visibility-fix">
+    [hidden]{display:none!important}
+  </style>
   <style id="gabmusic-artist-gallery">
     .gm-artist-strip{display:flex;gap:14px;overflow-x:auto;padding:4px 2px 14px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
     .gm-artist-card{flex:0 0 148px;scroll-snap-align:start;text-align:center;background:linear-gradient(160deg,#21163d,#12101f);border:1px solid rgba(196,181,253,.18);border-radius:20px;padding:12px;min-height:190px}
@@ -167,6 +170,146 @@
     @media(max-width:767px){#main-app{padding-bottom:8.5rem!important}#main-app main{padding-left:.8rem;padding-right:.8rem}.gm-artist-card{flex-basis:155px;min-height:210px}.gm-artist-card img{height:128px}#view-home>div:first-child{border-radius:25px!important;padding:1.2rem!important}#discreet-player{left:.6rem!important;right:.6rem!important;width:auto!important;bottom:5.1rem!important}}
     @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;scroll-behavior:auto!important;transition-duration:.01ms!important}}
   </style>
+
+  <style id="gabmusic-spotify-premium-visual-only">
+    :root{--gm-bg:#090b0a;--gm-panel:#121614;--gm-panel2:#1b211e;--gm-green:#1ed760;--gm-green-soft:rgba(30,215,96,.14);--gm-line:rgba(255,255,255,.09)}
+    html{background:#090b0a!important;scroll-behavior:smooth}
+    body{background:radial-gradient(ellipse at 50% -18%,rgba(30,215,96,.13),transparent 42%),#090b0a!important;color:#f5f7f5}
+    #main-app{background:transparent}
+    #main-app header{background:rgba(9,11,10,.94)!important;border-color:var(--gm-line)!important;backdrop-filter:blur(22px)}
+    #main-app header>div:first-child{min-height:72px}
+    #main-app header>div:last-child{background:rgba(14,18,15,.96)!important}
+    #main-app main{padding-top:1.6rem}
+    #main-app header button[data-nav],#main-app header button:not([onclick*="navigateTo('home')"]){border-radius:999px}
+    .nav-btn{color:#c4cbc6}
+    .nav-btn:hover,.nav-btn.active{background:rgba(30,215,96,.13)!important;color:#1ed760!important}
+    #view-home>div:first-child{position:relative;overflow:hidden;isolation:isolate;background:linear-gradient(115deg,#173c29 0%,#17251d 48%,#202522 100%)!important;border:0!important;border-radius:26px!important;box-shadow:0 22px 65px rgba(0,0,0,.28)!important}
+    #view-home>div:first-child:after{content:"";position:absolute;z-index:-1;right:-55px;top:-105px;width:300px;height:300px;border-radius:50%;background:radial-gradient(circle,rgba(30,215,96,.23),transparent 68%);pointer-events:none}
+    #view-home>div:first-child .text-emerald-400,#view-home>div:first-child .text-emerald-300{color:#1ed760!important}
+    .gm-section-kicker{color:#1ed760!important;font-size:.68rem;font-weight:900;letter-spacing:.15em;text-transform:uppercase}
+    #home-promoted-artists-section{padding:0!important;background:transparent!important;border:0!important}
+    #home-all-artists-section,#home-trending-section{padding-top:4px}
+    .gm-artist-strip{gap:14px;padding:8px 2px 16px;scrollbar-color:rgba(255,255,255,.2) transparent}
+    .gm-artist-card{flex:0 0 164px;min-height:218px;text-align:left;background:#151a17!important;border:1px solid rgba(255,255,255,.055)!important;border-radius:17px!important;padding:12px!important;box-shadow:none!important}
+    .gm-artist-card:hover{background:#202722!important;border-color:rgba(30,215,96,.38)!important;transform:translateY(-3px)}
+    .gm-artist-card img{width:100%!important;height:142px!important;object-fit:cover;border:0!important;border-radius:12px!important;margin:0 0 11px!important}
+    .gm-artist-card.featured{background:#1b241e!important;border:1px solid rgba(30,215,96,.36)!important;box-shadow:none!important}
+    .gm-artist-card.featured img{border:0!important}
+    #home-tracks-list>div,#home-trending-list>div,#categories-tracks-list>div,#matched-artists-grid>button,#revenue-tracks-list>div{background:#151a17!important;border:1px solid rgba(255,255,255,.065)!important;border-radius:15px!important;box-shadow:none!important;transition:background .18s,border-color .18s}
+    #home-tracks-list>div:hover,#home-trending-list>div:hover,#categories-tracks-list>div:hover{background:#202722!important;border-color:rgba(30,215,96,.32)!important;transform:translateY(-1px)}
+    #home-tracks-list img,#home-trending-list img,#categories-tracks-list img{width:64px!important;height:64px!important;border-radius:9px!important;border:0!important}
+    #view-categories>div,#view-publish>div,#view-ads>div,#view-revenue>div,#personal-artist-profile-card,#view-owner>div{background:#121714!important;border:1px solid var(--gm-line)!important;border-radius:22px!important;box-shadow:0 18px 50px rgba(0,0,0,.22)!important}
+    .gm-stat-card{background:#1a211d!important;border:1px solid var(--gm-line)!important;border-radius:15px!important}
+    .gm-stat-value{color:#1ed760!important}.gm-stat-label{color:#aeb8b1!important}
+    input,select,textarea{background:#202722!important;border:1px solid rgba(255,255,255,.12)!important;color:#fff!important;border-radius:10px!important}
+    input:focus,select:focus,textarea:focus{border-color:#1ed760!important;box-shadow:0 0 0 2px rgba(30,215,96,.16)!important;outline:none}
+    button{transition:background .18s ease,border-color .18s ease,filter .18s ease,transform .18s ease}
+    .eq-bar{background:#1ed760!important;box-shadow:0 0 10px rgba(30,215,96,.32)!important}
+    #discreet-player{background:rgba(24,31,27,.97)!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:15px!important;box-shadow:0 12px 38px rgba(0,0,0,.58)!important;backdrop-filter:blur(22px)}
+    #discreet-player.gm-player-expanded{background:linear-gradient(145deg,#202923,#111713)!important;border-color:rgba(30,215,96,.28)!important}
+    #player-play-btn,#player-large-play-btn{background:#1ed760!important;color:#07110a!important}
+    #player-progress-bar{background:#1ed760!important}
+    .gm-bottom-nav{background:rgba(18,23,20,.97)!important;border:1px solid rgba(255,255,255,.11)!important;box-shadow:0 12px 38px rgba(0,0,0,.55)!important;backdrop-filter:blur(22px)}
+    .gm-bottom-nav button{color:#aab3ad!important}
+    .gm-bottom-nav button.active{color:#1ed760!important;background:rgba(30,215,96,.13)!important}
+    #splash-screen .splash-glow{background:linear-gradient(135deg,#1ed760,#0d8f42)!important}
+    #splash-screen .text-emerald-400,#auth-screen .text-emerald-400{color:#1ed760!important}
+    #splash-next-btn{background:#1ed760!important;color:#07110a!important;box-shadow:0 12px 30px rgba(30,215,96,.18)!important}
+    @media(max-width:767px){
+      #main-app{padding-bottom:9rem!important}
+      #main-app main{padding-left:.85rem!important;padding-right:.85rem!important;padding-top:1rem!important}
+      #main-app header>div:first-child{padding-top:.65rem!important;padding-bottom:.65rem!important}
+      #main-app header>div:last-child{display:none!important}
+      #view-home>div:first-child{padding:1.25rem!important;border-radius:20px!important}
+      #view-home h2{font-size:1.75rem!important}
+      .gm-artist-card{flex-basis:150px!important;min-height:204px}
+      .gm-artist-card img{height:126px!important}
+      #discreet-player{left:.6rem!important;right:.6rem!important;width:auto!important;max-width:none!important;bottom:5.25rem!important}
+      #discreet-player.gm-player-expanded{bottom:5.2rem!important}
+      .gm-bottom-nav{display:grid!important;grid-template-columns:repeat(5,minmax(0,1fr));gap:.2rem;position:fixed;z-index:45;left:.6rem;right:.6rem;bottom:.55rem;padding:.5rem .3rem calc(.5rem + env(safe-area-inset-bottom));border-radius:17px}
+      .gm-bottom-nav button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.18rem;min-width:0;padding:.38rem .1rem;border-radius:11px;font-size:.58rem;font-weight:800}
+      .gm-bottom-nav button span:first-child{font-size:1.05rem;line-height:1.2}
+    }
+    @media(min-width:768px){#discreet-player{bottom:1.25rem!important}}
+    @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}}
+  </style>
+
+
+  <style id="gabmusic-final-premium-refresh">
+    :root{color-scheme:dark;--gm-bg:#090b0a;--gm-panel:#121714;--gm-panel2:#1b211d;--gm-green:#1ed760;--gm-green-bright:#22e36f;--gm-text:#f5f7f5;--gm-muted:#a7b0aa;--gm-line:rgba(255,255,255,.09);--gm-gold:#1ed760}
+    html,body{background:#090b0a!important;color:var(--gm-text)!important}
+    body{background:radial-gradient(ellipse at 50% -20%,rgba(30,215,96,.12),transparent 42%),#090b0a!important;font-family:Inter,system-ui,sans-serif}
+    #main-app{background:transparent!important}
+    #main-app header{background:rgba(9,11,10,.96)!important;border-color:var(--gm-line)!important;box-shadow:0 8px 30px rgba(0,0,0,.22);backdrop-filter:blur(24px)!important}
+    #main-app header>div:first-child{min-height:74px}
+    #main-app header>div:last-child{background:#101512!important;border-color:var(--gm-line)!important}
+    #main-app header .text-amber-400,#main-app header .text-amber-300,#splash-screen .text-amber-400,#auth-screen .text-amber-400{color:var(--gm-green)!important}
+    #main-app header .from-emerald-400,#main-app header .to-amber-500{background-image:linear-gradient(135deg,#1ed760,#119447)!important}
+    #main-app main{padding-top:1.4rem!important}
+    #main-app main>section{color:var(--gm-text)}
+    #view-home>div:first-child{background:linear-gradient(120deg,#17251c 0%,#151b17 58%,#101512 100%)!important;border:1px solid rgba(30,215,96,.18)!important;border-radius:26px!important;box-shadow:0 22px 60px rgba(0,0,0,.32)!important}
+    #view-home>div:first-child:after{background:radial-gradient(circle,rgba(30,215,96,.17),transparent 68%)!important}
+    #view-home h2,#view-home h3,#view-categories h2,#view-publish h2,#view-revenue h2{letter-spacing:-.035em}
+    .gm-section-kicker,.text-emerald-300,.text-emerald-400{color:#1ed760!important}
+    .text-amber-300,.text-amber-400,.text-yellow-300,.text-yellow-400{color:#1ed760!important}
+    .bg-amber-400,.bg-amber-500,.bg-yellow-400,.bg-yellow-500{background:#1ed760!important;color:#07110a!important}
+    .border-amber-300,.border-amber-400,.border-yellow-300,.border-yellow-400{border-color:rgba(30,215,96,.35)!important}
+    .gm-artist-card{background:#151a17!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:18px!important;box-shadow:0 12px 28px rgba(0,0,0,.18)!important}
+    .gm-artist-card img{border:0!important;border-radius:13px!important}
+    .gm-artist-card.featured{background:#1a241d!important;border:1px solid rgba(30,215,96,.32)!important;box-shadow:0 0 28px rgba(30,215,96,.06)!important}
+    #home-promoted-artists-section{background:transparent!important;border:0!important}
+    #home-tracks-list>div,#home-trending-list>div,#categories-tracks-list>div,#matched-artists-grid>button,#revenue-tracks-list>div{background:#151a17!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:17px!important;box-shadow:none!important}
+    #home-tracks-list img,#home-trending-list img,#categories-tracks-list img{border-radius:10px!important;border:0!important}
+    #view-categories>div,#view-publish>div,#view-ads>div,#view-revenue>div,#personal-artist-profile-card,#view-owner>div{background:#121714!important;border:1px solid var(--gm-line)!important;border-radius:23px!important;box-shadow:0 18px 48px rgba(0,0,0,.25)!important}
+    .gm-stat-card{background:#1a211d!important;border:1px solid rgba(255,255,255,.07)!important;border-radius:17px!important}
+    .gm-stat-value{color:#fff!important}.gm-stat-label{color:#a7b0aa!important}
+    input,select,textarea{background:#202722!important;color:#f5f7f5!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:12px!important}
+    input:focus,select:focus,textarea:focus{border-color:#1ed760!important;box-shadow:0 0 0 3px rgba(30,215,96,.13)!important;outline:none}
+    button{transition:background .18s ease,border-color .18s ease,filter .18s ease,transform .18s ease!important}
+    button:active{transform:scale(.975)}
+    .nav-btn{color:#b5beb8!important}
+    .nav-btn.active,.nav-btn:hover{color:#1ed760!important;background:rgba(30,215,96,.12)!important}
+    .gm-bottom-nav{background:rgba(18,23,20,.97)!important;border:1px solid rgba(255,255,255,.11)!important;border-radius:19px!important;box-shadow:0 14px 38px rgba(0,0,0,.58)!important;backdrop-filter:blur(24px)!important}
+    .gm-bottom-nav button{color:#aab3ad!important}
+    .gm-bottom-nav button.active{color:#1ed760!important;background:rgba(30,215,96,.13)!important}
+    #discreet-player{background:rgba(24,31,27,.98)!important;border:1px solid rgba(255,255,255,.12)!important;border-radius:17px!important;box-shadow:0 14px 40px rgba(0,0,0,.58)!important;backdrop-filter:blur(24px)!important}
+    #discreet-player.gm-player-expanded{background:linear-gradient(145deg,#202923,#111713)!important;border-color:rgba(30,215,96,.3)!important}
+    #player-play-btn,#player-large-play-btn,#splash-next-btn{background:#1ed760!important;color:#07110a!important;box-shadow:0 10px 28px rgba(30,215,96,.16)!important}
+    #player-progress-bar,.eq-bar{background:#1ed760!important;box-shadow:0 0 10px rgba(30,215,96,.28)!important}
+    #splash-screen .splash-glow{background:linear-gradient(135deg,#1ed760,#0d8f42)!important}
+    #splash-screen .absolute.inset-0{background:radial-gradient(circle at top,rgba(30,215,96,.13),transparent 55%)!important}
+    #splash-screen .rounded-\[2rem\]{background:#101512!important}
+    #auth-screen .bg-\[\#090613\],#auth-screen .bg-\[\#100b20\]{background:#101512!important}
+    @media(max-width:767px){
+      #main-app{padding-bottom:9rem!important}
+      #main-app main{padding-left:.85rem!important;padding-right:.85rem!important;padding-top:1rem!important}
+      #main-app header>div:first-child{padding-top:.6rem!important;padding-bottom:.6rem!important}
+      #main-app header>div:last-child{display:none!important}
+      #view-home>div:first-child{padding:1.2rem!important;border-radius:21px!important}
+      .gm-artist-card{flex-basis:150px!important;min-height:205px!important}
+      .gm-artist-card img{height:126px!important}
+      #discreet-player{left:.6rem!important;right:.6rem!important;width:auto!important;max-width:none!important;bottom:5.2rem!important}
+      .gm-bottom-nav{left:.6rem!important;right:.6rem!important;bottom:.55rem!important;padding:.5rem .3rem calc(.5rem + env(safe-area-inset-bottom))!important;grid-template-columns:repeat(auto-fit,minmax(0,1fr))!important}
+    }
+  </style>
+
+
+  <style id="gabmusic-artist-row-layout">
+    .gm-artist-strip{display:flex!important;flex-direction:column!important;gap:8px!important;overflow:visible!important;padding:4px 0 12px!important}
+    .gm-artist-card{display:flex!important;align-items:center!important;gap:13px!important;width:100%!important;min-height:0!important;flex:0 0 auto!important;text-align:left!important;padding:10px 12px!important;border-radius:16px!important;background:#151a17!important;border:1px solid rgba(255,255,255,.07)!important;box-shadow:none!important}
+    .gm-artist-card img{width:58px!important;height:58px!important;flex:0 0 58px!important;object-fit:cover!important;border-radius:50%!important;margin:0!important;border:1px solid rgba(30,215,96,.35)!important}
+    .gm-artist-card .gm-artist-card-info{min-width:0!important;flex:1!important}
+    .gm-artist-card .gm-artist-card-name{font-size:14px!important;font-weight:900!important;color:#fff!important;white-space:nowrap!important;overflow:hidden!important;text-overflow:ellipsis!important}
+    .gm-artist-card .gm-artist-card-meta{font-size:11px!important;color:#9ca3af!important;margin-top:3px!important}
+    .gm-profile-summary{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+    .gm-profile-counts{display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+    .gm-profile-count{text-align:left;min-width:70px}
+    .gm-profile-count strong{display:block;color:#fff;font-size:18px;font-weight:900}
+    .gm-profile-count span{display:block;color:#9ca3af;font-size:10px}
+    .gm-subscriber-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow-y:auto}.gm-subscriber-chip{display:flex;align-items:center;width:100%;padding:9px 11px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+    .gm-subscriber-chip{padding:7px 10px;border-radius:999px;background:rgba(30,215,96,.08);border:1px solid rgba(30,215,96,.18);font-size:11px;color:#d1fae5}
+  </style>
+
 </head>
 <body class="min-h-screen bg-[#090613] text-slate-100 antialiased selection:bg-emerald-400 selection:text-slate-950">
 
@@ -294,17 +437,35 @@
           </div>
         </div>
 
+        <div class="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-3">
+          <div class="text-xs font-black uppercase tracking-wider text-emerald-300">Photo de profil</div>
+          <div class="flex items-center gap-3">
+            <img id="reg-avatar-preview" src="" alt="Aperçu de la photo de profil" class="w-16 h-16 rounded-full object-cover border-2 border-emerald-400/50 bg-white/5" onerror="this.src=''" />
+            <div class="min-w-0 flex-1">
+              <label for="reg-avatar-file" class="block text-xs font-semibold text-slate-300 mb-1">Choisir une photo dans la galerie (facultatif)</label>
+              <input id="reg-avatar-file" type="file" accept="image/*" onchange="previewRegistrationAvatar(event)" class="w-full text-xs text-slate-300" />
+              <p class="text-[11px] text-slate-500 mt-1">Cette photo sera affichée sur votre profil.</p>
+            </div>
+          </div>
+        </div>
+
         <fieldset class="rounded-2xl border border-emerald-400/25 bg-emerald-400/5 p-4 space-y-3">
           <legend class="px-1 text-xs font-black uppercase tracking-wider text-emerald-300">Choisir son type de compte <span class="text-rose-400">*</span></legend>
           <label class="flex items-start gap-3 rounded-xl border border-white/10 bg-black/15 p-3 cursor-pointer">
-            <input type="radio" name="reg-account-type" value="artist" required class="mt-1 accent-emerald-400" />
+            <input type="radio" name="reg-account-type" value="artist" required onchange="toggleArtistBioField()" class="mt-1 accent-emerald-400" />
             <span><strong class="block text-sm text-white">Artiste</strong><span class="block text-xs text-slate-400">Publier des sons et consulter uniquement ses revenus personnels.</span></span>
           </label>
           <label class="flex items-start gap-3 rounded-xl border border-white/10 bg-black/15 p-3 cursor-pointer">
-            <input type="radio" name="reg-account-type" value="visitor" required class="mt-1 accent-emerald-400" />
+            <input type="radio" name="reg-account-type" value="visitor" required onchange="toggleArtistBioField()" class="mt-1 accent-emerald-400" />
             <span><strong class="block text-sm text-white">Visiteur</strong><span class="block text-xs text-slate-400">Écouter et explorer, sans publication ni accès aux revenus.</span></span>
           </label>
         </fieldset>
+
+        <div id="reg-artist-bio-wrap" class="hidden rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-4 space-y-2">
+          <label for="reg-artist-bio" class="block text-xs font-black uppercase tracking-wider text-emerald-300">Biographie de l’artiste</label>
+          <textarea id="reg-artist-bio" rows="4" maxlength="600" placeholder="Présentez votre univers musical, votre parcours et ce qui donne envie de découvrir vos sons…" class="w-full px-3.5 py-3 rounded-xl bg-black/25 border border-white/10 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400 resize-y"></textarea>
+          <p class="text-[11px] text-slate-500">Cette présentation sera visible sur votre profil artiste. 600 caractères maximum.</p>
+        </div>
 
         <div>
           <label for="reg-gmail" class="block text-xs font-semibold text-slate-300 mb-1">Adresse Gmail <span class="text-rose-400">*</span></label>
@@ -1333,8 +1494,9 @@
 
       fb.onValue(fb.ref(fb.db, 'accounts'), (snap) => {
         state.accounts = snap.val() || {};
-        if (state.stage === 'app' && state.activeView === 'owner' && state.innerOwnerOpen) {
-          renderInnerOwnerDashboard();
+        if (state.stage === 'app') {
+          if (state.activeView === 'owner' && state.innerOwnerOpen) renderInnerOwnerDashboard();
+          else renderCurrentView();
         }
       });
 
@@ -1417,6 +1579,23 @@
       showToast('Bienvenue dans Gab Music. Cliquez sur « Mode Propriétaire » à l\'intérieur pour ouvrir votre espace.', 'success');
     }
 
+    function toggleArtistBioField() {
+      const selected = document.querySelector('input[name="reg-account-type"]:checked')?.value;
+      const wrap = document.getElementById('reg-artist-bio-wrap');
+      if (wrap) wrap.classList.toggle('hidden', selected !== 'artist');
+    }
+
+    function previewRegistrationAvatar(event) {
+      const file = event.target.files && event.target.files[0];
+      const preview = document.getElementById('reg-avatar-preview');
+      if (!file || !preview) return;
+      if (!file.type.startsWith('image/')) { event.target.value = ''; showToast('Choisissez un fichier image.', 'error'); return; }
+      if (file.size > 5 * 1024 * 1024) { event.target.value = ''; showToast('La photo doit faire 5 Mo maximum.', 'error'); return; }
+      const reader = new FileReader();
+      reader.onload = () => { preview.src = reader.result; };
+      reader.readAsDataURL(file);
+    }
+
     async function handleRegister(e) {
       e.preventDefault();
       const nom = document.getElementById('reg-nom').value.trim();
@@ -1426,6 +1605,7 @@
       const gmail = document.getElementById('reg-gmail').value.trim().toLowerCase();
       const password = document.getElementById('reg-password').value;
       const accountType = document.querySelector('input[name="reg-account-type"]:checked')?.value;
+      const biography = accountType === 'artist' ? document.getElementById('reg-artist-bio')?.value.trim() || '' : '';
 
       if (!nom || !prenom || !ville || !numero || !gmail || !password || !['artist','visitor'].includes(accountType)) {
         showToast('Remplissez tous les champs et choisissez Artiste ou Visiteur.', 'error');
@@ -1434,7 +1614,13 @@
 
       const fullName = `${prenom} ${nom}`.trim();
       const artistId = accountType === 'artist' ? slugifyArtist(fullName) : null;
-      const account = { nom, prenom, ville, numero, gmail, password, accountType, artistId, createdAt: Date.now() };
+      const avatarFile = document.getElementById('reg-avatar-file')?.files?.[0] || null;
+      let avatarUrl = '';
+      if (avatarFile) {
+        try { avatarUrl = await uploadGabMusicMedia(avatarFile, 'image', avatarFile.name || 'gabmusic-profile.jpg'); }
+        catch (err) { showToast('Impossible d’envoyer la photo. Réessayez avec une autre image.', 'error'); return; }
+      }
+      const account = { nom, prenom, ville, numero, gmail, password, accountType, artistId, avatarUrl, biography, createdAt: Date.now() };
       const fb = window.gabFirebase;
       if (!fb) { showToast('Connexion Firebase indisponible. Réessayez plus tard.', 'error'); return; }
 
@@ -1443,7 +1629,7 @@
         if (accountType === 'artist') {
           const artistProfile = {
             id: artistId, ownerGmail: gmail, name: fullName, city: ville, phone: numero,
-            avatar: makeGaLogoDataUrl(256), views: 0, streams: 0, followers: 0,
+            avatar: avatarUrl || makeGaLogoDataUrl(256), bio: biography, views: 0, streams: 0, followers: 0,
             subscribers: {}, likesBy: {}, artistLikes: 0, downloads: 0,
             artistEarnings: 0, platformEarnings: 0, createdAt: Date.now()
           };
@@ -1999,14 +2185,30 @@
 
       const revenueNav = document.getElementById('artist-revenue-nav');
       const isArtistAccount = state.currentUser?.accountType === 'artist';
+      const isOwner = Boolean(state.ownerSessionUnlocked);
       const loggedArtistId = state.currentUser?.artistId || (state.currentUser ? slugifyArtist(`${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`) : '');
       const hasOwnArtistProfile = Boolean(isArtistAccount && (state.artists[loggedArtistId] || state.tracks.some(t => t.artistId === loggedArtistId || state.artists[t.artistId]?.ownerGmail === state.currentUser.gmail)));
-      if (revenueNav) revenueNav.classList.toggle('hidden', !isArtistAccount || !hasOwnArtistProfile || state.ownerSessionUnlocked);
-      document.querySelectorAll('[data-nav="publish"]').forEach(btn => btn.classList.toggle('hidden', !isArtistAccount && !state.ownerSessionUnlocked));
-      document.querySelectorAll('[data-bottom-nav="publish"]').forEach(btn => btn.classList.toggle('hidden', !isArtistAccount && !state.ownerSessionUnlocked));
-      document.querySelectorAll('[data-nav="revenue"]').forEach(btn => btn.classList.toggle('hidden', !isArtistAccount || !hasOwnArtistProfile || state.ownerSessionUnlocked));
-      if (state.activeView === 'publish' && !isArtistAccount && !state.ownerSessionUnlocked) state.activeView = 'home';
-      if (state.activeView === 'revenue' && (!isArtistAccount || !hasOwnArtistProfile || state.ownerSessionUnlocked)) state.activeView = 'home';
+      const canPublish = isArtistAccount || isOwner;
+      const canSeeRevenue = isArtistAccount || isOwner;
+      document.querySelectorAll('button').forEach(btn => {
+        const navAction = btn.getAttribute('data-nav') || btn.getAttribute('data-bottom-nav') || '';
+        const clickAction = btn.getAttribute('onclick') || '';
+        const action = navAction === 'publish' || clickAction.includes("navigateTo('publish')")
+          ? 'publish'
+          : (navAction === 'revenue' || clickAction.includes("navigateTo('revenue')") ? 'revenue' : '');
+        if (!action) return;
+        const allowed = action === 'publish' ? canPublish : canSeeRevenue;
+        btn.hidden = !allowed;
+        if (!allowed) btn.style.setProperty('display', 'none', 'important');
+        else btn.style.removeProperty('display');
+      });
+      if (revenueNav) {
+        revenueNav.hidden = !canSeeRevenue;
+        if (!canSeeRevenue) revenueNav.style.setProperty('display', 'none', 'important');
+        else revenueNav.style.removeProperty('display');
+      }
+      if (state.activeView === 'publish' && !canPublish) state.activeView = 'home';
+      if (state.activeView === 'revenue' && !canSeeRevenue) state.activeView = 'home';
       document.querySelectorAll('[data-bottom-nav]').forEach(btn => {
         btn.classList.toggle('active', btn.getAttribute('data-bottom-nav') === state.activeView);
       });
@@ -2119,32 +2321,29 @@
         if (!tracksByArtist.has(artistKey)) tracksByArtist.set(artistKey, []);
         tracksByArtist.get(artistKey).push(t);
       });
-      const artistsWithTracks = [...tracksByArtist.entries()].map(([key, tracks]) => {
-        const first = tracks[0];
-        const id = String(first.artistId || slugifyArtist(first.artistName));
-        const artistRecord = tracks.map(t => state.artists[t.artistId]).find(Boolean) || state.artists[id] || {};
+      const artistsWithTracks = Object.entries(state.artists || {}).map(([id, record]) => {
+        const tracks = publicTracks.filter(t => String(t.artistId || '') === String(id) || normalizeArtistName(getTrackArtistName(t)) === normalizeArtistName(record.name));
+        const promoted = tracks.some(t => (t.promotionStatus === 'active' || Number(t.featuredUntil || 0) > Date.now()) && Number(t.featuredUntil || 0) > Date.now());
         return {
-          ...artistRecord, id, name: artistRecord.name || first.artistName || 'Artiste',
-          avatar: artistRecord.avatar || first.artistAvatar || first.coverUrl,
-          tracks,
-          promoted: tracks.some(t => (t.promotionStatus === 'active' || Number(t.featuredUntil || 0) > Date.now()) && Number(t.featuredUntil || 0) > Date.now()),
+          ...record, id: String(record.id || id), name: record.name || 'Artiste',
+          avatar: record.avatar || makeGaLogoDataUrl(256), tracks, promoted,
           totalViews: tracks.reduce((n,t)=>n+Number(t.views||0),0),
           totalStreams: tracks.reduce((n,t)=>n+Number(t.streams||0),0),
           totalDownloads: tracks.reduce((n,t)=>n+Number(t.downloads||0),0),
           totalShares: tracks.reduce((n,t)=>n+Number(t.shares||0),0)
         };
-      }).filter(a => !q || String(a.name||'').toLowerCase().includes(q) || String(a.city||'').toLowerCase().includes(q) || a.tracks.some(t=>String(t.title||'').toLowerCase().includes(q)));
+      }).filter(a => a.tracks.length > 0).filter(a => !q || String(a.name||'').toLowerCase().includes(q) || String(a.city||'').toLowerCase().includes(q) || a.tracks.some(t=>String(t.title||'').toLowerCase().includes(q)));
       const setStat = (id, value) => { const el = document.getElementById(id); if (el) el.textContent = Number(value || 0).toLocaleString('fr-FR'); };
       setStat('home-stat-tracks', publicTracks.length);
-      setStat('home-stat-artists', tracksByArtist.size);
+      setStat('home-stat-artists', artistsWithTracks.length);
       setStat('home-stat-views', publicTracks.reduce((sum, track) => sum + Number(track.views || 0), 0));
       setStat('home-stat-downloads', publicTracks.reduce((sum, track) => sum + Number(track.downloads || 0), 0));
-      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\'")}')" class="gm-artist-card ${a.promoted?'featured':''}"><img src="${a.avatar || a.tracks[0]?.coverUrl || makeGaLogoDataUrl(256)}" alt="${escapeHtml(a.name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><div class="text-sm font-black text-white truncate">${escapeHtml(a.name)}</div><div class="text-[11px] text-slate-400 mt-1">${a.tracks.length} son(s) • ${Number(a.totalStreams||0).toLocaleString('fr-FR')} écoutes • ${Number(a.totalDownloads||0).toLocaleString('fr-FR')} téléchargements</div><div class="text-[11px] text-emerald-300 mt-1">♥ ${Number(a.followers || a.subscriberCount || 0).toLocaleString('fr-FR')} abonnés</div>${a.promoted?'<div class="text-[10px] font-black text-amber-300 mt-2">✦ PUBLICITÉ ACTIVE</div>':''}</button>`;
+      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\\'")}')" class="gm-artist-card ${a.promoted?'featured':''}"><img src="${a.avatar || makeGaLogoDataUrl(256)}" alt="${escapeHtml(a.name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><div class="gm-artist-card-info"><div class="gm-artist-card-name">${escapeHtml(a.name)}</div><div class="gm-artist-card-meta">${a.tracks.length} son(s) • ♥ ${Number(Object.keys(a.subscribers||{}).length || a.followers || 0).toLocaleString('fr-FR')} abonnés${a.city ? ' • '+escapeHtml(a.city) : ''}</div></div>${a.promoted?'<span class="text-[10px] font-black text-emerald-300">À LA UNE</span>':''}</button>`;
       const promotedEl = document.getElementById('home-promoted-artists');
       const allArtistsEl = document.getElementById('home-all-artists');
       const promoted = artistsWithTracks.filter(a=>a.promoted);
       if (promotedEl) promotedEl.innerHTML = promoted.length ? promoted.map(card).join('') : '<p class="text-xs text-slate-400 py-3">Aucune publicité active pour le moment.</p>';
-      if (allArtistsEl) allArtistsEl.innerHTML = artistsWithTracks.length ? artistsWithTracks.map(card).join('') : '<p class="text-xs text-slate-400 py-3">Les artistes apparaîtront ici après la publication de leur premier son.</p>';
+      if (allArtistsEl) allArtistsEl.innerHTML = artistsWithTracks.length ? artistsWithTracks.map(card).join('') : '<p class="text-xs text-slate-400 py-3">Aucun artiste n’a encore publié de son sur la plateforme.</p>';
       const matchedArtists = q ? artistsWithTracks : [];
       if (q && matchedArtists.length && artistsSection && artistsGrid) {
         artistsSection.classList.remove('hidden');
@@ -2217,7 +2416,7 @@
           if (!current) return current;
           const subscribers = current.subscribers && typeof current.subscribers === 'object' ? current.subscribers : {};
           if (subscribers[subscriberKey]) return;
-          subscribers[subscriberKey] = true;
+          subscribers[subscriberKey] = { name: `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim() || 'Abonné', joinedAt: Date.now() };
           current.subscribers = subscribers;
           current.followers = Object.keys(subscribers).length;
           return current;
@@ -2273,6 +2472,15 @@
       sharePayload({ title: `${artist.name} | GAB_MUSIC`, text: `Découvre le profil de ${artist.name} sur GAB_MUSIC :`, url: link }, `Lien du profil de ${artist.name} copié : `);
     }
 
+    function toggleArtistSubscribers() {
+      const panel = document.getElementById('artist-subscriber-details');
+      const button = document.querySelector('[aria-controls="artist-subscriber-details"]');
+      if (!panel) return;
+      const willOpen = panel.classList.contains('hidden');
+      panel.classList.toggle('hidden', !willOpen);
+      if (button) button.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+    }
+
     function renderPersonalArtistProfile() {
       const container = document.getElementById('personal-artist-profile-card');
       if (!container) return;
@@ -2282,7 +2490,7 @@
       const seedTrack = state.tracks.find(t => String(t.artistId || '') === String(artistId)) || null;
       const artist = rawArtist || {
         id: artistId || 'artist-perso', name: seedTrack?.artistName || (state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}`.trim() : 'Profil Artiste'),
-        city: seedTrack?.city || state.currentUser?.ville || 'Libreville', avatar: seedTrack?.artistAvatar || seedTrack?.avatar || makeGaLogoDataUrl(256),
+        city: seedTrack?.city || state.currentUser?.ville || 'Libreville', avatar: state.currentUser?.avatarUrl || seedTrack?.artistAvatar || seedTrack?.avatar || makeGaLogoDataUrl(256),
         bio: seedTrack?.artistBio || seedTrack?.bio || ''
       };
       const artistNameKey = normalizeArtistName(artist.name || seedTrack?.artistName);
@@ -2304,8 +2512,8 @@
       const pendingArtistTracks = isOwnArtistProfile ? state.tracks.filter(t => t.publicationStatus === 'pending' && t.artistId === artist.id) : [];
 
       container.innerHTML = `
-        <div class="flex flex-col items-start gap-3">
-          <div class="flex items-center gap-4 w-full min-w-0">
+        <div class="gm-profile-summary w-full">
+          <div class="flex items-center gap-4 min-w-0 flex-1">
             <img
               src="${artist.avatar || makeGaLogoDataUrl(256)}"
               alt="${escapeHtml(artist.name)}"
@@ -2315,24 +2523,22 @@
             <div class="min-w-0 flex-1">
               <div class="text-[11px] font-bold uppercase tracking-wider text-amber-400">Profil Artiste Personnel</div>
               <h2 class="text-2xl sm:text-3xl font-black text-white break-words">${escapeHtml(artist.name)}</h2>
-              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')} • ${artistTracks.length} titre(s)</div>
+              <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist.city || 'Libreville')}</div>
             </div>
           </div>
-          <p class="w-full text-sm text-slate-300 leading-relaxed whitespace-normal break-words">${escapeHtml(artist.bio || artist.biography || 'Biographie non renseignée pour le moment.')}</p>
+          <div class="gm-profile-counts rounded-2xl bg-emerald-400/10 border border-emerald-400/20 px-4 py-3">
+            <button type="button" onclick="toggleArtistSubscribers()" class="gm-profile-count text-left" aria-expanded="false" aria-controls="artist-subscriber-details"><strong>${subscriberCount.toLocaleString('fr-FR')}</strong><span>Abonnés · voir la liste</span></button>
+            <div class="gm-profile-count"><strong>${artistTracks.length.toLocaleString('fr-FR')}</strong><span>Sons</span></div>
+            <div class="gm-profile-count"><strong>${artistStreams.toLocaleString('fr-FR')}</strong><span>Écoutes</span></div>
+          </div>
         </div>
-
-        <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2 rounded-2xl bg-emerald-400/10 border border-emerald-400/20 p-3">
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${subscriberCount.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Abonnés</div></div>
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistStreams.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Écoutes validées</div></div>
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistViews.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Vues</div></div>
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistDownloads.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Téléchargements</div></div>
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistShares.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">Partages</div></div>
-          <div class="rounded-xl bg-black/20 p-3"><div class="text-lg font-black text-white">${artistLikes.toLocaleString('fr-FR')}</div><div class="text-[10px] text-slate-400">J'aime</div></div>
-        </div>
+        <p class="w-full text-sm text-slate-300 leading-relaxed whitespace-normal break-words">${escapeHtml(artist.bio || artist.biography || 'Biographie non renseignée pour le moment.')}</p>
+        <div class="flex flex-wrap gap-3 text-[11px] text-slate-400"><span>${artistViews.toLocaleString('fr-FR')} vues</span><span>${artistDownloads.toLocaleString('fr-FR')} téléchargements</span><span>${artistShares.toLocaleString('fr-FR')} partages</span><span>${artistLikes.toLocaleString('fr-FR')} J’aime</span></div>
         <div class="flex flex-wrap gap-2">
-          ${isOwnArtistProfile ? '<span class="text-xs font-bold text-emerald-300 self-center">Votre profil artiste</span>' : `<button type="button" ${alreadySubscribed ? 'disabled' : ''} onclick="subscribeToArtist('${String(artist.id).replace(/'/g,"\'")}')" class="px-4 py-3 rounded-xl ${alreadySubscribed ? 'bg-white/10 text-slate-400 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'} text-xs font-black">${alreadySubscribed ? '♥ Déjà abonné' : '♥ S’abonner'}</button><button type="button" ${alreadyLiked ? 'disabled' : ''} onclick="likeArtistOnce('${String(artist.id).replace(/'/g,"\'")}')" class="px-4 py-3 rounded-xl ${alreadyLiked ? 'bg-white/10 text-slate-400 cursor-not-allowed' : 'bg-rose-500/15 border border-rose-400/30 text-rose-200'} text-xs font-black">${alreadyLiked ? '♥ Déjà aimé' : '♡ J’aime cet artiste'}</button>`}
-          <button type="button" onclick="shareArtistProfile('${String(artist.id).replace(/'/g,"\'")}')" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white text-xs font-black">↗ Partager le profil</button>
+          ${isOwnArtistProfile ? '<span class="text-xs font-bold text-emerald-300 self-center">Votre profil artiste</span>' : `<button type="button" ${alreadySubscribed ? 'disabled' : ''} onclick="subscribeToArtist('${String(artist.id).replace(/'/g,"\\'")}')" class="px-4 py-3 rounded-xl ${alreadySubscribed ? 'bg-white/10 text-slate-400 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950'} text-xs font-black">${alreadySubscribed ? '♥ Déjà abonné' : '♥ S’abonner'}</button><button type="button" ${alreadyLiked ? 'disabled' : ''} onclick="likeArtistOnce('${String(artist.id).replace(/'/g,"\\'")}')" class="px-4 py-3 rounded-xl ${alreadyLiked ? 'bg-white/10 text-slate-400 cursor-not-allowed' : 'bg-rose-500/15 border border-rose-400/30 text-rose-200'} text-xs font-black">${alreadyLiked ? '♥ Déjà aimé' : '♡ J’aime cet artiste'}</button>`}
+          <button type="button" onclick="shareArtistProfile('${String(artist.id).replace(/'/g,"\\'")}')" class="px-4 py-3 rounded-xl bg-white/10 border border-white/10 text-white text-xs font-black">↗ Partager le profil</button>
         </div>
+        ${subscriberCount ? `<div id="artist-subscriber-details" class="hidden space-y-2 rounded-2xl border border-emerald-400/20 bg-emerald-400/5 p-3"><div class="text-xs font-black uppercase tracking-wider text-emerald-300">Personnes abonnées à cet artiste</div><div class="gm-subscriber-list">${Object.entries(artist.subscribers || {}).map(([key, value]) => { const account = state.accounts[key] || {}; const displayName = (value && typeof value === 'object' && value.name) || `${account.prenom || ''} ${account.nom || ''}`.trim() || 'Abonné'; return `<span class="gm-subscriber-chip">♥ ${escapeHtml(displayName)}</span>`; }).join('') || '<span class="text-xs text-slate-400">La liste des noms n’est pas disponible pour ces anciens abonnements.</span>'}</div></div>` : ''}
         ${pendingArtistTracks.length ? `<div class="rounded-2xl bg-amber-500/10 border border-amber-400/30 p-4 space-y-2"><div class="text-xs font-black text-amber-200 uppercase">Paiement à effectuer / en attente</div>${pendingArtistTracks.map(t=>`<div class="text-xs text-slate-200"><strong>${escapeHtml(t.title)}</strong> — Montant à payer : <strong class="text-amber-200">${Number(t.publicationTotalFee || getArtistPublicationFeeFcfa()).toLocaleString('fr-FR')} FCFA</strong><div class="text-slate-400 mt-1">Référence : ${escapeHtml(t.publicationReference || 'non renseignée')} • En attente de vérification par GAB_MUSIC</div></div>`).join('')}</div>` : ''}
         <hr class="border-white/15 my-2" />
 
@@ -2923,7 +3129,7 @@
         const playing = activeTrack && String(activeTrack.id) === String(t.id);
         const seen = heard.includes(String(t.id));
         const cover = t.coverUrl || (state.artists[t.artistId] && state.artists[t.artistId].avatar) || makeGaLogoDataUrl(256);
-        return `<button type="button" class="${playing?'gm-track-active':''}" onclick="playTrackById('${String(t.id).replace(/'/g,"\'")}');playerExpanded=true;document.getElementById('discreet-player')?.classList.add('gm-player-expanded');document.getElementById('player-details')?.classList.remove('hidden');renderPlayerArtistTracks()"><img src="${cover}" alt=""><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-white truncate">${escapeHtml(t.title || 'Sans titre')}</span><span class="block text-[10px] text-slate-400">${playing?'▶ En cours':(seen?'✓ Déjà écouté':'À écouter')}</span></span><span class="text-emerald-300 text-xs">${playing?'❚❚':'▶'}</span></button>`;
+        return `<button type="button" class="${playing?'gm-track-active':''}" onclick="playTrackById('${String(t.id).replace(/'/g,"\\'")}');playerExpanded=true;document.getElementById('discreet-player')?.classList.add('gm-player-expanded');document.getElementById('player-details')?.classList.remove('hidden');renderPlayerArtistTracks()"><img src="${cover}" alt=""><span class="min-w-0 flex-1"><span class="block text-xs font-bold text-white truncate">${escapeHtml(t.title || 'Sans titre')}</span><span class="block text-[10px] text-slate-400">${playing?'▶ En cours':(seen?'✓ Déjà écouté':'À écouter')}</span></span><span class="text-emerald-300 text-xs">${playing?'❚❚':'▶'}</span></button>`;
       }).join('');
     }
 
