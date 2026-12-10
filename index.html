@@ -98,7 +98,7 @@
     #view-home>div:first-child:after{content:"";position:absolute;z-index:-1;width:260px;height:260px;right:-70px;top:-90px;border-radius:50%;background:radial-gradient(circle,rgba(217,70,239,.22),transparent 68%)}
     #view-home h2,#view-categories h2,#view-publish h2,#view-revenue h2{letter-spacing:-.035em}
     #matched-artists-grid>button,#home-tracks-list>div,#categories-tracks-list>div,#revenue-tracks-list>div,#inner-owner-proofs-list>div,#inner-owner-tracks-list>div{border-color:var(--gm-line)!important;box-shadow:0 10px 28px rgba(0,0,0,.16)}
-    #view-publish>div,#view-categories>div,#view-ads>div,#view-revenue>div,#personal-artist-profile-card,#view-owner>div{border-color:var(--gm-line)!important;box-shadow:0 18px 48px rgba(0,0,0,.16)}
+    #view-categories>div,#view-publish>div,#view-ads>div,#view-revenue>div,#personal-artist-profile-card,#view-owner>div{border-color:var(--gm-line)!important;box-shadow:0 18px 48px rgba(0,0,0,.16)}
     #discreet-player{bottom:5.4rem!important;border-color:rgba(167,139,250,.32)!important;box-shadow:0 18px 55px rgba(0,0,0,.55)}
     .gm-stat-card{background:linear-gradient(145deg,rgba(139,92,246,.15),rgba(24,17,43,.94));border:1px solid var(--gm-line);border-radius:1.1rem;padding:1rem}
     .gm-stat-value{font-size:1.25rem;line-height:1.3;font-weight:900;color:#fff}
@@ -283,8 +283,8 @@
     #auth-screen .bg-\[\#090613\],#auth-screen .bg-\[\#100b20\]{background:#101512!important}
     @media(max-width:767px){
       #main-app{padding-bottom:9rem!important}
-      #main-app main{padding-left:.85rem!important;padding-right:.85rem!important;padding-top:1rem!important}
-      #main-app header>div:first-child{padding-top:.6rem!important;padding-bottom:.6rem!important}
+      #main-app main{padding-left:.85rem;padding-right:.85rem;padding-top:1rem!important}
+      #main-app header>div:first-child{padding-top:.6rem;padding-bottom:.6rem!important}
       #main-app header>div:last-child{display:none!important}
       #view-home>div:first-child{padding:1.2rem!important;border-radius:21px!important}
       .gm-artist-card{flex-basis:150px!important;min-height:205px!important}
@@ -2248,13 +2248,13 @@
       if (state.activeView === 'owner' && state.innerOwnerOpen) renderInnerOwnerDashboard();
     }
 
-    function renderTrackRowWithSideActions(track, showArtistLink = true) {
+    function renderTrackRowWithSideActions(track, showArtistLink = true, isFirstTrack = false) {
       const isPlayingCurrent = activeTrack && activeTrack.id === track.id && isPlaying;
       const priceFcfa = Number(track.downloadPrice ?? 100);
       const artistObj = state.artists[track.artistId];
       const coverUrl = track.coverUrl || (artistObj && artistObj.avatar) || makeGaLogoDataUrl(256);
 
-      return `
+      const rowHtml = `
         <div data-track-id="${escapeHtml(track.id)}" class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3 hover:border-emerald-400/30 transition animate-in">
           <div class="flex items-center gap-3 min-w-0">
             <img
@@ -2318,6 +2318,34 @@
           </div>
         </div>
       `;
+
+      if (!isFirstTrack) return rowHtml;
+
+      return `
+        <div class="space-y-2">
+          ${rowHtml}
+          <div class="gm-inline-ad-slot rounded-xl bg-[#120e22]/80 border border-white/10 px-3 py-2">
+            <div class="text-[9px] uppercase tracking-widest text-slate-400 mb-1">Sponsorisé</div>
+            <ins class="adsbygoogle"
+                 style="display:block; min-height:50px;"
+                 data-ad-client="ca-pub-1825177645700241"
+                 data-ad-slot="1089461516"
+                 data-ad-format="horizontal"
+                 data-full-width-responsive="true"></ins>
+          </div>
+        </div>
+      `;
+    }
+
+    function pushTrackAdSlot() {
+      const insList = document.querySelectorAll('.gm-inline-ad-slot ins.adsbygoogle');
+      insList.forEach((insEl) => {
+        if (!insEl || insEl.getAttribute('data-adsbygoogle-status')) return;
+        if (insEl.offsetWidth <= 0 || insEl.offsetHeight <= 0) return;
+        try {
+          (window.adsbygoogle = window.adsbygoogle || []).push({});
+        } catch (err) {}
+      });
     }
 
     function renderHomeView() {
@@ -2369,7 +2397,12 @@
       }
       const filteredTracks = publicTracks.filter(matchesSearch).sort((a,b)=>Number((b.featuredUntil||0)>Date.now())-Number((a.featuredUntil||0)>Date.now())||Number(b.featuredUntil||0)-Number(a.featuredUntil||0));
       if (statusEl) statusEl.textContent = q ? `${filteredTracks.length} son(s) pour « ${q} »` : `${filteredTracks.length} son(s)`;
-      if (tracksContainer) tracksContainer.innerHTML = filteredTracks.length ? filteredTracks.map(t=>renderTrackRowWithSideActions(t,true)).join('') : '<div class="rounded-2xl bg-[#151027] border border-white/10 p-8 text-center"><div class="text-sm font-bold text-white">Aucun son publié pour le moment</div><p class="text-xs text-slate-400 mt-2">Les artistes apparaissent ici uniquement après la mise en ligne effective d’un titre.</p></div>';
+      if (tracksContainer) {
+        tracksContainer.innerHTML = filteredTracks.length
+          ? filteredTracks.map((t, idx) => renderTrackRowWithSideActions(t, true, idx === 0)).join('')
+          : '<div class="rounded-2xl bg-[#151027] border border-white/10 p-8 text-center"><div class="text-sm font-bold text-white">Aucun son publié pour le moment</div><p class="text-xs text-slate-400 mt-2">Les artistes apparaissent ici uniquement après la mise en ligne effective d’un titre.</p></div>';
+        setTimeout(pushTrackAdSlot, 120);
+      }
     }
 
     function renderCategoriesView() {
@@ -2395,7 +2428,8 @@
       const list = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.category === state.selectedCategory && matchesSearch(t)).sort((a, b) => Number((b.featuredUntil || 0) > Date.now()) - Number((a.featuredUntil || 0) > Date.now()) || Number(b.featuredUntil || 0) - Number(a.featuredUntil || 0));
       tracksList.innerHTML = list.length === 0
         ? `<p class="text-xs text-slate-400">Aucun son dans la catégorie « ${escapeHtml(state.selectedCategory)} ».</p>`
-        : list.map(t => renderTrackRowWithSideActions(t, true)).join('');
+        : list.map((t, idx) => renderTrackRowWithSideActions(t, true, idx === 0)).join('');
+      setTimeout(pushTrackAdSlot, 120);
     }
 
     function selectCategory(cat) {
