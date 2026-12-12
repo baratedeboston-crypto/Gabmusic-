@@ -7,7 +7,7 @@
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-title" content="Gab Music" />
   <title>Gab Music — LE SON DU GABON • LE SON DE L’AFRIQUE</title>
-  <meta name="gabmusic-version" content="roles-artiste-visiteur-video-monetag-inpage-push-adsense-every2-2026-12-12" />
+  <meta name="gabmusic-version" content="roles-artiste-visiteur-video-monetag-vignette-12481256-adsense-every2-2026-12-12" />
   <!-- Google AdSense : réservé uniquement au lecteur / modale vidéo -->
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-1825177645700241" crossorigin="anonymous"></script>
   <!-- Monetag In-Page Push : Interesting tag, zone 12480384 -->
@@ -1277,7 +1277,7 @@
               </div>
               <div id="owner-in-video-wrap" class="hidden">
                 <label for="owner-in-video" class="block text-xs font-semibold text-slate-300 mb-1">Fichier vidéo obligatoire (MP4 / WEBM / MOV)</label>
-                <input id="owner-in-video" type="file" accept="video/*" onchange="handleInnerOwnerVideo(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs file:font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer" />
+                <input id="owner-in-video" type="file" accept="video/*" onchange="handleInnerOwnerVideo(event)" class="w-full text-xs text-slate-300 file:mr-3 file:py-2 file:px-3 file:rounded-xl file:border-0 file:text-xs font-bold file:bg-emerald-400 file:text-slate-950 cursor-pointer" />
               </div>
             </div>
 
@@ -3203,35 +3203,29 @@
       `;
     }
 
-    // Blocs après chaque paire de 2 audios : publicité Monetag avec lien direct
+    // Encart Vignette Banner Monetag (zone 12481256) affiché directement entre les sons
     function renderInlineAdCard(adIndex) {
       return `
-        <div class="gm-inline-ad-card rounded-2xl bg-gradient-to-r from-[#102218] via-[#0e1712] to-[#1a1810] border border-emerald-400/35 p-4 sm:p-5 shadow-xl space-y-3 min-h-[115px] animate-in" data-inline-ad="${adIndex}">
+        <div class="gm-inline-ad-card rounded-2xl bg-gradient-to-r from-[#132a1d] via-[#0e1712] to-[#1e190e] border border-emerald-400/45 p-4 sm:p-5 shadow-xl space-y-2.5 min-h-[110px] animate-in" data-inline-ad="${adIndex}">
           <div class="flex items-center justify-between gap-2 text-[11px] font-black uppercase tracking-widest text-emerald-300">
-            <span>✦ Publicité • Monetag</span>
-            <span class="px-2 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 text-[10px]">Zone 12480384</span>
+            <span>✦ Publicité • GAB_MUSIC</span>
+            <span class="px-2 py-0.5 rounded-md bg-emerald-400/15 text-emerald-300 text-[10px]">Zone 12481256</span>
           </div>
-          <div id="monetag-audio-slot-${adIndex}" data-monetag-zone="12480384" class="monetag-inline-slot w-full rounded-xl bg-black/35 border border-white/10 p-4 flex flex-col items-center justify-center text-center gap-2.5">
-            <div class="text-sm sm:text-base font-black text-white">Offre sponsorisée GAB_MUSIC</div>
-            <div class="text-xs text-emerald-200">Découvre l'offre du moment sur Monetag</div>
-            <a href="https://uplcm.com/4/12481106"
-               target="_blank"
-               rel="noopener noreferrer"
-               class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-black text-xs sm:text-sm transition">
-              Découvrir l'offre →
-            </a>
+          <div id="monetag-vignette-slot-${adIndex}"
+               data-monetag-zone="12481256"
+               class="monetag-vignette-slot w-full min-h-[90px] rounded-xl bg-black/40 border border-emerald-400/25 p-3 flex items-center justify-center">
           </div>
         </div>
       `;
     }
 
     function initMonetagAudioSlots() {
-      document.querySelectorAll('.monetag-inline-slot').forEach((slot) => {
+      document.querySelectorAll('.monetag-vignette-slot').forEach((slot) => {
         if (slot.dataset.monetagMounted === '1') return;
         slot.dataset.monetagMounted = '1';
         const s = document.createElement('script');
-        s.dataset.zone = '12480384';
-        s.src = 'https://nap5k.com/tag.min.js';
+        s.dataset.zone = '12481256';
+        s.src = 'https://n6wxm.com/vignette.min.js';
         slot.appendChild(s);
       });
     }
@@ -3563,13 +3557,13 @@
 
     function changeVideoQuality() {
       const q = document.getElementById('video-quality-select')?.value || 'auto';
-      showToast(`Qualité vidéo réglée sur : ${q.toUpperCase()}`, 'info');
+      showToast(`Qualité vidéo réglée sur : ${q}`, 'info');
     }
 
     function renderCategoriesView() {
       const grid = document.getElementById('categories-buttons-grid');
-      const list = document.getElementById('categories-tracks-list');
-      if (!grid || !list) return;
+      const listEl = document.getElementById('categories-tracks-list');
+      if (!grid || !listEl) return;
 
       grid.innerHTML = CATEGORIES.map(cat => {
         const active = cat === state.selectedCategory;
@@ -3577,10 +3571,10 @@
           <button
             type="button"
             onclick="selectCategory('${escapeHtml(cat)}')"
-            class="px-3 py-2.5 rounded-2xl text-xs font-extrabold border transition cursor-pointer ${
+            class="px-3 py-2.5 rounded-xl text-xs font-black transition cursor-pointer ${
               active
-                ? 'bg-emerald-400 text-slate-950 border-emerald-300'
-                : 'bg-[#1c1633] text-slate-200 border-white/10 hover:border-emerald-400/40'
+                ? 'bg-emerald-400 text-slate-950'
+                : 'bg-[#1c1633] text-slate-300 hover:text-white border border-white/10'
             }"
           >
             ${escapeHtml(cat)}
@@ -3588,15 +3582,10 @@
         `;
       }).join('');
 
-      const filtered = state.tracks
-        .filter(t => t.publicationStatus !== 'pending' && t.mediaType !== 'video' && t.category === state.selectedCategory)
-        .filter(matchesSearch);
-
-      list.innerHTML = filtered.length === 0
-        ? `<div class="rounded-2xl bg-[#17112b] border border-white/10 p-6 text-center text-xs text-slate-400">
-            Aucun son dans la catégorie <strong>${escapeHtml(state.selectedCategory)}</strong>.
-          </div>`
-        : renderAudioTracksWithAds(filtered, true, 2, 4);
+      const tracks = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.mediaType !== 'video' && t.category === state.selectedCategory && matchesSearch(t));
+      listEl.innerHTML = tracks.length === 0
+        ? `<p class="text-xs text-slate-400 py-4">Aucun son dans la catégorie « ${escapeHtml(state.selectedCategory)} ».</p>`
+        : renderAudioTracksWithAds(tracks, true, 2, 3);
       setTimeout(initMonetagAudioSlots, 120);
     }
 
@@ -3613,72 +3602,113 @@
       const videoField = document.getElementById('pub-video-field');
       const priceInput = document.getElementById('pub-download-price');
 
-      if (audioBtn) {
-        audioBtn.className = state.publishMediaType === 'audio'
-          ? 'py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer'
-          : 'py-2.5 rounded-xl bg-white/5 text-slate-200 font-black text-xs cursor-pointer';
-      }
-      if (videoBtn) {
-        videoBtn.className = state.publishMediaType === 'video'
-          ? 'py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer'
-          : 'py-2.5 rounded-xl bg-white/5 text-slate-200 font-black text-xs cursor-pointer';
-      }
-      if (audioField) audioField.classList.toggle('hidden', state.publishMediaType !== 'audio');
-      if (videoField) videoField.classList.toggle('hidden', state.publishMediaType !== 'video');
-
-      if (priceInput) {
+      if (audioBtn && videoBtn) {
         if (state.publishMediaType === 'video') {
-          priceInput.max = String(MAX_VIDEO_DOWNLOAD_PRICE_FCFA);
-          if (Number(priceInput.value) > MAX_VIDEO_DOWNLOAD_PRICE_FCFA) {
-            priceInput.value = '200';
-          }
+          videoBtn.className = 'py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer';
+          audioBtn.className = 'py-2.5 rounded-xl bg-white/5 text-slate-200 font-black text-xs cursor-pointer';
         } else {
-          priceInput.removeAttribute('max');
+          audioBtn.className = 'py-2.5 rounded-xl bg-emerald-400 text-slate-950 font-black text-xs cursor-pointer';
+          videoBtn.className = 'py-2.5 rounded-xl bg-white/5 text-slate-200 font-black text-xs cursor-pointer';
         }
       }
 
-      updatePriceCommissionPreview();
+      if (audioField) audioField.classList.toggle('hidden', state.publishMediaType === 'video');
+      if (videoField) videoField.classList.toggle('hidden', state.publishMediaType !== 'video');
+
+      if (priceInput && state.publishMediaType === 'video' && Number(priceInput.value) >= 500) {
+        priceInput.value = '200';
+      }
+
       updatePublishFeePreview();
+      updatePriceCommissionPreview();
     }
 
     function preparePublishForm() {
-      const catSelect = document.getElementById('pub-category');
-      if (catSelect && catSelect.options.length === 0) {
-        catSelect.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      const sel = document.getElementById('pub-category');
+      if (sel && sel.options.length === 0) {
+        sel.innerHTML = CATEGORIES.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
       }
       const artistInput = document.getElementById('pub-artist');
-      if (artistInput && !artistInput.value && state.currentUser && state.currentUser.accountType === 'artist') {
-        artistInput.value = `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim();
-      }
       const bioInput = document.getElementById('pub-short-bio');
-      if (bioInput && !bioInput.value && state.currentUser && state.currentUser.accountType === 'artist' && state.currentUser.biography) {
-        bioInput.value = state.currentUser.biography;
+      const defaultName = state.currentUser ? `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim() : '';
+      if (artistInput && !artistInput.value && defaultName) {
+        artistInput.value = defaultName;
+      }
+      if (bioInput && !bioInput.value && state.currentUser) {
+        const ownId = state.currentUser.artistId || slugifyArtist(defaultName);
+        const existingBio = state.artists[ownId]?.bio || state.currentUser.biography || '';
+        if (existingBio) bioInput.value = existingBio;
       }
       setPublishMediaType(state.publishMediaType || 'audio');
       syncPublishArtistPreview();
-      updatePriceCommissionPreview();
-      updatePublishFeePreview();
+    }
+
+    function getPromotionPriceFcfa(planValue) {
+      const prices = { none: 0, '3': 500, '7': 1000, '30': 2500 };
+      return prices[String(planValue || 'none')] || 0;
+    }
+
+    function updatePublishFeePreview() {
+      const mediaType = state.publishMediaType || 'audio';
+      const baseFee = getPublicationFeeFcfa(mediaType);
+      const planEl = document.getElementById('pub-promotion-plan');
+      const promoFee = getPromotionPriceFcfa(planEl ? planEl.value : 'none');
+      const totalFee = baseFee + promoFee;
+      const launchActive = mediaType === 'audio' && isGabMusicLaunchActive();
+
+      const badge = document.getElementById('publish-fee-badge');
+      if (badge) {
+        if (mediaType === 'video') {
+          badge.textContent = `Vidéo : ${baseFee.toLocaleString('fr-FR')} FCFA (prix téléchargement < 500 FCFA)`;
+        } else {
+          badge.textContent = launchActive
+            ? `Offre lancement : ${baseFee.toLocaleString('fr-FR')} FCFA (au lieu de 1 000 FCFA)`
+            : `Frais : ${baseFee.toLocaleString('fr-FR')} FCFA`;
+        }
+      }
+      const totalEl = document.getElementById('publish-total-preview');
+      if (totalEl) {
+        totalEl.textContent = promoFee > 0
+          ? `Total à payer : ${totalFee.toLocaleString('fr-FR')} FCFA (${baseFee.toLocaleString('fr-FR')} FCFA publication + ${promoFee.toLocaleString('fr-FR')} FCFA publicité)`
+          : `Total à payer : ${totalFee.toLocaleString('fr-FR')} FCFA`;
+      }
+    }
+
+    function updatePriceCommissionPreview() {
+      const priceInput = document.getElementById('pub-download-price');
+      const previewEl = document.getElementById('price-commission-preview');
+      if (!priceInput || !previewEl) return;
+
+      const rawPrice = Number(priceInput.value);
+      if (state.publishMediaType === 'video' && rawPrice >= 500) {
+        previewEl.textContent = `⚠️ Pour une vidéo, le prix de téléchargement doit être inférieur à 500 FCFA.`;
+        return;
+      }
+
+      const price = Math.max(0, rawPrice || 0);
+      const { artistRate, platformRate } = getDownloadRevenueRates();
+      const artistGain = Math.round(price * artistRate);
+      const platformGain = Math.max(0, price - artistGain);
+      previewEl.textContent = `Pour ${price.toLocaleString()} FCFA : ${artistGain.toLocaleString()} FCFA (${Math.round(artistRate * 100)} %) pour l'artiste • ${platformGain.toLocaleString()} FCFA (${Math.round(platformRate * 100)} %) pour GAB_MUSIC.`;
     }
 
     function syncPublishArtistPreview() {
-      const rawName = document.getElementById('pub-artist')?.value.trim() || '';
-      const label = document.getElementById('pub-avatar-label');
-      const preview = document.getElementById('pub-avatar-preview');
-      const existing = rawName ? state.artists[slugifyArtist(rawName)] : null;
-      const acctAvatar = state.currentUser?.avatarUrl || '';
+      const nameInput = document.getElementById('pub-artist');
+      const labelEl = document.getElementById('pub-avatar-label');
+      const imgEl = document.getElementById('pub-avatar-preview');
+      const typedName = (nameInput?.value || '').trim();
+      const artistId = slugifyArtist(typedName || (state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}` : 'artiste'));
+      const existingArtist = state.artists[artistId];
 
       if (selectedGalleryAvatarUrl) {
-        if (preview) preview.src = selectedGalleryAvatarUrl;
-        if (label) label.textContent = 'Photo choisie dans la galerie';
-      } else if (existing && existing.avatar) {
-        if (preview) preview.src = existing.avatar;
-        if (label) label.textContent = `Photo de ${existing.name}`;
-      } else if (acctAvatar) {
-        if (preview) preview.src = acctAvatar;
-        if (label) label.textContent = 'Photo de votre profil';
+        if (imgEl) imgEl.src = selectedGalleryAvatarUrl;
+        if (labelEl) labelEl.textContent = `Photo choisie pour ${typedName || 'votre profil'}`;
+      } else if (existingArtist && existingArtist.avatar) {
+        if (imgEl) imgEl.src = existingArtist.avatar;
+        if (labelEl) labelEl.textContent = `Photo actuelle : ${existingArtist.name}`;
       } else {
-        if (preview) preview.src = makeGaLogoDataUrl(256);
-        if (label) label.textContent = 'Logo GA par défaut';
+        if (imgEl) imgEl.src = makeGaLogoDataUrl(256);
+        if (labelEl) labelEl.textContent = 'Aucune photo sélectionnée';
       }
     }
 
@@ -3699,8 +3729,8 @@
           canvas.height = h;
           const ctx = canvas.getContext('2d'); ctx.filter = 'brightness(1.06) contrast(1.10) saturate(1.08)'; ctx.drawImage(img, 0, 0, w, h); ctx.filter = 'none';
           selectedGalleryAvatarUrl = canvas.toDataURL('image/jpeg', 0.88);
-          document.getElementById('pub-avatar-preview').src = selectedGalleryAvatarUrl;
-          document.getElementById('pub-avatar-label').textContent = file.name;
+          syncPublishArtistPreview();
+          showToast('Photo de profil chargée.', 'success');
         };
         img.src = String(reader.result || '');
       };
@@ -3709,84 +3739,46 @@
 
     function handleAudioFileChange(e) {
       const file = e.target.files && e.target.files[0];
+      const label = document.getElementById('pub-audio-label');
       if (!file) {
         selectedAudioObjectUrl = null;
         selectedAudioFile = null;
-        document.getElementById('pub-audio-label').textContent = 'Ajoutez le fichier audio du morceau avant de publier.';
+        if (label) label.textContent = 'Ajoutez le fichier audio du morceau avant de publier.';
         return;
       }
       selectedAudioFile = file;
-      selectedAudioObjectUrl = URL.createObjectURL(file);
-      document.getElementById('pub-audio-label').textContent = `Fichier audio prêt : ${file.name}`;
+      selectedAudioObjectUrl = null;
+      if (label) label.textContent = `Fichier audio sélectionné : ${file.name}`;
     }
 
     function handleVideoFileChange(e) {
       const file = e.target.files && e.target.files[0];
-      const labelEl = document.getElementById('pub-video-label');
+      const label = document.getElementById('pub-video-label');
       if (!file) {
         selectedVideoFile = null;
         selectedVideoObjectUrl = null;
-        if (labelEl) labelEl.textContent = 'Ajoutez votre fichier vidéo avant de publier (frais de publication : 800 FCFA).';
+        if (label) label.textContent = 'Ajoutez votre fichier vidéo avant de publier (frais de publication : 800 FCFA).';
         return;
       }
-      if (hasBlockedWatermarkHint(file.name)) {
+
+      if (!state.ownerSessionUnlocked && hasBlockedWatermarkHint(file.name)) {
         e.target.value = '';
         selectedVideoFile = null;
         selectedVideoObjectUrl = null;
-        if (labelEl) labelEl.textContent = 'Fichier refusé : nom contenant un logo ou filigrane externe (TikTok, Facebook, Instagram, CapCut, etc.).';
-        showToast('Vidéo refusée : les vidéos avec logo/filigrane externe (TikTok, Facebook, Instagram, etc.) sont interdites pour les artistes.', 'error');
+        if (label) label.textContent = 'Fichier rejeté : logo ou filigrane externe détecté dans le nom du fichier.';
+        showToast('Vidéo refusée : les logos/filigranes TikTok, Facebook, Instagram ou tiers sont interdits.', 'error');
         return;
       }
+
       selectedVideoFile = file;
-      selectedVideoObjectUrl = URL.createObjectURL(file);
-      if (labelEl) labelEl.textContent = `Fichier vidéo prêt : ${file.name}`;
-    }
-
-    function updatePriceCommissionPreview() {
-      const price = Math.max(0, Number(document.getElementById('pub-download-price')?.value || 0));
-      const previewEl = document.getElementById('price-commission-preview');
-      if (!previewEl) return;
-
-      if (state.publishMediaType === 'video' && price >= 500) {
-        previewEl.textContent = 'Attention : le téléchargement d’une vidéo doit coûter moins de 500 FCFA (max 499 FCFA).';
-        return;
-      }
-
-      const rates = getDownloadRevenueRates();
-      const artistGain = Math.round(price * rates.artistRate);
-      const platformGain = price - artistGain;
-      previewEl.textContent = `Pour ${price.toLocaleString()} FCFA : ${artistGain.toLocaleString()} FCFA (60 %) pour l'artiste • ${platformGain.toLocaleString()} FCFA (40 %) pour GAB_MUSIC.`;
-    }
-
-    function getPromotionFeeFcfa(plan) {
-      if (plan === '3') return 500;
-      if (plan === '7') return 1000;
-      if (plan === '30') return 2500;
-      return 0;
-    }
-
-    function updatePublishFeePreview() {
-      const mediaType = state.publishMediaType || 'audio';
-      const baseFee = getPublicationFeeFcfa(mediaType);
-      const promoPlan = document.getElementById('pub-promotion-plan')?.value || 'none';
-      const promoFee = getPromotionFeeFcfa(promoPlan);
-      const total = baseFee + promoFee;
-
-      const feeBadge = document.getElementById('publish-fee-badge');
-      if (feeBadge) {
-        feeBadge.textContent = `Son : 1 000 FCFA • Vidéo : ${VIDEO_UPLOAD_FEE_FCFA} FCFA`;
-      }
-
-      const totalPreview = document.getElementById('publish-total-preview');
-      if (totalPreview) {
-        totalPreview.textContent = `Total à payer : ${total.toLocaleString()} FCFA (${mediaType === 'video' ? 'Vidéo' : 'Son'} : ${baseFee.toLocaleString()} FCFA + Publicité : ${promoFee.toLocaleString()} FCFA)`;
-      }
+      selectedVideoObjectUrl = null;
+      if (label) label.textContent = `Fichier vidéo sélectionné : ${file.name} (Original sans logo)`;
     }
 
     async function handlePublishSubmit(e) {
       e.preventDefault();
       if (!state.ownerSessionUnlocked && (!state.currentUser || state.currentUser.accountType !== 'artist')) {
-        showToast('Seuls les comptes Artiste ou le propriétaire peuvent publier.', 'error');
+        showToast('Seuls les comptes Artiste peuvent publier.', 'error');
         return;
       }
 
@@ -3795,114 +3787,109 @@
       const title = document.getElementById('pub-title').value.trim();
       const category = document.getElementById('pub-category').value;
       const shortBio = document.getElementById('pub-short-bio')?.value.trim() || '';
-      const downloadPrice = Math.max(0, Number(document.getElementById('pub-download-price').value));
+      const rawPrice = Number(document.getElementById('pub-download-price').value);
       const promoPlan = document.getElementById('pub-promotion-plan')?.value || 'none';
-      const paymentReference = document.getElementById('pub-payment-reference')?.value.trim() || '';
-      const termsAccepted = Boolean(document.getElementById('pub-terms-accept')?.checked);
+      const promoDays = promoPlan === 'none' ? 0 : Number(promoPlan);
+      const promoFee = getPromotionPriceFcfa(promoPlan);
+      const baseFee = getPublicationFeeFcfa(mediaType);
+      const totalFee = baseFee + promoFee;
+      const paymentReference = String(document.getElementById('pub-payment-reference')?.value || '').trim();
+      const referenceKey = paymentReference.toUpperCase().replace(/[^A-Z0-9]/g, '');
 
       if (!artistName || !title) {
-        showToast('Remplissez le nom de l\'artiste et le titre.', 'error');
-        return;
-      }
-      if (!termsAccepted) {
-        showToast('Veuillez cocher et accepter les règles et conditions de publication GAB_MUSIC.', 'error');
+        showToast('Veuillez remplir le nom de l\'artiste et le titre.', 'error');
         return;
       }
 
       if (mediaType === 'video') {
         if (!selectedVideoFile) {
-          showToast('Ajoutez un fichier vidéo avant de publier.', 'error');
+          showToast('Veuillez sélectionner un fichier vidéo (MP4 / WEBM / MOV).', 'error');
           return;
         }
-        if (hasBlockedWatermarkHint(selectedVideoFile.name)) {
-          showToast('Vidéo refusée : les logos/filigranes d’autres plateformes (TikTok, Facebook, Instagram, etc.) sont interdits.', 'error');
+        if (!state.ownerSessionUnlocked && hasBlockedWatermarkHint(selectedVideoFile.name)) {
+          showToast('Vidéo refusée : logo ou filigrane externe détecté.', 'error');
           return;
         }
-        const noLogoChecked = Boolean(document.getElementById('pub-video-nologo-accept')?.checked);
+        const noLogoChecked = document.getElementById('pub-video-nologo-accept')?.checked;
         if (!noLogoChecked) {
-          showToast('Veuillez certifier que votre vidéo est originale et sans logo/filigrane externe.', 'error');
+          showToast('Cochez la certification attestant que la vidéo est naturelle et sans logo externe.', 'error');
           return;
         }
-        if (downloadPrice >= 500) {
-          showToast('Le prix de téléchargement d’une vidéo doit être strictement inférieur à 500 FCFA.', 'error');
+        if (rawPrice >= 500) {
+          showToast('Le prix de téléchargement d’une vidéo doit être inférieur à 500 FCFA.', 'error');
           return;
         }
       } else {
         if (!selectedAudioFile) {
-          showToast('Ajoutez un fichier audio avant de publier.', 'error');
+          showToast('Veuillez sélectionner un fichier audio (MP3 / WAV / M4A).', 'error');
           return;
         }
       }
 
-      const baseFee = getPublicationFeeFcfa(mediaType);
-      const promoFee = getPromotionFeeFcfa(promoPlan);
-      const totalFee = baseFee + promoFee;
-
       if (!paymentReference) {
-        showToast('Saisissez la référence Moov Money du paiement.', 'error');
+        showToast('Saisissez la référence de votre transfert Moov Money avant de publier.', 'error');
         return;
       }
 
-      const referenceKey = paymentReference.toUpperCase().replace(/[^A-Z0-9]/g, '');
-      const submitBtn = document.getElementById('publish-submit-btn');
-      if (submitBtn) {
-        submitBtn.disabled = true;
-        submitBtn.textContent = 'Envoi en cours...';
+      const termsChecked = document.getElementById('pub-terms-accept')?.checked;
+      if (!termsChecked) {
+        showToast('Veuillez accepter les règles et conditions de publication GAB_MUSIC.', 'error');
+        return;
       }
 
-      try {
-        const fb = window.gabFirebase;
-        if (!fb) throw new Error('Firebase indisponible.');
+      const fb = window.gabFirebase;
+      if (!fb) {
+        showToast('Firebase est déconnecté : publication impossible.', 'error');
+        return;
+      }
 
-        const refSnap = await new Promise((resolve, reject) => {
-          const stop = fb.onValue(
-            fb.ref(fb.db, `publicationReferences/${referenceKey}`),
-            value => { stop(); resolve(value); },
-            reject,
-            { onlyOnce: true }
-          );
-        });
-        if (refSnap.exists()) {
-          throw new Error('Cette référence Moov Money a déjà été utilisée.');
+      const submitBtn = document.getElementById('publish-submit-btn');
+      if (submitBtn) submitBtn.disabled = true;
+
+      try {
+        if (referenceKey) {
+          const refSnap = await new Promise((resolve, reject) => {
+            const stop = fb.onValue(fb.ref(fb.db, `publicationReferences/${referenceKey}`), value => { stop(); resolve(value); }, reject, { onlyOnce: true });
+          });
+          if (refSnap.val()) {
+            showToast('Cette référence de transfert a déjà été utilisée.', 'error');
+            return;
+          }
         }
 
         const artistId = slugifyArtist(artistName);
         const existingArtist = state.artists[artistId] || {};
-        const avatarToSave = selectedGalleryAvatarUrl
-          ? await uploadGabMusicMedia(dataUrlToBlob(selectedGalleryAvatarUrl), 'cover', `artist-${Date.now()}.jpg`)
-          : (existingArtist.avatar || state.currentUser?.avatarUrl || makeGaLogoDataUrl(256));
+        const finalCover = selectedGalleryAvatarUrl
+          ? await uploadGabMusicMedia(dataUrlToBlob(selectedGalleryAvatarUrl), 'cover', `track-${Date.now()}-cover.jpg`)
+          : (existingArtist.avatar || makeGaLogoDataUrl(256));
 
         let mediaUrl = '';
-        let fileName = '';
         if (mediaType === 'video') {
-          fileName = selectedVideoFile.name;
-          mediaUrl = await uploadGabMusicMedia(selectedVideoFile, 'video', fileName);
+          mediaUrl = await uploadGabMusicMedia(selectedVideoFile, 'video', selectedVideoFile.name);
         } else {
-          fileName = selectedAudioFile.name;
-          mediaUrl = await uploadGabMusicMedia(selectedAudioFile, 'audio', fileName);
+          mediaUrl = await uploadGabMusicMedia(selectedAudioFile, 'audio', selectedAudioFile.name);
         }
 
-        const now = Date.now();
-        const promoDays = promoPlan === 'none' ? 0 : Number(promoPlan);
-        const trackId = (mediaType === 'video' ? 'video-' : 'track-') + now;
+        const trackId = (mediaType === 'video' ? 'video-' : 'track-') + Date.now();
+        const price = Math.max(0, rawPrice || 0);
 
-        const artistRecord = {
+        await fb.set(fb.ref(fb.db, `artists/${artistId}`), {
           id: artistId,
-          ownerGmail: state.currentUser?.gmail || existingArtist.ownerGmail || '',
+          ownerGmail: state.currentUser ? state.currentUser.gmail : (existingArtist.ownerGmail || ''),
           name: artistName,
-          city: existingArtist.city || state.currentUser?.ville || 'Libreville',
-          phone: existingArtist.phone || state.currentUser?.numero || '065724456',
-          avatar: avatarToSave,
+          city: state.currentUser?.ville || existingArtist.city || 'Libreville',
+          phone: state.currentUser?.numero || existingArtist.phone || '',
+          avatar: finalCover,
           bio: shortBio || existingArtist.bio || state.currentUser?.biography || '',
           views: existingArtist.views || 0,
           streams: existingArtist.streams || 0,
           downloads: existingArtist.downloads || 0,
           artistEarnings: existingArtist.artistEarnings || 0,
           platformEarnings: existingArtist.platformEarnings || 0,
-          createdAt: existingArtist.createdAt || now
-        };
+          createdAt: existingArtist.createdAt || Date.now()
+        });
 
-        const trackRecord = {
+        await fb.set(fb.ref(fb.db, `tracks/${trackId}`), {
           id: trackId,
           mediaType,
           artistId,
@@ -3910,19 +3897,21 @@
           title,
           category,
           shortBio,
-          coverUrl: avatarToSave,
+          coverUrl: finalCover,
           audioUrl: mediaType === 'audio' ? mediaUrl : '',
           videoUrl: mediaType === 'video' ? mediaUrl : '',
-          audioFileName: mediaType === 'audio' ? fileName : '',
-          videoFileName: mediaType === 'video' ? fileName : '',
-          downloadPrice,
+          audioFileName: mediaType === 'audio' ? (selectedAudioFile?.name || '') : '',
+          videoFileName: mediaType === 'video' ? (selectedVideoFile?.name || '') : '',
+          downloadPrice: price,
+          publishedByOwnerFree: false,
           publicationStatus: 'pending',
           publicationFee: baseFee,
-          promotionPlan: promoPlan,
           promotionDays: promoDays,
           promotionFee: promoFee,
           publicationTotalFee: totalFee,
           publicationReference: paymentReference,
+          publicationSubmittedAt: Date.now(),
+          promotionStatus: 'none',
           featuredUntil: 0,
           views: 0,
           streams: 0,
@@ -3931,228 +3920,275 @@
           validatedViewers: {},
           artistEarnings: 0,
           platformEarnings: 0,
-          createdAt: now
-        };
-
-        await fb.set(fb.ref(fb.db, `publicationReferences/${referenceKey}`), {
-          reference: paymentReference,
-          amount: totalFee,
-          artistId,
-          artistName,
-          title,
-          mediaType,
-          promoPlan,
-          promoDays,
-          status: 'pending',
-          createdAt: now
+          createdAt: Date.now()
         });
-        await fb.set(fb.ref(fb.db, `artists/${artistId}`), artistRecord);
-        await fb.set(fb.ref(fb.db, `tracks/${trackId}`), trackRecord);
 
-        state.artists[artistId] = artistRecord;
-        state.viewedArtistId = artistId;
+        if (referenceKey) {
+          await fb.set(fb.ref(fb.db, `publicationReferences/${referenceKey}`), {
+            reference: paymentReference,
+            trackId,
+            mediaType,
+            amount: totalFee,
+            status: 'pending',
+            submittedAt: Date.now()
+          });
+        }
+
         selectedGalleryAvatarUrl = '';
-        selectedAudioObjectUrl = null;
         selectedAudioFile = null;
+        selectedAudioObjectUrl = null;
         selectedVideoFile = null;
         selectedVideoObjectUrl = null;
         document.getElementById('publish-form').reset();
-        preparePublishForm();
+        updatePublishFeePreview();
+        updatePriceCommissionPreview();
+        syncPublishArtistPreview();
 
-        showToast(`Publication envoyée (Réf. ${paymentReference}, ${totalFee.toLocaleString()} FCFA). Visible dès validation du paiement par le propriétaire.`, 'success');
-        navigateTo('artist');
+        state.viewedArtistId = artistId;
+        state.activeView = 'artist';
+        saveSession();
+        renderCurrentView();
+        showToast('Publication soumise. Elle restera invisible jusqu’à la confirmation du paiement par le propriétaire.', 'info');
       } catch (err) {
-        showToast(err && err.message ? err.message : 'Erreur lors de la publication.', 'error');
+        showToast(err.message || 'Impossible de publier pour le moment.', 'error');
       } finally {
-        if (submitBtn) {
-          submitBtn.disabled = false;
-          submitBtn.textContent = 'Valider et publier';
-        }
+        if (submitBtn) submitBtn.disabled = false;
       }
+    }
+
+    async function subscribeToArtist(artistId) {
+      if (!artistId || !state.artists[artistId]) { showToast('Profil artiste introuvable.', 'error'); return; }
+      const artist = state.artists[artistId];
+      if (!state.currentUser || !state.currentUser.gmail) {
+        showToast('Connectez-vous ou inscrivez-vous pour vous abonner à un artiste.', 'info');
+        state.stage = 'auth'; saveSession(); syncStageScreen(); return;
+      }
+      if (artist.ownerGmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase()) {
+        showToast('Vous ne pouvez pas vous abonner à votre propre profil artiste.', 'info'); return;
+      }
+      const subscriberKey = emailToKey(state.currentUser.gmail);
+      if (artist.subscribers && artist.subscribers[subscriberKey]) { showToast(`Vous êtes déjà abonné à ${artist.name}.`, 'info'); return; }
+      const fb = window.gabFirebase;
+      if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      const subscriberInfo = { name: `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim() || state.currentUser.gmail, gmail: state.currentUser.gmail, city: state.currentUser.ville || '', subscribedAt: Date.now() };
+      try {
+        await fb.set(fb.ref(fb.db, `artists/${artistId}/subscribers/${subscriberKey}`), subscriberInfo);
+        await fb.runTransaction(fb.ref(fb.db, `artists/${artistId}/followers`), current => {
+          const nextSubscribers = { ...(state.artists[artistId]?.subscribers || {}), [subscriberKey]: subscriberInfo };
+          return Math.max(Number(current || 0) + 1, Object.keys(nextSubscribers).length);
+        });
+        showToast(`Vous suivez maintenant ${artist.name}.`, 'success');
+      } catch (err) { showToast('Impossible d’enregistrer l’abonnement pour le moment.', 'error'); }
+    }
+
+    async function saveArtistBio(artistId) {
+      const textarea = document.getElementById('artist-bio-editor');
+      const bio = (textarea?.value || '').trim();
+      const artist = state.artists[artistId];
+      if (!artist) { showToast('Profil artiste introuvable.', 'error'); return; }
+      const canEdit = Boolean(state.ownerSessionUnlocked || (state.currentUser && (artist.ownerGmail === state.currentUser.gmail || artistId === (state.currentUser.artistId || ''))));
+      if (!canEdit) { showToast('Seul l’artiste propriétaire de ce profil peut modifier sa biographie.', 'error'); return; }
+      const fb = window.gabFirebase;
+      if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      try {
+        await fb.update(fb.ref(fb.db, `artists/${artistId}`), { bio });
+        state.artists[artistId].bio = bio;
+        if (state.currentUser && (artist.ownerGmail === state.currentUser.gmail || artistId === state.currentUser.artistId)) {
+          state.currentUser.biography = bio; saveSession();
+        }
+        showToast('Biographie enregistrée.', 'success');
+        renderPersonalArtistProfile();
+      } catch (err) { showToast('Impossible d’enregistrer la biographie.', 'error'); }
     }
 
     function renderPersonalArtistProfile() {
       const card = document.getElementById('personal-artist-profile-card');
       if (!card) return;
 
-      const defaultArtistId = state.viewedArtistId ||
-        (state.currentUser && state.currentUser.artistId) ||
-        (state.currentUser ? slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`) : null) ||
-        Object.keys(state.artists)[0];
+      const targetId = state.viewedArtistId || (state.currentUser ? (state.currentUser.artistId || slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`)) : null);
+      const artist = targetId ? state.artists[targetId] : null;
+      const artistTracks = targetId
+        ? state.tracks.filter(t => t.artistId === targetId && (t.publicationStatus !== 'pending' || canManageTrack(t)))
+        : [];
+      const fallbackName = artist?.name || artistTracks[0]?.artistName || (state.currentUser ? `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim() : 'Artiste');
+      const canEditBio = Boolean(artist && (state.ownerSessionUnlocked || (state.currentUser && (artist.ownerGmail === state.currentUser.gmail || targetId === state.currentUser.artistId))));
+      const subscribersList = artist && artist.subscribers && typeof artist.subscribers === 'object' ? Object.values(artist.subscribers) : [];
+      const followersCount = Math.max(Number(artist?.followers || 0), subscribersList.length);
+      const subscriberKey = state.currentUser && state.currentUser.gmail ? emailToKey(state.currentUser.gmail) : '';
+      const alreadySubscribed = Boolean(subscriberKey && artist?.subscribers && artist.subscribers[subscriberKey]);
+      const isOwnArtist = Boolean(state.currentUser && artist?.ownerGmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase());
 
-      const artist = state.artists[defaultArtistId];
-      const tracks = state.tracks.filter(t => t.artistId === defaultArtistId && (t.publicationStatus !== 'pending' || canManageTrack(t)));
-
-      if (!artist && tracks.length === 0) {
-        card.innerHTML = `<div class="text-center py-8 space-y-3">
-          <div class="text-base font-black text-white">Aucun profil artiste sélectionné</div>
-          <p class="text-xs text-slate-400">Publiez un son ou sélectionnez un artiste sur l'accueil.</p>
-          <button type="button" onclick="navigateTo('publish')" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
-            Publier un son
-          </button>
-        </div>`;
+      if (!artist && artistTracks.length === 0) {
+        card.innerHTML = `
+          <div class="text-center py-6 space-y-3">
+            <h2 class="text-xl font-black text-white">Aucun profil artiste sélectionné</h2>
+            <p class="text-xs text-slate-400">Cliquez sur un artiste ou publiez un morceau / clip pour afficher sa fiche.</p>
+            <button type="button" onclick="navigateTo('publish')" class="px-4 py-2.5 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">
+              Publier un son ou une vidéo
+            </button>
+          </div>
+        `;
         return;
       }
 
-      const name = artist ? artist.name : (tracks[0]?.artistName || 'Artiste');
-      const city = artist ? artist.city : 'Libreville';
-      const phone = artist ? artist.phone : '065724456';
-      const bioText = String(
-        (artist && (artist.bio || artist.biography)) ||
-        tracks.find(t => t.shortBio)?.shortBio ||
-        ''
-      ).trim();
-      const avatar = (artist && artist.avatar) || (tracks[0] && tracks[0].coverUrl) || makeGaLogoDataUrl(256);
-      const totalViews = tracks.reduce((s, t) => s + Number(t.views || 0), 0);
-      const totalStreams = tracks.reduce((s, t) => s + Number(t.streams || 0), 0);
-      const totalDownloads = tracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
-      const artistGain = tracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
-
-      const subscribers = artist && artist.subscribers && typeof artist.subscribers === 'object' ? Object.values(artist.subscribers) : [];
-      const subscriberCount = Math.max(subscribers.length, Number(artist?.followers || 0));
-      const subscriberKey = state.currentUser && state.currentUser.gmail ? emailToKey(state.currentUser.gmail) : '';
-      const alreadySubscribed = Boolean(subscriberKey && artist && artist.subscribers && artist.subscribers[subscriberKey]);
-      const isOwnArtist = Boolean(state.currentUser && artist && artist.ownerGmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase());
-      const canSeeOwnRevenue = Boolean(state.ownerSessionUnlocked || isOwnArtist);
-      const subscribersHtml = subscribers.length
-        ? subscribers.sort((a,b)=>(b.subscribedAt||0)-(a.subscribedAt||0)).map(s=>`<div class="gm-subscriber-chip">${escapeHtml(s.name || s.gmail || 'Abonné')}</div>`).join('')
-        : '<div class="text-xs text-slate-500">Aucun abonné pour le moment.</div>';
+      const views = artistTracks.reduce((s, t) => s + Number(t.views || 0), 0) || Number(artist?.views || 0);
+      const streams = artistTracks.reduce((s, t) => s + Number(t.streams || 0), 0) || Number(artist?.streams || 0);
+      const downloads = artistTracks.reduce((s, t) => s + Number(t.downloads || 0), 0) || Number(artist?.downloads || 0);
+      const artistGain = artistTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0) || Number(artist?.artistEarnings || 0);
+      const avatarUrl = (artist && artist.avatar) || artistTracks[0]?.coverUrl || makeGaLogoDataUrl(256);
+      const bioText = artist?.bio || artist?.biography || artistTracks[0]?.shortBio || '';
 
       card.innerHTML = `
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-white/10 pb-5">
           <div class="gm-profile-summary">
-            <img src="${avatar}" alt="${escapeHtml(name)}" onerror="this.src='${makeGaLogoDataUrl(256)}'" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-400 shrink-0" />
+            <img src="${avatarUrl}" alt="${escapeHtml(fallbackName)}" onerror="this.src='${makeGaLogoDataUrl(256)}'" class="w-20 h-20 rounded-full object-cover border-2 border-emerald-400/50 shrink-0" />
             <div>
-              <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Profil Artiste</span>
-              <h2 class="text-2xl font-black text-white">${escapeHtml(name)}</h2>
-              <p class="text-xs text-slate-400">${escapeHtml(city)} • Libertis : ${escapeHtml(phone)}</p>
+              <span class="text-[10px] font-black uppercase tracking-wider text-emerald-400">Fiche Artiste</span>
+              <h2 class="text-2xl font-black text-white">${escapeHtml(fallbackName)}</h2>
+              <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(artist?.city || 'Gabon / Afrique')} • ${artistTracks.length} publication(s)</p>
               <div class="gm-profile-counts mt-3">
-                <div class="gm-profile-count"><strong>${tracks.length}</strong><span>Publications</span></div>
-                <div class="gm-profile-count"><strong>${subscriberCount.toLocaleString('fr-FR')}</strong><span>Abonnés</span></div>
+                <div class="gm-profile-count"><strong>${artistTracks.length}</strong><span>Publications</span></div>
+                <div class="gm-profile-count"><strong>${followersCount.toLocaleString('fr-FR')}</strong><span>Abonnés</span></div>
               </div>
-              <button type="button" ${alreadySubscribed || isOwnArtist ? 'disabled' : ''} onclick="subscribeToArtist('${escapeHtml(defaultArtistId)}')" class="mt-3 px-4 py-2 rounded-xl ${alreadySubscribed || isOwnArtist ? 'bg-white/5 border border-white/10 text-slate-400 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer'} text-xs font-black transition">${isOwnArtist ? 'Votre compte artiste' : alreadySubscribed ? '♥ Déjà abonné' : '♥ S’abonner à cet artiste'}</button>
             </div>
           </div>
-          <button type="button" onclick="navigateTo('home')" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300 self-start cursor-pointer">
-            ← Retour Accueil
-          </button>
+          <div class="flex flex-wrap items-center gap-2">
+            ${artist ? `<button type="button" ${alreadySubscribed || isOwnArtist ? 'disabled' : ''} onclick="subscribeToArtist('${String(artist.id).replace(/'/g,"\\'")}')" class="px-4 py-2 rounded-xl ${alreadySubscribed || isOwnArtist ? 'bg-white/5 border border-white/10 text-slate-400 cursor-not-allowed' : 'bg-emerald-400 hover:bg-emerald-300 text-slate-950 cursor-pointer'} text-xs font-black transition">${isOwnArtist ? 'Votre artiste' : alreadySubscribed ? '♥ Déjà abonné' : '♥ S’abonner'}</button>` : ''}
+            <button type="button" onclick="navigateTo('home')" class="px-3.5 py-2 rounded-xl bg-white/10 hover:bg-white/15 text-xs font-bold text-white cursor-pointer">← Retour à l'accueil</button>
+          </div>
         </div>
 
-        ${bioText ? `
-          <div class="rounded-2xl bg-[#1b1530] border border-white/10 p-4 space-y-1">
-            <div class="text-[10px] font-black uppercase tracking-wider text-emerald-300">Biographie de l'artiste</div>
-            <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${escapeHtml(bioText)}</p>
-          </div>
-        ` : ''}
+        <div class="rounded-2xl bg-[#1b1530] border border-white/10 p-4 space-y-2">
+          <div class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Biographie de l'artiste</div>
+          <p class="text-xs sm:text-sm text-slate-200 leading-relaxed">${bioText ? escapeHtml(bioText) : 'Aucune biographie renseignée pour le moment.'}</p>
+          ${canEditBio ? `<div class="pt-2 space-y-2"><textarea id="artist-bio-editor" rows="3" maxlength="600" placeholder="Écrire ou modifier votre biographie…" class="w-full px-3.5 py-2.5 rounded-xl bg-black/25 border border-white/10 text-xs sm:text-sm text-white">${escapeHtml(bioText)}</textarea><button type="button" onclick="saveArtistBio('${String(artist.id).replace(/'/g,"\\'")}')" class="px-4 py-2 rounded-xl bg-emerald-400 hover:bg-emerald-300 text-slate-950 text-xs font-black cursor-pointer">Enregistrer la biographie</button></div>` : ''}
+        </div>
 
-        <div class="grid grid-cols-2 ${canSeeOwnRevenue ? 'sm:grid-cols-4' : 'sm:grid-cols-3'} gap-3">
-          <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10">
-            <div class="text-[11px] text-slate-400">Vues / Validations</div>
-            <div class="text-lg font-black text-white mt-0.5">${totalViews} / ${totalStreams}</div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
+            <div class="text-[10px] text-slate-400">Vues</div>
+            <div class="text-lg font-black text-white mt-0.5">${views}</div>
           </div>
-          <div class="p-4 rounded-2xl bg-[#1c1633] border border-amber-400/25">
-            <div class="text-[11px] text-amber-300">Téléchargements</div>
-            <div class="text-lg font-black text-amber-300 mt-0.5">${totalDownloads}</div>
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
+            <div class="text-[10px] text-slate-400">Écoutes / Vues 50s+</div>
+            <div class="text-lg font-black text-emerald-300 mt-0.5">${streams}</div>
           </div>
-          ${canSeeOwnRevenue ? `<div class="p-4 rounded-2xl bg-[#1c1633] border border-emerald-400/25">
-            <div class="text-[11px] text-emerald-300">Revenus artiste (60 %)</div>
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-white/10">
+            <div class="text-[10px] text-amber-300">Téléchargements</div>
+            <div class="text-lg font-black text-amber-300 mt-0.5">${downloads}</div>
+          </div>
+          <div class="p-3.5 rounded-2xl bg-[#1c1633] border border-emerald-400/25">
+            <div class="text-[10px] text-emerald-300">Gains Artiste (60 %)</div>
             <div class="text-lg font-black text-emerald-300 mt-0.5">${artistGain.toLocaleString()} FCFA</div>
-          </div>` : ''}
-          <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10">
-            <div class="text-[11px] text-slate-400">Publications</div>
-            <div class="text-lg font-black text-white mt-0.5">${tracks.length}</div>
           </div>
         </div>
 
-        <div class="rounded-2xl bg-[#1c1633] border border-white/10 p-4 space-y-2.5">
-          <div class="flex items-center justify-between gap-2"><span class="text-xs font-black uppercase tracking-wider text-emerald-300">Abonnés</span><span class="text-xs font-bold text-slate-400">${subscriberCount.toLocaleString('fr-FR')}</span></div>
-          <div class="gm-subscriber-list">${subscribersHtml}</div>
-        </div>
+        <div class="rounded-2xl bg-[#1b1530] border border-white/10 p-4 space-y-2.5"><div class="text-[11px] font-black uppercase tracking-wider text-emerald-300">Abonnés (${followersCount.toLocaleString('fr-FR')})</div><div class="gm-subscriber-list">${subscribersList.length ? subscribersList.map(sub => `<div class="gm-subscriber-chip"><span>♥ ${escapeHtml(sub.name || sub.gmail || 'Abonné')}${sub.city ? ' • '+escapeHtml(sub.city) : ''}</span></div>`).join('') : '<p class="text-xs text-slate-400">Aucun abonné pour le moment.</p>'}</div></div>
 
         <div class="space-y-3">
-          <h3 class="text-base font-black text-white">Publications de ${escapeHtml(name)}</h3>
-          ${tracks.length === 0
-            ? `<p class="text-xs text-slate-400">Aucune publication pour cet artiste.</p>`
-            : tracks.map(t => t.mediaType === 'video'
-                ? `<div class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                    <div class="min-w-0">
-                      <div class="text-sm font-black text-white">🎬 ${escapeHtml(t.title)} ${t.publicationStatus === 'pending' ? '<span class="ml-1 text-[10px] font-black text-amber-300">EN ATTENTE</span>' : ''}</div>
-                      <div class="text-xs text-slate-400">${escapeHtml(t.category || 'Vidéo')} • 👁 ${t.views || 0} • ✓ ${t.streams || 0} • ⬇ ${t.downloads || 0}</div>
-                      <p class="text-[11px] text-slate-300 mt-1">${escapeHtml(buildRichMediaDescription(t))}</p>
-                    </div>
-                    <div class="flex items-center gap-2 shrink-0">
-                      <button type="button" onclick="navigateTo('videos'); requestPlayVideoWithAd('${t.id}');" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">▶ Regarder</button>
-                      ${canManageTrack(t) ? `<button type="button" onclick="openDeleteTrackModal('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-rose-200 text-xs font-black cursor-pointer">🗑 Supprimer</button>` : ''}
-                    </div>
-                  </div>`
-                : renderTrackRowWithSideActions(t, false)
-              ).join('')
-          }
+          <h3 class="text-base font-black text-white">Publications de ${escapeHtml(fallbackName)} (${artistTracks.length})</h3>
+          ${artistTracks.map(t => t.mediaType === 'video' ? `
+            <div class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="text-sm font-black text-white">🎬 ${escapeHtml(t.title)} ${t.publicationStatus === 'pending' ? '<span class="ml-1 text-[10px] text-amber-300">[En attente de validation]</span>' : ''}</div>
+                <div class="text-[11px] text-slate-400">Vidéo • ${Number(t.downloadPrice ?? 0).toLocaleString()} FCFA • 👁 ${t.views || 0} • ✓ ${t.streams || 0} • ⬇ ${t.downloads || 0}</div>
+                <p class="text-[11px] text-slate-300 mt-1">${escapeHtml(buildRichMediaDescription(t))}</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="navigateTo('videos'); requestPlayVideoWithAd('${t.id}')" class="px-3 py-2 rounded-xl bg-emerald-400 text-slate-950 text-xs font-black cursor-pointer">▶ Regarder</button>
+                ${canManageTrack(t) ? `<button type="button" onclick="openDeleteTrackModal('${t.id}')" class="px-3 py-2 rounded-xl bg-rose-500/20 border border-rose-400/35 text-xs font-black text-rose-200 cursor-pointer">🗑 Supprimer</button>` : ''}
+              </div>
+            </div>
+          ` : renderTrackRowWithSideActions(t, false)).join('')}
         </div>
       `;
     }
 
     function renderRevenueView() {
       const grid = document.getElementById('revenue-summary-grid');
-      const list = document.getElementById('revenue-tracks-list');
-      if (!grid || !list) return;
+      const listEl = document.getElementById('revenue-tracks-list');
+      if (!grid || !listEl) return;
 
-      const userArtistId = state.currentUser && state.currentUser.artistId
-        ? state.currentUser.artistId
-        : (state.currentUser ? slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`) : null);
-
-      const scopedTracks = state.ownerSessionUnlocked
+      const ownedTracks = state.ownerSessionUnlocked
         ? state.tracks
-        : state.tracks.filter(t => t.artistId === userArtistId);
+        : state.tracks.filter(t => {
+          if (!state.currentUser) return false;
+          if (t.artistId === state.currentUser.artistId) return true;
+          const art = state.artists[t.artistId];
+          return art && art.ownerGmail === state.currentUser.gmail;
+        });
 
-      const artistGain = scopedTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
-      const platformGain = scopedTracks.reduce((s, t) => s + Number(t.platformEarnings || 0), 0);
-      const totalDl = scopedTracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
+      const artistTotal = ownedTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
+      const platformTotal = ownedTracks.reduce((s, t) => s + Number(t.platformEarnings || 0), 0);
+      const totalDownloads = ownedTracks.reduce((s, t) => s + Number(t.downloads || 0), 0);
 
       grid.innerHTML = `
         <div class="p-4 rounded-2xl bg-[#1c1633] border border-emerald-400/25">
-          <div class="text-xs text-emerald-300">Part Artiste (60 %)</div>
-          <div class="text-2xl font-black text-white mt-1">${artistGain.toLocaleString()} FCFA</div>
+          <div class="text-xs text-emerald-300 font-semibold">Part Artiste (60 %)</div>
+          <div class="text-2xl font-black text-white mt-1">${artistTotal.toLocaleString()} FCFA</div>
+          <div class="text-[11px] text-slate-400 mt-1">Seuil de retrait : 10 000 FCFA</div>
         </div>
         <div class="p-4 rounded-2xl bg-[#1c1633] border border-amber-400/25">
-          <div class="text-xs text-amber-300">Part GAB_MUSIC (40 % / 100 % owner)</div>
-          <div class="text-2xl font-black text-amber-300 mt-1">${platformGain.toLocaleString()} FCFA</div>
+          <div class="text-xs text-amber-300 font-semibold">Part GAB_MUSIC (40 %)</div>
+          <div class="text-2xl font-black text-white mt-1">${platformTotal.toLocaleString()} FCFA</div>
+          <div class="text-[11px] text-slate-400 mt-1">100 % sur publications gratuites propriétaire</div>
         </div>
         <div class="p-4 rounded-2xl bg-[#1c1633] border border-white/10">
-          <div class="text-xs text-slate-400">Téléchargements</div>
-          <div class="text-2xl font-black text-white mt-1">${totalDl}</div>
+          <div class="text-xs text-slate-400 font-semibold">Téléchargements</div>
+          <div class="text-2xl font-black text-amber-300 mt-1">${totalDownloads}</div>
+          <div class="text-[11px] text-slate-400 mt-1">Sur ${ownedTracks.length} publication(s)</div>
         </div>
       `;
 
-      list.innerHTML = scopedTracks.length === 0
-        ? `<p class="text-xs text-slate-400">Aucun téléchargement enregistré pour le moment.</p>`
-        : scopedTracks.map(t => `
+      listEl.innerHTML = ownedTracks.length === 0
+        ? `<p class="text-xs text-slate-400">Aucune publication liée à ce compte pour le moment.</p>`
+        : ownedTracks.map(t => `
           <div class="p-4 rounded-2xl bg-[#17112b] border border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
             <div>
               <div class="font-black text-white">${t.mediaType === 'video' ? '🎬' : '🎵'} ${escapeHtml(t.title)} <span class="text-emerald-300">— ${escapeHtml(t.artistName)}</span></div>
-              <div class="text-slate-400">Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • Téléchargements : ${t.downloads || 0}</div>
+              <div class="text-slate-400 mt-0.5">Prix : ${Number(t.downloadPrice ?? 100).toLocaleString()} FCFA • ${t.downloads || 0} téléchargement(s)</div>
             </div>
             <div class="sm:text-right font-bold">
-              <div class="text-emerald-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</div>
-              <div class="text-amber-300">GAB_MUSIC : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</div>
+              <span class="text-emerald-300">Artiste : ${Number(t.artistEarnings || 0).toLocaleString()} FCFA</span>
+              <span class="text-slate-500 mx-1">•</span>
+              <span class="text-amber-300">GAB_MUSIC : ${Number(t.platformEarnings || 0).toLocaleString()} FCFA</span>
             </div>
           </div>
         `).join('');
     }
 
-    function submitWithdrawalRequest() {
-      const userArtistId = state.currentUser && state.currentUser.artistId
-        ? state.currentUser.artistId
-        : (state.currentUser ? slugifyArtist(`${state.currentUser.prenom} ${state.currentUser.nom}`) : null);
-      const scopedTracks = state.tracks.filter(t => t.artistId === userArtistId);
-      const available = scopedTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
-
-      if (available < 10000) {
-        showToast(`Seuil minimum de retrait : 10 000 FCFA. Solde actuel : ${available.toLocaleString()} FCFA.`, 'error');
+    async function submitWithdrawalRequest() {
+      const ownedTracks = state.ownerSessionUnlocked
+        ? state.tracks
+        : state.tracks.filter(t => state.currentUser && (
+          t.artistId === state.currentUser.artistId ||
+          (state.artists[t.artistId] && state.artists[t.artistId].ownerGmail === state.currentUser.gmail)
+        ));
+      const artistTotal = ownedTracks.reduce((s, t) => s + Number(t.artistEarnings || 0), 0);
+      if (artistTotal < 10000) {
+        showToast(`Solde actuel : ${artistTotal.toLocaleString()} FCFA. Le retrait est disponible à partir de 10 000 FCFA.`, 'error');
         return;
       }
-
-      showToast(`Demande de retrait préparée pour ${available.toLocaleString()} FCFA.`, 'success');
+      const fb = window.gabFirebase;
+      const txId = 'tx-wd-' + Date.now();
+      const tx = {
+        id: txId,
+        proofRef: 'WD-' + Date.now().toString(36).toUpperCase(),
+        txKind: 'withdrawal_request',
+        label: `Demande de retrait (${artistTotal.toLocaleString()} FCFA)`,
+        artistName: state.currentUser ? `${state.currentUser.prenom} ${state.currentUser.nom}`.trim() : 'Propriétaire',
+        amount: artistTotal,
+        artistShare: 0,
+        platformShare: 0,
+        timestamp: Date.now(),
+        date: new Date().toLocaleString('fr-FR')
+      };
+      if (fb) {
+        try {
+          await fb.set(fb.ref(fb.db, `transactions/${txId}`), tx);
+        } catch (err) {}
+      }
+      showToast(`Demande de retrait de ${artistTotal.toLocaleString()} FCFA enregistrée.`, 'success');
     }
 
     function openDeleteTrackModal(trackId) {
@@ -4163,8 +4199,9 @@
         return;
       }
       pendingDeleteTrackId = trackId;
-      document.getElementById('del-modal-title').textContent = `Supprimer « ${track.title} » ?`;
-      document.getElementById('del-modal-desc').textContent = `Artiste : ${track.artistName}. Cette action supprime définitivement ce contenu de Gab Music.`;
+      const kindLabel = track.mediaType === 'video' ? 'la vidéo' : 'le son';
+      document.getElementById('del-modal-title').textContent = `Supprimer ${kindLabel} « ${track.title} » ?`;
+      document.getElementById('del-modal-desc').textContent = `Artiste : ${track.artistName}. Cette action est définitive.`;
       document.getElementById('delete-track-modal').classList.remove('hidden');
     }
 
@@ -4174,639 +4211,549 @@
     }
 
     async function confirmDeleteTrack() {
-      const id = pendingDeleteTrackId;
-      closeDeleteModal();
-      if (!id) return;
-
-      const track = state.tracks.find(t => t.id === id);
+      const trackId = pendingDeleteTrackId;
+      if (!trackId) return;
+      const track = state.tracks.find(t => t.id === trackId);
       if (!track || !canManageTrack(track)) {
-        showToast('Action non autorisée.', 'error');
+        closeDeleteModal();
+        showToast('Suppression non autorisée.', 'error');
         return;
       }
 
-      if (activeTrack && activeTrack.id === id) {
+      if (activeTrack && activeTrack.id === trackId) {
         stopPlayback();
         activeTrack = null;
         session30sValidated = false;
         updatePlayerUI();
       }
 
-      if (activeVideoTrack && activeVideoTrack.id === id) {
+      if (activeVideoTrack && activeVideoTrack.id === trackId) {
         stopVideoWatchTimer();
         activeVideoTrack = null;
-        const panel = document.getElementById('active-video-player-panel');
-        if (panel) panel.classList.add('hidden');
+        document.getElementById('active-video-player-panel')?.classList.add('hidden');
       }
-
-      state.tracks = state.tracks.filter(t => t.id !== id);
-      renderCurrentView();
 
       const fb = window.gabFirebase;
       if (fb) {
         try {
-          await fb.remove(fb.ref(fb.db, `tracks/${id}`));
-        } catch (err) {}
+          await fb.remove(fb.ref(fb.db, `tracks/${trackId}`));
+        } catch (err) {
+          showToast('Erreur Firebase lors de la suppression.', 'error');
+          return;
+        }
       }
 
-      showToast('Contenu supprimé. Aucun remboursement ne sera effectué.', 'info');
+      state.tracks = state.tracks.filter(t => t.id !== trackId);
+      closeDeleteModal();
+      renderCurrentView();
+      showToast('Contenu supprimé (non remboursable).', 'info');
     }
 
     function ensureAudioContext() {
       if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        if (Ctx) audioCtx = new Ctx();
       }
       if (audioCtx && audioCtx.state === 'suspended') {
         audioCtx.resume().catch(() => {});
       }
     }
 
-    function startSynthNotes() {
-      stopSynthNotes();
-      ensureAudioContext();
+    function playSynthPulse() {
       if (!audioCtx) return;
-      const notes = [261.63, 329.63, 392.00, 523.25, 392.00, 329.63];
-      let step = 0;
-      synthInterval = setInterval(() => {
-        if (!isPlaying || !audioCtx) return;
-        try {
-          const osc = audioCtx.createOscillator();
-          const gain = audioCtx.createGain();
-          osc.type = 'triangle';
-          osc.frequency.value = notes[step % notes.length];
-          gain.gain.setValueAtTime(0.03, audioCtx.currentTime);
-          gain.gain.exponentialRampToValueAtTime(0.0008, audioCtx.currentTime + 0.35);
-          osc.connect(gain);
-          gain.connect(audioCtx.destination);
-          osc.start();
-          osc.stop(audioCtx.currentTime + 0.36);
-          step += 1;
-        } catch (err) {}
-      }, 420);
+      try {
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        const notes = [220, 277.18, 329.63, 440, 329.63, 277.18];
+        const freq = notes[elapsedSec % notes.length];
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.001, now);
+        gain.gain.exponentialRampToValueAtTime(0.03, now + 0.04);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + 0.44);
+      } catch (err) {}
     }
 
-    function stopSynthNotes() {
-      if (synthInterval) {
-        clearInterval(synthInterval);
-        synthInterval = null;
+    function startPlaybackLoop() {
+      clearInterval(timerId);
+      clearInterval(synthInterval);
+      ensureAudioContext();
+
+      if (htmlAudioEl && activeTrack && (activeTrack.localAudioUrl || activeTrack.audioUrl)) {
+        htmlAudioEl.play().catch(() => {});
+      } else {
+        playSynthPulse();
+        synthInterval = setInterval(() => {
+          if (isPlaying) playSynthPulse();
+        }, 1200);
       }
+
+      timerId = setInterval(() => {
+        if (!isPlaying || !activeTrack) return;
+        elapsedSec += 1;
+
+        if (!session30sValidated && elapsedSec >= REQUIRED_30S) {
+          session30sValidated = true;
+          validate30sStreamOnce(activeTrack);
+        }
+
+        if (elapsedSec >= totalSec) {
+          if (repeatPlayback) {
+            elapsedSec = 0;
+            session30sValidated = false;
+            if (htmlAudioEl) { htmlAudioEl.currentTime = 0; htmlAudioEl.play().catch(() => {}); }
+          } else {
+            playNextArtistTrack(true);
+            return;
+          }
+        }
+        updatePlayerUI();
+      }, 1000);
     }
 
-    function stopHtmlAudio() {
+    function stopPlayback() {
+      isPlaying = false;
+      clearInterval(timerId);
+      clearInterval(synthInterval);
       if (htmlAudioEl) {
-        htmlAudioEl.pause();
-        htmlAudioEl.currentTime = 0;
+        try { htmlAudioEl.pause(); } catch (err) {}
       }
+      updatePlayerUI();
+      if (state.stage === 'app' && state.activeView === 'home') renderHomeView();
+      if (state.stage === 'app' && state.activeView === 'categories') renderCategoriesView();
     }
 
-    function playTrackById(trackId) {
-      const found = state.tracks.find(t => t.id === trackId);
+    function playTrackById(trackId, options = {}) {
+      const found = state.tracks.find(t => t.id === trackId && t.mediaType !== 'video');
       if (!found) return;
       if (found.publicationStatus === 'pending') {
-        showToast('Ce morceau attend encore la validation de votre paiement par le propriétaire.', 'error');
+        showToast('Ce son attend encore la validation du propriétaire.', 'error');
         return;
       }
 
       if (activeVideoTrack) {
         stopVideoWatchTimer();
         const vidEl = document.getElementById('gabmusic-video-element');
-        if (vidEl) vidEl.pause();
+        if (vidEl) try { vidEl.pause(); } catch (err) {}
       }
 
-      if (activeTrack && activeTrack.id === found.id) {
-        togglePlayPause();
+      if (activeTrack && activeTrack.id === found.id && isPlaying && !options.forceRestart) {
+        stopPlayback();
         return;
       }
 
-      stopPlayback();
+      const isNewTrack = !activeTrack || activeTrack.id !== found.id;
       activeTrack = {
         ...found,
-        localAudioUrl: found.localAudioUrl || null
+        localAudioUrl: (activeTrack && activeTrack.id === found.id) ? activeTrack.localAudioUrl : null
       };
-      session30sValidated = false;
-      elapsedSec = 0;
-      isPlaying = true;
 
-      const fb = window.gabFirebase;
-      if (fb) {
-        fb.update(fb.ref(fb.db, `tracks/${found.id}`), { views: fb.increment(1) }).catch(() => {});
-        if (found.artistId) {
-          fb.update(fb.ref(fb.db, `artists/${found.artistId}`), { views: fb.increment(1) }).catch(() => {});
+      if (isNewTrack || options.forceRestart) {
+        elapsedSec = 0;
+        session30sValidated = false;
+        if (htmlAudioEl) {
+          try { htmlAudioEl.pause(); } catch (err) {}
+          htmlAudioEl = null;
+        }
+        const src = activeTrack.localAudioUrl || activeTrack.audioUrl;
+        if (src) {
+          htmlAudioEl = new Audio(src);
+          htmlAudioEl.loop = false;
+          htmlAudioEl.addEventListener('ended', () => {
+            if (!session30sValidated && elapsedSec >= REQUIRED_30S) {
+              session30sValidated = true;
+              validate30sStreamOnce(activeTrack);
+            }
+            if (repeatPlayback) {
+              elapsedSec = 0;
+              session30sValidated = false;
+              htmlAudioEl.currentTime = 0;
+              htmlAudioEl.play().catch(() => {});
+            } else {
+              playNextArtistTrack(true);
+            }
+          });
+        }
+        const fb = window.gabFirebase;
+        if (fb) {
+          fb.update(fb.ref(fb.db, `tracks/${found.id}`), { views: fb.increment(1) }).catch(() => {});
+          if (found.artistId) {
+            fb.update(fb.ref(fb.db, `artists/${found.artistId}`), { views: fb.increment(1) }).catch(() => {});
+          }
         }
       }
 
-      const playableSrc = activeTrack.localAudioUrl || activeTrack.audioUrl || '';
-      if (playableSrc) {
-        if (!htmlAudioEl) htmlAudioEl = new Audio();
-        htmlAudioEl.src = playableSrc;
-        htmlAudioEl.currentTime = 0;
-        htmlAudioEl.play().catch(() => {
-          startSynthNotes();
-        });
-      } else {
-        startSynthNotes();
-      }
-
-      startPlaybackTimer();
+      isPlaying = true;
+      startPlaybackLoop();
       updatePlayerUI();
-      renderCurrentView();
-      showToast(`Lecture : « ${found.title} » — ${found.artistName}`, 'info');
+      if (state.stage === 'app' && state.activeView === 'home') renderHomeView();
+      if (state.stage === 'app' && state.activeView === 'categories') renderCategoriesView();
+    }
+
+    function playNextArtistTrack(autoTriggered = false) {
+      if (!activeTrack) return;
+      const artistTracks = getTracksByArtistName(activeTrack, false);
+      if (artistTracks.length <= 1) {
+        if (autoTriggered) stopPlayback();
+        else showToast('Aucun autre son publié pour cet artiste.', 'info');
+        return;
+      }
+      const idx = artistTracks.findIndex(t => t.id === activeTrack.id);
+      let nextIdx = (idx + 1) % artistTracks.length;
+      if (shufflePlayback && artistTracks.length > 1) {
+        const candidates = artistTracks.map((_, i) => i).filter(i => i !== idx);
+        nextIdx = candidates[Math.floor(Math.random() * candidates.length)];
+      }
+      playTrackById(artistTracks[nextIdx].id, { forceRestart: true });
+    }
+
+    function playPreviousArtistTrack() {
+      if (!activeTrack) return;
+      const artistTracks = getTracksByArtistName(activeTrack, false);
+      if (artistTracks.length <= 1) {
+        showToast('Aucun autre son publié pour cet artiste.', 'info');
+        return;
+      }
+      const idx = artistTracks.findIndex(t => t.id === activeTrack.id);
+      const prevIdx = (idx - 1 + artistTracks.length) % artistTracks.length;
+      playTrackById(artistTracks[prevIdx].id, { forceRestart: true });
+    }
+
+    function toggleShufflePlayback() {
+      shufflePlayback = !shufflePlayback;
+      updatePlayerUI();
+      showToast(shufflePlayback ? 'Lecture aléatoire activée pour cet artiste.' : 'Lecture aléatoire désactivée.', 'info');
+    }
+
+    function toggleRepeatPlayback() {
+      repeatPlayback = !repeatPlayback;
+      if (htmlAudioEl) htmlAudioEl.loop = false;
+      updatePlayerUI();
+      showToast(repeatPlayback ? 'Répétition activée.' : 'Répétition désactivée.', 'info');
     }
 
     function togglePlayPause() {
       if (!activeTrack) {
-        const first = state.tracks.find(t => t.publicationStatus !== 'pending' && t.mediaType !== 'video');
-        if (first) playTrackById(first.id);
+        const firstAudio = state.tracks.find(t => t.publicationStatus !== 'pending' && t.mediaType !== 'video');
+        if (firstAudio) playTrackById(firstAudio.id);
         else showToast('Aucun son disponible pour le moment.', 'info');
         return;
       }
-
       if (isPlaying) {
         stopPlayback();
-        updatePlayerUI();
-        renderCurrentView();
       } else {
         isPlaying = true;
-        const playableSrc = activeTrack.localAudioUrl || activeTrack.audioUrl || '';
-        if (playableSrc && htmlAudioEl) {
-          htmlAudioEl.play().catch(() => startSynthNotes());
-        } else {
-          startSynthNotes();
-        }
-        startPlaybackTimer();
+        startPlaybackLoop();
         updatePlayerUI();
-        renderCurrentView();
+        if (state.stage === 'app' && state.activeView === 'home') renderHomeView();
+        if (state.stage === 'app' && state.activeView === 'categories') renderCategoriesView();
       }
-    }
-
-    function stopPlayback() {
-      isPlaying = false;
-      if (timerId) {
-        clearInterval(timerId);
-        timerId = null;
-      }
-      stopSynthNotes();
-      stopHtmlAudio();
-    }
-
-    function startPlaybackTimer() {
-      if (timerId) clearInterval(timerId);
-      timerId = setInterval(() => {
-        if (!isPlaying || !activeTrack) return;
-
-        if (htmlAudioEl && !htmlAudioEl.paused && !Number.isNaN(htmlAudioEl.duration) && htmlAudioEl.duration > 0) {
-          elapsedSec = Math.floor(htmlAudioEl.currentTime);
-        } else {
-          elapsedSec += 1;
-        }
-
-        if (elapsedSec >= REQUIRED_30S && !session30sValidated) {
-          validate30sListenOnce();
-        }
-
-        const dur = (htmlAudioEl && !Number.isNaN(htmlAudioEl.duration) && htmlAudioEl.duration > 0)
-          ? Math.floor(htmlAudioEl.duration)
-          : totalSec;
-
-        if (elapsedSec >= dur) {
-          if (repeatPlayback && activeTrack) {
-            elapsedSec = 0;
-            if (htmlAudioEl) htmlAudioEl.currentTime = 0;
-            updatePlayerUI();
-            return;
-          }
-          playNextArtistTrack();
-          return;
-        }
-
-        updatePlayerUI();
-      }, 1000);
     }
 
     function fastForward30s() {
       if (!activeTrack) return;
-      elapsedSec = Math.max(elapsedSec + 30, REQUIRED_30S);
-      if (htmlAudioEl && !Number.isNaN(htmlAudioEl.duration) && htmlAudioEl.duration > 0) {
-        htmlAudioEl.currentTime = Math.min(elapsedSec, htmlAudioEl.duration - 1);
+      if (!isPlaying) isPlaying = true;
+      elapsedSec = Math.min(totalSec, elapsedSec + REQUIRED_30S);
+      if (htmlAudioEl && Number.isFinite(htmlAudioEl.duration)) {
+        htmlAudioEl.currentTime = Math.min(htmlAudioEl.duration - 1, htmlAudioEl.currentTime + REQUIRED_30S);
       }
-      if (!session30sValidated) {
-        validate30sListenOnce();
+      if (!session30sValidated && elapsedSec >= REQUIRED_30S) {
+        session30sValidated = true;
+        validate30sStreamOnce(activeTrack);
       }
+      startPlaybackLoop();
       updatePlayerUI();
     }
 
-    function validate30sListenOnce() {
-      if (!activeTrack || session30sValidated) return;
-      session30sValidated = true;
-      const trackId = activeTrack.id;
-      const artistId = activeTrack.artistId;
-      activeTrack.streams = Number(activeTrack.streams || 0) + 1;
-
+    async function validate30sStreamOnce(track) {
+      if (!track || !track.id) return;
       const fb = window.gabFirebase;
       if (fb) {
-        fb.update(fb.ref(fb.db, `tracks/${trackId}`), { streams: fb.increment(1) }).catch(() => {});
-        if (artistId) {
-          fb.update(fb.ref(fb.db, `artists/${artistId}`), { streams: fb.increment(1) }).catch(() => {});
-        }
+        try {
+          await fb.update(fb.ref(fb.db, `tracks/${track.id}`), { streams: fb.increment(1) });
+          if (track.artistId) {
+            await fb.update(fb.ref(fb.db, `artists/${track.artistId}`), { streams: fb.increment(1) });
+          }
+        } catch (err) {}
       }
-
-      showToast(`Écoute validée (30s) pour « ${activeTrack.title} »`, 'success');
+      showToast(`Écoute (30s) validée pour « ${track.title} »`, 'success');
+      if (state.stage === 'app' && state.activeView === 'home') renderHomeView();
+      if (state.stage === 'app' && state.activeView === 'categories') renderCategoriesView();
     }
 
     function togglePlayerDetails() {
       playerExpanded = !playerExpanded;
       const details = document.getElementById('player-details');
-      const player = document.getElementById('discreet-player');
+      const playerBox = document.getElementById('discreet-player');
       if (details) details.classList.toggle('hidden', !playerExpanded);
-      if (player) player.classList.toggle('gm-player-expanded', playerExpanded);
-      if (playerExpanded) renderPlayerArtistTracks();
-    }
-
-    function toggleShufflePlayback() {
-      shufflePlayback = !shufflePlayback;
-      const btn = document.getElementById('player-shuffle-btn');
-      if (btn) btn.classList.toggle('bg-emerald-400/20', shufflePlayback);
-      showToast(shufflePlayback ? 'Lecture aléatoire activée.' : 'Lecture aléatoire désactivée.', 'info');
-    }
-
-    function toggleRepeatPlayback() {
-      repeatPlayback = !repeatPlayback;
-      const btn = document.getElementById('player-repeat-btn');
-      if (btn) btn.classList.toggle('bg-emerald-400/20', repeatPlayback);
-      showToast(repeatPlayback ? 'Répétition activée.' : 'Répétition désactivée.', 'info');
-    }
-
-    function playAdjacentArtistTrack(step) {
-      if (!activeTrack) return;
-      const artistTracks = getTracksByArtistName(activeTrack);
-      const pool = artistTracks.length ? artistTracks : state.tracks.filter(t => t.publicationStatus !== 'pending' && t.mediaType !== 'video');
-      if (!pool.length) return;
-      const idx = pool.findIndex(t => t.id === activeTrack.id);
-      const nextIdx = shufflePlayback
-        ? Math.floor(Math.random() * pool.length)
-        : ((idx === -1 ? 0 : idx + step + pool.length) % pool.length);
-      if (pool[nextIdx]) playTrackById(pool[nextIdx].id);
-    }
-
-    function playPreviousArtistTrack() { playAdjacentArtistTrack(-1); }
-    function playNextArtistTrack() { playAdjacentArtistTrack(1); }
-
-    function renderPlayerArtistTracks() {
-      const listEl = document.getElementById('player-artist-track-list');
-      const countEl = document.getElementById('player-artist-track-count');
-      if (!listEl) return;
-      if (!activeTrack) {
-        if (countEl) countEl.textContent = '';
-        listEl.innerHTML = '<div class="text-xs text-slate-500">Choisissez un morceau pour voir les sons de l’artiste.</div>';
-        return;
-      }
-      const artistName = getTrackArtistName(activeTrack);
-      const tracks = getTracksByArtistName(activeTrack);
-      if (countEl) countEl.textContent = `${tracks.length} son(s)`;
-      if (!tracks.length) {
-        listEl.innerHTML = `<div class="text-xs text-slate-500">Aucun autre son de ${escapeHtml(artistName)}.</div>`;
-        return;
-      }
-      listEl.innerHTML = tracks.map(t => {
-        const current = t.id === activeTrack.id;
-        const cover = t.coverUrl || state.artists[t.artistId]?.avatar || makeGaLogoDataUrl(256);
-        return `<button type="button" onclick="playTrackById('${String(t.id).replace(/'/g,"\\'")}')" class="${current ? 'gm-track-active' : ''}"><img src="${cover}" alt="${escapeHtml(t.title)}" onerror="this.src='${makeGaLogoDataUrl(256)}'"><span class="min-w-0 flex-1"><span class="block text-xs font-extrabold text-white truncate">${escapeHtml(t.title)}</span><span class="block text-[10px] text-slate-400 truncate">${escapeHtml(artistName)} • ${escapeHtml(t.category || 'Son')}</span></span><span class="text-xs font-black text-emerald-300">${current && isPlaying ? '❚❚' : '▶'}</span></button>`;
-      }).join('');
+      if (playerBox) playerBox.classList.toggle('gm-player-expanded', playerExpanded);
+      updatePlayerUI();
     }
 
     function updatePlayerUI() {
       const titleEl = document.getElementById('player-track-title');
       const artistEl = document.getElementById('player-track-artist');
-      const playBtn = document.getElementById('player-play-btn');
       const thumbEl = document.getElementById('player-thumb');
-      const largeCoverEl = document.getElementById('player-large-cover');
-      const largeTitleEl = document.getElementById('player-large-title');
-      const largeArtistEl = document.getElementById('player-large-artist');
+      const playBtn = document.getElementById('player-play-btn');
       const largePlayBtn = document.getElementById('player-large-play-btn');
-      const badgeEl = document.getElementById('player-30s-badge');
-      const elapsedEl = document.getElementById('player-elapsed');
-      const durationEl = document.getElementById('player-duration');
-      const barEl = document.getElementById('player-progress-bar');
+      const largeCover = document.getElementById('player-large-cover');
+      const largeTitle = document.getElementById('player-large-title');
+      const largeArtist = document.getElementById('player-large-artist');
+      const shuffleBtn = document.getElementById('player-shuffle-btn');
+      const repeatBtn = document.getElementById('player-repeat-btn');
+      const artistTrackCount = document.getElementById('player-artist-track-count');
+      const artistTrackList = document.getElementById('player-artist-track-list');
+      const badge30 = document.getElementById('player-30s-badge');
+      const elapsedLabel = document.getElementById('player-elapsed');
+      const durationLabel = document.getElementById('player-duration');
+      const progressBar = document.getElementById('player-progress-bar');
+
+      const fallbackCover = makeGaLogoDataUrl(256);
 
       if (!activeTrack) {
         if (titleEl) titleEl.textContent = 'Lecteur Gab Music';
         if (artistEl) artistEl.textContent = 'LE SON DU GABON • LE SON DE L’AFRIQUE';
+        if (thumbEl) thumbEl.src = fallbackCover;
+        if (largeCover) largeCover.src = fallbackCover;
+        if (largeTitle) largeTitle.textContent = 'Choisir un son';
+        if (largeArtist) largeArtist.textContent = 'LE SON DU GABON • LE SON DE L’AFRIQUE';
         if (playBtn) playBtn.textContent = '▶';
         if (largePlayBtn) largePlayBtn.textContent = '▶';
-        const fallbackLogo = makeGaLogoDataUrl(256);
-        if (thumbEl) thumbEl.src = fallbackLogo;
-        if (largeCoverEl) largeCoverEl.src = fallbackLogo;
-        if (largeTitleEl) largeTitleEl.textContent = 'Choisir un son';
-        if (largeArtistEl) largeArtistEl.textContent = '';
-        if (badgeEl) badgeEl.textContent = `Écoute : 0/${REQUIRED_30S}s (Non validée)`;
-        if (elapsedEl) elapsedEl.textContent = '00:00';
-        if (durationEl) durationEl.textContent = '00:45';
-        if (barEl) barEl.style.width = '0%';
-        renderPlayerArtistTracks();
+        if (badge30) badge30.textContent = 'Écoute : 0/30s (Non validée)';
+        if (elapsedLabel) elapsedLabel.textContent = '00:00';
+        if (durationLabel) durationLabel.textContent = formatTime(totalSec);
+        if (progressBar) progressBar.style.width = '0%';
+        if (artistTrackCount) artistTrackCount.textContent = '';
+        if (artistTrackList) artistTrackList.innerHTML = '<div class="text-xs text-slate-500">Choisissez un morceau pour voir les sons de l’artiste.</div>';
         return;
       }
 
-      const coverSrc = activeTrack.coverUrl || state.artists[activeTrack.artistId]?.avatar || makeGaLogoDataUrl(256);
+      const coverSrc = activeTrack.coverUrl || state.artists[activeTrack.artistId]?.avatar || fallbackCover;
+      const artistName = getTrackArtistName(activeTrack);
       if (titleEl) titleEl.textContent = activeTrack.title;
-      if (artistEl) artistEl.textContent = `${activeTrack.artistName} • ${activeTrack.category || 'Son'}`;
+      if (artistEl) artistEl.textContent = `${artistName} • ${activeTrack.category || ''}`;
+      if (thumbEl) thumbEl.src = coverSrc;
+      if (largeCover) largeCover.src = coverSrc;
+      if (largeTitle) largeTitle.textContent = activeTrack.title;
+      if (largeArtist) largeArtist.textContent = `${artistName} • ${activeTrack.category || ''}`;
       if (playBtn) playBtn.textContent = isPlaying ? '❚❚' : '▶';
       if (largePlayBtn) largePlayBtn.textContent = isPlaying ? '❚❚' : '▶';
-      if (thumbEl) thumbEl.src = coverSrc;
-      if (largeCoverEl) largeCoverEl.src = coverSrc;
-      if (largeTitleEl) largeTitleEl.textContent = activeTrack.title;
-      if (largeArtistEl) largeArtistEl.textContent = `${activeTrack.artistName} • ${activeTrack.category || 'Son'}`;
+      if (shuffleBtn) shuffleBtn.className = `px-3 py-2 rounded-xl text-xs ${shufflePlayback ? 'bg-emerald-400 text-slate-950 font-black' : 'bg-white/10 text-slate-300'}`;
+      if (repeatBtn) repeatBtn.className = `px-3 py-2 rounded-xl text-xs ${repeatPlayback ? 'bg-emerald-400 text-slate-950 font-black' : 'bg-white/10 text-slate-300'}`;
 
-      if (badgeEl) {
-        badgeEl.textContent = session30sValidated
+      if (badge30) {
+        badge30.textContent = session30sValidated
           ? 'Écoute validée (30s) ✓'
           : `Écoute : ${Math.min(REQUIRED_30S, elapsedSec)}/${REQUIRED_30S}s`;
       }
 
-      const dur = (htmlAudioEl && !Number.isNaN(htmlAudioEl.duration) && htmlAudioEl.duration > 0)
+      const currentMediaSec = (htmlAudioEl && Number.isFinite(htmlAudioEl.currentTime) && htmlAudioEl.currentTime > 0)
+        ? Math.floor(htmlAudioEl.currentTime)
+        : elapsedSec;
+      const currentMediaDur = (htmlAudioEl && Number.isFinite(htmlAudioEl.duration) && htmlAudioEl.duration > 1)
         ? Math.floor(htmlAudioEl.duration)
         : totalSec;
-      const pct = Math.min(100, Math.round((elapsedSec / Math.max(1, dur)) * 100));
 
-      if (elapsedEl) elapsedEl.textContent = formatTime(elapsedSec);
-      if (durationEl) durationEl.textContent = formatTime(dur);
-      if (barEl) barEl.style.width = `${pct}%`;
-      renderPlayerArtistTracks();
+      if (elapsedLabel) elapsedLabel.textContent = formatTime(currentMediaSec);
+      if (durationLabel) durationLabel.textContent = formatTime(currentMediaDur);
+      const pct = Math.min(100, Math.round((currentMediaSec / Math.max(1, currentMediaDur)) * 100));
+      if (progressBar) progressBar.style.width = `${pct}%`;
+
+      if (artistTrackCount && artistTrackList) {
+        const artistTracks = getTracksByArtistName(activeTrack, false);
+        artistTrackCount.textContent = `${artistTracks.length} son(s)`;
+        artistTrackList.innerHTML = artistTracks.length ? artistTracks.map(t => {
+          const itemCover = t.coverUrl || state.artists[t.artistId]?.avatar || fallbackCover;
+          const activeClass = t.id === activeTrack.id ? 'gm-track-active' : '';
+          return `<button type="button" onclick="playTrackById('${String(t.id).replace(/'/g,"\\'")}')" class="${activeClass}"><img src="${itemCover}" alt="${escapeHtml(t.title)}" onerror="this.src='${fallbackCover}'"><div class="min-w-0 flex-1"><div class="text-xs font-black text-white truncate">${escapeHtml(t.title)}</div><div class="text-[10px] text-slate-400 truncate">${escapeHtml(t.category || 'Son')} • ${Number(t.downloadPrice ?? 0) > 0 ? Number(t.downloadPrice).toLocaleString('fr-FR')+' FCFA' : 'Gratuit'}</div></div><span class="text-xs font-black text-emerald-300">${activeTrack.id === t.id && isPlaying ? '❚❚' : '▶'}</span></button>`;
+        }).join('') : '<div class="text-xs text-slate-500">Aucun autre son publié pour cet artiste.</div>';
+      }
     }
 
-    async function subscribeToArtist(artistId) {
-      if (!artistId) return;
-      const artist = state.artists[artistId];
-      if (!artist) { showToast('Artiste introuvable.', 'error'); return; }
-      const subscriberKey = state.currentUser && state.currentUser.gmail ? emailToKey(state.currentUser.gmail) : '';
-      if (!subscriberKey) { showToast('Connectez-vous ou inscrivez-vous pour vous abonner à un artiste.', 'error'); return; }
-      if (artist.ownerGmail && state.currentUser.gmail && artist.ownerGmail.toLowerCase() === state.currentUser.gmail.toLowerCase()) {
-        showToast('Vous ne pouvez pas vous abonner à votre propre compte artiste.', 'error');
-        return;
-      }
-      if (artist.subscribers && artist.subscribers[subscriberKey]) {
-        showToast(`Vous êtes déjà abonné à ${artist.name}.`, 'info');
-        return;
-      }
+    function openTrackFromSharedLink() {
+      const match = String(window.location.hash || '').match(/[#&]track=([^&]+)/);
+      if (!match) return;
+      const trackId = decodeURIComponent(match[1]);
+      if (!trackId || lastDeepLinkedTrackId === trackId) return;
+      const found = state.tracks.find(t => String(t.id) === trackId && t.publicationStatus !== 'pending');
+      if (!found) return;
+      lastDeepLinkedTrackId = trackId;
+      publicTrackAccess = true;
+      state.stage = 'app';
+      state.activeView = found.mediaType === 'video' ? 'videos' : 'home';
+      syncStageScreen();
+      if (found.mediaType === 'video') requestPlayVideoWithAd(found.id);
+      else playTrackById(found.id);
+    }
+
+    function shareTrackById(trackId) {
+      const track = state.tracks.find(t => t.id === trackId);
+      if (!track) return;
+      const fb = window.gabFirebase;
+      if (fb) fb.update(fb.ref(fb.db, `tracks/${trackId}`), { shares: fb.increment(1) }).catch(() => {});
+      track.shares = Number(track.shares || 0) + 1;
+      const shareUrl = `${getShareableAppLink()}#track=${encodeURIComponent(track.id)}`;
+      sharePayload({ title: `${track.title} — ${track.artistName} | GAB_MUSIC`, text: `Écoute « ${track.title} » de ${track.artistName} sur GAB_MUSIC :`, url: shareUrl }, 'Lien du son copié : ');
+      if (state.stage === 'app') renderCurrentView();
+    }
+
+    function getCompletedDownloadReceipt(trackId, referenceCode) {
+      const cleanRef = String(referenceCode || '').trim().toUpperCase();
+      if (!cleanRef) return null;
+      return state.transactions.find(tx =>
+        tx.txKind === 'download_payment_completed' &&
+        String(tx.trackId || '') === String(trackId) &&
+        String(tx.proofRef || '').trim().toUpperCase() === cleanRef
+      ) || null;
+    }
+
+    function getApprovedDownloadReceipt(trackId, referenceCode) {
+      const cleanRef = String(referenceCode || '').trim().toUpperCase();
+      if (!cleanRef) return null;
+      return state.transactions.find(tx =>
+        tx.txKind === 'download_payment_pending' &&
+        tx.paymentStatus === 'approved' &&
+        String(tx.trackId || '') === String(trackId) &&
+        String(tx.proofRef || '').trim().toUpperCase() === cleanRef
+      ) || null;
+    }
+
+    async function approveDownloadPayment(txId) {
+      if (!state.innerOwnerOpen || !state.ownerSessionUnlocked) { showToast('Accès propriétaire requis.', 'error'); return; }
+      const tx = state.transactions.find(x => x.id === txId);
+      if (!tx || tx.txKind !== 'download_payment_pending' || tx.paymentStatus === 'approved') { showToast('Paiement introuvable ou déjà validé.', 'error'); return; }
+      const track = state.tracks.find(t => String(t.id) === String(tx.trackId));
+      const amount = Number(tx.amount || 0);
+      if (!window.confirm(`Confirmer la réception de ${amount.toLocaleString('fr-FR')} FCFA par Moov Money au 065 72 44 56 pour la référence ${tx.proofRef || tx.id} ?`)) return;
       const fb = window.gabFirebase;
       if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      const isOwnerFree = Boolean(track && track.publishedByOwnerFree);
+      const { artistRate } = getDownloadRevenueRates();
+      const artistGain = isOwnerFree ? 0 : Math.round(amount * artistRate);
+      const platformGain = isOwnerFree ? amount : Math.max(0, amount - artistGain);
       try {
-        const subscriberData = { name: `${state.currentUser.prenom || ''} ${state.currentUser.nom || ''}`.trim() || state.currentUser.gmail, gmail: state.currentUser.gmail, subscribedAt: Date.now() };
-        const txResult = await fb.runTransaction(fb.ref(fb.db, `artists/${artistId}`), current => {
-          if (!current) return current;
-          const subs = current.subscribers && typeof current.subscribers === 'object' ? current.subscribers : {};
-          if (subs[subscriberKey]) return;
-          subs[subscriberKey] = subscriberData;
-          current.subscribers = subs;
-          current.followers = Object.keys(subs).length;
-          return current;
-        });
-        if (!txResult.committed) { showToast(`Vous êtes déjà abonné à ${artist.name}.`, 'info'); return; }
-        state.artists[artistId] = txResult.snapshot.val() || artist;
-        renderCurrentView();
-        showToast(`Abonnement confirmé à ${artist.name}.`, 'success');
-      } catch (err) { showToast('Impossible d’enregistrer l’abonnement.', 'error'); }
+        await fb.update(fb.ref(fb.db, `transactions/${txId}`), { paymentStatus: 'approved', artistShare: artistGain, platformShare: platformGain, approvedAt: Date.now() });
+        showToast('Paiement validé. L’auditeur peut maintenant télécharger avec la même référence.', 'success');
+        renderInnerOwnerDashboard();
+      } catch (err) { showToast('Impossible de valider ce paiement.', 'error'); }
     }
 
     async function downloadTrackWithCommission(trackId) {
       const track = state.tracks.find(t => t.id === trackId);
       if (!track) return;
-      if (track.publicationStatus === 'pending') {
-        showToast('Ce contenu n’est pas encore validé.', 'error');
+      if (track.publicationStatus === 'pending') { showToast('Ce contenu attend encore la validation du propriétaire.', 'error'); return; }
+
+      const mediaUrl = track.mediaType === 'video' ? (track.videoUrl || track.audioUrl || '') : (track.audioUrl || track.videoUrl || '');
+      if (!mediaUrl || !/^https?:\/\//i.test(mediaUrl)) {
+        showToast('Fichier indisponible pour le moment : le créateur n’a pas encore envoyé le fichier sur la plateforme.', 'error');
         return;
       }
 
-      const isVideo = track.mediaType === 'video';
-      const priceFcfa = Number(track.downloadPrice ?? 100);
-      const isFreeOwner = Boolean(track.publishedByOwnerFree);
-      const rates = getDownloadRevenueRates();
-      const artistShare = isFreeOwner ? 0 : Math.round(priceFcfa * rates.artistRate);
-      const platformShare = isFreeOwner ? priceFcfa : (priceFcfa - artistShare);
+      const price = Math.max(0, Number(track.downloadPrice ?? 100));
+      const isOwnerFree = Boolean(track.publishedByOwnerFree);
+      const { artistRate } = getDownloadRevenueRates();
+      const artistGain = isOwnerFree ? 0 : Math.round(price * artistRate);
+      const platformGain = isOwnerFree ? price : Math.max(0, price - artistGain);
+      let proofRef = '';
 
-      if (priceFcfa > 0) {
-        const userRefInput = window.prompt(
-          `Téléchargement de « ${track.title} » (${isVideo ? 'Vidéo' : 'Son'}) • Prix : ${priceFcfa.toLocaleString()} FCFA.\n` +
-          `Payez ${priceFcfa.toLocaleString()} FCFA par Moov Money au 065 72 44 56 puis saisissez la référence du transfert :`
-        );
-        if (!userRefInput || !userRefInput.trim()) {
-          showToast('Référence requise pour le téléchargement.', 'error');
-          return;
-        }
-        const proofRef = userRefInput.trim();
-        const fb = window.gabFirebase;
-        if (!fb) { showToast('Connexion Firebase indisponible.', 'error'); return; }
+      if (price > 0) {
+        const enteredRef = window.prompt(`Téléchargement de « ${track.title} » (${price.toLocaleString('fr-FR')} FCFA).\n\n1. Payez ${price.toLocaleString('fr-FR')} FCFA par Moov Money au 065 72 44 56.\n2. Saisissez la référence de votre transfert Moov Money :`);
+        if (enteredRef === null) return;
+        proofRef = String(enteredRef || '').trim().toUpperCase();
+        if (!proofRef) { showToast('Saisissez la référence du transfert Moov Money pour télécharger.', 'error'); return; }
 
-        const existingTx = state.transactions.find(tx =>
-          tx.txKind === 'download_payment_pending' &&
-          tx.trackId === track.id &&
-          String(tx.proofRef || '').trim().toLowerCase() === proofRef.toLowerCase()
-        );
-
-        if (existingTx && existingTx.paymentStatus === 'approved') {
-          await finalizeApprovedDownload(track, proofRef, priceFcfa, artistShare, platformShare, existingTx.id);
-          return;
-        }
-        if (existingTx) {
-          showToast('Cette référence est en attente de validation par le propriétaire.', 'info');
-          return;
-        }
-
-        const txId = 'tx-dl-pending-' + Date.now();
-        try {
-          await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-            id: txId,
-            proofRef,
-            txKind: 'download_payment_pending',
-            paymentStatus: 'pending',
-            buyerEmail: state.currentUser?.gmail || '',
-            label: `Téléchargement (${isVideo ? 'Vidéo' : 'Son'}) : ${track.title}`,
-            trackId: track.id,
-            trackTitle: track.title,
-            artistId: track.artistId,
-            artistName: track.artistName,
-            amount: priceFcfa,
-            artistShare,
-            platformShare,
-            timestamp: Date.now(),
-            date: new Date().toLocaleString('fr-FR')
-          });
-          showToast(`Demande enregistrée (Réf. ${proofRef}). Le fichier s'ouvrira dès validation par le propriétaire.`, 'success');
-        } catch (err) {
-          showToast('Impossible d’enregistrer la demande de téléchargement.', 'error');
-        }
-        return;
-      }
-
-      await finalizeApprovedDownload(track, 'GRATUIT', 0, 0, 0, null);
-    }
-
-    async function finalizeApprovedDownload(track, proofRef, priceFcfa, artistShare, platformShare, pendingTxId) {
-      const isVideo = track.mediaType === 'video';
-      const downloadUrl = isVideo
-        ? (track.videoUrl || track.audioUrl || '')
-        : (track.localAudioUrl || track.audioUrl || '');
-
-      track.downloads = Number(track.downloads || 0) + 1;
-      track.artistEarnings = Number(track.artistEarnings || 0) + artistShare;
-      track.platformEarnings = Number(track.platformEarnings || 0) + platformShare;
-
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.update(fb.ref(fb.db, `tracks/${track.id}`), {
-            downloads: fb.increment(1),
-            artistEarnings: fb.increment(artistShare),
-            platformEarnings: fb.increment(platformShare)
-          });
-          if (track.artistId) {
-            await fb.update(fb.ref(fb.db, `artists/${track.artistId}`), {
-              downloads: fb.increment(1),
-              artistEarnings: fb.increment(artistShare),
-              platformEarnings: fb.increment(platformShare)
-            });
+        if (!getCompletedDownloadReceipt(track.id, proofRef)) {
+          const approvedPendingTx = getApprovedDownloadReceipt(track.id, proofRef);
+          const fb = window.gabFirebase;
+          if (!approvedPendingTx) {
+            if (!fb) { showToast('Connexion Firebase indisponible pour vérifier le paiement.', 'error'); return; }
+            const pendingId = `tx-dl-${Date.now()}`;
+            try {
+              await fb.set(fb.ref(fb.db, `transactions/${pendingId}`), {
+                id: pendingId, proofRef, txKind: 'download_payment_pending', paymentStatus: 'pending',
+                label: `Achat téléchargement (${track.mediaType === 'video' ? 'Vidéo' : 'Son'}) : ${track.title}`,
+                trackId: track.id, trackTitle: track.title, artistId: track.artistId || '', artistName: track.artistName || '',
+                buyerEmail: state.currentUser?.gmail || '', amount: price, artistShare: 0, platformShare: 0,
+                timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
+              });
+            } catch (err) { showToast('Impossible d’enregistrer la demande de paiement.', 'error'); return; }
+            showToast('Paiement en attente de confirmation du propriétaire au 065 72 44 56. Revenez appuyer sur Télécharger avec la même référence après validation.', 'info');
+            return;
           }
-          if (pendingTxId) {
-            await fb.update(fb.ref(fb.db, `transactions/${pendingTxId}`), {
-              downloadDeliveredAt: Date.now()
-            });
-          } else {
-            const txId = 'tx-dl-' + Date.now();
-            await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
-              id: txId,
-              proofRef,
-              txKind: 'download',
-              label: `Téléchargement (${isVideo ? 'Vidéo' : 'Son'}) : ${track.title}`,
-              trackId: track.id,
-              trackTitle: track.title,
-              artistId: track.artistId,
-              artistName: track.artistName,
-              amount: priceFcfa,
-              artistShare,
-              platformShare,
-              timestamp: Date.now(),
-              date: new Date().toLocaleString('fr-FR')
-            });
+          if (fb) {
+            try {
+              await fb.update(fb.ref(fb.db, `transactions/${approvedPendingTx.id}`), { txKind: 'download_payment_completed', paymentStatus: 'completed', artistShare: artistGain, platformShare: platformGain, completedAt: Date.now() });
+            } catch (err) {}
           }
-        } catch (err) {}
+        }
       }
 
-      if (downloadUrl) {
-        const a = document.createElement('a');
-        a.href = downloadUrl;
-        const safeBase = String(track.title || (isVideo ? 'video' : 'son')).replace(/[^a-z0-9-_]+/gi, '_');
-        a.download = safeBase + (isVideo ? '.mp4' : '.mp3');
-        a.target = '_blank';
-        a.rel = 'noopener noreferrer';
-        document.body.appendChild(a);
-        a.click();
-        a.remove();
-      }
-
-      renderCurrentView();
-      showToast(`Téléchargement lancé pour « ${track.title} » !`, 'success');
-    }
-
-    async function approveDownloadPayment(txId) {
-      if (!state.innerOwnerOpen || !state.ownerSessionUnlocked) {
-        showToast('Accès propriétaire requis.', 'error');
-        return;
-      }
-      const tx = state.transactions.find(item => item.id === txId);
-      if (!tx) {
-        showToast('Transaction introuvable.', 'error');
-        return;
-      }
-      const amount = Number(tx.amount || 0);
-      const confirmed = window.confirm(`As-tu vérifié dans ton compte Moov Money que ${amount.toLocaleString('fr-FR')} FCFA ont bien été reçus au 065 72 44 56 pour la référence ${tx.proofRef || tx.id} ?\n\nOK = confirmer et autoriser le téléchargement.`);
-      if (!confirmed) return;
-
-      const fb = window.gabFirebase;
-      if (!fb) {
-        showToast('Connexion Firebase indisponible.', 'error');
-        return;
-      }
+      const ext = track.mediaType === 'video' ? 'mp4' : 'mp3';
+      const safeTitle = String(track.title || 'media').replace(/[^a-zA-Z0-9_-]+/g, '_');
+      const fileName = `${safeTitle}.${ext}`;
 
       try {
-        await fb.update(fb.ref(fb.db, `transactions/${txId}`), {
-          paymentStatus: 'approved',
-          approvedAt: Date.now()
-        });
-        showToast('Paiement confirmé. Le téléchargement est maintenant autorisé.', 'success');
-        renderInnerOwnerDashboard();
+        const res = await fetch(mediaUrl);
+        if (!res.ok) throw new Error('fetch failed');
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = blobUrl;
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        setTimeout(() => URL.revokeObjectURL(blobUrl), 15000);
       } catch (err) {
-        showToast('Impossible de valider ce paiement.', 'error');
-      }
-    }
-
-    function getTrackShareLink(trackId) {
-      return `${getShareableAppLink()}#track=${encodeURIComponent(trackId)}`;
-    }
-
-    function openTrackFromSharedLink() {
-      const hash = window.location.hash || '';
-      const match = hash.match(/[#&]track=([^&]+)/);
-      if (!match) return;
-      const trackId = decodeURIComponent(match[1]);
-      if (!trackId || trackId === lastDeepLinkedTrackId) return;
-      const track = state.tracks.find(item => item.id === trackId && item.publicationStatus !== 'pending');
-      if (!track) return;
-
-      lastDeepLinkedTrackId = trackId;
-      publicTrackAccess = true;
-      state.stage = 'app';
-      state.activeView = track.mediaType === 'video' ? 'videos' : 'home';
-      syncStageScreen();
-
-      setTimeout(() => {
-        const card = document.querySelector(`[data-track-id="${CSS.escape(trackId)}"]`);
-        if (card) card.scrollIntoView({ behavior: 'smooth', block: 'center' });
-        if (track.mediaType === 'video') requestPlayVideoWithAd(trackId);
-        else playTrackById(trackId);
-      }, 250);
-    }
-
-    async function shareTrackById(trackId) {
-      const track = state.tracks.find(t => t.id === trackId);
-      if (!track) return;
-
-      track.shares = Number(track.shares || 0) + 1;
-      const fb = window.gabFirebase;
-      if (fb) {
-        try {
-          await fb.update(fb.ref(fb.db, `tracks/${track.id}`), { shares: fb.increment(1) });
-        } catch (err) {}
+        window.open(mediaUrl, '_blank', 'noopener,noreferrer');
       }
 
-      const shareUrl = getTrackShareLink(track.id);
-      renderCurrentView();
-      sharePayload({
-        title: `${track.title} — ${track.artistName} (GAB_MUSIC)`,
-        text: `Écoute « ${track.title} » de ${track.artistName} sur GAB_MUSIC :`,
-        url: shareUrl
-      }, 'Lien du morceau copié : ');
+      const alreadyCounted = Boolean(price > 0 && proofRef && getCompletedDownloadReceipt(track.id, proofRef));
+      if (!alreadyCounted) {
+        track.downloads = Number(track.downloads || 0) + 1;
+        track.artistEarnings = Number(track.artistEarnings || 0) + artistGain;
+        track.platformEarnings = Number(track.platformEarnings || 0) + platformGain;
+        const fb = window.gabFirebase;
+        if (fb) {
+          try {
+            await fb.update(fb.ref(fb.db, `tracks/${track.id}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistGain), platformEarnings: fb.increment(platformGain) });
+            if (track.artistId && state.artists[track.artistId]) {
+              await fb.update(fb.ref(fb.db, `artists/${track.artistId}`), { downloads: fb.increment(1), artistEarnings: fb.increment(artistGain), platformEarnings: fb.increment(platformGain) });
+            }
+            if (price === 0) {
+              const txId = 'tx-dl-' + Date.now();
+              await fb.set(fb.ref(fb.db, `transactions/${txId}`), {
+                id: txId, proofRef: 'FREE-' + Date.now().toString(36).toUpperCase(), txKind: 'download_commission', paymentStatus: 'completed',
+                label: `Téléchargement gratuit (${track.mediaType === 'video' ? 'Vidéo' : 'Son'}) : ${track.title}`,
+                trackId: track.id, trackTitle: track.title, artistName: track.artistName, amount: 0, artistShare: 0, platformShare: 0,
+                timestamp: Date.now(), date: new Date().toLocaleString('fr-FR')
+              });
+            }
+          } catch (err) {}
+        }
+      }
+
+      if (price > 0) {
+        showToast(isOwnerFree
+          ? `Téléchargement lancé (${price.toLocaleString()} FCFA • 100 % GAB_MUSIC).`
+          : `Téléchargement lancé (${price.toLocaleString()} FCFA • ${artistGain.toLocaleString()} FCFA artiste / ${platformGain.toLocaleString()} FCFA GAB_MUSIC).`, 'success');
+      } else {
+        showToast(`Téléchargement de « ${track.title} » lancé.`, 'success');
+      }
+
+      if (state.stage === 'app') renderCurrentView();
     }
 
-    function bootGabMusic() {
-      attachDynamicManifest();
-      if ('serviceWorker' in navigator) {
-        navigator.serviceWorker.register('sw.js').catch(() => {});
-      }
-      window.addEventListener('hashchange', openTrackFromSharedLink);
-      const searchInput = document.getElementById('artist-search-input');
-      if (searchInput && searchInput.value.trim()) {
-        state.searchQuery = searchInput.value.trim().toLowerCase();
-      }
-      syncStageScreen();
-      if (window.gabFirebase && typeof window.initFirebaseSync === 'function') {
-        window.initFirebaseSync();
-      }
-      openTrackFromSharedLink();
-    }
-
-    if (document.readyState === 'loading') {
-      document.addEventListener('DOMContentLoaded', bootGabMusic);
-    } else {
-      bootGabMusic();
-    }
+    attachDynamicManifest();
+    syncStageScreen();
+    updatePublishFeePreview();
+    updatePriceCommissionPreview();
+    updatePlayerUI();
   </script>
 </body>
 </html>
