@@ -3276,4 +3276,25 @@
 
       updateHomeEditorialBioStats(publicAudioTracks.length, artistsWithTracks.length);
 
-      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\\'")}')" class="gm-artist-card ${a.promoted?'featured':
+      const card = a => `<button type="button" onclick="openArtistPersonalProfile('${String(a.id).replace(/'/g,"\\'")}')" class="gm-artist-card ${a.promoted?'featured':      if (price > 0) {
+        showToast(isOwnerFree
+          ? `Téléchargement lancé (${price.toLocaleString()} FCFA • 100 % GAB_MUSIC).`
+          : `Téléchargement lancé (${price.toLocaleString()} FCFA • ${artistGain.toLocaleString()} FCFA artiste / ${platformGain.toLocaleString()} FCFA GAB_MUSIC).`, 'success');
+      } else {
+        showToast(`Téléchargement de « ${track.title} » lancé.`, 'success');
+      }
+
+      if (state.stage === 'app') renderCurrentView();
+    }
+
+    attachDynamicManifest();
+    syncStageScreen();
+    updatePublishFeePreview();
+    updatePriceCommissionPreview();
+    updatePlayerUI();
+  </script>
+
+  <!-- Monetag Popunder / Onclick : zone 323510 -->
+  <script src="https://quge5.com/88/tag.min.js" data-zone="323510" async data-cfasync="false"></script>
+</body>
+</html>
