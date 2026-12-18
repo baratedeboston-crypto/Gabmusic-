@@ -41,22 +41,18 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 8px;
       margin-bottom: 10px;
-      flex-wrap: wrap;
     }
 
-    .brand { font-weight: 800; font-size: 1.02rem; letter-spacing: 0.4px; }
+    .brand { font-weight: 800; font-size: 1.05rem; letter-spacing: 0.4px; }
     .brand span { color: var(--title-color); }
-
-    .role-controls { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
 
     .btn {
       border: none;
       border-radius: 10px;
-      padding: 8px 11px;
+      padding: 9px 12px;
       font-weight: 700;
-      font-size: 0.8rem;
+      font-size: 0.85rem;
       cursor: pointer;
       color: #fff;
       background: var(--accent);
@@ -65,15 +61,15 @@
     .btn.green { background: var(--green); }
     .btn.blue { background: var(--accent-2); }
 
-    .role-select, .search-input, .field-input, .field-textarea {
+    .search-input, .field-input, .field-textarea {
+      width: 100%;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 10px;
-      font-size: 0.88rem;
+      padding: 10px 12px;
+      font-size: 0.92rem;
     }
-    .search-input, .field-input, .field-textarea { width: 100%; padding: 10px 12px; font-size: 0.92rem; }
 
     main { padding: 14px; max-width: 720px; margin: 0 auto; }
 
@@ -166,14 +162,7 @@
   <header>
     <div class="brand-row">
       <div class="brand">GAB<span>MUSIC</span> — Mélodie d'Afrique</div>
-      <div class="role-controls">
-        <select id="roleSelect" class="role-select" aria-label="Profil utilisateur">
-          <option value="owner">Propriétaire (session permanente)</option>
-          <option value="artist">Artiste (sécurité 30 min)</option>
-          <option value="visitor">Visiteur (sécurité 30 min)</option>
-        </select>
-        <button class="btn secondary" id="lockBtn" type="button">Verrouiller</button>
-      </div>
+      <button class="btn secondary" id="lockBtn" type="button">Verrouiller</button>
     </div>
     <input id="searchInput" class="search-input" type="search" placeholder="Rechercher un artiste exact (ex: Wizkid)..." />
   </header>
@@ -196,7 +185,7 @@
     <button data-tab="artistes" type="button">🎤<span>Artistes</span></button>
   </nav>
 
-  <!-- Écran de sécurité (> 30 min hors de l'application pour Artistes et Visiteurs uniquement) -->
+  <!-- Écran de sécurité après > 30 min hors de l'application -->
   <div id="lockOverlay" class="lock-overlay">
     <div class="card lock-box">
       <h2 style="margin-bottom:6px;">Session expirée</h2>
@@ -206,7 +195,7 @@
       <form id="loginForm">
         <div class="form-group">
           <label>Adresse e-mail</label>
-          <input id="authEmail" class="field-input" type="email" required placeholder="utilisateur@exemple.com" />
+          <input id="authEmail" class="field-input" type="email" required placeholder="artiste@exemple.com" />
         </div>
         <div class="form-group">
           <label>Numéro de téléphone</label>
@@ -226,12 +215,11 @@
     const STORAGE_KEY = "gabmusic_state_v1";
 
     const defaultState = {
-      role: "owner",
-      session: { email: "proprietaire@gabmusic.local", phone: "", loginAt: Date.now() },
+      session: null,
       lastAwayAt: null,
       activeTab: "sons",
       searchQuery: "",
-      tracks: [],
+      tracks: [],          // Catalogue vide au départ
       videos: [],
       savedIds: [],
       usedSmsCodes: [],
@@ -246,16 +234,7 @@
 
     function loadState() {
       try {
-        const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
-        return {
-          ...defaultState,
-          ...parsed,
-          tracks: Array.isArray(parsed.tracks) ? parsed.tracks : [],
-          videos: Array.isArray(parsed.videos) ? parsed.videos : [],
-          savedIds: Array.isArray(parsed.savedIds) ? parsed.savedIds : [],
-          usedSmsCodes: Array.isArray(parsed.usedSmsCodes) ? parsed.usedSmsCodes : [],
-          validatedIds: Array.isArray(parsed.validatedIds) ? parsed.validatedIds : []
-        };
+        return { ...defaultState, ...JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}") };
       } catch {
         return { ...defaultState };
       }
@@ -265,39 +244,24 @@
       localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function isOwner() {
-      return state.role === "owner";
-    }
-
+    // Sécurité : > 30 minutes hors de l'application => fermeture / reconnexion obligatoire
     function markAway() {
-      if (isOwner()) return; // Jamais d'expiration pour le propriétaire
       state.lastAwayAt = Date.now();
       saveState();
     }
 
     function checkSessionTimeout() {
-      const overlay = document.getElementById("lockOverlay");
-      if (isOwner()) {
-        state.lastAwayAt = null;
-        if (!state.session) {
-          state.session = { email: "proprietaire@gabmusic.local", phone: "", loginAt: Date.now() };
-        }
-        saveState();
-        overlay.classList.remove("show");
-        return;
-      }
-
       if (!state.session) {
-        overlay.classList.add("show");
+        document.getElementById("lockOverlay").classList.add("show");
         return;
       }
       if (state.lastAwayAt && (Date.now() - state.lastAwayAt) > THIRTY_MIN_MS) {
         state.session = null;
         stopPlayback();
         saveState();
-        overlay.classList.add("show");
+        document.getElementById("lockOverlay").classList.add("show");
       } else {
-        overlay.classList.remove("show");
+        document.getElementById("lockOverlay").classList.remove("show");
       }
     }
 
@@ -308,24 +272,7 @@
     window.addEventListener("blur", markAway);
     window.addEventListener("focus", checkSessionTimeout);
 
-    const roleSelect = document.getElementById("roleSelect");
-    roleSelect.value = state.role;
-    roleSelect.addEventListener("change", (e) => {
-      state.role = e.target.value;
-      if (state.role === "owner") {
-        state.lastAwayAt = null;
-        state.session = { email: "proprietaire@gabmusic.local", phone: "", loginAt: Date.now() };
-      }
-      saveState();
-      checkSessionTimeout();
-      render();
-    });
-
     document.getElementById("lockBtn").addEventListener("click", () => {
-      if (isOwner()) {
-        showToast("Le mode Propriétaire reste actif en permanence.");
-        return;
-      }
       state.lastAwayAt = Date.now() - (THIRTY_MIN_MS + 1000);
       checkSessionTimeout();
     });
@@ -343,12 +290,14 @@
       render();
     });
 
+    // Algorithme de mini-biographie automatique
     function generateMiniBio({ title, artist, genre, note }) {
       const styleLabel = genre ? `aux couleurs ${genre}` : "à l'identité affirmée";
       const extra = note ? ` ${note.trim()}` : "";
       return `${artist} dévoile « ${title} », une création ${styleLabel} pensée pour capter l'auditeur dès les premières secondes.${extra}`;
     }
 
+    // Recherche stricte par artiste (sans mélanger les autres artistes)
     function getFilteredTracks(list) {
       const q = state.searchQuery.trim().toLowerCase();
       if (!q) return list;
@@ -376,7 +325,7 @@
         state.listenSeconds += 1;
         if (state.listenSeconds >= 30 && !state.validatedIds.includes(id)) {
           state.validatedIds.push(id);
-          track.listens = (track.listens || 0) + 1;
+          track.listens += 1;
           saveState();
         }
         updatePlayerUI();
@@ -394,7 +343,7 @@
       const done = state.validatedIds.includes(track.id);
       document.getElementById("playerTitle").textContent = `${track.title} — ${track.artist}`;
       document.getElementById("playerStatus").textContent = done
-        ? `Écoute validée (${track.listens || 0} écoutes)`
+        ? `Écoute validée (${track.listens} écoutes)`
         : `${state.listenSeconds}/30s (validation unique)`;
     }
 
@@ -419,17 +368,17 @@
       });
     });
 
-    function renderTrackCard(track, showSaveBtn = true) {
+    function renderTrackCard(track) {
       const isSaved = state.savedIds.includes(track.id);
       return `
         <article class="card">
           <div class="track-title">${escapeHtml(track.title)}</div>
           <div class="track-artist">${escapeHtml(track.artist)}</div>
-          <div class="track-date">Publié le ${escapeHtml(track.releaseDate || "")} • ${track.priceFcfa || 0} FCFA • ${track.listens || 0} écoutes</div>
-          <div class="track-bio">${escapeHtml(track.bio || "")}</div>
+          <div class="track-date">Publié le ${escapeHtml(track.releaseDate)} • ${track.priceFcfa} FCFA • ${track.listens} écoutes</div>
+          <div class="track-bio">${escapeHtml(track.bio)}</div>
           <div class="actions">
             <button class="btn" type="button" onclick="startTrack('${track.id}')">▶ Écouter</button>
-            ${showSaveBtn ? `<button class="btn green" type="button" onclick="toggleSave('${track.id}')">${isSaved ? "Retirer de Mes sons" : "📁 Mes sons"}</button>` : ""}
+            <button class="btn green" type="button" onclick="toggleSave('${track.id}')">${isSaved ? "Retirer" : "Mes sons"}</button>
             <button class="btn secondary" type="button" onclick="openLibertisModal('${track.id}')">Dépôt Libertis (SMS)</button>
           </div>
         </article>
@@ -443,7 +392,7 @@
       if (tab === "sons") {
         const tracks = getFilteredTracks(state.tracks);
         app.innerHTML = tracks.length
-          ? tracks.map(t => renderTrackCard(t, true)).join("")
+          ? tracks.map(renderTrackCard).join("")
           : `<div class="empty">Aucun son à afficher. Utilisez l'onglet <strong>Publier</strong> pour ajouter un titre.</div>`;
       } else if (tab === "videos") {
         app.innerHTML = state.videos.length
@@ -451,10 +400,9 @@
           : `<div class="empty">Aucune vidéo publiée pour le moment.</div>`;
       } else if (tab === "publier") {
         const today = new Date().toISOString().slice(0, 10);
-        const heading = isOwner() ? "Publier un son (Espace Propriétaire)" : "Publier un son";
         app.innerHTML = `
           <form id="publishForm" class="card">
-            <h2 style="margin-bottom:10px;">${heading}</h2>
+            <h2 style="margin-bottom:10px;">Publier un son</h2>
             <div class="form-group">
               <label>Titre du son</label>
               <input class="field-input" name="title" required placeholder="Ex: Nuit de Libreville" />
@@ -509,14 +457,9 @@
         });
       } else if (tab === "mes-sons") {
         const mine = getFilteredTracks(state.tracks.filter(t => state.savedIds.includes(t.id)));
-        app.innerHTML = `
-          <div class="card" style="margin-bottom:14px; background:var(--surface-2);">
-            <h3 style="color:var(--accent-2);">📁 Bibliothèque hors connexion</h3>
-            <p class="muted" style="margin-top:4px;">Les titres validés par SMS y restent accessibles sans internet.</p>
-          </div>
-        ` + (mine.length
-          ? mine.map(t => renderTrackCard(t, false)).join("")
-          : `<div class="empty">Aucun son enregistré dans Mes sons.</div>`);
+        app.innerHTML = mine.length
+          ? mine.map(renderTrackCard).join("")
+          : `<div class="empty">Aucun son enregistré dans Mes sons.</div>`;
       } else if (tab === "artistes") {
         const names = [...new Set(getFilteredTracks(state.tracks).map(t => t.artist))];
         app.innerHTML = names.length
@@ -540,10 +483,8 @@
     function toggleSave(id) {
       if (state.savedIds.includes(id)) {
         state.savedIds = state.savedIds.filter(x => x !== id);
-        showToast("Titre retiré de Mes sons.");
       } else {
         state.savedIds.push(id);
-        showToast("Titre enregistré dans Mes sons.");
       }
       saveState();
       render();
@@ -558,6 +499,7 @@
       render();
     }
 
+    // Dépôt hors application Libertis avec code SMS à usage unique
     function openLibertisModal(trackId) {
       const code = prompt("Dépôt hors application sur Libertis effectué. Entrez votre code de référence SMS à usage unique :");
       if (!code) return;
@@ -571,14 +513,6 @@
       saveState();
       alert("Code SMS validé. Le titre est ajouté à Mes sons.");
       render();
-    }
-
-    function showToast(msg) {
-      const t = document.createElement("div");
-      t.style.cssText = "position:fixed; bottom:84px; left:50%; transform:translateX(-50%); background:#0f172a; color:#fff; padding:10px 16px; border-radius:10px; font-size:0.85rem; z-index:200; box-shadow:0 4px 12px rgba(0,0,0,0.5);";
-      t.textContent = msg;
-      document.body.appendChild(t);
-      setTimeout(() => t.remove(), 2600);
     }
 
     function escapeHtml(s) {
