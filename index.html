@@ -12,6 +12,7 @@
   --bg-elevated: #1c122c;
   --accent-primary: #7c3aed;
   --accent-secondary: #e11d48;
+  --accent-hover: #6d28d9;
   --header-grad: linear-gradient(135deg, #09060e 0%, #240f42 65%, #3b0718 100%);
   --text-main: #f8fafc;
   --text-muted: #94a3b8;
@@ -21,12 +22,12 @@
   --gabon-blue: #3a75c4;
   --sec-audio: #7c3aed;
   --sec-videos: #e11d48;
-  --sec-artists: #f59e0b;
-  --sec-account: #06b6d4;
   --sec-offline: #009e60;
+  --sec-publish: #f59e0b;
+  --sec-account: #06b6d4;
 }
 * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.5; padding-bottom: 92px; }
+body { background-color: var(--bg-dark); color: var(--text-main); line-height: 1.5; padding-bottom: 92px; transition: background-color 0.25s ease; }
 
 header {
   background: var(--header-grad);
@@ -41,7 +42,7 @@ header {
   gap: 10px;
   flex-wrap: wrap;
 }
-.brand { font-size: 1.15rem; font-weight: 800; display: flex; align-items: center; gap: 8px; }
+.brand { font-size: 1.2rem; font-weight: 800; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
 .brand span.gab { color: var(--gabon-green); }
 .brand span.music { color: var(--gabon-yellow); }
 .brand-flag { width: 28px; height: 6px; border-radius: 999px; background: linear-gradient(90deg, #009e60 0% 33.3%, #fcd116 33.3% 66.6%, #3a75c4 66.6% 100%); }
@@ -50,140 +51,282 @@ header {
   font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px;
   border: 1px solid rgba(0, 158, 96, 0.55); background: rgba(0, 158, 96, 0.16); color: #6ee7b7;
 }
-.role-pill.artist { border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.16); color: #fde047; }
+.role-pill.artist {
+  border-color: rgba(245, 158, 11, 0.55); background: rgba(245, 158, 11, 0.16); color: #fde047;
+}
 .network-pill {
   font-size: 0.68rem; font-weight: 700; padding: 4px 9px; border-radius: 999px;
   border: 1px solid rgba(58, 117, 196, 0.5); background: rgba(58, 117, 196, 0.15); color: #93c5fd;
 }
-.network-pill.offline { border-color: rgba(225, 29, 72, 0.6); background: rgba(225, 29, 72, 0.18); color: #fda4af; }
+.network-pill.offline {
+  border-color: rgba(225, 29, 72, 0.6); background: rgba(225, 29, 72, 0.18); color: #fda4af;
+}
 
-/* Barre fixe en bas : 5 boutons en mode visiteur, + Publier en mode artiste */
 .nav-wrapper {
-  background: #0b0712;
+  background: #0e0916;
   border-top: 1px solid var(--border-subtle);
   position: fixed;
   bottom: 0;
   left: 0;
   right: 0;
-  z-index: 80;
-  padding: 6px 8px calc(6px + env(safe-area-inset-bottom));
+  z-index: 55;
+  padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
 }
 .nav-tabs {
   max-width: 1080px;
   margin: 0 auto;
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 6px;
-}
-.nav-tabs.artist-mode {
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(96px, 1fr));
+  gap: 8px;
 }
 .tab-btn {
   background: var(--bg-elevated);
   color: var(--text-muted);
   border: 1px solid var(--border-subtle);
-  padding: 8px 4px;
+  padding: 10px 8px;
   border-radius: 10px;
-  font-size: 0.72rem;
+  font-size: 0.78rem;
   font-weight: 700;
   cursor: pointer;
+  transition: all 0.2s ease;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
-  min-height: 50px;
+  gap: 5px;
+  min-height: 40px;
 }
-.tab-btn[data-tab="audioTab"].active { background: var(--sec-audio); color: #fff; border-color: var(--sec-audio); }
-.tab-btn[data-tab="videosTab"].active { background: var(--sec-videos); color: #fff; border-color: var(--sec-videos); }
-.tab-btn[data-tab="artistsTab"].active { background: var(--sec-artists); color: #09060e; border-color: var(--sec-artists); }
-.tab-btn[data-tab="accountTab"].active { background: var(--sec-account); color: #09060e; border-color: var(--sec-account); }
-.tab-btn[data-tab="mySoundsTab"].active { background: var(--sec-offline); color: #fff; border-color: var(--sec-offline); }
-.tab-btn[data-tab="publishTab"].active { background: #eab308; color: #09060e; border-color: #eab308; }
+.tab-btn:hover { border-color: var(--accent-primary); color: #fff; }
+.tab-btn[data-tab="audioTab"].active { background: var(--sec-audio); border-color: var(--sec-audio); color: #fff; box-shadow: 0 2px 12px rgba(124, 58, 237, 0.4); }
+.tab-btn[data-tab="videosTab"].active { background: var(--sec-videos); border-color: var(--sec-videos); color: #fff; box-shadow: 0 2px 12px rgba(225, 29, 72, 0.4); }
+.tab-btn[data-tab="mySoundsTab"].active { background: var(--sec-offline); border-color: var(--sec-offline); color: #fff; box-shadow: 0 2px 12px rgba(0, 158, 96, 0.4); }
+.tab-btn[data-tab="publishTab"].active { background: var(--sec-publish); border-color: var(--sec-publish); color: #09060e; }
+.tab-btn[data-tab="accountTab"].active { background: var(--sec-account); border-color: var(--sec-account); color: #09060e; }
+.tab-btn[data-tab="artistsTab"].active { background: #d97706; border-color: #d97706; color: #09060e; }
 .tab-btn.hidden-for-visitor { display: none !important; }
-.count-badge { font-size: 0.64rem; padding: 0 5px; border-radius: 999px; background: rgba(255,255,255,0.2); }
+.count-badge {
+  background: rgba(255, 255, 255, 0.22);
+  color: #fff;
+  font-size: 0.68rem;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-weight: 800;
+}
 
 .container { max-width: 1080px; margin: 0 auto; padding: 14px; }
 .section { display: none; }
-.section.active { display: block; }
+.section.active { display: block; animation: fadeIn 0.2s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
 .section-hero {
-  background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px;
-  padding: 16px; margin-bottom: 14px; display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 14px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
 }
-.section-hero h1 { font-size: 1.2rem; margin-bottom: 4px; }
+.section-hero.audio-hero { border-top: 3px solid var(--sec-audio); }
+.section-hero.video-hero { border-top: 3px solid var(--sec-videos); }
+.section-hero.offline-hero { border-top: 3px solid var(--sec-offline); }
+.section-hero h1 { font-size: 1.25rem; margin-bottom: 4px; }
 .section-hero p { font-size: 0.84rem; color: var(--text-muted); }
 
 .stats-row { display: flex; gap: 10px; flex-wrap: wrap; }
-.stat-chip { background: rgba(255,255,255,0.04); border: 1px solid var(--border-subtle); border-radius: 10px; padding: 8px 12px; text-align: center; min-width: 90px; }
-.stat-chip strong { display: block; font-size: 1rem; }
+.stat-chip {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid var(--border-subtle);
+  border-radius: 10px;
+  padding: 8px 12px;
+  text-align: center;
+  min-width: 90px;
+}
+.stat-chip strong { display: block; font-size: 1rem; color: #fff; }
 .stat-chip span { font-size: 0.7rem; color: var(--text-muted); }
 
-.toolbar { display: flex; gap: 10px; margin-bottom: 14px; flex-wrap: wrap; }
-.toolbar input[type="search"], .toolbar select {
-  background: #0b0712; border: 1px solid var(--border-subtle); color: var(--text-main);
-  padding: 10px 12px; border-radius: 10px; font-size: 0.88rem;
+.toolbar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+  align-items: center;
 }
-.toolbar input[type="search"] { flex: 1; min-width: 200px; }
+.toolbar input[type="search"], .toolbar select {
+  background: #0b0712;
+  border: 1px solid var(--border-subtle);
+  color: var(--text-main);
+  padding: 10px 12px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+}
+.toolbar input[type="search"] { flex: 1; min-width: 220px; }
+.toolbar select { min-width: 170px; }
 
 .chips-row { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 14px; }
 .genre-chip {
-  background: rgba(124, 58, 237, 0.14); border: 1px solid rgba(124, 58, 237, 0.4);
-  color: #e9d5ff; border-radius: 999px; padding: 5px 12px; font-size: 0.76rem; font-weight: 600; cursor: pointer;
+  background: rgba(124, 58, 237, 0.14);
+  border: 1px solid rgba(124, 58, 237, 0.4);
+  color: #e9d5ff;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-size: 0.76rem;
+  font-weight: 600;
+  cursor: pointer;
 }
-.genre-chip.active { background: var(--accent-primary); color: #fff; }
+.genre-chip.active, .genre-chip:hover { background: var(--accent-primary); color: #fff; border-color: transparent; }
 
 .now-playing-bar {
-  background: linear-gradient(135deg, #160c26, #0d1c19); border: 1px solid rgba(0, 158, 96, 0.5);
-  border-radius: 14px; padding: 14px; margin-bottom: 14px; display: none;
+  background: linear-gradient(135deg, #160c26, #0d1c19);
+  border: 1px solid rgba(0, 158, 96, 0.5);
+  border-radius: 14px;
+  padding: 14px;
+  margin-bottom: 14px;
+  display: none;
 }
 .now-playing-bar.active { display: block; }
 .now-playing-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 8px; }
-.now-playing-bar audio { width: 100%; border-radius: 8px; margin-top: 6px; }
+.now-playing-bar audio, .now-playing-bar video { width: 100%; border-radius: 8px; margin-top: 6px; background: #000; }
 
-.media-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px; }
+.audio-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+.video-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 14px;
+}
+
 .media-card {
-  background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px;
-  overflow: hidden; display: flex; flex-direction: column; justify-content: space-between;
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: transform 0.15s ease, border-color 0.15s ease;
 }
+.media-card:hover { transform: translateY(-2px); border-color: var(--accent-primary); }
+.video-card:hover { border-color: var(--sec-videos); }
+
 .media-cover {
-  height: 112px; background: radial-gradient(circle at top left, rgba(124,58,237,0.45), #09060e 75%);
-  position: relative; display: flex; align-items: center; justify-content: center; font-size: 2.2rem;
+  height: 112px;
+  background: radial-gradient(circle at top left, rgba(124,58,237,0.45), #09060e 75%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
 }
-.video-cover { height: 155px; background: radial-gradient(circle at center, rgba(225,29,72,0.38), #09060e 75%); }
-.badge-tl { position: absolute; top: 10px; left: 10px; font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 6px; background: rgba(124,58,237,0.9); }
-.badge-tl.video { background: rgba(225,29,72,0.92); }
-.badge-tr { position: absolute; top: 10px; right: 10px; font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 999px; background: rgba(252,209,22,0.22); border: 1px solid #fcd116; color: #fde047; }
-.badge-tr.offline { background: rgba(0,158,96,0.25); border-color: #009e60; color: #6ee7b7; }
-.badge-tr.free { background: rgba(56,189,248,0.22); border-color: #38bdf8; color: #7dd3fc; }
+.video-cover {
+  height: 165px;
+  background: radial-gradient(circle at center, rgba(225,29,72,0.38), #09060e 75%);
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.8rem;
+}
+.badge-tl {
+  position: absolute; top: 10px; left: 10px;
+  font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 6px;
+  background: rgba(124, 58, 237, 0.9); color: #fff; text-transform: uppercase;
+}
+.badge-tl.video { background: rgba(225, 29, 72, 0.92); }
+.badge-tr {
+  position: absolute; top: 10px; right: 10px;
+  font-size: 0.66rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+  background: rgba(252, 209, 22, 0.22); border: 1px solid #fcd116; color: #fde047;
+}
+.badge-tr.offline { background: rgba(0, 158, 96, 0.25); border-color: #009e60; color: #6ee7b7; }
+.badge-tr.free { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; color: #7dd3fc; }
 
 .media-body { padding: 12px; display: flex; flex-direction: column; gap: 6px; flex: 1; }
-.media-title { font-size: 0.98rem; font-weight: 800; }
+.media-title { font-size: 0.98rem; font-weight: 800; color: #fff; }
 .media-meta { font-size: 0.79rem; color: #c4b5fd; }
 .media-stats { font-size: 0.72rem; color: var(--text-muted); }
-.media-actions { padding: 0 12px 12px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 
-.btn { border: none; border-radius: 9px; padding: 9px 10px; font-size: 0.78rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+.media-actions {
+  padding: 0 12px 12px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.media-actions.single { grid-template-columns: 1fr; }
+
+.btn {
+  border: none;
+  border-radius: 9px;
+  padding: 9px 10px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: opacity 0.15s ease, transform 0.1s ease;
+}
+.btn:hover { opacity: 0.92; }
+.btn:active { transform: scale(0.98); }
 .btn-listen { background: var(--gabon-green); color: #fff; }
 .btn-download-paid { background: linear-gradient(90deg, #d97706, #eab308); color: #09060e; }
 .btn-download-free { background: #0284c7; color: #fff; }
 .btn-outline { background: transparent; border: 1px solid var(--border-subtle); color: var(--text-main); }
+.btn-red { background: #e11d48; color: #fff; }
 .btn-purple { background: var(--accent-primary); color: #fff; }
 
-.card { background: var(--bg-card); border: 1px solid var(--border-subtle); border-radius: 14px; padding: 16px; margin-bottom: 12px; }
+.card {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: 14px;
+  padding: 16px;
+  margin-bottom: 12px;
+}
+.card h2 { font-size: 1.05rem; margin-bottom: 10px; }
 label { display: block; font-size: 0.8rem; color: var(--text-muted); margin-bottom: 4px; font-weight: 600; }
-input, select { width: 100%; background: #0b0712; border: 1px solid var(--border-subtle); color: var(--text-main); padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 10px; }
+input[type="text"], input[type="email"], input[type="password"], select, textarea {
+  width: 100%; background: #0b0712; border: 1px solid var(--border-subtle);
+  color: var(--text-main); padding: 10px 12px; border-radius: 8px; font-size: 0.88rem; margin-bottom: 10px;
+}
 
-.modal-backdrop { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.86); z-index: 200; align-items: center; justify-content: center; padding: 14px; }
+.modal-backdrop {
+  display: none; position: fixed; inset: 0; background: rgba(0, 0, 0, 0.86);
+  z-index: 200; align-items: center; justify-content: center; padding: 14px;
+}
 .modal-backdrop.open { display: flex; }
-.modal-card { background: #160e24; border: 1px solid #fcd116; border-radius: 16px; max-width: 440px; width: 100%; padding: 18px; }
-.payment-info { background: rgba(252,209,22,0.1); border: 1px solid rgba(252,209,22,0.45); color: #fef08a; font-size: 0.8rem; padding: 10px 12px; border-radius: 10px; margin: 10px 0; }
-.verify-status { border-radius: 8px; padding: 9px 11px; font-size: 0.78rem; margin-bottom: 12px; background: rgba(15,23,42,0.75); border: 1px solid rgba(148,163,184,0.35); }
-.verify-status.valid { border-color: #009e60; background: rgba(0,158,96,0.2); color: #6ee7b7; }
-.verify-status.invalid { border-color: #e11d48; background: rgba(225,29,72,0.18); color: #fda4af; }
+.modal-card {
+  background: #160e24; border: 1px solid #fcd116; border-radius: 16px;
+  max-width: 440px; width: 100%; padding: 18px;
+}
+.payment-info {
+  background: rgba(252, 209, 22, 0.1); border: 1px solid rgba(252, 209, 22, 0.45);
+  color: #fef08a; font-size: 0.8rem; padding: 10px 12px; border-radius: 10px; margin: 10px 0;
+}
+.verify-status {
+  border-radius: 8px; padding: 9px 11px; font-size: 0.78rem; margin-bottom: 12px;
+  background: rgba(15, 23, 42, 0.75); border: 1px solid rgba(148, 163, 184, 0.35); color: #cbd5e1;
+}
+.verify-status.valid { border-color: #009e60; background: rgba(0, 158, 96, 0.2); color: #6ee7b7; }
+.verify-status.invalid { border-color: #e11d48; background: rgba(225, 29, 72, 0.18); color: #fda4af; }
 
-.empty-state { grid-column: 1 / -1; text-align: center; padding: 28px 14px; background: rgba(255,255,255,0.02); border: 1px dashed var(--border-subtle); border-radius: 12px; color: var(--text-muted); }
-.toast { position: fixed; bottom: 72px; left: 50%; transform: translateX(-50%); background: #1e1b4b; border: 1px solid var(--accent-primary); color: #fff; padding: 10px 16px; border-radius: 999px; font-size: 0.82rem; z-index: 600; display: none; max-width: 92vw; text-align: center; }
+.empty-state {
+  grid-column: 1 / -1; text-align: center; padding: 28px 14px;
+  background: rgba(255,255,255,0.02); border: 1px dashed var(--border-subtle);
+  border-radius: 12px; color: var(--text-muted); font-size: 0.86rem;
+}
+
+.toast {
+  position: fixed; bottom: 76px; left: 50%; transform: translateX(-50%);
+  background: #1e1b4b; border: 1px solid var(--accent-primary); color: #fff;
+  padding: 10px 16px; border-radius: 999px; font-size: 0.82rem; z-index: 600;
+  display: none; max-width: 92vw; text-align: center;
+}
 </style>
 </head>
 <body>
@@ -200,10 +343,12 @@ input, select { width: 100%; background: #0b0712; border: 1px solid var(--border
 </header>
 
 <main class="container">
+
+  <!-- LECTEUR ACTIF PARTAGÉ (ÉCOUTE GRATUITE / HORS LIGNE) -->
   <div class="now-playing-bar" id="nowPlayingBar">
     <div class="now-playing-top">
       <div>
-        <span style="font-size:0.68rem;font-weight:800;color:#6ee7b7;text-transform:uppercase;" id="nowPlayingMode">ÉCOUTE GRATUITE</span>
+        <span style="font-size:0.68rem;font-weight:800;color:#6ee7b7;text-transform:uppercase;" id="nowPlayingMode">ÉCOUTE GRATUITE EN STREAMING</span>
         <div style="font-size:1rem;font-weight:800;" id="nowPlayingTitle">—</div>
         <div style="font-size:0.78rem;color:#c4b5fd;" id="nowPlayingMeta">—</div>
       </div>
@@ -213,117 +358,105 @@ input, select { width: 100%; background: #0b0712; border: 1px solid var(--border
       </div>
     </div>
     <audio id="sharedAudioPlayer" controls></audio>
-    <div id="sharedVideoStage" style="display:none;margin-top:8px;padding:16px;border-radius:10px;background:radial-gradient(circle,#3b0764,#09060e);text-align:center;border:1px solid rgba(225,29,72,0.45);">
-      <div style="font-size:1.8rem;">🎬</div>
-      <div style="font-size:0.85rem;color:#fda4af;" id="videoStageLabel">Lecture vidéo gratuite…</div>
+    <div id="sharedVideoStage" style="display:none;margin-top:8px;padding:18px;border-radius:10px;background:radial-gradient(circle,#3b0764,#09060e);text-align:center;border:1px solid rgba(225,29,72,0.45);">
+      <div style="font-size:2rem;margin-bottom:4px;">🎬</div>
+      <div style="font-size:0.85rem;color:#fda4af;" id="videoStageLabel">Lecture gratuite du clip en cours…</div>
     </div>
   </div>
 
-  <!-- 1. AUDIO -->
+  <!-- ONGLET AUDIO -->
   <section id="audioTab" class="section active">
-    <div class="section-hero">
+    <div class="section-hero audio-hero">
       <div>
         <h1>Catalogue Audio Gabonais</h1>
-        <p>Écoute <strong>100% gratuite</strong>. Téléchargement payant (code de référence unique) enregistré dans <strong>Mes sons</strong>.</p>
+        <p>Écoutez tous les morceaux <strong>gratuitement</strong>. Pour télécharger hors ligne dans <strong>Mes sons</strong>, validez votre code de référence de paiement.</p>
       </div>
       <div class="stats-row">
-        <div class="stat-chip"><strong id="statAudioTotal">0</strong><span>Titres</span></div>
+        <div class="stat-chip"><strong id="statAudioTotal">0</strong><span>Titres audio</span></div>
         <div class="stat-chip"><strong id="statAudioPlays">0</strong><span>Écoutes</span></div>
       </div>
     </div>
+
     <div class="toolbar">
-      <input type="search" id="audioSearchInput" placeholder="Rechercher un son ou un artiste..." oninput="renderAudioGrid()" />
+      <input type="search" id="audioSearchInput" placeholder="Rechercher un titre audio ou un artiste..." oninput="renderAudioGrid()" />
       <select id="audioSortSelect" onchange="renderAudioGrid()">
         <option value="popular">Plus écoutés</option>
-        <option value="title">Alphabétique</option>
+        <option value="title">Ordre alphabétique</option>
         <option value="free">Gratuits d'abord</option>
       </select>
     </div>
+
     <div class="chips-row" id="audioGenreChips"></div>
-    <div class="media-grid" id="audioGrid"></div>
+    <div class="audio-grid" id="audioGrid"></div>
   </section>
 
-  <!-- 2. VIDÉO -->
+  <!-- ONGLET VIDÉO -->
   <section id="videosTab" class="section">
-    <div class="section-hero">
+    <div class="section-hero video-hero">
       <div>
         <h1>Clips Vidéo Officiels</h1>
-        <p>Regardez <strong>gratuitement</strong>. Téléchargez hors ligne dans <strong>Mes sons</strong>.</p>
+        <p>Regardez les clips <strong>gratuitement</strong>. Le téléchargement MP4 est protégé par <strong>code de référence unique</strong> et ajouté à <strong>Mes sons</strong>.</p>
       </div>
       <div class="stats-row">
-        <div class="stat-chip"><strong id="statVideoTotal">0</strong><span>Clips</span></div>
+        <div class="stat-chip"><strong id="statVideoTotal">0</strong><span>Clips vidéo</span></div>
         <div class="stat-chip"><strong id="statVideoPlays">0</strong><span>Vues</span></div>
       </div>
     </div>
+
     <div class="toolbar">
-      <input type="search" id="videoSearchInput" placeholder="Rechercher un clip..." oninput="renderVideoGrid()" />
-    </div>
-    <div class="media-grid" id="videoGrid"></div>
-  </section>
-
-  <!-- 3. ARTISTES -->
-  <section id="artistsTab" class="section">
-    <div class="section-hero">
-      <div>
-        <h1>Artistes GabMusic</h1>
-        <p>Découvrez les créateurs présents dans le catalogue.</p>
-      </div>
-    </div>
-    <div class="media-grid" id="artistsGrid"></div>
-  </section>
-
-  <!-- 4. COMPTE -->
-  <section id="accountTab" class="section">
-    <div class="card">
-      <h2>Profil & Mode d'accès</h2>
-      <label for="roleSelect">Mode actif</label>
-      <select id="roleSelect" onchange="changeUserRole()">
-        <option value="visitor">Visiteur (5 boutons en bas, sans Publier)</option>
-        <option value="artist">Artiste (Accès complet + Publier)</option>
+      <input type="search" id="videoSearchInput" placeholder="Rechercher un clip vidéo ou un artiste..." oninput="renderVideoGrid()" />
+      <select id="videoSortSelect" onchange="renderVideoGrid()">
+        <option value="popular">Plus vus</option>
+        <option value="title">Ordre alphabétique</option>
       </select>
-      <label for="displayNameInput">Nom affiché</label>
-      <input type="text" id="displayNameInput" value="Visiteur GabMusic" />
     </div>
+
+    <div class="video-grid" id="videoGrid"></div>
   </section>
 
-  <!-- 5. MES SONS (HORS LIGNE) -->
+  <!-- ONGLET MES SONS (MORCEAUX TÉLÉCHARGÉS) -->
   <section id="mySoundsTab" class="section">
-    <div class="section-hero">
+    <div class="section-hero offline-hero">
       <div>
-        <h1>Mes sons (Hors ligne)</h1>
-        <p>Stockage local persistant (IndexedDB) : écoutez vos sons et vidéos même sans connexion.</p>
+        <h1>Mes sons téléchargés</h1>
+        <p>Retrouvez tous vos morceaux audio et clips vidéo téléchargés pour une écoute rapide hors ligne.</p>
       </div>
       <div class="stats-row">
-        <div class="stat-chip"><strong id="statOfflineTotal">0</strong><span>Hors ligne</span></div>
+        <div class="stat-chip"><strong id="statOfflineTotal">0</strong><span>Téléchargés</span></div>
       </div>
     </div>
+
     <div class="toolbar">
       <select id="mySoundsFilter" onchange="renderMySoundsGrid()">
-        <option value="ALL">Tous</option>
-        <option value="audio">Audios</option>
-        <option value="video">Vidéos</option>
+        <option value="ALL">Tous mes téléchargements</option>
+        <option value="audio">Audios uniquement</option>
+        <option value="video">Vidéos uniquement</option>
       </select>
     </div>
-    <div class="media-grid" id="mySoundsGrid"></div>
+
+    <div class="audio-grid" id="mySoundsGrid"></div>
   </section>
 
-  <!-- PUBLIER (ARTISTE UNIQUEMENT) -->
+  <!-- ONGLET PUBLIER (MASQUÉ POUR LES VISITEURS) -->
   <section id="publishTab" class="section">
     <div class="card">
-      <h2>Publier un contenu (Artiste)</h2>
+      <h2>Publier un contenu (Espace Artiste)</h2>
+      <p style="font-size:0.8rem;color:var(--text-muted);margin-bottom:12px;">Cet onglet est strictement réservé aux comptes Artiste et reste masqué en mode Visiteur.</p>
       <label for="pubType">Format</label>
       <select id="pubType">
-        <option value="audio">Audio</option>
-        <option value="video">Vidéo</option>
+        <option value="audio">Audio (MP3) — 500 FCFA</option>
+        <option value="video">Vidéo (MP4) — 800 FCFA</option>
       </select>
       <label for="pubTitle">Titre</label>
       <input type="text" id="pubTitle" placeholder="Ex: Libreville By Night" />
-      <label for="pubGenre">Genre</label>
+      <label for="pubGenre">Genre musical</label>
       <select id="pubGenre">
         <option value="Afrobeat">Afrobeat</option>
         <option value="Ntcham">Ntcham</option>
         <option value="Rap Gabonais">Rap Gabonais</option>
         <option value="Rumba / Zouk">Rumba / Zouk</option>
+        <option value="Gospel">Gospel</option>
+        <option value="Amapiano">Amapiano</option>
         <option value="Clip Vidéo">Clip Vidéo</option>
       </select>
       <label for="pubPricing">Tarif visiteur</label>
@@ -331,36 +464,63 @@ input, select { width: 100%; background: #0b0712; border: 1px solid var(--border
         <option value="paid">Payant (100 FCFA — Code de référence)</option>
         <option value="free">Gratuit (0 FCFA)</option>
       </select>
-      <label for="pubRefCode">Code de référence *</label>
+      <label for="pubRefCode">Code de référence de publication *</label>
       <input type="text" id="pubRefCode" placeholder="Ex: LIB-2026-984512" />
-      <button class="btn btn-purple" style="width:100%;" onclick="publishMedia()">Publier</button>
+      <button class="btn btn-purple" style="width:100%;" onclick="publishMedia()">Publier sur GabMusic</button>
     </div>
   </section>
+
+  <!-- ONGLET COMPTE -->
+  <section id="accountTab" class="section">
+    <div class="card">
+      <h2>Profil & Mode d'accès</h2>
+      <p style="font-size:0.82rem;color:var(--text-muted);margin-bottom:12px;">En <strong>mode Visiteur</strong>, le bouton Publier est masqué. Vous pouvez écouter gratuitement et télécharger via code de référence.</p>
+      <label for="roleSelect">Mode actif</label>
+      <select id="roleSelect" onchange="changeUserRole()">
+        <option value="visitor">Visiteur (Écoute gratuite, Téléchargement, Mes sons — sans Publier)</option>
+        <option value="artist">Artiste (Accès complet + bouton Publier)</option>
+      </select>
+      <label for="displayNameInput">Nom affiché</label>
+      <input type="text" id="displayNameInput" value="Visiteur GabMusic" oninput="updateDisplayName()" />
+    </div>
+  </section>
+
+  <!-- ONGLET ARTISTES (5E BOUTON EN BAS) -->
+  <section id="artistsTab" class="section">
+    <div class="section-hero">
+      <div>
+        <h1>Artistes GabMusic</h1>
+        <p>Retrouvez les artistes présents dans votre catalogue.</p>
+      </div>
+    </div>
+    <div class="audio-grid" id="artistsGrid"></div>
+  </section>
+
 </main>
 
-<!-- BARRE FIXE EN BAS : 5 BOUTONS EN MODE VISITEUR -->
+<!-- BARRE DE NAVIGATION EN BAS (5 BOUTONS VISIBLES EN MODE VISITEUR) -->
 <div class="nav-wrapper">
-  <nav class="nav-tabs" id="navTabsBar" aria-label="Navigation principale">
+  <nav class="nav-tabs" aria-label="Navigation principale GabMusic">
     <button class="tab-btn active" data-tab="audioTab">🎧 Audio <span class="count-badge" id="audioCountBadge">0</span></button>
     <button class="tab-btn" data-tab="videosTab">🎬 Vidéo <span class="count-badge" id="videosCountBadge">0</span></button>
-    <button class="tab-btn" data-tab="artistsTab">🎤 Artistes</button>
-    <button class="tab-btn" data-tab="accountTab">👤 Compte</button>
     <button class="tab-btn" data-tab="mySoundsTab">💾 Mes sons <span class="count-badge" id="mySoundsCountBadge">0</span></button>
+    <button class="tab-btn" data-tab="accountTab">👤 Compte</button>
+    <button class="tab-btn" data-tab="artistsTab">🎤 Artistes</button>
     <button class="tab-btn hidden-for-visitor" id="publishNavBtn" data-tab="publishTab">⬆ Publier</button>
   </nav>
 </div>
 
-<!-- MODALE PAIEMENT -->
+<!-- MODALE PAIEMENT PAR CODE DE RÉFÉRENCE -->
 <div class="modal-backdrop" id="paymentModal">
   <div class="modal-card">
-    <h2 style="color:#fde047;margin-bottom:6px;">🔒 Téléchargement — Code de Référence</h2>
-    <p id="paymentMediaSummary" style="font-size:0.86rem;font-weight:700;"></p>
+    <h2 style="color:#fde047;margin-bottom:6px;">🔒 Téléchargement Payant — Code de Référence</h2>
+    <p id="paymentMediaSummary" style="font-size:0.86rem;font-weight:700;color:#fff;"></p>
     <div class="payment-info">
-      Écoute gratuite. Pour télécharger hors ligne dans <strong>Mes sons</strong>, entrez votre code de référence unique (ex. <code>LIB-2026-849201</code>).
+      L'écoute en streaming est <strong>100% gratuite</strong>. Pour télécharger ce média et l'ajouter à <strong>Mes sons</strong>, saisissez votre <strong>code de référence de paiement unique</strong> (Libertis en priorité — ex. <code>LIB-2026-849201</code>).
     </div>
-    <label for="paymentRefInput">Code de référence *</label>
-    <input type="text" id="paymentRefInput" placeholder="LIB-2026-849201" oninput="liveCheckPaymentRef()" />
-    <div class="verify-status" id="verifyStatusBox">En attente d'un code unique…</div>
+    <label for="paymentRefInput">Code de référence de paiement *</label>
+    <input type="text" id="paymentRefInput" placeholder="Ex: LIB-2026-849201" autocomplete="off" style="text-transform:uppercase;font-family:monospace;" oninput="liveCheckPaymentRef()" />
+    <div class="verify-status" id="verifyStatusBox">En attente d'un code de référence unique…</div>
     <div style="display:flex;gap:8px;justify-content:flex-end;">
       <button class="btn btn-outline" onclick="closePaymentModal()">Annuler</button>
       <button class="btn btn-download-paid" id="confirmPayBtn" disabled onclick="confirmPaidDownload()">Valider & Télécharger</button>
@@ -375,23 +535,32 @@ const STORAGE_CATALOG = "gabmusic_v8_catalog";
 const STORAGE_MY_SOUNDS = "gabmusic_v8_my_sounds";
 const STORAGE_USED_REFS = "gabmusic_v8_used_refs";
 const STORAGE_ROLE = "gabmusic_v8_role";
+
 const VALID_PREFIXES = ["LIB-", "TXN-", "AIR-", "MOO-", "GAB-"];
 
 const DEFAULT_CATALOG = [
   { id: "trk_101", type: "audio", title: "Ma Number One", artist: "Falaman Star boys", genre: "Afrobeat", isPaid: true, priceFcfa: 100, plays: 1420, downloads: 310, duration: "3:24" },
   { id: "trk_102", type: "audio", title: "Ambiance Quartier (Promo)", artist: "Christo", genre: "Ntcham", isPaid: false, priceFcfa: 0, plays: 980, downloads: 195, duration: "2:58" },
+  { id: "trk_103", type: "audio", title: "Nuit de Libreville", artist: "Kelya G", genre: "Rumba / Zouk", isPaid: true, priceFcfa: 100, plays: 1120, downloads: 215, duration: "3:46" },
+  { id: "trk_104", type: "audio", title: "Ogooué Flow", artist: "Masta B", genre: "Rap Gabonais", isPaid: true, priceFcfa: 100, plays: 865, downloads: 140, duration: "3:12" },
   { id: "vid_201", type: "video", title: "Avant-goût Clip Officiel", artist: "Falaman Star boys", genre: "Clip Vidéo", isPaid: true, priceFcfa: 100, plays: 2890, downloads: 540, duration: "3:35" },
+  { id: "vid_202", type: "video", title: "Live Session Owendo", artist: "Christo", genre: "Ntcham", isPaid: true, priceFcfa: 100, plays: 1640, downloads: 280, duration: "4:10" },
   { id: "vid_203", type: "video", title: "Libreville Sunrise (Teaser)", artist: "Kelya G", genre: "Afrobeat", isPaid: false, priceFcfa: 0, plays: 1290, downloads: 320, duration: "1:45" }
 ];
 
+const DEFAULT_MY_SOUNDS = [
+  { mediaId: "trk_102", type: "audio", title: "Ambiance Quartier (Promo)", artist: "Christo", genre: "Ntcham", isPaid: false, refCode: "GRATUIT", downloadedAt: "2026-12-18T18:30:00.000Z" },
+  { mediaId: "trk_101", type: "audio", title: "Ma Number One", artist: "Falaman Star boys", genre: "Afrobeat", isPaid: true, refCode: "LIB-2026-000111", downloadedAt: "2026-12-18T20:14:00.000Z" }
+];
+
 let catalog = [...DEFAULT_CATALOG];
-let mySounds = [];
-let usedRefs = new Set();
+let mySounds = [...DEFAULT_MY_SOUNDS];
+let usedRefs = new Set(["LIB-2026-000111"]);
 let userRole = "visitor";
 let activeGenre = "Tous";
 let activeMediaId = null;
 let pendingPayMediaId = null;
-let blobUrlRef = null;
+let audioUrlRef = null;
 let validatedPlays = new Set();
 let dbInstance = null;
 
@@ -458,21 +627,32 @@ function updateNetworkBadge() {
   badge.className = online ? "network-pill" : "network-pill offline";
 }
 
+function showToast(msg) {
+  const el = document.getElementById("toastMsg");
+  el.textContent = msg;
+  el.style.display = "block";
+  clearTimeout(window.__gmToast);
+  window.__gmToast = setTimeout(() => { el.style.display = "none"; }, 3400);
+}
+
+function esc(s) {
+  return String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+}
+
 function applyRoleVisibility() {
   const pubBtn = document.getElementById("publishNavBtn");
-  const navBar = document.getElementById("navTabsBar");
   const badge = document.getElementById("headerRoleBadge");
   const roleSel = document.getElementById("roleSelect");
   if (roleSel) roleSel.value = userRole;
   if (userRole === "visitor") {
     pubBtn.classList.add("hidden-for-visitor");
-    navBar.classList.remove("artist-mode");
     badge.textContent = "Mode Visiteur";
     badge.className = "role-pill";
-    if (document.getElementById("publishTab").classList.contains("active")) switchTab("audioTab");
+    if (document.getElementById("publishTab").classList.contains("active")) {
+      switchTab("audioTab");
+    }
   } else {
     pubBtn.classList.remove("hidden-for-visitor");
-    navBar.classList.add("artist-mode");
     badge.textContent = "Mode Artiste";
     badge.className = "role-pill artist";
   }
@@ -482,13 +662,19 @@ function changeUserRole() {
   userRole = document.getElementById("roleSelect").value;
   saveState();
   applyRoleVisibility();
+  showToast(userRole === "visitor" ? "Mode Visiteur activé : bouton Publier masqué." : "Mode Artiste activé : bouton Publier visible.");
 }
+
+function updateDisplayName() {}
 
 function switchTab(tabId) {
   document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.tab === tabId));
   document.querySelectorAll(".section").forEach(s => s.classList.toggle("active", s.id === tabId));
 }
-document.querySelectorAll(".tab-btn").forEach(btn => btn.addEventListener("click", () => switchTab(btn.dataset.tab)));
+
+document.querySelectorAll(".tab-btn").forEach(btn => {
+  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
+});
 
 function createSynthAudioBlob(seedText) {
   const sampleRate = 22050, durationSec = 5, numSamples = sampleRate * durationSec;
@@ -510,7 +696,7 @@ function createSynthAudioBlob(seedText) {
   return new Blob([buf], { type: "audio/wav" });
 }
 
-function attach30sValidation(audioEl, mediaId) {
+function attachSingle30sValidation(audioEl, mediaId) {
   audioEl.ontimeupdate = () => {
     if (audioEl.currentTime >= 30 && !validatedPlays.has(mediaId)) {
       validatedPlays.add(mediaId);
@@ -518,8 +704,8 @@ function attach30sValidation(audioEl, mediaId) {
       if (item) {
         item.plays += 1;
         saveState();
-        renderStatsOnly();
-        showToast("Écoute validée (30s) : " + item.title);
+        renderAll();
+        showToast("Écoute validée (30s) : « " + item.title + " »");
       }
     }
   };
@@ -529,29 +715,39 @@ function playFreeStream(mediaId) {
   const item = catalog.find(x => x.id === mediaId);
   if (!item) return;
   activeMediaId = item.id;
+
   const bar = document.getElementById("nowPlayingBar");
   const audioEl = document.getElementById("sharedAudioPlayer");
   const vStage = document.getElementById("sharedVideoStage");
   const dlBtn = document.getElementById("nowPlayingDlBtn");
 
-  document.getElementById("nowPlayingMode").textContent = item.type === "video" ? "LECTURE GRATUITE • VIDÉO" : "ÉCOUTE GRATUITE • AUDIO";
+  document.getElementById("nowPlayingMode").textContent = item.type === "video" ? "LECTURE GRATUITE • CLIP VIDÉO" : "ÉCOUTE GRATUITE EN STREAMING";
   document.getElementById("nowPlayingTitle").textContent = item.title;
-  document.getElementById("nowPlayingMeta").textContent = `${item.artist} • ${item.genre}`;
+  document.getElementById("nowPlayingMeta").textContent = item.artist + " • " + item.genre + " • " + (item.duration || "—");
 
-  const owned = mySounds.some(s => s.mediaId === item.id);
-  dlBtn.style.display = owned ? "none" : "inline-flex";
-  dlBtn.textContent = item.isPaid ? "🔒 Télécharger (100 FCFA)" : "⬇ Télécharger (Gratuit)";
-  dlBtn.className = item.isPaid ? "btn btn-download-paid" : "btn btn-download-free";
+  const already = mySounds.some(s => s.mediaId === item.id);
+  if (already) {
+    dlBtn.style.display = "none";
+  } else {
+    dlBtn.style.display = "inline-flex";
+    dlBtn.textContent = item.isPaid ? "🔒 Télécharger (100 FCFA)" : "⬇ Télécharger (Gratuit)";
+    dlBtn.className = item.isPaid ? "btn btn-download-paid" : "btn btn-download-free";
+  }
 
-  if (blobUrlRef) URL.revokeObjectURL(blobUrlRef);
-  blobUrlRef = URL.createObjectURL(createSynthAudioBlob(item.id));
-  audioEl.src = blobUrlRef;
-  attach30sValidation(audioEl, item.id);
+  if (audioUrlRef) URL.revokeObjectURL(audioUrlRef);
+  audioUrlRef = URL.createObjectURL(createSynthAudioBlob(item.id));
+  audioEl.src = audioUrlRef;
+  attachSingle30sValidation(audioEl, item.id);
   audioEl.play().catch(() => {});
 
-  vStage.style.display = item.type === "video" ? "block" : "none";
-  document.getElementById("videoStageLabel").textContent = `Lecture gratuite : ${item.title}`;
+  if (item.type === "video") {
+    vStage.style.display = "block";
+    document.getElementById("videoStageLabel").textContent = "Lecture vidéo gratuite : « " + item.title + " » — " + item.artist;
+  } else {
+    vStage.style.display = "none";
+  }
   bar.classList.add("active");
+  showToast("Écoute gratuite lancée : « " + item.title + " »");
 }
 
 async function playOfflineSound(mediaId) {
@@ -563,28 +759,35 @@ async function playOfflineSound(mediaId) {
   document.getElementById("nowPlayingDlBtn").style.display = "none";
   document.getElementById("nowPlayingMode").textContent = "LECTURE HORS LIGNE • MES SONS";
   document.getElementById("nowPlayingTitle").textContent = entry.title;
-  document.getElementById("nowPlayingMeta").textContent = `${entry.artist} • Réf: ${entry.refCode}`;
+  document.getElementById("nowPlayingMeta").textContent = entry.artist + " • " + entry.genre + " • Réf: " + entry.refCode;
 
-  const record = await getMediaBlob(mediaId);
-  const blob = record ? record.blob : createSynthAudioBlob(mediaId);
-  if (blobUrlRef) URL.revokeObjectURL(blobUrlRef);
-  blobUrlRef = URL.createObjectURL(blob);
-  audioEl.src = blobUrlRef;
+  const saved = await getMediaBlob(mediaId).catch(() => null);
+  const blob = saved ? saved.blob : createSynthAudioBlob(entry.mediaId);
+  if (audioUrlRef) URL.revokeObjectURL(audioUrlRef);
+  audioUrlRef = URL.createObjectURL(blob);
+  audioEl.src = audioUrlRef;
   audioEl.ontimeupdate = null;
   audioEl.play().catch(() => {});
   vStage.style.display = entry.type === "video" ? "block" : "none";
-  document.getElementById("videoStageLabel").textContent = `Lecture hors ligne : ${entry.title}`;
+  if (entry.type === "video") {
+    document.getElementById("videoStageLabel").textContent = "Lecture vidéo hors ligne : « " + entry.title + " »";
+  }
   bar.classList.add("active");
+  showToast("Lecture hors ligne depuis Mes sons : « " + entry.title + " »");
 }
 
 function stopPlayback() {
   const audioEl = document.getElementById("sharedAudioPlayer");
   audioEl.pause();
   audioEl.removeAttribute("src");
+  audioEl.ontimeupdate = null;
   document.getElementById("nowPlayingBar").classList.remove("active");
 }
 
-function openPaymentForCurrent() { if (activeMediaId) requestDownload(activeMediaId); }
+function openPaymentForCurrent() {
+  if (!activeMediaId) return;
+  requestDownload(activeMediaId);
+}
 
 function requestDownload(mediaId) {
   const item = catalog.find(x => x.id === mediaId);
@@ -599,10 +802,15 @@ function requestDownload(mediaId) {
     return;
   }
   pendingPayMediaId = item.id;
-  document.getElementById("paymentMediaSummary").textContent = `${item.title} — ${item.artist} (100 FCFA)`;
-  document.getElementById("paymentRefInput").value = "";
+  document.getElementById("paymentMediaSummary").textContent = "[" + (item.type === "video" ? "VIDÉO" : "AUDIO") + "] " + item.title + " — " + item.artist + " (100 FCFA)";
+  const inp = document.getElementById("paymentRefInput");
+  inp.value = "";
+  const status = document.getElementById("verifyStatusBox");
+  status.className = "verify-status";
+  status.textContent = "En attente d'un code de référence unique…";
   document.getElementById("confirmPayBtn").disabled = true;
   document.getElementById("paymentModal").classList.add("open");
+  setTimeout(() => inp.focus(), 60);
 }
 
 function closePaymentModal() {
@@ -612,12 +820,14 @@ function closePaymentModal() {
 
 function checkRefCode(raw) {
   const code = String(raw || "").trim().toUpperCase();
-  if (!code) return { ok: false, state: "", msg: "En attente d'un code unique…" };
-  if (!VALID_PREFIXES.some(p => code.startsWith(p)) || (code.match(/\d/g) || []).length < 4) {
-    return { ok: false, state: "invalid", msg: "Utilisez LIB-, TXN-, AIR-, MOO- ou GAB- + 4 chiffres." };
-  }
-  if (usedRefs.has(code)) return { ok: false, state: "invalid", msg: "Code déjà utilisé." };
-  return { ok: true, state: "valid", code, msg: `✓ Code valide (${code}).` };
+  if (!code) return { ok: false, state: "", msg: "En attente d'un code de référence unique…" };
+  if (!/^[A-Z0-9-]+$/.test(code)) return { ok: false, state: "invalid", msg: "Format invalide : utilisez uniquement lettres, chiffres et tirets." };
+  if (code.length < 6 || code.length > 32) return { ok: false, state: "invalid", msg: "Le code doit contenir entre 6 et 32 caractères." };
+  const hasPrefix = VALID_PREFIXES.some(p => code.startsWith(p));
+  const digits = (code.match(/\d/g) || []).length;
+  if (!hasPrefix || digits < 4) return { ok: false, state: "invalid", msg: "Préfixe attendu : LIB-, TXN-, AIR-, MOO- ou GAB- suivi d'au moins 4 chiffres." };
+  if (usedRefs.has(code)) return { ok: false, state: "invalid", msg: "Code déjà utilisé. Chaque téléchargement exige une référence unique." };
+  return { ok: true, state: "valid", code, msg: "✓ Code valide et disponible (" + code + "). Prêt à télécharger." };
 }
 
 function liveCheckPaymentRef() {
@@ -639,43 +849,79 @@ function confirmPaidDownload() {
 
 async function completeDownload(item, refCode) {
   const blob = createSynthAudioBlob(item.id);
-  await saveMediaBlob(item.id, blob, item.type === "video" ? "video/mp4" : "audio/wav");
+  await saveMediaBlob(item.id, blob, item.type === "video" ? "video/mp4" : "audio/wav").catch(() => {});
   item.downloads += 1;
   mySounds.unshift({
-    mediaId: item.id, type: item.type, title: item.title, artist: item.artist,
-    genre: item.genre, isPaid: item.isPaid, refCode, downloadedAt: new Date().toISOString()
+    mediaId: item.id,
+    type: item.type,
+    title: item.title,
+    artist: item.artist,
+    genre: item.genre,
+    isPaid: item.isPaid,
+    refCode,
+    downloadedAt: new Date().toISOString()
   });
   saveState();
   renderAll();
-  showToast(`Stocké hors ligne dans Mes sons : ${item.title}`);
+  showToast("Ajouté à « Mes sons » : " + item.title + (item.isPaid ? " (Réf: " + refCode + ")" : " (Gratuit)"));
+}
+
+async function removeFromMySounds(mediaId) {
+  mySounds = mySounds.filter(s => s.mediaId !== mediaId);
+  try {
+    const db = dbInstance || await openOfflineDB();
+    db.transaction("media_blobs", "readwrite").objectStore("media_blobs").delete(mediaId);
+  } catch (_) {}
+  saveState();
+  renderAll();
+  showToast("Retiré de « Mes sons ».");
 }
 
 function publishMedia() {
-  if (userRole === "visitor") return;
+  if (userRole === "visitor") {
+    showToast("Action refusée : les visiteurs ne peuvent pas publier.");
+    return;
+  }
   const type = document.getElementById("pubType").value;
   const title = document.getElementById("pubTitle").value.trim();
   const genre = document.getElementById("pubGenre").value;
   const isPaid = document.getElementById("pubPricing").value === "paid";
-  const check = checkRefCode(document.getElementById("pubRefCode").value);
-  if (!title || !check.ok) { showToast(check.msg || "Titre requis."); return; }
+  const ref = document.getElementById("pubRefCode").value.trim().toUpperCase();
+  const check = checkRefCode(ref);
+  if (!title) { showToast("Veuillez saisir un titre."); return; }
+  if (!check.ok) { showToast(check.msg); return; }
   usedRefs.add(check.code);
   catalog.unshift({
     id: (type === "video" ? "vid_" : "trk_") + Date.now(),
-    type, title, artist: document.getElementById("displayNameInput").value.trim() || "Artiste GabMusic",
-    genre, isPaid, priceFcfa: isPaid ? 100 : 0, plays: 0, downloads: 0, duration: "3:15"
+    type,
+    title,
+    artist: document.getElementById("displayNameInput").value.trim() || "Artiste GabMusic",
+    genre,
+    isPaid,
+    priceFcfa: isPaid ? 100 : 0,
+    plays: 0,
+    downloads: 0,
+    duration: type === "video" ? "3:30" : "3:00"
   });
+  document.getElementById("pubTitle").value = "";
+  document.getElementById("pubRefCode").value = "";
   saveState();
   renderAll();
   switchTab(type === "video" ? "videosTab" : "audioTab");
+  showToast("Contenu publié avec succès (Réf: " + check.code + ").");
 }
 
-function esc(s) { return String(s || "").replace(/[&<>"']/g, m => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[m])); }
-
 function renderGenreChips() {
-  const genres = ["Tous", ...new Set(catalog.filter(x => x.type === "audio").map(x => x.genre))];
-  document.getElementById("audioGenreChips").innerHTML = genres.map(g =>
-    `<button class="genre-chip ${activeGenre === g ? "active" : ""}" onclick="activeGenre='${esc(g)}';renderAll();">${esc(g)}</button>`
+  const audioGenres = ["Tous", ...new Set(catalog.filter(x => x.type === "audio").map(x => x.genre))];
+  document.getElementById("audioGenreChips").innerHTML = audioGenres.map(g =>
+    `<button class="genre-chip ${activeGenre === g ? "active" : ""}" onclick="setAudioGenre('${esc(g)}')">${esc(g)}</button>`
   ).join("");
+}
+
+function setAudioGenre(g) {
+  activeGenre = g;
+  renderGenreChips();
+  renderAudioGrid();
 }
 
 function renderAudioGrid() {
@@ -689,21 +935,28 @@ function renderAudioGrid() {
   else if (sort === "free") items.sort((a, b) => Number(a.isPaid) - Number(b.isPaid));
 
   const grid = document.getElementById("audioGrid");
-  if (!items.length) { grid.innerHTML = '<div class="empty-state">Aucun morceau audio.</div>'; return; }
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Aucun morceau audio ne correspond à votre recherche.</div>';
+    return;
+  }
   grid.innerHTML = items.map(item => {
     const owned = mySounds.some(s => s.mediaId === item.id);
-    const badge = owned ? '<span class="badge-tr offline">HORS LIGNE</span>' : item.isPaid ? '<span class="badge-tr">100 FCFA</span>' : '<span class="badge-tr free">GRATUIT</span>';
-    const dlBtn = owned
-      ? `<button class="btn btn-outline" onclick="switchTab('mySoundsTab');playOfflineSound('${item.id}')">💾 Lire</button>`
+    const badge = owned
+      ? '<span class="badge-tr offline">DANS MES SONS</span>'
       : item.isPaid
-        ? `<button class="btn btn-download-paid" onclick="requestDownload('${item.id}')">🔒 Code réf.</button>`
-        : `<button class="btn btn-download-free" onclick="requestDownload('${item.id}')">⬇ Gratuit</button>`;
+      ? '<span class="badge-tr">100 FCFA</span>'
+      : '<span class="badge-tr free">GRATUIT</span>';
+    const dlBtn = owned
+      ? `<button class="btn btn-outline" onclick="switchTab('mySoundsTab');playOfflineSound('${item.id}')">💾 Hors ligne</button>`
+      : item.isPaid
+      ? `<button class="btn btn-download-paid" onclick="requestDownload('${item.id}')">🔒 Code réf.</button>`
+      : `<button class="btn btn-download-free" onclick="requestDownload('${item.id}')">⬇ Gratuit</button>`;
     return `<article class="media-card">
       <div class="media-cover"><span class="badge-tl">AUDIO</span>${badge}🎵</div>
       <div class="media-body">
         <div class="media-title">${esc(item.title)}</div>
         <div class="media-meta">${esc(item.artist)} • ${esc(item.genre)}</div>
-        <div class="media-stats">${item.plays} écoutes • ${item.downloads} téléchargements</div>
+        <div class="media-stats">${item.plays} écoutes • ${item.downloads} téléchargements • ${esc(item.duration || "")}</div>
       </div>
       <div class="media-actions">
         <button class="btn btn-listen" onclick="playFreeStream('${item.id}')">▶ Écoute gratuite</button>
@@ -715,24 +968,35 @@ function renderAudioGrid() {
 
 function renderVideoGrid() {
   const q = (document.getElementById("videoSearchInput").value || "").trim().toLowerCase();
+  const sort = document.getElementById("videoSortSelect").value;
   let items = catalog.filter(x => x.type === "video");
   if (q) items = items.filter(x => x.title.toLowerCase().includes(q) || x.artist.toLowerCase().includes(q));
+  if (sort === "popular") items.sort((a, b) => b.plays - a.plays);
+  else if (sort === "title") items.sort((a, b) => a.title.localeCompare(b.title));
+
   const grid = document.getElementById("videoGrid");
-  if (!items.length) { grid.innerHTML = '<div class="empty-state">Aucun clip vidéo.</div>'; return; }
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Aucun clip vidéo ne correspond à votre recherche.</div>';
+    return;
+  }
   grid.innerHTML = items.map(item => {
     const owned = mySounds.some(s => s.mediaId === item.id);
-    const badge = owned ? '<span class="badge-tr offline">HORS LIGNE</span>' : item.isPaid ? '<span class="badge-tr">100 FCFA</span>' : '<span class="badge-tr free">GRATUIT</span>';
-    const dlBtn = owned
-      ? `<button class="btn btn-outline" onclick="switchTab('mySoundsTab');playOfflineSound('${item.id}')">💾 Lire</button>`
+    const badge = owned
+      ? '<span class="badge-tr offline">DANS MES SONS</span>'
       : item.isPaid
-        ? `<button class="btn btn-download-paid" onclick="requestDownload('${item.id}')">🔒 Code réf.</button>`
-        : `<button class="btn btn-download-free" onclick="requestDownload('${item.id}')">⬇ Gratuit</button>`;
-    return `<article class="media-card">
-      <div class="media-cover video-cover"><span class="badge-tl video">VIDÉO</span>${badge}🎬</div>
+      ? '<span class="badge-tr">100 FCFA</span>'
+      : '<span class="badge-tr free">GRATUIT</span>';
+    const dlBtn = owned
+      ? `<button class="btn btn-outline" onclick="switchTab('mySoundsTab');playOfflineSound('${item.id}')">💾 Hors ligne</button>`
+      : item.isPaid
+      ? `<button class="btn btn-download-paid" onclick="requestDownload('${item.id}')">🔒 Code réf.</button>`
+      : `<button class="btn btn-download-free" onclick="requestDownload('${item.id}')">⬇ Gratuit</button>`;
+    return `<article class="media-card video-card">
+      <div class="video-cover"><span class="badge-tl video">CLIP VIDÉO</span>${badge}🎬</div>
       <div class="media-body">
         <div class="media-title">${esc(item.title)}</div>
         <div class="media-meta">${esc(item.artist)} • ${esc(item.genre)}</div>
-        <div class="media-stats">${item.plays} vues • ${item.downloads} téléchargements</div>
+        <div class="media-stats">${item.plays} vues • ${item.downloads} téléchargements • ${esc(item.duration || "")}</div>
       </div>
       <div class="media-actions">
         <button class="btn btn-listen" onclick="playFreeStream('${item.id}')">▶ Regarder gratuit</button>
@@ -745,22 +1009,35 @@ function renderVideoGrid() {
 function renderArtistsGrid() {
   const artists = [...new Set(catalog.map(x => x.artist))];
   const grid = document.getElementById("artistsGrid");
-  grid.innerHTML = artists.map(a => {
-    const count = catalog.filter(x => x.artist === a).length;
-    return `<article class="media-card"><div class="media-body"><div class="media-title">${esc(a)}</div><div class="media-meta">${count} titre(s) au catalogue</div></div></article>`;
+  if (!artists.length) {
+    grid.innerHTML = '<div class="empty-state">Aucun artiste pour le moment.</div>';
+    return;
+  }
+  grid.innerHTML = artists.map(artist => {
+    const tracks = catalog.filter(x => x.artist === artist);
+    return `<article class="media-card">
+      <div class="media-body">
+        <div class="media-title">${esc(artist)}</div>
+        <div class="media-meta">${tracks.length} titre(s) au catalogue</div>
+      </div>
+    </article>`;
   }).join("");
 }
 
 function renderMySoundsGrid() {
   const filter = document.getElementById("mySoundsFilter").value;
-  const items = filter === "ALL" ? mySounds : mySounds.filter(s => s.type === filter);
+  let items = filter === "ALL" ? mySounds : mySounds.filter(s => s.type === filter);
   const grid = document.getElementById("mySoundsGrid");
-  if (!items.length) { grid.innerHTML = '<div class="empty-state">Aucun son ou vidéo téléchargé hors ligne.</div>'; return; }
+  if (items.length === 0) {
+    grid.innerHTML = '<div class="empty-state">Aucun média téléchargé pour ce filtre. Téléchargez un morceau depuis Audio ou Vidéo.</div>';
+    return;
+  }
   grid.innerHTML = items.map(entry => `<article class="media-card" style="border-color:rgba(0,158,96,0.45);">
-    <div class="media-cover"><span class="badge-tl ${entry.type === "video" ? "video" : ""}">${entry.type.toUpperCase()}</span><span class="badge-tr offline">HORS LIGNE</span>${entry.type === "video" ? "🎬" : "💾"}</div>
+    <div class="media-cover"><span class="badge-tl ${entry.type === "video" ? "video" : ""}">${entry.type === "video" ? "VIDÉO" : "AUDIO"}</span><span class="badge-tr offline">HORS LIGNE</span>${entry.type === "video" ? "🎬" : "🎧"}</div>
     <div class="media-body">
       <div class="media-title">${esc(entry.title)}</div>
-      <div class="media-meta">${esc(entry.artist)} • Réf: ${esc(entry.refCode)}</div>
+      <div class="media-meta">${esc(entry.artist)} • ${esc(entry.genre)}</div>
+      <div class="media-stats">${entry.isPaid ? "Payé (Réf: " + esc(entry.refCode) + ")" : "Téléchargement gratuit"}</div>
     </div>
     <div class="media-actions">
       <button class="btn btn-listen" onclick="playOfflineSound('${entry.mediaId}')">▶ Lire hors ligne</button>
@@ -769,15 +1046,7 @@ function renderMySoundsGrid() {
   </article>`).join("");
 }
 
-async function removeFromMySounds(mediaId) {
-  mySounds = mySounds.filter(s => s.mediaId !== mediaId);
-  const db = dbInstance || await openOfflineDB();
-  db.transaction("media_blobs", "readwrite").objectStore("media_blobs").delete(mediaId);
-  saveState();
-  renderAll();
-}
-
-function renderStatsOnly() {
+function renderAll() {
   const audios = catalog.filter(x => x.type === "audio");
   const videos = catalog.filter(x => x.type === "video");
   document.getElementById("audioCountBadge").textContent = String(audios.length);
@@ -788,23 +1057,11 @@ function renderStatsOnly() {
   document.getElementById("statVideoTotal").textContent = String(videos.length);
   document.getElementById("statVideoPlays").textContent = String(videos.reduce((s, x) => s + x.plays, 0));
   document.getElementById("statOfflineTotal").textContent = String(mySounds.length);
-}
-
-function renderAll() {
-  renderStatsOnly();
   renderGenreChips();
   renderAudioGrid();
   renderVideoGrid();
   renderArtistsGrid();
   renderMySoundsGrid();
-}
-
-function showToast(msg) {
-  const el = document.getElementById("toastMsg");
-  el.textContent = msg;
-  el.style.display = "block";
-  clearTimeout(window.__gmToast);
-  window.__gmToast = setTimeout(() => { el.style.display = "none"; }, 3000);
 }
 
 window.addEventListener("online", updateNetworkBadge);
