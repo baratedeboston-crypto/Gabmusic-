@@ -28,6 +28,7 @@
     body[data-theme="categories"] { --gm-accent: #0ea5e9; --gm-accent-2: #a855f7; --gm-line: rgba(56, 189, 248, 0.35); }
     body[data-theme="publish"] { --gm-accent: #10b981; --gm-accent-2: #eab308; --gm-line: rgba(52, 211, 153, 0.35); }
     body[data-theme="artist"] { --gm-accent: #f59e0b; --gm-accent-2: #ec4899; --gm-line: rgba(251, 191, 36, 0.35); }
+    body[data-theme="library"] { --gm-accent: #14b8a6; --gm-accent-2: #6366f1; --gm-line: rgba(45, 212, 191, 0.35); }
     body[data-theme="revenue"] { --gm-accent: #22c55e; --gm-accent-2: #06b6d4; --gm-line: rgba(74, 222, 128, 0.35); }
     body[data-theme="owner"] { --gm-accent: #f43f5e; --gm-accent-2: #8b5cf6; --gm-line: rgba(244, 63, 94, 0.45); }
 
@@ -69,12 +70,12 @@
     .gm-bottom-nav { display: none; }
     @media (max-width: 767px) {
       .gm-bottom-nav {
-        display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
-        position: fixed; left: 10px; right: 10px; bottom: 10px; z-index: 45;
-        padding: 8px; border-radius: 18px; background: rgba(16, 10, 30, 0.96);
+        display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 3px;
+        position: fixed; left: 8px; right: 8px; bottom: 8px; z-index: 45;
+        padding: 7px 6px; border-radius: 18px; background: rgba(16, 10, 30, 0.97);
         border: 1px solid var(--gm-line); backdrop-filter: blur(16px);
       }
-      .gm-bottom-nav button { display: flex; flex-direction: column; align-items: center; font-size: 10px; font-weight: 800; color: #cbd5e1; padding: 4px; border-radius: 10px; }
+      .gm-bottom-nav button { display: flex; flex-direction: column; align-items: center; font-size: 9.5px; font-weight: 800; color: #cbd5e1; padding: 4px 2px; border-radius: 10px; }
       #discreet-player { bottom: 72px !important; }
     }
   </style>
@@ -110,7 +111,7 @@
           <img id="shared-cover" src="" alt="" class="w-24 h-24 sm:w-28 sm:h-28 rounded-2xl object-cover bg-violet-950 border border-violet-400/40 shrink-0" />
           <div class="min-w-0 flex-1 space-y-1">
             <span id="shared-type-badge" class="inline-block px-2.5 py-0.5 rounded-full bg-rose-600/25 border border-rose-500/40 text-[10px] font-black uppercase text-rose-200">Audio</span>
-            <h1 id="shared-title" class="text-xl sm:text-2xl font-black text-white leading-tight break-words">Chargement...</h1>
+            <h1 id="shared-title" class="text-xl sm:text-2xl font-black text-white leading-tight break-words">Chargement du son...</h1>
             <p id="shared-artist" class="text-sm font-bold text-violet-300"></p>
             <p id="shared-date" class="text-[11px] font-semibold text-amber-300"></p>
             <p id="shared-stats" class="text-[11px] text-slate-400"></p>
@@ -173,12 +174,11 @@
 
     <div class="max-w-md w-full space-y-2.5">
       <button type="button" onclick="goToAuthFromSplash()" class="gm-btn w-full py-4 rounded-2xl bg-gradient-to-r from-emerald-600 via-amber-500 to-sky-600 text-[#090613] text-base">Entrer →</button>
-      <button type="button" onclick="quickOwnerEntryFromSplash()" class="gm-btn w-full py-2.5 rounded-2xl bg-rose-950/70 border border-rose-500/45 text-rose-200 text-xs">🔒 Accès Propriétaire direct (1970)</button>
       <button type="button" onclick="sharePlatformLink()" class="gm-btn gm-btn-soft w-full py-2.5 text-xs">📲 Partager le lien de l'application</button>
     </div>
   </section>
 
-  <!-- AUTH (avec accès direct Propriétaire 1970 sans réinscription) -->
+  <!-- AUTH (code propriétaire invisible, pas d'indice exposé) -->
   <section id="auth-screen" class="hidden min-h-screen flex items-center justify-center px-4 py-10">
     <div class="max-w-xl w-full rounded-3xl bg-[#140d24] border border-violet-500/30 p-6 sm:p-8 space-y-5">
       <div class="flex items-center justify-between border-b border-white/10 pb-4">
@@ -191,18 +191,6 @@
         </div>
         <button type="button" onclick="backToSplash()" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">← Logo</button>
       </div>
-
-      <!-- ACCÈS PROPRIÉTAIRE DIRECT -->
-      <form onsubmit="handleOwnerDirectLogin(event)" class="rounded-2xl bg-rose-950/35 border border-rose-500/45 p-3.5 space-y-2">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-black text-rose-200">🔒 Accès Propriétaire (sans réinscription)</span>
-          <span class="text-[10px] font-mono text-amber-300">Code : 1970</span>
-        </div>
-        <div class="flex gap-2">
-          <input id="owner-direct-code" type="password" required autocomplete="off" placeholder="Entrez 1970" class="flex-1 px-3.5 py-2 rounded-xl bg-[#0b0716] border border-rose-500/40 text-sm font-mono" />
-          <button type="submit" class="gm-btn px-4 py-2 bg-rose-600 text-white text-xs shrink-0">Entrer</button>
-        </div>
-      </form>
 
       <div class="gm-social-bar">
         <a href="https://www.facebook.com/profile.php?id=61597628962447" target="_blank" rel="noopener noreferrer" class="gm-social-btn gm-social-fb">Facebook Gab Music</a>
@@ -245,11 +233,14 @@
         <input id="reg-gmail" type="email" required placeholder="Adresse Gmail *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
         <input id="reg-password" type="password" required minlength="4" placeholder="Mot de passe du compte *" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
         <button type="submit" class="gm-btn w-full py-3.5 rounded-2xl bg-violet-600 hover:bg-violet-500 text-white text-sm">Créer mon compte</button>
+        <div class="pt-1 flex justify-end">
+          <button type="button" onclick="switchAuthTab('login'); setTimeout(()=>document.getElementById('login-password')?.focus(),40);" class="text-[11px] text-slate-400 hover:text-violet-300 bg-transparent border-0 cursor-pointer">Accès direct</button>
+        </div>
       </form>
 
       <form id="form-login" onsubmit="handleLogin(event)" class="hidden space-y-3">
-        <input id="login-gmail" type="email" required placeholder="Adresse Gmail" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
-        <input id="login-password" type="password" required placeholder="Mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
+        <input id="login-gmail" type="text" placeholder="Adresse Gmail (optionnel pour accès direct)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
+        <input id="login-password" type="password" required autocomplete="off" placeholder="Mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/25 text-sm" />
         <button type="submit" class="gm-btn w-full py-3.5 rounded-2xl bg-rose-600 hover:bg-rose-500 text-white text-sm">Se connecter</button>
       </form>
 
@@ -261,16 +252,16 @@
     </div>
   </section>
 
-  <!-- VERROU MODE PROPRIÉTAIRE INTERNE (2e vérification 1970) -->
+  <!-- VERROU MODE PROPRIÉTAIRE INTERNE (2e vérification) -->
   <div id="inner-owner-lock-modal" class="hidden fixed inset-0 z-[135] bg-black/85 flex items-center justify-center p-4">
     <div class="max-w-sm w-full rounded-3xl bg-[#140d24] border border-rose-500/40 p-6 space-y-4">
       <div class="flex items-center justify-between">
-        <h3 class="text-base font-black text-white">Mode Propriétaire (2e verrou)</h3>
+        <h3 class="text-base font-black text-white">Mode Propriétaire</h3>
         <button type="button" onclick="closeInnerOwnerLockModal()" class="gm-btn gm-btn-soft px-2.5 py-1 text-xs">✕</button>
       </div>
-      <p class="text-xs text-slate-300">Saisissez à nouveau le mot de passe propriétaire pour publier ou promouvoir librement.</p>
+      <p class="text-xs text-slate-300">Saisissez votre mot de passe propriétaire pour publier ou promouvoir librement.</p>
       <form onsubmit="verifyInnerOwnerPassword(event)" class="space-y-3">
-        <input id="inner-owner-password-input" type="password" required autocomplete="off" placeholder="Mot de passe propriétaire (1970)" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/30 text-sm font-mono" />
+        <input id="inner-owner-password-input" type="password" required autocomplete="off" placeholder="Mot de passe" class="w-full px-3.5 py-2.5 rounded-xl bg-[#0b0716] border border-violet-500/30 text-sm font-mono" />
         <button type="submit" class="gm-btn w-full py-3 bg-rose-600 text-white text-xs">Déverrouiller</button>
       </form>
     </div>
@@ -333,6 +324,7 @@
           <button data-nav="categories" type="button" onclick="navigateTo('categories')" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">Catégories</button>
           <button data-nav="publish" data-artist-only="1" type="button" onclick="navigateTo('publish')" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">Publier</button>
           <button data-nav="artist" type="button" onclick="navigateTo('artist')" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">Artistes</button>
+          <button data-nav="library" type="button" onclick="navigateTo('library')" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">Mes sons</button>
           <button data-nav="revenue" data-artist-only="1" type="button" onclick="navigateTo('revenue')" class="gm-btn gm-btn-soft px-3 py-1.5 text-xs">Revenus</button>
           <button data-nav="owner" type="button" onclick="requestInnerOwnerMode()" class="gm-btn px-3 py-1.5 text-xs border border-rose-500/45 text-rose-300 bg-rose-950/30">🔒 Propriétaire</button>
         </nav>
@@ -493,6 +485,25 @@
         <div id="personal-artist-profile-card" class="rounded-3xl bg-[#140d24] border p-6 space-y-4" style="border-color: var(--gm-line);"></div>
       </section>
 
+      <!-- MES SONS (Bibliothèque hors ligne) -->
+      <section id="view-library" class="app-view hidden max-w-5xl mx-auto">
+        <div class="rounded-3xl bg-[#140d24] border p-6 space-y-4" style="border-color: var(--gm-line);">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 class="text-xl font-black text-white">Mes sons &amp; vidéos (Hors ligne)</h2>
+              <p class="text-xs text-teal-200">Les titres téléchargés sont enregistrés sur votre appareil pour une écoute/lecture sans connexion.</p>
+            </div>
+            <span id="offline-library-count" class="px-3 py-1 rounded-full bg-teal-500/20 border border-teal-400/40 text-xs font-black text-teal-200">0 fichier</span>
+          </div>
+          <div id="offline-player-panel" class="hidden rounded-2xl bg-[#090613] border border-teal-400/35 p-4 space-y-2.5">
+            <div id="offline-player-title" class="text-sm font-black text-white"></div>
+            <audio id="offline-audio-el" controls class="w-full h-10"></audio>
+            <video id="offline-video-el" controls playsinline class="hidden w-full max-h-[360px] rounded-xl bg-black"></video>
+          </div>
+          <div id="offline-library-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3"></div>
+        </div>
+      </section>
+
       <!-- REVENUS -->
       <section id="view-revenue" class="app-view hidden max-w-4xl mx-auto">
         <div class="rounded-3xl bg-[#140d24] border p-6 space-y-4" style="border-color: var(--gm-line);">
@@ -514,12 +525,11 @@
           <div class="flex items-center justify-between">
             <div>
               <h2 class="text-xl font-black text-white">Espace Propriétaire • Publication directe &amp; Promotions</h2>
-              <p class="text-xs text-rose-200">Mise en ligne immédiate (sans code) et promotion libre des sons et vidéos.</p>
+              <p class="text-xs text-rose-200">Mise en ligne gratuite et promotion libre des sons et vidéos.</p>
             </div>
             <button type="button" onclick="lockAndLeaveInnerOwnerMode()" class="gm-btn px-4 py-2 bg-rose-600 text-white text-xs">🔒 Verrouiller</button>
           </div>
 
-          <!-- PUBLICATION DIRECTE PROPRIÉTAIRE -->
           <form onsubmit="handleOwnerDirectPublish(event)" class="rounded-2xl bg-[#0b0716] border border-emerald-400/35 p-4 space-y-3">
             <div class="flex flex-wrap items-center justify-between gap-2">
               <div class="text-xs font-black uppercase text-emerald-300">Mettre un son ou une vidéo en ligne directement</div>
@@ -553,7 +563,6 @@
             <button type="submit" class="gm-btn w-full py-2.5 bg-emerald-500 text-[#090613] text-xs">Publier immédiatement en ligne</button>
           </form>
 
-          <!-- PROMOTION LIBRE (SONS & VIDÉOS) -->
           <div class="rounded-2xl bg-[#0b0716] border border-amber-400/35 p-4 space-y-3">
             <div class="text-xs font-black uppercase text-amber-300">Promouvoir un son ou une vidéo (À la une)</div>
             <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
@@ -578,11 +587,13 @@
       </section>
     </main>
 
+    <!-- 5 COLONNES EN BAS : Sons, Vidéos, Publier, Artistes, Mes sons -->
     <nav class="gm-bottom-nav">
       <button type="button" onclick="navigateTo('home')"><span>⌂</span><span>Sons</span></button>
       <button type="button" onclick="navigateTo('videos')"><span>🎬</span><span>Vidéos</span></button>
       <button type="button" data-artist-only="1" onclick="navigateTo('publish')"><span>＋</span><span>Publier</span></button>
       <button type="button" onclick="navigateTo('artist')"><span>◉</span><span>Artistes</span></button>
+      <button type="button" onclick="navigateTo('library')"><span>⬇</span><span>Mes sons</span></button>
     </nav>
 
     <!-- LECTEUR AUDIO COMPACT -->
@@ -678,6 +689,7 @@
       categories: 'CATÉGORIES • EXPLORATION',
       publish: 'PUBLIER • STUDIO ARTISTE',
       artist: 'ARTISTES • PROFILS VÉRIFIÉS',
+      library: 'MES SONS • HORS LIGNE',
       revenue: 'REVENUS • PORTEFEUILLE',
       owner: 'PROPRIÉTAIRE • MODÉRATION'
     };
@@ -749,6 +761,69 @@
         const key = window.innerWidth < 480 ? '320x50' : (window.innerWidth < 728 ? '468x60' : '728x90');
         injectAdsterraUnitInto(h, ADSTERRA_AD_UNITS[key]);
       }
+    }
+
+    /* Stockage hors ligne IndexedDB pour "Mes sons" */
+    const offlineFallbackStore = new Map();
+    function openOfflineDb() {
+      return new Promise((resolve) => {
+        if (!('indexedDB' in window)) return resolve(null);
+        const req = indexedDB.open('GabMusicOfflineDB', 1);
+        req.onupgradeneeded = () => {
+          const db = req.result;
+          if (!db.objectStoreNames.contains('media')) db.createObjectStore('media', { keyPath: 'id' });
+        };
+        req.onsuccess = () => resolve(req.result);
+        req.onerror = () => resolve(null);
+      });
+    }
+    async function saveTrackOffline(track, blob) {
+      const item = {
+        id: track.id,
+        title: track.title,
+        artistName: track.artistName,
+        mediaType: track.mediaType || 'audio',
+        coverUrl: track.coverUrl || '',
+        createdAt: track.createdAt || Date.now(),
+        savedAt: Date.now(),
+        blob
+      };
+      offlineFallbackStore.set(track.id, item);
+      const db = await openOfflineDb();
+      if (db) {
+        await new Promise((res) => {
+          const tx = db.transaction('media', 'readwrite');
+          tx.objectStore('media').put(item);
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      }
+    }
+    async function listOfflineTracks() {
+      const db = await openOfflineDb();
+      if (!db) return Array.from(offlineFallbackStore.values());
+      return new Promise((res) => {
+        const tx = db.transaction('media', 'readonly');
+        const req = tx.objectStore('media').getAll();
+        req.onsuccess = () => {
+          const rows = req.result || [];
+          res(rows.length ? rows : Array.from(offlineFallbackStore.values()));
+        };
+        req.onerror = () => res(Array.from(offlineFallbackStore.values()));
+      });
+    }
+    async function deleteOfflineTrack(id) {
+      offlineFallbackStore.delete(id);
+      const db = await openOfflineDb();
+      if (db) {
+        await new Promise((res) => {
+          const tx = db.transaction('media', 'readwrite');
+          tx.objectStore('media').delete(id);
+          tx.oncomplete = () => res();
+          tx.onerror = () => res();
+        });
+      }
+      if (state.activeView === 'library') renderOfflineLibrary();
     }
 
     const initialSharedTrackId = new URLSearchParams(location.search).get('track');
@@ -859,6 +934,9 @@
       const base = (location.protocol === 'http:' || location.protocol === 'https:') ? location.origin + location.pathname : PLATFORM_APP_URL;
       return base.endsWith('/') ? base : base + '/';
     }
+    function getTrackShareUrl(id) {
+      return `${getShareableAppLink()}?track=${encodeURIComponent(id)}`;
+    }
     function sharePlatformLink() {
       const url = getShareableAppLink();
       if (navigator.share) navigator.share({ title: 'Gab Music', url }).catch(() => {});
@@ -909,6 +987,7 @@
         if (state.stage === 'shared' && initialSharedTrackId) {
           const target = sharedTrack ? state.tracks.find(t => t.id === sharedTrack.id) : state.tracks.find(t => String(t.id) === String(initialSharedTrackId));
           if (target) renderSharedPlayer(target);
+          else if (state.tracks.length) renderSharedPlayer(state.tracks[0]);
         } else if (state.stage === 'app') renderCurrentView();
       });
       fb.onValue(fb.ref(fb.db, 'artists'), snap => { state.artists = snap.val() || {}; if (state.stage === 'app') renderCurrentView(); });
@@ -968,7 +1047,12 @@
           <span class="text-[10px] text-amber-300 shrink-0">${formatPublicationDate(t.createdAt)}</span>
         </button>`).join('');
     }
-    function selectSharedTrack(id) { const f = state.tracks.find(t => t.id === id); if (f) renderSharedPlayer(f); }
+    function selectSharedTrack(id) {
+      const f = state.tracks.find(t => t.id === id);
+      if (!f) return;
+      try { history.replaceState(null, '', `?track=${encodeURIComponent(id)}`); } catch (e) {}
+      renderSharedPlayer(f);
+    }
     function toggleSharedPlayPause() { const a = document.getElementById('shared-audio-el'); if (a) a.paused ? a.play().catch(()=>{}) : a.pause(); }
     function playSharedVideoWithAd() { if (sharedTrack) requestPlayVideoWithAd(sharedTrack.id, true); }
     function shareCurrentSharedTrack() { if (sharedTrack) shareTrack(sharedTrack.id); }
@@ -991,12 +1075,6 @@
       if (state.currentUser) { state.stage = 'app'; state.activeView = 'home'; syncStageScreen(); return; }
       state.stage = 'auth'; syncStageScreen();
     }
-    function quickOwnerEntryFromSplash() {
-      const code = window.prompt('Mot de passe Propriétaire :');
-      if (code === null) return;
-      if (code.trim() !== OWNER_PASSWORD) { showToast('Mot de passe incorrect.', 'error'); return; }
-      activateOwnerSession('home');
-    }
     function activateOwnerSession(targetView = 'home') {
       state.ownerSessionUnlocked = true;
       state.innerOwnerOpen = targetView === 'owner';
@@ -1004,15 +1082,7 @@
       state.stage = 'app';
       state.activeView = targetView;
       syncStageScreen();
-      showToast('Accès Propriétaire activé (1970).', 'success');
-    }
-    function handleOwnerDirectLogin(e) {
-      e.preventDefault();
-      if ((document.getElementById('owner-direct-code').value || '').trim() !== OWNER_PASSWORD) {
-        showToast('Code propriétaire incorrect.', 'error');
-        return;
-      }
-      activateOwnerSession('home');
+      showToast('Accès complet activé.', 'success');
     }
     function backToSplash() { state.stage = 'splash'; syncStageScreen(); }
     function switchAuthTab(tab) {
@@ -1050,9 +1120,10 @@
     }
     function handleLogin(e) {
       e.preventDefault();
-      const rawPass = document.getElementById('login-password').value;
-      if (rawPass.trim() === OWNER_PASSWORD) { activateOwnerSession('home'); return; }
-      const found = state.accounts[emailToKey(document.getElementById('login-gmail').value.trim().toLowerCase())];
+      const rawPass = (document.getElementById('login-password').value || '').trim();
+      const rawGmail = (document.getElementById('login-gmail').value || '').trim().toLowerCase();
+      if (rawPass === OWNER_PASSWORD) { activateOwnerSession('home'); return; }
+      const found = state.accounts[emailToKey(rawGmail)];
       if (!found || found.password !== rawPass) { showToast('Identifiants invalides.', 'error'); return; }
       persistCurrentUser(found); state.stage = 'app'; state.activeView = 'home'; syncStageScreen();
     }
@@ -1092,6 +1163,7 @@
       const cover = track.coverUrl || state.artists[track.artistId]?.avatar || makeGabonGLogoDataUrl(256);
       const showDelete = canDeleteTrack(track);
       const pubDate = formatPublicationDate(track.createdAt);
+      const shareUrl = getTrackShareUrl(track.id);
       return `
         <article class="rounded-2xl bg-[#140d24] border overflow-hidden flex flex-col justify-between ${isPromo ? 'ring-2 ring-amber-400/70' : ''}" style="border-color: var(--gm-line);">
           <div>
@@ -1109,7 +1181,7 @@
           </div>
           <div class="px-3.5 pb-3.5 flex flex-wrap gap-1.5">
             <button type="button" onclick="requestProtectedDownload('${track.id}')" class="gm-btn gm-btn-primary flex-1 py-2 text-[11px]">🔐 ${isVid ? 'Télécharger vidéo' : 'Télécharger son'}</button>
-            <button type="button" onclick="shareTrack('${track.id}')" class="gm-btn gm-btn-soft px-3 py-2 text-[11px]">🔗</button>
+            <a href="${escapeHtml(shareUrl)}" onclick="event.preventDefault(); shareTrack('${track.id}');" class="gm-btn gm-btn-soft px-3 py-2 text-[11px] no-underline">🔗 Lien</a>
             ${showDelete ? `<button type="button" onclick="openDeleteModal('${track.id}')" class="gm-btn px-2.5 py-2 bg-rose-600/25 border border-rose-500/40 text-rose-200 text-[11px]">🗑</button>` : ''}
             <button type="button" onclick="reportTrack('${track.id}', '${escapeHtml(track.title)}')" class="gm-btn px-2.5 py-2 bg-rose-950/60 text-rose-300 text-[11px]">🚩</button>
           </div>
@@ -1118,7 +1190,7 @@
 
     function renderCurrentView() {
       applySectionTheme(state.activeView);
-      ['home','videos','categories','publish','artist','revenue','owner'].forEach(v => {
+      ['home','videos','categories','publish','artist','library','revenue','owner'].forEach(v => {
         document.getElementById(`view-${v}`).classList.toggle('hidden', v !== state.activeView);
       });
       if (state.activeView === 'home') renderHome();
@@ -1126,6 +1198,7 @@
       if (state.activeView === 'categories') renderCategories();
       if (state.activeView === 'publish') initPublishForm();
       if (state.activeView === 'artist') renderArtistsView();
+      if (state.activeView === 'library') renderOfflineLibrary();
       if (state.activeView === 'revenue') renderRevenue();
       if (state.activeView === 'owner' && state.innerOwnerOpen) renderInnerOwnerDashboard();
     }
@@ -1168,6 +1241,49 @@
         <button type="button" onclick="state.selectedCategory='${c}';renderCategories();" class="gm-btn px-3 py-2 text-xs ${state.selectedCategory===c?'bg-sky-500 text-[#090613]':'bg-[#0b0716] text-slate-300 border border-white/10'}">${c}</button>`).join('');
       const list = state.tracks.filter(t => t.publicationStatus !== 'pending' && t.category === state.selectedCategory);
       document.getElementById('categories-tracks-list').innerHTML = list.map(t => renderMediaCard(t, false)).join('') || '<p class="text-xs text-slate-400">Aucun titre dans cette catégorie.</p>';
+    }
+
+    async function renderOfflineLibrary() {
+      const items = await listOfflineTracks();
+      document.getElementById('offline-library-count').textContent = `${items.length} fichier(s)`;
+      const list = document.getElementById('offline-library-list');
+      if (!items.length) {
+        list.innerHTML = '<p class="text-xs text-slate-400">Aucun son ou vidéo téléchargé hors ligne pour le moment.</p>';
+        return;
+      }
+      list.innerHTML = items.map(it => `
+        <article class="rounded-2xl bg-[#0b0716] border border-teal-400/30 p-3.5 space-y-2.5">
+          <div class="flex items-center gap-3">
+            <img src="${it.coverUrl || makeGabonGLogoDataUrl(128)}" alt="" class="w-12 h-12 rounded-xl object-cover shrink-0" />
+            <div class="min-w-0">
+              <div class="text-sm font-black text-white truncate">${it.mediaType === 'video' ? '🎬' : '🎵'} ${escapeHtml(it.title)}</div>
+              <div class="text-xs text-teal-300 truncate">${escapeHtml(it.artistName)}</div>
+              <div class="text-[10px] text-slate-400">Hors ligne • ${escapeHtml(formatPublicationDate(it.savedAt))}</div>
+            </div>
+          </div>
+          <div class="flex gap-2">
+            <button type="button" onclick="playOfflineItem('${escapeHtml(it.id)}')" class="gm-btn gm-btn-primary flex-1 py-2 text-xs">▶ Lire hors ligne</button>
+            <button type="button" onclick="deleteOfflineTrack('${escapeHtml(it.id)}')" class="gm-btn px-3 py-2 bg-rose-600/25 border border-rose-500/40 text-rose-200 text-xs">🗑</button>
+          </div>
+        </article>`).join('');
+    }
+    async function playOfflineItem(id) {
+      const items = await listOfflineTracks();
+      const found = items.find(x => x.id === id);
+      if (!found || !found.blob) { showToast('Fichier hors ligne indisponible.', 'error'); return; }
+      const url = URL.createObjectURL(found.blob);
+      const panel = document.getElementById('offline-player-panel');
+      const aud = document.getElementById('offline-audio-el');
+      const vid = document.getElementById('offline-video-el');
+      panel.classList.remove('hidden');
+      document.getElementById('offline-player-title').textContent = `${found.title} — ${found.artistName} (Hors ligne)`;
+      if (found.mediaType === 'video') {
+        aud.classList.add('hidden'); aud.pause();
+        vid.classList.remove('hidden'); vid.src = url; vid.play().catch(()=>{});
+      } else {
+        vid.classList.add('hidden'); vid.pause();
+        aud.classList.remove('hidden'); aud.src = url; aud.play().catch(()=>{});
+      }
     }
 
     function setPublishMediaType(type) {
@@ -1385,7 +1501,7 @@
     }
 
     function shareTrack(id) {
-      const url = `${getShareableAppLink()}?track=${encodeURIComponent(id)}`;
+      const url = getTrackShareUrl(id);
       if (navigator.share) navigator.share({ title: 'Gab Music', url }).catch(() => {});
       else if (navigator.clipboard) navigator.clipboard.writeText(url).then(() => showToast('Lien copié : ' + url, 'success'));
     }
@@ -1417,15 +1533,32 @@
           }
           const mediaUrl = isVid ? (t.videoUrl || t.audioUrl) : (t.audioUrl || t.videoUrl);
           if (mediaUrl) {
-            const a = document.createElement('a');
-            a.href = mediaUrl;
-            a.download = `${t.title || 'gabmusic'}.${isVid ? 'mp4' : 'mp3'}`;
-            a.target = '_blank';
-            document.body.appendChild(a);
-            a.click();
-            a.remove();
+            try {
+              const resp = await fetch(mediaUrl);
+              if (resp.ok) {
+                const blob = await resp.blob();
+                await saveTrackOffline(t, blob);
+                const objUrl = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = objUrl;
+                a.download = `${t.title || 'gabmusic'}.${isVid ? 'mp4' : 'mp3'}`;
+                document.body.appendChild(a);
+                a.click();
+                a.remove();
+                setTimeout(() => URL.revokeObjectURL(objUrl), 5000);
+              }
+            } catch (e) {
+              const a = document.createElement('a');
+              a.href = mediaUrl;
+              a.download = `${t.title || 'gabmusic'}.${isVid ? 'mp4' : 'mp3'}`;
+              a.target = '_blank';
+              document.body.appendChild(a);
+              a.click();
+              a.remove();
+            }
           }
-          showToast(`Code ${refCode} validé — téléchargement lancé.`, 'success');
+          showToast(`Code ${refCode} validé — ajouté à « Mes sons » (hors ligne).`, 'success');
+          if (state.activeView === 'library') renderOfflineLibrary();
         }
       });
     }
