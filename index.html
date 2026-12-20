@@ -356,40 +356,46 @@
         </div>
     </div>
 
-    <!-- Modal Messagerie directe synchronisée -->
-    <div id="chat-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2 gap-2">
+    <!-- Vue Messagerie Directe Plein Écran -->
+    <div id="chat-direct-view" class="fixed inset-0 z-50 hidden flex flex-col bg-slate-950 text-white">
+        <header class="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-900 border-b border-white/10 shrink-0">
+            <div class="flex items-center gap-2.5 min-w-0">
+                <button type="button" onclick="closeDirectChat()" class="w-9 h-9 rounded-full flex items-center justify-center hover:bg-white/10 shrink-0">
+                    <i class="fa-solid fa-arrow-left"></i>
+                </button>
+                <div class="w-9 h-9 rounded-full bg-gradient-to-tr from-emerald-500 to-amber-400 text-slate-950 font-extrabold flex items-center justify-center text-xs shrink-0" id="chat-avatar">GM</div>
                 <div class="min-w-0">
-                    <h3 class="font-extrabold text-sm text-slate-900 truncate" id="chat-title">Discussion</h3>
-                    <div class="text-[10px] text-emerald-700 font-semibold truncate" id="chat-subtitle">Échanges directs</div>
+                    <div class="font-bold text-sm truncate" id="chat-title">Discussion</div>
+                    <div class="text-[11px] text-emerald-300 truncate" id="chat-subtitle">Messagerie directe</div>
                 </div>
-                <button type="button" onclick="closeModal('chat-modal')" class="text-slate-400 shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
+            <button type="button" onclick="togglePriceDrawer()" class="px-2.5 py-1.5 rounded-full bg-white/10 text-[11px] font-bold text-amber-300 shrink-0">
+                <i class="fa-solid fa-tag mr-1"></i><span id="chat-current-price">0 FCFA</span>
+            </button>
+        </header>
 
-            <div id="chat-price-banner" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
-                <span id="chat-current-price">Prix actuel : 0 FCFA</span>
-                <span id="chat-agreed-tag" class="font-bold text-emerald-700"></span>
+        <div id="chat-price-drawer" class="hidden px-4 py-2.5 bg-slate-900/95 border-b border-white/10 space-y-2 text-xs shrink-0">
+            <div class="flex items-center justify-between text-[11px] text-emerald-200">
+                <span>Accord de prix (FCFA)</span>
+                <span id="chat-agreed-tag" class="font-bold text-amber-300">Prix catalogue</span>
             </div>
-
-            <div id="chat-messages" class="space-y-2 max-h-60 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
-
-            <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white">
-                <div class="text-[10px] font-bold text-slate-700 uppercase">Accord de prix (FCFA)</div>
-                <div class="flex gap-2">
-                    <input type="number" id="chat-offer-price" min="100" placeholder="Ex: 25000" class="flex-1 text-xs border border-slate-300 rounded-xl px-2.5 py-1.5">
-                    <button type="button" onclick="proposeOrAgreePrice()" class="bg-slate-900 text-white text-[11px] font-bold px-3 rounded-xl shrink-0">Valider</button>
-                </div>
-                <label class="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer">
-                    <input type="checkbox" id="chat-apply-catalog" class="rounded border-slate-300">
-                    <span>Appliquer aussi ce prix sur la fiche de l'article</span>
-                </label>
-            </div>
-
             <div class="flex gap-2">
-                <input type="text" id="chat-input" placeholder="Répondre dans la messagerie..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
-                <button type="button" onclick="sendChatMessage()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 rounded-xl">Envoyer</button>
+                <input type="number" id="chat-offer-price" min="100" class="flex-1 rounded-xl bg-slate-800 border border-white/15 px-3 py-2 text-white text-xs">
+                <button type="button" onclick="proposeOrAgreePrice()" class="px-3.5 rounded-xl bg-amber-400 text-slate-950 font-extrabold text-xs">Valider</button>
             </div>
+            <label class="flex items-center gap-2 text-[11px] text-slate-300 cursor-pointer">
+                <input type="checkbox" id="chat-apply-catalog" class="rounded border-slate-500">
+                <span>Appliquer aussi ce prix sur la fiche de l'article</span>
+            </label>
+        </div>
+
+        <div id="chat-messages" class="flex-1 overflow-y-auto px-3.5 py-4 space-y-2.5"></div>
+
+        <div class="p-2.5 bg-slate-900 border-t border-white/10 flex items-center gap-2 shrink-0">
+            <input type="text" id="chat-input" placeholder="Message..." class="flex-1 rounded-full bg-slate-800 border border-white/15 px-4 py-2.5 text-sm text-white placeholder-slate-400 focus:outline-none focus:border-emerald-400">
+            <button type="button" onclick="sendChatMessage()" class="w-11 h-11 rounded-full bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold flex items-center justify-center shrink-0">
+                <i class="fa-solid fa-paper-plane"></i>
+            </button>
         </div>
     </div>
 
@@ -488,7 +494,7 @@
                 </div>
             </section>
 
-            <!-- VENDUS (coin dédié à tous les articles vendus) -->
+            <!-- VENDUS -->
             <section id="section-sold" class="hidden space-y-4">
                 <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-2xl p-4 flex items-center justify-between">
                     <div>
@@ -626,7 +632,7 @@
             userRole: 'buyer', authMethod: null, profileDetails: null, isOwnerAuthenticated: false,
             sellerVerified: false, restrictedSellers: [], selectedCategory: 'Toutes',
             sellerBalance: 0, escrowBalance: 0, commissionBalance: 0,
-            products: [], cart: [], orders: [], discovered: [],
+            products: [], cart: [], orders: [], discovered: [], seenSoldIds: [],
             chats: {}, priceAgreements: {}, unreadByThread: {}, onlineAccounts: {},
             sellerPayouts: [], ownerPayouts: [], appRatings: []
         };
@@ -863,8 +869,14 @@
             document.getElementById('seller-stats-grid').classList.toggle('hidden', !isSeller);
             document.getElementById('seller-split-notice')?.classList.toggle('hidden', !(isSeller || isOwner));
         }
+        function markSoldSeen() {
+            const soldIdsNow = state.products.filter(x => isSoldOut(x)).map(x => x.id);
+            state.seenSoldIds = Array.from(new Set([...(state.seenSoldIds || []), ...soldIdsNow]));
+        }
         function enterApp() {
-            migrateLegacyChats(); saveState();
+            migrateLegacyChats();
+            if (!document.getElementById('section-sold').classList.contains('hidden')) markSoldSeen();
+            saveState();
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             applyRolePermissions(); render();
@@ -872,6 +884,7 @@
         function switchTab(tab) {
             if (tab === 'owner' && !state.isOwnerAuthenticated) return;
             if ((tab === 'seller' || tab === 'payouts') && state.userRole !== 'seller' && !state.isOwnerAuthenticated) return;
+            if (tab === 'sold') { markSoldSeen(); saveState(); }
             ['buyer', 'sold', 'seller', 'messages', 'dashboard', 'payouts', 'owner'].forEach(t => {
                 document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
@@ -918,6 +931,37 @@
                 saveState(); document.getElementById('add-product-form').reset(); renderVitrineShowcase(); render(); switchTab('buyer');
             };
             reader.readAsDataURL(file);
+        }
+
+        function deleteProduct(productId) {
+            const prod = state.products.find(p => p.id === productId);
+            if (!prod) return;
+
+            const canDelete = state.isOwnerAuthenticated || isProductSeller(prod);
+            if (!canDelete) {
+                return showToast('Action refusée', 'Seul le vendeur de cette publication peut la supprimer.');
+            }
+
+            const hasActiveEscrow = state.orders.some(
+                o => o.productId === productId && (o.status.includes('Séquestre') || o.status === 'En attente vérification SMS')
+            );
+            if (hasActiveEscrow && !state.isOwnerAuthenticated) {
+                return showToast('Suppression bloquée', 'Une commande est en cours sur cet article.');
+            }
+
+            if (!confirm(`Supprimer définitivement « ${prod.name} » ?`)) return;
+
+            state.products = state.products.filter(p => p.id !== productId);
+            state.cart = (state.cart || []).filter(item => item.id !== productId);
+            state.discovered = (state.discovered || []).filter(item => item.id !== productId);
+            state.seenSoldIds = (state.seenSoldIds || []).filter(id => id !== productId);
+
+            if (activeChatProductId === productId) activeChatProductId = null;
+
+            saveState();
+            renderVitrineShowcase();
+            render();
+            showToast('Publication supprimée', `« ${prod.name} » a été retiré.`);
         }
 
         function isSoldOut(prod) { return prod.stockType === 'limited' && Number(prod.stock) <= 0; }
@@ -1001,6 +1045,9 @@
         function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
 
+        function togglePriceDrawer() { document.getElementById('chat-price-drawer')?.classList.toggle('hidden'); }
+        function closeDirectChat() { document.getElementById('chat-direct-view')?.classList.add('hidden'); renderMessagesTab(); render(); }
+
         function openChat(productId, forcedThreadId = null) {
             migrateLegacyChats();
             const myKey = getCurrentParticipantKey();
@@ -1021,12 +1068,9 @@
             clearUnreadForPairThread(activeChatThreadId, isSellerSide);
             saveState();
 
-            const msgs = state.chats?.[activeChatThreadId] || [];
-            document.getElementById('chat-title').textContent = resolvePeerName(activeChatThreadId, msgs, prod);
-            document.getElementById('chat-subtitle').textContent = prod ? `Fil direct • ${prod.name}` : 'Fil direct';
-
+            document.getElementById('chat-price-drawer')?.classList.add('hidden');
             renderChatHeaderAndMessages(); renderMessagesTab(); render();
-            document.getElementById('chat-modal').classList.remove('hidden');
+            document.getElementById('chat-direct-view').classList.remove('hidden');
 
             const chatInput = document.getElementById('chat-input');
             if (chatInput) {
@@ -1037,23 +1081,49 @@
         function renderChatHeaderAndMessages() {
             const prod = state.products.find(p => p.id === activeChatProductId);
             if (!activeChatThreadId) return;
+
+            const msgs = state.chats?.[activeChatThreadId] || [];
+            const peerName = resolvePeerName(activeChatThreadId, msgs, prod);
+            document.getElementById('chat-title').textContent = peerName;
+            document.getElementById('chat-avatar').textContent = (peerName || 'GM').slice(0, 2).toUpperCase();
+            document.getElementById('chat-subtitle').textContent = prod ? prod.name : 'Messagerie directe';
+
             const agreed = prod ? state.priceAgreements?.[getAgreementKey(activeChatThreadId, prod.id)] : null;
             const effective = typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod?.price || 0);
-            document.getElementById('chat-current-price').textContent = `Prix actuel : ${formatFCFA(effective)}`;
+            document.getElementById('chat-current-price').textContent = formatFCFA(effective);
             document.getElementById('chat-agreed-tag').textContent = agreed ? 'Accord validé' : 'Prix catalogue';
             document.getElementById('chat-offer-price').value = effective;
 
-            const msgs = state.chats?.[activeChatThreadId] || [];
             const myKey = getCurrentParticipantKey();
-            document.getElementById('chat-messages').innerHTML = msgs.map(m => {
+            const box = document.getElementById('chat-messages');
+            if (!msgs.length) {
+                box.innerHTML = '<div class="text-center text-slate-400 text-xs py-10">Aucun message. Envoyez le premier.</div>';
+                return;
+            }
+
+            let lastTime = '';
+            box.innerHTML = msgs.map(m => {
                 const mine = normalizeKey(m.senderKey) === myKey;
+                const timeDivider = (m.time && m.time !== lastTime)
+                    ? `<div class="text-center text-[11px] text-slate-400 my-2">${m.time}</div>`
+                    : '';
+                lastTime = m.time || lastTime;
+
                 return `
-                    <div class="p-2.5 rounded-xl border ${mine ? 'bg-emerald-50 border-emerald-200 ml-5' : 'bg-white border-slate-200 mr-5'}">
-                        <div class="text-[10px] font-bold text-slate-500 mb-0.5">${mine ? 'Vous' : (m.author || 'Membre')} • ${m.productName || 'Article'} • ${m.time || ''}</div>
-                        <div class="text-slate-800">${m.text}</div>
+                    ${timeDivider}
+                    <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
+                        <div class="max-w-[78%] px-4 py-2.5 text-sm leading-snug ${
+                            mine
+                                ? 'bg-amber-300 text-slate-950 rounded-3xl rounded-br-md font-medium'
+                                : 'bg-slate-800 text-white rounded-3xl rounded-bl-md border border-white/10'
+                        }">
+                            ${!mine && m.productName ? `<div class="text-[10px] text-emerald-300 font-bold mb-0.5">${m.productName}</div>` : ''}
+                            <div>${m.text}</div>
+                        </div>
                     </div>
                 `;
-            }).join('') || '<p class="text-slate-400">Aucun message. Démarrer la discussion.</p>';
+            }).join('');
+            box.scrollTop = box.scrollHeight;
         }
         function sendChatMessage() {
             const input = document.getElementById('chat-input');
@@ -1171,19 +1241,19 @@
             document.getElementById('stat-volume').textContent = formatFCFA(myOrders.reduce((s, o) => s + o.amount, 0));
             document.getElementById('stat-orders-count').textContent = `${myOrders.length} commande(s)`;
 
-            // Badges 3D brillants Reçus & Retraits
             const receiptsBadge = document.getElementById('receipts-badge');
             const pendingOrders = myOrders.filter(o => o.status !== 'Validée').length;
             if (receiptsBadge) { receiptsBadge.textContent = String(pendingOrders); receiptsBadge.classList.toggle('hidden', pendingOrders === 0); }
             const payoutsBadge = document.getElementById('payouts-badge');
             if (payoutsBadge) { payoutsBadge.textContent = String(state.sellerPayouts.length); payoutsBadge.classList.toggle('hidden', state.sellerPayouts.length === 0); }
 
-            // Séparation stricte : Disponibles sur Découvrir / Vendus dans l'onglet Vendus
             const availableProducts = state.products.filter(x => !isSoldOut(x));
             const soldProducts = state.products.filter(x => isSoldOut(x));
 
+            const seenSet = new Set(state.seenSoldIds || []);
+            const unseenSoldCount = soldProducts.filter(x => !seenSet.has(x.id)).length;
             const soldBadge = document.getElementById('sold-badge');
-            if (soldBadge) { soldBadge.textContent = String(soldProducts.length); soldBadge.classList.toggle('hidden', soldProducts.length === 0); }
+            if (soldBadge) { soldBadge.textContent = String(unseenSoldCount); soldBadge.classList.toggle('hidden', unseenSoldCount === 0); }
             document.getElementById('sold-count-label').textContent = String(soldProducts.length);
 
             const q = (document.getElementById('search-input')?.value || '').toLowerCase();
@@ -1206,6 +1276,7 @@
                 const msgs = state.chats?.[pairId] || [];
                 const articleUnread = msgs.some(m => m.productId === x.id) ? getUnreadForPairThread(pairId, state.userRole === 'seller' || isProductSeller(x)) : 0;
                 const unreadBadge = articleUnread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full badge-3d-red text-white text-[10px] font-extrabold ml-1">${articleUnread}</span>` : '';
+                const canDelete = isOwner || isProductSeller(x);
                 return `
                 <div class="article-card rounded-2xl border border-emerald-200/80 overflow-hidden">
                     <div class="cover-stage flex items-center justify-center max-h-80">
@@ -1222,6 +1293,7 @@
                             <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
                         <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow">Commander</button>
+                        ${canDelete ? `<button type="button" onclick="deleteProduct('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-red-50 hover:bg-red-100 text-red-600 border border-red-200"><i class="fa-solid fa-trash mr-1"></i> Supprimer la publication</button>` : ''}
                     </div>
                 </div>`;
             }).join('');
@@ -1242,14 +1314,19 @@
                 </div>`;
             }).join('') || '<p class="text-xs text-slate-400 text-center py-8 bg-white rounded-2xl border border-dashed border-slate-200">Aucun article vendu pour le moment.</p>';
 
-            const myProducts = state.products.filter(p => (state.currentAccountId && p.sellerId === state.currentAccountId) || p.seller === state.currentUser);
+            const myProducts = state.products.filter(p => isOwner || (state.currentAccountId && p.sellerId === state.currentAccountId) || p.seller === state.currentUser);
             document.getElementById('seller-products-list').innerHTML = myProducts.map(p => `
-                <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
-                    <div>
-                        <div class="font-bold text-slate-800">${p.name}${p.sellerBadge ? '<span class="owner-verified-badge"><i class="fa-solid fa-check"></i></span>' : ''}</div>
+                <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center justify-between gap-2 text-xs">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">${p.name}${p.sellerBadge ? '<span class="owner-verified-badge"><i class="fa-solid fa-check"></i></span>' : ''}</div>
                         <div class="text-slate-500">${formatFCFA(p.price)} • ${stockLabel(p)} • ${p.publishedDate}</div>
                     </div>
-                    <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-full">${p.category}</span>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-full">${p.category}</span>
+                        <button type="button" onclick="deleteProduct('${p.id}')" class="px-2.5 py-1.5 rounded-lg bg-red-50 hover:bg-red-100 text-red-600 font-bold border border-red-200" title="Supprimer la publication">
+                            <i class="fa-solid fa-trash"></i>
+                        </button>
+                    </div>
                 </div>
             `).join('') || '<p class="text-xs text-slate-400">Aucun article publié.</p>';
 
