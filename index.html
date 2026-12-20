@@ -189,7 +189,7 @@
                 </div>
 
                 <p class="text-xs text-slate-600 bg-emerald-50 px-3 py-2.5 rounded-xl">
-                    <b>GaboMarket :</b> inscrivez-vous ou connectez-vous pour découvrir, publier et commander.
+                    <b>GaboMarket :</b> inscrivez-vous ou connectez-vous pour découvrir, discuter et commander.
                 </p>
 
                 <!-- Onglets Inscription / Connexion -->
@@ -266,10 +266,9 @@
                     </div>
                 </form>
 
-                <!-- Comptes déjà inscrits sur cet appareil -->
-                <div id="saved-members-box" class="bg-slate-50 rounded-xl p-3 space-y-2 hidden">
-                    <div class="text-[11px] font-bold text-slate-700">Comptes enregistrés sur cet appareil</div>
-                    <div id="saved-members-list" class="space-y-1.5 text-xs"></div>
+                <!-- Boîte réservée/masquée en permanence côté public (confidentialité des inscrits) -->
+                <div id="saved-members-box" class="hidden">
+                    <div id="saved-members-list"></div>
                 </div>
 
                 <div class="pt-1">
@@ -409,7 +408,7 @@
             </div>
             <div id="chat-messages" class="space-y-2 max-h-56 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
             <div class="flex gap-2">
-                <input type="text" id="chat-input" placeholder="Écrire un message..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
+                <input type="text" id="chat-input" placeholder="Demander le prix, la disponibilité..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
                 <button type="button" onclick="sendChatMessage()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 rounded-xl">Envoyer</button>
             </div>
         </div>
@@ -455,13 +454,14 @@
         </nav>
 
         <main class="w-full p-4 space-y-4">
+            <!-- Bandeau neutre (sans numéro ni adresse côté public) -->
             <div id="active-account-banner" class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
                 <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                    <i class="fa-solid fa-id-card"></i>
+                    <i class="fa-solid fa-shield-check"></i>
                 </div>
                 <div class="min-w-0 flex-1 text-xs">
-                    <div id="active-account-name" class="font-bold text-slate-900 truncate">Compte inscrit</div>
-                    <div id="active-account-meta" class="text-[11px] text-slate-500 truncate">Profil enregistré</div>
+                    <div id="active-account-name" class="font-bold text-slate-900 truncate">Session active</div>
+                    <div id="active-account-meta" class="text-[11px] text-slate-500 truncate">Confidentialité activée</div>
                 </div>
             </div>
 
@@ -607,6 +607,16 @@
                         <span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span>
                     </div>
                 </div>
+
+                <!-- Registre confidentiel des membres inscrits (Propriétaire uniquement) -->
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900">Membres inscrits (Confidentiel Propriétaire)</h3>
+                        <span id="owner-members-count" class="text-[11px] font-bold text-emerald-700">0</span>
+                    </div>
+                    <div id="owner-members-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
+                </div>
+
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <h3 class="text-sm font-bold text-slate-900">Litiges</h3>
                     <div id="owner-disputes-list" class="space-y-2 text-xs"></div>
@@ -640,6 +650,7 @@
             signupRole: 'buyer',
             members: [],
             currentUser: null,
+            currentAccountId: null,
             userRole: 'buyer',
             authMethod: null,
             profileDetails: null,
@@ -748,13 +759,6 @@
             showToast('Notifications', `État : ${perm}`);
         }
 
-        function notifyUser(title, body) {
-            showToast(title, body);
-            if ('Notification' in window && Notification.permission === 'granted') {
-                try { new Notification(title, { body }); } catch {}
-            }
-        }
-
         function renderVitrineShowcase() {
             const track = document.getElementById('vitrine-track');
             const speech = document.getElementById('vitrine-speech');
@@ -791,61 +795,42 @@
             }
         }
 
+        /* Toujours masqué côté public pour protéger la confidentialité des inscrits */
         function renderSavedMembers() {
             const box = document.getElementById('saved-members-box');
             const list = document.getElementById('saved-members-list');
-            if (!box || !list) return;
-            if (!Array.isArray(state.members) || state.members.length === 0) {
-                box.classList.add('hidden');
-                return;
-            }
-            box.classList.remove('hidden');
-            list.innerHTML = state.members.map((m, i) => `
-                <button type="button" onclick="resumeMember(${i})" class="w-full text-left bg-white border border-slate-200 hover:border-emerald-500 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
-                    <div class="min-w-0">
-                        <div class="font-bold text-slate-800 truncate">${m.firstname} ${m.lastname}</div>
-                        <div class="text-[10px] text-slate-500 truncate">${m.phone} • ${m.city} - ${m.quarter}</div>
-                    </div>
-                    <span class="text-[10px] font-bold text-emerald-700 shrink-0">${m.role === 'seller' ? 'Vendeur' : 'Acheteur'}</span>
-                </button>
-            `).join('');
-        }
-
-        function resumeMember(index) {
-            const member = state.members[index];
-            if (!member) return;
-            state.currentUser = `${member.firstname} ${member.lastname}`;
-            state.userRole = member.role || 'buyer';
-            state.authMethod = 'Inscription';
-            state.profileDetails = member;
-            state.isOwnerAuthenticated = false;
-            saveState();
-            enterApp();
+            if (box) box.classList.add('hidden');
+            if (list) list.innerHTML = '';
         }
 
         function submitDirectSignup(e) {
             e.preventDefault();
+            const email = document.getElementById('reg-email').value.trim();
+            const phone = document.getElementById('reg-phone').value.trim();
+            const existing = (state.members || []).find(
+                m => m.email.toLowerCase() === email.toLowerCase() || m.phone === phone
+            );
             const member = {
+                id: existing?.id || ('MBR-' + Date.now()),
                 lastname: document.getElementById('reg-lastname').value.trim(),
                 firstname: document.getElementById('reg-firstname').value.trim(),
-                email: document.getElementById('reg-email').value.trim(),
-                phone: document.getElementById('reg-phone').value.trim(),
+                email,
+                phone,
                 birthdate: document.getElementById('reg-birthdate').value,
                 city: document.getElementById('reg-city').value.trim(),
                 quarter: document.getElementById('reg-quarter').value.trim(),
                 address: document.getElementById('reg-address').value.trim(),
                 password: document.getElementById('reg-password').value,
                 role: state.signupRole || 'buyer',
-                createdAt: new Date().toLocaleString('fr-FR')
+                createdAt: existing?.createdAt || new Date().toLocaleString('fr-FR')
             };
 
-            const existingIdx = state.members.findIndex(
-                m => m.email.toLowerCase() === member.email.toLowerCase() || m.phone === member.phone
-            );
+            const existingIdx = state.members.findIndex(m => m.id === member.id);
             if (existingIdx >= 0) state.members[existingIdx] = member;
             else state.members.unshift(member);
 
             state.currentUser = `${member.firstname} ${member.lastname}`;
+            state.currentAccountId = member.id;
             state.userRole = member.role;
             state.authMethod = 'Inscription';
             state.profileDetails = member;
@@ -867,6 +852,7 @@
                 return showToast('Connexion refusée', 'Identifiant ou mot de passe incorrect.');
             }
             state.currentUser = `${member.firstname} ${member.lastname}`;
+            state.currentAccountId = member.id;
             state.userRole = member.role || 'buyer';
             state.authMethod = 'Connexion';
             state.profileDetails = member;
@@ -926,6 +912,7 @@
 
         function logout() {
             state.currentUser = null;
+            state.currentAccountId = null;
             state.isOwnerAuthenticated = false;
             saveState();
             setAuthMode('login');
@@ -946,6 +933,7 @@
             const err = document.getElementById('owner-login-error');
             if (pwd === OWNER_PASSWORD_STRICT) {
                 state.currentUser = 'Propriétaire Certifié';
+                state.currentAccountId = 'OWNER';
                 state.userRole = 'owner';
                 state.isOwnerAuthenticated = true;
                 saveState();
@@ -1031,8 +1019,10 @@
 
         function addProduct(e) {
             e.preventDefault();
-            const sellerKey = state.currentUser || 'Vendeur';
-            if (state.restrictedSellers.includes(sellerKey)) return showToast('Compte restreint', 'Publication suspendue.');
+            const sellerKey = state.currentAccountId || 'Vendeur';
+            if (state.restrictedSellers.includes(sellerKey) || state.restrictedSellers.includes(state.currentUser)) {
+                return showToast('Compte restreint', 'Publication suspendue.');
+            }
             const file = document.getElementById('prod-img-file').files[0];
             if (!file) return;
             const reader = new FileReader();
@@ -1041,7 +1031,8 @@
                 state.products.unshift({
                     id: 'PRD-' + Date.now(),
                     name,
-                    seller: sellerKey,
+                    seller: state.currentUser || 'Vendeur',
+                    sellerId: sellerKey,
                     sellerBadge: state.sellerVerified,
                     category: document.getElementById('prod-category').value,
                     price: Number(document.getElementById('prod-price').value),
@@ -1117,9 +1108,10 @@
             const idx = state.cart.findIndex(c => c.id === prod.id);
             if (idx !== -1) state.cart.splice(idx, 1);
             state.orders.unshift({
-                id: 'REC-' + Date.now(), productId: prod.id, productName: prod.name, seller: prod.seller || 'Vendeur',
-                buyerAccount: state.currentUser || 'Acheteur', amount: prod.price,
-                sellerShare: Math.round(prod.price * 0.85), commissionShare: Math.round(prod.price * 0.15),
+                id: 'REC-' + Date.now(), productId: prod.id, productName: prod.name,
+                seller: prod.seller || 'Vendeur', sellerId: prod.sellerId || null,
+                buyerAccount: state.currentUser || 'Acheteur', buyerId: state.currentAccountId || null,
+                amount: prod.price, sellerShare: Math.round(prod.price * 0.85), commissionShare: Math.round(prod.price * 0.15),
                 status: 'Paiement envoyé (Séquestre)', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
             });
             saveState(); closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
@@ -1146,14 +1138,17 @@
         function openChat(id) { activeChatProductId = id; renderChatMessages(); document.getElementById('chat-modal').classList.remove('hidden'); }
         function renderChatMessages() {
             const msgs = state.chats[activeChatProductId] || [];
-            document.getElementById('chat-messages').innerHTML = msgs.map(m => `<div class="p-2 rounded-lg bg-white border"><b>${m.author}</b>: ${m.text}</div>`).join('') || '<p class="text-slate-400">Aucun message.</p>';
+            document.getElementById('chat-messages').innerHTML = msgs.map(m => {
+                const label = state.isOwnerAuthenticated ? m.author : (m.mine ? 'Vous' : 'Vendeur');
+                return `<div class="p-2 rounded-lg bg-white border"><b>${label}</b>: ${m.text}</div>`;
+            }).join('') || '<p class="text-slate-400">Aucun message.</p>';
         }
         function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text || !activeChatProductId) return;
             state.chats[activeChatProductId] = state.chats[activeChatProductId] || [];
-            state.chats[activeChatProductId].push({ author: state.currentUser || 'Visiteur', text });
+            state.chats[activeChatProductId].push({ author: state.currentUser || 'Visiteur', mine: true, text });
             input.value = ''; saveState(); renderChatMessages();
         }
         function requestSellerPayout() {
@@ -1178,15 +1173,19 @@
         function stockLabel(p) { return isSoldOut(p) ? 'Vendu' : (p.stockType === 'continuous' ? 'Stock continu' : `Stock : ${p.stock}`); }
 
         function render() {
-            const p = state.profileDetails;
-            document.getElementById('active-account-name').textContent = state.currentUser || 'Compte inscrit';
-            document.getElementById('active-account-meta').textContent = p ? `${state.userRole} • ${p.phone} • ${p.city} - ${p.quarter}` : 'Profil enregistré';
+            const isOwner = !!state.isOwnerAuthenticated;
+            const roleLabel = isOwner ? 'Propriétaire' : (state.userRole === 'seller' ? 'Vendeur' : 'Visiteur / Acheteur');
+            document.getElementById('active-account-name').textContent = isOwner ? 'Propriétaire Certifié' : 'Session active';
+            document.getElementById('active-account-meta').textContent = `${roleLabel} • Infos privées masquées`;
+
             document.getElementById('wallet-balance').textContent = formatFCFA(state.sellerBalance);
             document.getElementById('cart-count-badge').textContent = state.cart.length;
             document.getElementById('owner-commission-balance').textContent = formatFCFA(state.commissionBalance);
             document.getElementById('owner-escrow-balance').textContent = formatFCFA(state.escrowBalance);
 
-            const myOrders = state.orders.filter(o => o.buyerAccount === state.currentUser || o.seller === state.currentUser);
+            const myOrders = isOwner
+                ? state.orders
+                : state.orders.filter(o => (state.currentAccountId && (o.buyerId === state.currentAccountId || o.sellerId === state.currentAccountId)) || o.buyerAccount === state.currentUser || o.seller === state.currentUser);
             document.getElementById('stat-revenue').textContent = formatFCFA(state.sellerBalance);
             document.getElementById('stat-volume').textContent = formatFCFA(myOrders.reduce((s, o) => s + o.amount, 0));
             document.getElementById('stat-orders-count').textContent = `${myOrders.length} commande(s)`;
@@ -1202,26 +1201,70 @@
             );
             document.getElementById('product-count').textContent = `${filtered.length} article(s)`;
             document.getElementById('empty-catalog-msg').classList.toggle('hidden', filtered.length > 0);
-            document.getElementById('buyer-products-list').innerHTML = filtered.map(x => `
+
+            document.getElementById('buyer-products-list').innerHTML = filtered.map(x => {
+                const badge = x.sellerBadge ? '<i class="fa-solid fa-star text-sky-500 ml-1" title="Vendeur certifié"></i>' : '';
+                return `
                 <div class="article-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="bg-slate-100 flex items-center justify-center max-h-80 overflow-hidden">
                         <img src="${x.image}" alt="${x.name}" class="w-full h-auto object-contain max-h-80">
                         ${isSoldOut(x) ? '<div class="sold-banner">Vendu</div>' : ''}
                     </div>
                     <div class="p-3.5 space-y-2">
-                        <div class="flex justify-between font-bold text-sm"><span>${x.name}</span><span class="text-emerald-700">${formatFCFA(x.price)}</span></div>
+                        <div class="flex justify-between font-bold text-sm"><span>${x.name}${badge}</span><span class="text-emerald-700">${formatFCFA(x.price)}</span></div>
                         <p class="text-xs text-slate-500">${x.desc || ''}</p>
                         <div class="text-[11px] text-slate-400 flex justify-between"><span>${x.city} - ${x.quarter}</span><span>${stockLabel(x)}</span></div>
+                        <div class="listing-published-date">Publié le ${x.publishedDate}${isOwner ? ` • ${x.seller}` : ''}</div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700">Discuter</button>
                             <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
                         <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Commander</button>
                     </div>
-                </div>`).join('');
+                </div>`;
+            }).join('');
+
+            const myProducts = state.products.filter(p => (state.currentAccountId && p.sellerId === state.currentAccountId) || p.seller === state.currentUser);
+            document.getElementById('seller-products-list').innerHTML = myProducts.map(p => `
+                <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
+                    <div>
+                        <div class="font-bold text-slate-800">${p.name}</div>
+                        <div class="text-slate-500">${formatFCFA(p.price)} • ${stockLabel(p)} • ${p.publishedDate}</div>
+                    </div>
+                    <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-full">${p.category}</span>
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">Aucun article publié.</p>';
 
             document.getElementById('discovered-history-list').innerHTML = state.discovered.map(d => `<div class="flex justify-between bg-slate-50 px-3 py-1.5 rounded-lg"><span>${d.name}</span><span>${d.date}</span></div>`).join('') || '<p class="text-slate-400">Aucun article consulté.</p>';
-            document.getElementById('orders-list').innerHTML = myOrders.map(o => `<div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-1"><div class="flex justify-between font-bold"><span>${o.id} — ${o.productName}</span><span>${o.status}</span></div><div>${formatFCFA(o.amount)} • ${o.payment.method}</div>${o.status.includes('Séquestre') ? `<div class="flex gap-2 pt-1"><button type="button" onclick="releaseEscrow('${o.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Confirmer réception</button><button type="button" onclick="openDisputeModal('${o.id}')" class="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Litige</button></div>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Aucune commande.</p>';
+
+            document.getElementById('orders-list').innerHTML = myOrders.map(o => `
+                <div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-1">
+                    <div class="flex justify-between font-bold"><span>${o.id} — ${o.productName}</span><span>${o.status}</span></div>
+                    <div>${formatFCFA(o.amount)} • ${o.payment.method}${isOwner ? ` (${o.payment.coord})` : ''}</div>
+                    ${isOwner ? `<div class="text-[11px] text-slate-600">Acheteur : <b>${o.buyer.fullname}</b> • ${o.buyer.phone} • ${o.buyer.city} - ${o.buyer.address}</div>` : ''}
+                    ${o.status.includes('Séquestre') ? `<div class="flex gap-2 pt-1"><button type="button" onclick="releaseEscrow('${o.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Confirmer réception</button><button type="button" onclick="openDisputeModal('${o.id}')" class="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Litige</button></div>` : ''}
+                </div>
+            `).join('') || '<p class="text-xs text-slate-400">Aucune commande.</p>';
+
+            const ownerMembersEl = document.getElementById('owner-members-list');
+            const ownerMembersCountEl = document.getElementById('owner-members-count');
+            if (ownerMembersEl && ownerMembersCountEl) {
+                if (!isOwner) {
+                    ownerMembersEl.innerHTML = '';
+                    ownerMembersCountEl.textContent = '0';
+                } else {
+                    const members = state.members || [];
+                    ownerMembersCountEl.textContent = String(members.length);
+                    ownerMembersEl.innerHTML = members.map(m => `
+                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
+                            <div class="font-bold text-slate-900">${m.firstname} ${m.lastname} <span class="text-[10px] text-emerald-700">(${m.role})</span></div>
+                            <div class="text-slate-600">${m.email} • ${m.phone}</div>
+                            <div class="text-[11px] text-slate-500">${m.city} - ${m.quarter} • ${m.address}</div>
+                        </div>
+                    `).join('') || '<p class="text-slate-400">Aucun membre inscrit.</p>';
+                }
+            }
+
             document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `<div class="p-2.5 rounded-xl border border-red-200 bg-red-50 space-y-1"><b>${o.id}</b>: ${o.dispute.reason}<div class="flex gap-2"><button type="button" onclick="ownerRefundOrder('${o.id}')" class="px-2 py-1 rounded bg-slate-900 text-white">Rembourser</button><button type="button" onclick="ownerRestrictSeller('${o.seller}')" class="px-2 py-1 rounded bg-red-600 text-white">Restreindre</button></div></div>`).join('') || '<p class="text-slate-400">Aucun litige.</p>';
             document.getElementById('seller-payouts-list').innerHTML = state.sellerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-emerald-50 flex justify-between"><span>${x.id} • ${x.method}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
             document.getElementById('owner-payouts-list').innerHTML = state.ownerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-amber-50 flex justify-between"><span>${x.method} • ${x.dest}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
