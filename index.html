@@ -154,7 +154,6 @@
 </head>
 <body class="text-slate-800">
 
-    <!-- Toast -->
     <div id="toast-banner" class="w-[94%] bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-bell"></i>
@@ -166,7 +165,7 @@
         <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <!-- 0. SPLASH LOGO 3D ANIMÉ -->
+    <!-- 0. SPLASH -->
     <div id="splash-screen">
         <div class="mascot-wrap w-32 h-32">
             <svg viewBox="0 0 160 160" class="w-full h-full" aria-label="Mascotte GaboMarket 3D">
@@ -360,7 +359,7 @@
         </div>
     </div>
 
-    <!-- Vue Messagerie Directe Plein Écran -->
+    <!-- Vue Messagerie Directe -->
     <div id="chat-direct-view" class="fixed inset-0 z-50 hidden flex flex-col bg-slate-950 text-white">
         <header class="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-900 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -422,7 +421,7 @@
                     <i class="fa-solid fa-cart-shopping text-yellow-300"></i><span id="cart-count-badge" class="ml-1">0</span>
                 </button>
                 <span id="wallet-balance" class="bg-black/25 text-[11px] px-2.5 py-1 rounded-full font-semibold">0 FCFA</span>
-                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
+                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Retour inscription / Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
             </div>
         </header>
 
@@ -558,7 +557,7 @@
             <section id="section-messages" class="hidden space-y-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
                     <h3 class="text-sm font-extrabold text-slate-900">Messagerie directe</h3>
-                    <p class="text-[11px] text-slate-500">Discussions synchronisées avec le nom complet inscrit. Touchez une conversation pour ouvrir l'historique et répondre.</p>
+                    <p class="text-[11px] text-slate-500">Discussions privées entre client et vendeur (le propriétaire n'y a pas accès).</p>
                     <div id="messages-threads-list" class="space-y-2 text-xs"></div>
                 </div>
             </section>
@@ -601,6 +600,10 @@
                     <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio (15 %)</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[11px] text-slate-500 block">Séquestre global</span><span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span></div>
                 </div>
+                <div class="rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-[11px] text-slate-700 flex items-center justify-between gap-2">
+                    <span>Confidentialité : messages clients/vendeurs masqués au Propriétaire.</span>
+                    <button type="button" onclick="purgeDuplicateChatsLocal()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold shrink-0">Nettoyer doublons</button>
+                </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Scores de risque vendeurs</h3><span id="owner-risk-summary" class="text-[11px] font-bold text-slate-500">0</span></div>
                     <div id="owner-risk-list" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
@@ -625,7 +628,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'gabomarket_state_v13';
+        const STORAGE_KEY = 'gabomarket_state_v14';
         const OWNER_PASSWORD_STRICT = 'Tessa2003@';
 
         const defaultState = {
@@ -655,8 +658,10 @@
         ];
 
         function loadState() {
-            try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState }; }
-            catch { return { ...defaultState }; }
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gabomarket_state_v13') || localStorage.getItem('gabomarket_state_v12');
+                return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
+            } catch { return { ...defaultState }; }
         }
         function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
@@ -677,8 +682,7 @@
         }
         function getAgreementKey(threadId, productId) { return `${threadId}::${productId}`; }
         function isProductSeller(prod) {
-            if (!prod) return false;
-            if (state.isOwnerAuthenticated) return true;
+            if (!prod || state.isOwnerAuthenticated) return false;
             return normalizeKey(prod.sellerId || prod.seller) === getCurrentParticipantKey();
         }
         function getEffectivePrice(prod, buyerKey = getCurrentParticipantKey()) {
@@ -687,71 +691,90 @@
             return typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
         }
 
-        // --- ALGORITHME DE RISQUE VENDEUR (Faible / Moyen / Élevé) ---
+        // Déduplication stricte des messages (empêche l'accumulation à chaque mise à jour)
+        function dedupeMessages(msgs) {
+            const seenIds = new Set();
+            const seenFingerprints = new Set();
+            const out = [];
+            for (const m of (msgs || [])) {
+                if (!m || !String(m.text || '').trim()) continue;
+                const id = m.id ? String(m.id).trim() : '';
+                const fp = `${normalizeKey(m.senderKey)}|${String(m.text).trim()}|${String(m.time || '').trim()}`;
+                if (id && seenIds.has(id)) continue;
+                if (seenFingerprints.has(fp)) continue;
+                if (id) seenIds.add(id);
+                seenFingerprints.add(fp);
+                out.push(m);
+            }
+            return out;
+        }
+
+        function migrateLegacyChats() {
+            const raw = state.chats || {};
+            const merged = {};
+            for (const [tid, msgs] of Object.entries(raw)) {
+                if (!Array.isArray(msgs) || !msgs.length) continue;
+                const parts = tid.replace(/^pair__/, '').split('__');
+                const canonId = parts.length >= 2 ? makePairThreadId(parts[0], parts[1]) : tid;
+                merged[canonId] = dedupeMessages([...(merged[canonId] || []), ...msgs]);
+            }
+            state.chats = merged;
+            state.unreadByThread = {};
+        }
+
+        function purgeDuplicateChatsLocal() {
+            migrateLegacyChats();
+            saveState();
+            renderMessagesTab();
+            render();
+            showToast('Nettoyage terminé', 'Doublons de messages supprimés.');
+        }
+
         function computeSellerRisk(sellerKeyOrName) {
             const targetKey = normalizeKey(sellerKeyOrName);
             const orders = (state.orders || []).filter(
                 o => normalizeKey(o.sellerId || o.seller) === targetKey || o.seller === sellerKeyOrName
             );
-            const total = orders.length;
             const disputes = orders.filter(o => o.status === 'Litige' || o.dispute).length;
             const refunded = orders.filter(o => o.status === 'Remboursée').length;
             const validated = orders.filter(o => o.status === 'Validée').length;
-
-            let score = 70 + validated * 5 - disputes * 25 - refunded * 20;
-            score = Math.max(0, Math.min(100, score));
-
+            let score = Math.max(0, Math.min(100, 70 + validated * 5 - disputes * 25 - refunded * 20));
             const level = score < 40 ? 'Élevé' : score < 70 ? 'Moyen' : 'Faible';
-            return { score, level, total, disputes, refunded, validated };
+            return { score, level, total: orders.length, disputes, refunded, validated };
         }
 
         function riskBadgeHtml(sellerKeyOrName) {
             const r = computeSellerRisk(sellerKeyOrName);
             const cls = r.level === 'Élevé' ? 'risk-high' : r.level === 'Moyen' ? 'risk-mid' : 'risk-low';
-            return `<span class="risk-pill ${cls}" title="Score confiance ${r.score}/100">Risque ${r.level} (${r.score})</span>`;
+            return `<span class="risk-pill ${cls}">Risque ${r.level} (${r.score})</span>`;
         }
 
         function enforceRiskAutoGuard() {
             const sellerKeys = new Set();
             (state.products || []).forEach(p => sellerKeys.add(p.sellerId || p.seller));
             (state.orders || []).forEach(o => sellerKeys.add(o.sellerId || o.seller));
-
             sellerKeys.forEach(key => {
                 if (!key || key === 'OWNER') return;
                 const r = computeSellerRisk(key);
-                if (r.disputes >= 3 || (r.level === 'Élevé' && r.disputes >= 2)) {
-                    if (!state.restrictedSellers.includes(key)) {
-                        state.restrictedSellers.push(key);
-                    }
+                if ((r.disputes >= 3 || (r.level === 'Élevé' && r.disputes >= 2)) && !state.restrictedSellers.includes(key)) {
+                    state.restrictedSellers.push(key);
                 }
             });
         }
 
         function recalculateFinancialBalances() {
             const orders = state.orders || [];
-            const escrowTotal = orders
-                .filter(o => String(o.status || '').includes('Séquestre'))
-                .reduce((s, o) => s + Number(o.amount || 0), 0);
-
+            state.escrowBalance = orders.filter(o => String(o.status || '').includes('Séquestre')).reduce((s, o) => s + Number(o.amount || 0), 0);
             const validatedOrders = orders.filter(o => o.status === 'Validée');
-            const totalCommission = validatedOrders.reduce(
-                (s, o) => s + Number(o.commissionShare ?? Math.round(Number(o.amount || 0) * 0.15)),
-                0
-            );
+            const totalCommission = validatedOrders.reduce((s, o) => s + Number(o.commissionShare ?? Math.round(Number(o.amount || 0) * 0.15)), 0);
             const ownerWithdrawn = (state.ownerPayouts || []).reduce((s, p) => s + Number(p.amount || 0), 0);
+            state.commissionBalance = Math.max(0, totalCommission - ownerWithdrawn);
 
             const myKey = getCurrentParticipantKey();
-            const myValidatedSellerOrders = validatedOrders.filter(
-                o => normalizeKey(o.sellerId || o.seller) === myKey || o.seller === state.currentUser
-            );
-            const sellerEarned = myValidatedSellerOrders.reduce(
-                (s, o) => s + Number(o.sellerShare ?? Math.round(Number(o.amount || 0) * 0.85)),
-                0
-            );
+            const sellerEarned = validatedOrders
+                .filter(o => normalizeKey(o.sellerId || o.seller) === myKey || o.seller === state.currentUser)
+                .reduce((s, o) => s + Number(o.sellerShare ?? Math.round(Number(o.amount || 0) * 0.85)), 0);
             const sellerWithdrawn = (state.sellerPayouts || []).reduce((s, p) => s + Number(p.amount || 0), 0);
-
-            state.escrowBalance = escrowTotal;
-            state.commissionBalance = Math.max(0, totalCommission - ownerWithdrawn);
             state.sellerBalance = Math.max(0, sellerEarned - sellerWithdrawn);
         }
 
@@ -765,30 +788,16 @@
             );
         }
 
-        function migrateLegacyChats() {
-            const raw = state.chats || {};
-            const merged = {};
-            for (const [tid, msgs] of Object.entries(raw)) {
-                if (!Array.isArray(msgs) || !msgs.length) continue;
-                const parts = tid.replace(/^pair__/, '').split('__');
-                const canonId = parts.length >= 2 ? makePairThreadId(parts[0], parts[1]) : tid;
-                merged[canonId] = merged[canonId] || [];
-                merged[canonId].push(...msgs);
-            }
-            state.chats = merged;
-        }
-
         function getUnreadForPairThread(threadId, isSellerSide) {
+            if (state.isOwnerAuthenticated) return 0;
             const u = state.unreadByThread?.[threadId];
             if (!u) return 0;
-            if (state.isOwnerAuthenticated) return (u.seller || 0) + (u.buyer || 0);
             return isSellerSide ? (u.seller || 0) : (u.buyer || 0);
         }
         function clearUnreadForPairThread(threadId, isSellerSide) {
             if (!state.unreadByThread) return;
             if (!state.unreadByThread[threadId]) state.unreadByThread[threadId] = { seller: 0, buyer: 0 };
-            if (state.isOwnerAuthenticated) state.unreadByThread[threadId] = { seller: 0, buyer: 0 };
-            else if (isSellerSide) state.unreadByThread[threadId].seller = 0;
+            if (isSellerSide) state.unreadByThread[threadId].seller = 0;
             else state.unreadByThread[threadId].buyer = 0;
         }
 
@@ -796,13 +805,10 @@
             const myKey = getCurrentParticipantKey();
             const parts = tid.replace(/^pair__/, '').split('__');
             const peerKey = parts[0] === myKey ? parts[1] : parts[0];
-
             const member = (state.members || []).find(m => normalizeKey(m.id) === normalizeKey(peerKey));
             if (member) return `${member.firstname} ${member.lastname}`.trim();
-
-            const otherMsg = (msgs || []).slice().reverse().find(m => normalizeKey(m.senderKey) !== myKey && m.author && m.author !== 'Propriétaire Certifié');
+            const otherMsg = (msgs || []).slice().reverse().find(m => normalizeKey(m.senderKey) !== myKey && m.author);
             if (otherMsg?.author) return otherMsg.author;
-
             if (prod?.seller && normalizeKey(prod.sellerId || prod.seller) !== myKey) return prod.seller;
             return 'Membre';
         }
@@ -917,12 +923,22 @@
             setSignupRole(state.signupRole || 'buyer'); setAuthMode('signup'); updateNotifStatus(); renderVitrineShowcase();
             const splash = document.getElementById('splash-screen');
             if (splash) setTimeout(() => { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 700); }, 3600);
+            if (state.currentUser) enterApp();
         });
 
         function logout() {
-            state.currentUser = null; state.currentAccountId = null; state.isOwnerAuthenticated = false;
-            saveState(); setAuthMode('login'); renderVitrineShowcase();
-            document.getElementById('app-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden');
+            state.currentUser = null;
+            state.currentAccountId = null;
+            state.isOwnerAuthenticated = false;
+            state.userRole = 'buyer';
+            activeChatThreadId = null;
+            activeChatProductId = null;
+            saveState();
+            document.getElementById('chat-direct-view')?.classList.add('hidden');
+            document.getElementById('app-screen')?.classList.add('hidden');
+            document.getElementById('auth-screen')?.classList.remove('hidden');
+            setAuthMode('signup');
+            renderVitrineShowcase();
         }
         function openOwnerLogin() {
             document.getElementById('owner-password-input').value = '';
@@ -944,6 +960,8 @@
             document.getElementById('tab-seller').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-payouts').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-owner').classList.toggle('hidden', !isOwner);
+            // Confidentialité : le Propriétaire ne voit ni l'onglet Messages ni le badge Messages
+            document.getElementById('tab-messages').classList.toggle('hidden', isOwner);
             document.getElementById('wallet-balance').classList.toggle('hidden', !isSeller);
             document.getElementById('seller-stats-grid').classList.toggle('hidden', !isSeller);
             document.getElementById('seller-split-notice')?.classList.toggle('hidden', !(isSeller || isOwner));
@@ -964,6 +982,7 @@
             if (typeof window.startFirestoreSync === 'function') window.startFirestoreSync();
         }
         function switchTab(tab) {
+            if (tab === 'messages' && state.isOwnerAuthenticated) return;
             if (tab === 'owner' && !state.isOwnerAuthenticated) return;
             if ((tab === 'seller' || tab === 'payouts') && state.userRole !== 'seller' && !state.isOwnerAuthenticated) return;
             if (tab === 'sold') { markSoldSeen(); saveState(); }
@@ -1024,32 +1043,19 @@
         function deleteProduct(productId) {
             const prod = state.products.find(p => p.id === productId);
             if (!prod) return;
-
             const canDelete = state.isOwnerAuthenticated || isProductSeller(prod);
-            if (!canDelete) {
-                return showToast('Action refusée', 'Seul le vendeur de cette publication peut la supprimer.');
-            }
-
-            const hasActiveEscrow = state.orders.some(
-                o => o.productId === productId && (o.status.includes('Séquestre') || o.status === 'En attente vérification SMS')
-            );
-            if (hasActiveEscrow && !state.isOwnerAuthenticated) {
-                return showToast('Suppression bloquée', 'Une commande est en cours sur cet article.');
-            }
-
+            if (!canDelete) return showToast('Action refusée', 'Seul le vendeur de cette publication peut la supprimer.');
+            const hasActiveEscrow = state.orders.some(o => o.productId === productId && (o.status.includes('Séquestre') || o.status === 'En attente vérification SMS'));
+            if (hasActiveEscrow && !state.isOwnerAuthenticated) return showToast('Suppression bloquée', 'Une commande est en cours sur cet article.');
             if (!confirm(`Supprimer définitivement « ${prod.name} » ?`)) return;
-
             state.products = state.products.filter(p => p.id !== productId);
             state.cart = (state.cart || []).filter(item => item.id !== productId);
             state.discovered = (state.discovered || []).filter(item => item.id !== productId);
             state.seenSoldIds = (state.seenSoldIds || []).filter(id => id !== productId);
-
             if (activeChatProductId === productId) activeChatProductId = null;
-
             saveState();
             if (typeof window.deleteProductFromFirebase === 'function') window.deleteProductFromFirebase(productId);
-            renderVitrineShowcase();
-            render();
+            renderVitrineShowcase(); render();
             showToast('Publication supprimée', `« ${prod.name} » a été retiré.`);
         }
 
@@ -1095,9 +1101,7 @@
             if (!prod || isSoldOut(prod)) return;
             const method = document.getElementById('buyer-payment-method').value;
             const coord = document.getElementById('buyer-payment-coord').value.trim();
-            if (isDuplicatePaymentRef(method, coord)) {
-                return showToast('Référence déjà utilisée', 'Cette référence SMS / TxID a déjà été enregistrée sur une commande.');
-            }
+            if (isDuplicatePaymentRef(method, coord)) return showToast('Référence déjà utilisée', 'Cette référence SMS / TxID a déjà été enregistrée.');
             const unitPrice = getEffectivePrice(prod);
             const buyer = { fullname: document.getElementById('buyer-fullname').value.trim(), country: document.getElementById('buyer-country').value.trim(), city: document.getElementById('buyer-city').value.trim(), address: document.getElementById('buyer-address').value.trim(), phone: document.getElementById('buyer-phone').value.trim() };
             const payment = { method, coord };
@@ -1112,8 +1116,7 @@
                 status: 'En attente vérification SMS', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
             };
             state.orders.unshift(order);
-            recalculateFinancialBalances();
-            saveState();
+            recalculateFinancialBalances(); saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(order);
             if (typeof window.pushProductToFirebase === 'function') window.pushProductToFirebase(prod);
             closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
@@ -1124,8 +1127,7 @@
             const o = state.orders.find(x => x.id === orderId);
             if (!o || o.status !== 'En attente vérification SMS') return;
             o.status = 'Paiement envoyé (Séquestre)';
-            recalculateFinancialBalances();
-            saveState();
+            recalculateFinancialBalances(); saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render(); showToast('Dépôt vérifié', `${o.id} passé en séquestre.`);
         }
@@ -1133,8 +1135,7 @@
             const o = state.orders.find(x => x.id === orderId);
             if (!o || !o.status.includes('Séquestre')) return;
             o.status = 'Validée';
-            recalculateFinancialBalances();
-            saveState();
+            recalculateFinancialBalances(); saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render(); document.getElementById('rating-modal').classList.remove('hidden');
         }
@@ -1144,30 +1145,22 @@
             const o = state.orders.find(x => x.id === activeDisputeOrderId);
             if (!o || !reason) return;
             o.status = 'Litige'; o.dispute = { reason };
-            enforceRiskAutoGuard();
-            saveState();
+            enforceRiskAutoGuard(); saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             closeModal('dispute-modal'); render();
         }
         function ownerRefundOrder(orderId) {
             const o = state.orders.find(x => x.id === orderId); if (!o) return;
             o.status = 'Remboursée';
-            enforceRiskAutoGuard();
-            recalculateFinancialBalances();
-            saveState();
+            enforceRiskAutoGuard(); recalculateFinancialBalances(); saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render();
         }
         function ownerRestrictSeller(seller) {
-            if (!state.restrictedSellers.includes(seller)) {
-                state.restrictedSellers.push(seller); saveState(); render();
-                showToast('Vendeur restreint', `${seller} est suspendu de publication.`);
-            }
+            if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); showToast('Vendeur restreint', `${seller} est suspendu.`); }
         }
         function ownerUnrestrictSeller(seller) {
-            state.restrictedSellers = (state.restrictedSellers || []).filter(s => s !== seller);
-            saveState(); render();
-            showToast('Restriction levée', `${seller} peut à nouveau publier.`);
+            state.restrictedSellers = (state.restrictedSellers || []).filter(s => s !== seller); saveState(); render(); showToast('Restriction levée', `${seller} peut publier.`);
         }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
 
@@ -1175,10 +1168,10 @@
         function closeDirectChat() { document.getElementById('chat-direct-view')?.classList.add('hidden'); renderMessagesTab(); render(); }
 
         function openChat(productId, forcedThreadId = null) {
+            if (state.isOwnerAuthenticated) return showToast('Accès restreint', 'Les messages privés sont réservés au client et au vendeur.');
             migrateLegacyChats();
             const myKey = getCurrentParticipantKey();
             let prod = state.products.find(p => p.id === productId);
-
             if (forcedThreadId && forcedThreadId.startsWith('pair__')) {
                 const parts = forcedThreadId.replace(/^pair__/, '').split('__');
                 activeChatThreadId = parts.length >= 2 ? makePairThreadId(parts[0], parts[1]) : forcedThreadId;
@@ -1189,15 +1182,11 @@
             }
             if (!activeChatThreadId) return;
             activeChatProductId = prod?.id || activeChatProductId;
-
-            const isSellerSide = state.userRole === 'seller' || isProductSeller(prod);
-            clearUnreadForPairThread(activeChatThreadId, isSellerSide);
+            clearUnreadForPairThread(activeChatThreadId, state.userRole === 'seller' || isProductSeller(prod));
             saveState();
-
             document.getElementById('chat-price-drawer')?.classList.add('hidden');
             renderChatHeaderAndMessages(); renderMessagesTab(); render();
             document.getElementById('chat-direct-view').classList.remove('hidden');
-
             const chatInput = document.getElementById('chat-input');
             if (chatInput) {
                 chatInput.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); sendChatMessage(); } };
@@ -1207,51 +1196,34 @@
         function renderChatHeaderAndMessages() {
             const prod = state.products.find(p => p.id === activeChatProductId);
             if (!activeChatThreadId) return;
-
-            const msgs = state.chats?.[activeChatThreadId] || [];
+            const msgs = dedupeMessages(state.chats?.[activeChatThreadId] || []);
+            state.chats[activeChatThreadId] = msgs;
             const peerName = resolvePeerName(activeChatThreadId, msgs, prod);
             document.getElementById('chat-title').textContent = peerName;
             document.getElementById('chat-avatar').textContent = (peerName || 'GM').slice(0, 2).toUpperCase();
             document.getElementById('chat-subtitle').textContent = prod ? prod.name : 'Messagerie directe';
-
             const agreed = prod ? state.priceAgreements?.[getAgreementKey(activeChatThreadId, prod.id)] : null;
             const effective = typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod?.price || 0);
             document.getElementById('chat-current-price').textContent = formatFCFA(effective);
             document.getElementById('chat-agreed-tag').textContent = agreed ? 'Accord validé' : 'Prix catalogue';
             document.getElementById('chat-offer-price').value = effective;
-
             const myKey = getCurrentParticipantKey();
             const box = document.getElementById('chat-messages');
             if (!msgs.length) {
                 box.innerHTML = '<div class="text-center text-slate-400 text-xs py-10">Aucun message. Envoyez le premier.</div>';
                 return;
             }
-
             let lastTime = '';
             box.innerHTML = msgs.map(m => {
                 const mine = normalizeKey(m.senderKey) === myKey;
-                const timeDivider = (m.time && m.time !== lastTime)
-                    ? `<div class="text-center text-[11px] text-slate-400 my-2">${m.time}</div>`
-                    : '';
+                const timeDivider = (m.time && m.time !== lastTime) ? `<div class="text-center text-[11px] text-slate-400 my-2">${m.time}</div>` : '';
                 lastTime = m.time || lastTime;
-
-                return `
-                    ${timeDivider}
-                    <div class="flex ${mine ? 'justify-end' : 'justify-start'}">
-                        <div class="max-w-[78%] px-4 py-2.5 text-sm leading-snug ${
-                            mine
-                                ? 'bg-amber-300 text-slate-950 rounded-3xl rounded-br-md font-medium'
-                                : 'bg-slate-800 text-white rounded-3xl rounded-bl-md border border-white/10'
-                        }">
-                            ${!mine && m.productName ? `<div class="text-[10px] text-emerald-300 font-bold mb-0.5">${m.productName}</div>` : ''}
-                            <div>${m.text}</div>
-                        </div>
-                    </div>
-                `;
+                return `${timeDivider}<div class="flex ${mine ? 'justify-end' : 'justify-start'}"><div class="max-w-[78%] px-4 py-2.5 text-sm leading-snug ${mine ? 'bg-amber-300 text-slate-950 rounded-3xl rounded-br-md font-medium' : 'bg-slate-800 text-white rounded-3xl rounded-bl-md border border-white/10'}">${!mine && m.productName ? `<div class="text-[10px] text-emerald-300 font-bold mb-0.5">${m.productName}</div>` : ''}<div>${m.text}</div></div></div>`;
             }).join('');
             box.scrollTop = box.scrollHeight;
         }
         function sendChatMessage() {
+            if (state.isOwnerAuthenticated) return;
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             const prod = state.products.find(p => p.id === activeChatProductId) || state.products[0];
@@ -1259,26 +1231,20 @@
             const senderKey = getCurrentParticipantKey();
             const parts = activeChatThreadId.replace(/^pair__/, '').split('__');
             const recipientKey = parts[0] === senderKey ? parts[1] : parts[0];
-            const senderIsSeller = state.userRole === 'seller' || isProductSeller(prod);
             const msg = {
                 id: 'MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
                 productId: prod?.id || null, productName: prod?.name || 'Article',
-                senderKey, recipientKey,
-                author: state.currentUser || 'Membre',
+                senderKey, recipientKey, author: state.currentUser || 'Membre',
                 text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
             };
-            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
-            state.chats[activeChatThreadId].push(msg);
-            state.unreadByThread = state.unreadByThread || {};
-            state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
-            if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
-            else state.unreadByThread[activeChatThreadId].seller += 1;
+            state.chats[activeChatThreadId] = dedupeMessages([...(state.chats[activeChatThreadId] || []), msg]);
             input.value = '';
             saveState();
             if (typeof window.pushMessageToFirebase === 'function') window.pushMessageToFirebase(activeChatThreadId, msg);
             renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
         function proposeOrAgreePrice() {
+            if (state.isOwnerAuthenticated) return;
             const price = Number(document.getElementById('chat-offer-price').value);
             const prod = state.products.find(p => p.id === activeChatProductId);
             if (!prod || !activeChatThreadId || !Number.isFinite(price) || price < 100) return showToast('Prix invalide', 'Montant invalide.');
@@ -1292,21 +1258,14 @@
             const senderKey = getCurrentParticipantKey();
             const parts = activeChatThreadId.replace(/^pair__/, '').split('__');
             const recipientKey = parts[0] === senderKey ? parts[1] : parts[0];
-            const senderIsSeller = state.userRole === 'seller' || isProductSeller(prod);
             const msg = {
                 id: 'MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
                 productId: prod.id, productName: prod.name,
-                senderKey, recipientKey,
-                author: state.currentUser || 'Membre',
+                senderKey, recipientKey, author: state.currentUser || 'Membre',
                 text: `Accord de prix : ${formatFCFA(price)}.`,
                 time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
             };
-            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
-            state.chats[activeChatThreadId].push(msg);
-            state.unreadByThread = state.unreadByThread || {};
-            state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
-            if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
-            else state.unreadByThread[activeChatThreadId].seller += 1;
+            state.chats[activeChatThreadId] = dedupeMessages([...(state.chats[activeChatThreadId] || []), msg]);
             saveState();
             if (typeof window.pushPriceAgreementToFirebase === 'function') window.pushPriceAgreementToFirebase(agreementKey, activeChatThreadId, prod.id, price);
             if (typeof window.pushMessageToFirebase === 'function') window.pushMessageToFirebase(activeChatThreadId, msg);
@@ -1317,12 +1276,21 @@
             const list = document.getElementById('messages-threads-list');
             const badge = document.getElementById('msg-badge');
             if (!list) return;
+
+            // Confidentialité stricte : aucun message visible pour le Propriétaire
+            if (state.isOwnerAuthenticated) {
+                if (badge) { badge.textContent = '0'; badge.classList.add('hidden'); }
+                list.innerHTML = '<p class="text-slate-400">Accès désactivé pour le Propriétaire.</p>';
+                return;
+            }
+
             const myKey = getCurrentParticipantKey();
             const entries = Object.entries(state.chats || {}).filter(([tid, msgs]) => {
                 if (!Array.isArray(msgs) || msgs.length === 0) return false;
-                if (state.isOwnerAuthenticated) return true;
-                return tid.includes(myKey);
+                const parts = tid.replace(/^pair__/, '').split('__').map(normalizeKey);
+                return parts.includes(myKey);
             });
+
             const totalUnread = entries.reduce((sum, [tid, msgs]) => {
                 const last = msgs[msgs.length - 1];
                 const prod = state.products.find(p => p.id === last?.productId);
@@ -1330,7 +1298,8 @@
             }, 0);
             if (badge) { badge.textContent = String(totalUnread); badge.classList.toggle('hidden', totalUnread === 0); }
 
-            list.innerHTML = entries.map(([tid, msgs]) => {
+            list.innerHTML = entries.map(([tid, rawMsgs]) => {
+                const msgs = dedupeMessages(rawMsgs);
                 const last = msgs[msgs.length - 1];
                 const prod = state.products.find(p => p.id === last?.productId);
                 const unread = getUnreadForPairThread(tid, state.userRole === 'seller' || isProductSeller(prod));
@@ -1357,8 +1326,7 @@
             const amount = Number(document.getElementById('payout-amount').value);
             if (!account || amount <= 0 || amount > state.sellerBalance) return showToast('Retrait refusé', 'Solde insuffisant.');
             state.sellerPayouts.unshift({ id: 'CONF-' + Date.now().toString().slice(-6), method, account, amount, date: new Date().toLocaleString('fr-FR') });
-            recalculateFinancialBalances();
-            saveState(); render();
+            recalculateFinancialBalances(); saveState(); render();
             showToast('Retrait enregistré', 'Exécutez le virement hors app et conservez la preuve.');
         }
         function requestOwnerPayout() {
@@ -1368,8 +1336,7 @@
             const amount = Number(document.getElementById('owner-payout-amount').value);
             if (!dest || amount <= 0 || amount > state.commissionBalance) return showToast('Retrait refusé', 'Réserve insuffisante.');
             state.ownerPayouts.unshift({ method, dest, amount, date: new Date().toLocaleString('fr-FR') });
-            recalculateFinancialBalances();
-            saveState(); render();
+            recalculateFinancialBalances(); saveState(); render();
             showToast('Retrait réserve enregistré', 'Exécutez le transfert hors app vers votre destination.');
         }
         function stockLabel(p) { return isSoldOut(p) ? 'Vendu' : (p.stockType === 'continuous' ? 'Stock continu' : `Stock : ${p.stock}`); }
@@ -1422,7 +1389,7 @@
                 const unitPrice = getEffectivePrice(x);
                 const pairId = makePairThreadId(x.sellerId || x.seller || 'seller', myKey);
                 const msgs = state.chats?.[pairId] || [];
-                const articleUnread = msgs.some(m => m.productId === x.id) ? getUnreadForPairThread(pairId, state.userRole === 'seller' || isProductSeller(x)) : 0;
+                const articleUnread = (!isOwner && msgs.some(m => m.productId === x.id)) ? getUnreadForPairThread(pairId, state.userRole === 'seller' || isProductSeller(x)) : 0;
                 const unreadBadge = articleUnread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full badge-3d-red text-white text-[10px] font-extrabold ml-1">${articleUnread}</span>` : '';
                 const canDelete = isOwner || isProductSeller(x);
                 return `
@@ -1438,7 +1405,7 @@
                         <div class="text-[11px] text-slate-500 flex justify-between"><span>${stockLabel(x)}</span><span>85/15 séquestre</span></div>
                         <div class="listing-published-date">Publié le ${x.publishedDate}${isOwner ? ` • ${x.seller}` : ''}</div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 bg-white flex items-center justify-center"><span>Discuter</span>${unreadBadge}</button>
+                            ${!isOwner ? `<button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 bg-white flex items-center justify-center"><span>Discuter</span>${unreadBadge}</button>` : `<div class="py-2 rounded-xl text-xs font-bold bg-slate-100 text-slate-400 text-center">Chat privé</div>`}
                             <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
                         <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow">Commander</button>
@@ -1491,14 +1458,11 @@
                 </div>
             `).join('') || '<p class="text-xs text-slate-400">Aucune commande.</p>';
 
-            // Scores de risque vendeurs (Portail Proprio)
             const riskListEl = document.getElementById('owner-risk-list');
             const riskSummaryEl = document.getElementById('owner-risk-summary');
             if (riskListEl && riskSummaryEl) {
-                if (!isOwner) {
-                    riskListEl.innerHTML = '';
-                    riskSummaryEl.textContent = '0';
-                } else {
+                if (!isOwner) { riskListEl.innerHTML = ''; riskSummaryEl.textContent = '0'; }
+                else {
                     const sellersMap = new Map();
                     (state.products || []).forEach(p => sellersMap.set(p.sellerId || p.seller, p.seller || p.sellerId));
                     (state.orders || []).forEach(o => sellersMap.set(o.sellerId || o.seller, o.seller || o.sellerId));
@@ -1540,23 +1504,13 @@
 
             renderMessagesTab();
         }
-
-        if (state.currentUser) enterApp();
     </script>
 
-    <!-- Synchronisation Firebase Firestore : Messages, Accords de prix, Commandes/Ventes & Catalogue -->
+    <!-- Synchronisation Firebase Firestore -->
     <script type="module">
         import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
         import {
-            getFirestore,
-            collection,
-            doc,
-            setDoc,
-            deleteDoc,
-            onSnapshot,
-            query,
-            orderBy,
-            serverTimestamp
+            getFirestore, collection, doc, setDoc, deleteDoc, onSnapshot, query, orderBy, serverTimestamp
         } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
 
         const firebaseConfig = {
@@ -1575,31 +1529,22 @@
         let lastKnownOrderIds = new Set((state.orders || []).map(o => o.id));
         let lastKnownMsgIds = new Set();
 
-        function safeKey(v) {
-            return typeof normalizeKey === 'function' ? normalizeKey(v) : String(v || '').trim().toLowerCase();
-        }
+        function safeKey(v) { return typeof normalizeKey === 'function' ? normalizeKey(v) : String(v || '').trim().toLowerCase(); }
 
         window.pushMessageToFirebase = async function pushMessageToFirebase(threadId, msg) {
-            if (!db || !threadId || !msg) return;
+            if (!db || !threadId || !msg || state.isOwnerAuthenticated) return;
             const id = msg.id || ('MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
             msg.id = id;
             lastKnownMsgIds.add(id);
-
             const parts = threadId.replace(/^pair__/, '').split('__');
             const senderKey = safeKey(msg.senderKey);
             const recipientKey = safeKey(msg.recipientKey || (parts[0] === senderKey ? parts[1] : parts[0]));
-            const participants = Array.from(new Set([senderKey, recipientKey].filter(Boolean)));
-
             await setDoc(doc(db, 'gabomarket_messages', id), {
-                id,
-                thread_id: threadId,
-                participants,
-                product_id: msg.productId || null,
-                product_name: msg.productName || 'Article',
-                sender_key: senderKey,
-                recipient_key: recipientKey,
-                author: msg.author || 'Membre',
-                text: msg.text || '',
+                id, thread_id: threadId,
+                participants: Array.from(new Set([senderKey, recipientKey].filter(Boolean))),
+                product_id: msg.productId || null, product_name: msg.productName || 'Article',
+                sender_key: senderKey, recipient_key: recipientKey,
+                author: msg.author || 'Membre', text: msg.text || '',
                 time: msg.time || new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
                 created_at: serverTimestamp()
             }, { merge: true });
@@ -1607,13 +1552,8 @@
 
         window.pushPriceAgreementToFirebase = async function pushPriceAgreementToFirebase(agreementKey, threadId, productId, price) {
             if (!db || !agreementKey) return;
-            const docId = encodeURIComponent(agreementKey);
-            await setDoc(doc(db, 'gabomarket_price_agreements', docId), {
-                agreement_key: agreementKey,
-                thread_id: threadId,
-                product_id: productId,
-                price: Number(price),
-                updated_at: serverTimestamp()
+            await setDoc(doc(db, 'gabomarket_price_agreements', encodeURIComponent(agreementKey)), {
+                agreement_key: agreementKey, thread_id: threadId, product_id: productId, price: Number(price), updated_at: serverTimestamp()
             }, { merge: true });
         };
 
@@ -1621,19 +1561,14 @@
             if (!db || !order || !order.id) return;
             lastKnownOrderIds.add(order.id);
             await setDoc(doc(db, 'gabomarket_orders', order.id), {
-                ...order,
-                seller_key: safeKey(order.sellerId || order.seller),
-                buyer_key: safeKey(order.buyerId || order.buyerAccount),
-                updated_at: serverTimestamp()
+                ...order, seller_key: safeKey(order.sellerId || order.seller), buyer_key: safeKey(order.buyerId || order.buyerAccount), updated_at: serverTimestamp()
             }, { merge: true });
         };
 
         window.pushProductToFirebase = async function pushProductToFirebase(prod) {
             if (!db || !prod || !prod.id) return;
             await setDoc(doc(db, 'gabomarket_products', prod.id), {
-                ...prod,
-                seller_key: safeKey(prod.sellerId || prod.seller),
-                updated_at: serverTimestamp()
+                ...prod, seller_key: safeKey(prod.sellerId || prod.seller), updated_at: serverTimestamp()
             }, { merge: true });
         };
 
@@ -1646,18 +1581,22 @@
             if (!db || syncStarted) return;
             syncStarted = true;
 
+            // 1. Messages : strictement réservés aux participants (jamais au Propriétaire)
             const msgQuery = query(collection(db, 'gabomarket_messages'), orderBy('created_at', 'asc'));
             onSnapshot(msgQuery, (snapshot) => {
+                if (state.isOwnerAuthenticated) {
+                    renderMessagesTab();
+                    return;
+                }
                 const myKey = getCurrentParticipantKey();
                 if (!myKey) return;
 
                 const grouped = {};
                 snapshot.forEach((docSnap) => {
                     const d = docSnap.data();
-                    if (!d || !d.thread_id) return;
+                    if (!d || !d.thread_id || !String(d.text || '').trim()) return;
                     const parts = Array.from(new Set((Array.isArray(d.participants) ? d.participants : []).map(safeKey)));
-                    const canSee = !!state.isOwnerAuthenticated || parts.includes(myKey) || String(d.thread_id).includes(myKey);
-                    if (!canSee) return;
+                    if (!parts.includes(myKey)) return;
 
                     const tid = d.thread_id;
                     grouped[tid] = grouped[tid] || [];
@@ -1678,15 +1617,16 @@
                 state.chats = state.chats || {};
 
                 for (const [tid, cloudMsgs] of Object.entries(grouped)) {
-                    const localMsgs = state.chats[tid] || [];
-                    const localIds = new Set(localMsgs.map(m => m.id).filter(Boolean));
-                    const newIncoming = cloudMsgs.filter(m => m.id && !localIds.has(m.id));
+                    const dedupedCloud = dedupeMessages(cloudMsgs);
+                    const localDeduped = dedupeMessages(state.chats[tid] || []);
+                    const localIds = new Set(localDeduped.map(m => m.id).filter(Boolean));
+                    const newIncoming = dedupedCloud.filter(m => m.id && !localIds.has(m.id));
 
-                    if (newIncoming.length > 0 || cloudMsgs.length !== localMsgs.length) {
-                        state.chats[tid] = cloudMsgs;
+                    if (newIncoming.length > 0 || dedupedCloud.length !== localDeduped.length) {
+                        state.chats[tid] = dedupedCloud;
                         changed = true;
 
-                        const last = newIncoming[newIncoming.length - 1] || cloudMsgs[cloudMsgs.length - 1];
+                        const last = newIncoming[newIncoming.length - 1];
                         if (last && last.id && !lastKnownMsgIds.has(last.id) && safeKey(last.senderKey) !== myKey) {
                             notifiedNewMsg = { author: last.author || 'Nouveau message', text: last.text || '' };
                             if (tid !== activeChatThreadId) {
@@ -1694,20 +1634,18 @@
                                 state.unreadByThread[tid] = state.unreadByThread[tid] || { seller: 0, buyer: 0 };
                                 const prod = state.products.find(p => p.id === last.productId);
                                 const amSeller = state.userRole === 'seller' || isProductSeller(prod);
-                                if (amSeller) state.unreadByThread[tid].seller += newIncoming.length || 1;
-                                else state.unreadByThread[tid].buyer += newIncoming.length || 1;
+                                if (amSeller) state.unreadByThread[tid].seller += newIncoming.length;
+                                else state.unreadByThread[tid].buyer += newIncoming.length;
                             }
                         }
                     }
-                    cloudMsgs.forEach(m => { if (m.id) lastKnownMsgIds.add(m.id); });
+                    dedupedCloud.forEach(m => { if (m.id) lastKnownMsgIds.add(m.id); });
                 }
 
                 if (changed) {
                     saveState();
                     renderMessagesTab();
-                    if (!document.getElementById('chat-direct-view')?.classList.contains('hidden')) {
-                        renderChatHeaderAndMessages();
-                    }
+                    if (!document.getElementById('chat-direct-view')?.classList.contains('hidden')) renderChatHeaderAndMessages();
                     render();
                     if (notifiedNewMsg) showToast(notifiedNewMsg.author, notifiedNewMsg.text);
                 }
@@ -1723,70 +1661,41 @@
                         changed = true;
                     }
                 });
-                if (changed) {
-                    saveState();
-                    if (!document.getElementById('chat-direct-view')?.classList.contains('hidden')) renderChatHeaderAndMessages();
-                    render();
-                }
+                if (changed) { saveState(); render(); }
             });
 
             onSnapshot(collection(db, 'gabomarket_orders'), (snapshot) => {
                 const cloudOrders = [];
-                snapshot.forEach((docSnap) => {
-                    const d = docSnap.data();
-                    if (d && d.id) cloudOrders.push(d);
-                });
-                cloudOrders.sort((a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, '')));
-
+                snapshot.forEach((docSnap) => { const d = docSnap.data(); if (d && d.id) cloudOrders.push(d); });
                 const prevOrdersMap = new Map((state.orders || []).map(o => [o.id, o]));
-                const mergedMap = new Map();
-                for (const o of (state.orders || [])) mergedMap.set(o.id, o);
+                const mergedMap = new Map((state.orders || []).map(o => [o.id, o]));
                 for (const co of cloudOrders) mergedMap.set(co.id, co);
-
-                const nextOrders = Array.from(mergedMap.values()).sort(
-                    (a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, ''))
-                );
 
                 let statusAlert = null;
                 for (const co of cloudOrders) {
                     const prev = prevOrdersMap.get(co.id);
-                    if (!lastKnownOrderIds.has(co.id)) {
-                        statusAlert = { title: 'Nouvelle commande', body: `${co.productName} — ${formatFCFA(co.amount)}` };
-                    } else if (prev && prev.status !== co.status) {
-                        statusAlert = { title: `Commande ${co.id}`, body: `Statut : ${co.status}` };
-                    }
+                    if (!lastKnownOrderIds.has(co.id)) statusAlert = { title: 'Nouvelle commande', body: `${co.productName} — ${formatFCFA(co.amount)}` };
+                    else if (prev && prev.status !== co.status) statusAlert = { title: `Commande ${co.id}`, body: `Statut : ${co.status}` };
                     lastKnownOrderIds.add(co.id);
                 }
 
-                state.orders = nextOrders;
-                enforceRiskAutoGuard();
-                recalculateFinancialBalances();
-                saveState();
-                render();
+                state.orders = Array.from(mergedMap.values()).sort((a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, '')));
+                enforceRiskAutoGuard(); recalculateFinancialBalances(); saveState(); render();
                 if (statusAlert) showToast(statusAlert.title, statusAlert.body);
             });
 
             onSnapshot(collection(db, 'gabomarket_products'), (snapshot) => {
                 if (snapshot.empty && (state.products || []).length > 0) return;
                 const cloudProducts = [];
-                snapshot.forEach((docSnap) => {
-                    const d = docSnap.data();
-                    if (d && d.id) cloudProducts.push(d);
-                });
+                snapshot.forEach((docSnap) => { const d = docSnap.data(); if (d && d.id) cloudProducts.push(d); });
                 if (!cloudProducts.length) return;
-
                 const byId = new Map((state.products || []).map(p => [p.id, p]));
                 for (const cp of cloudProducts) {
                     const local = byId.get(cp.id);
                     byId.set(cp.id, { ...local, ...cp, image: cp.image || local?.image || '' });
                 }
-                state.products = Array.from(byId.values()).sort(
-                    (a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, ''))
-                );
-                enforceRiskAutoGuard();
-                saveState();
-                renderVitrineShowcase();
-                render();
+                state.products = Array.from(byId.values()).sort((a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, '')));
+                enforceRiskAutoGuard(); saveState(); renderVitrineShowcase(); render();
             });
         };
 
