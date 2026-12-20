@@ -4,6 +4,9 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <title>GaboMarket — Marketplace & Régie</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
     <style>
@@ -20,6 +23,7 @@
             border-radius: 0;
             overflow-x: hidden;
             background: #ffffff;
+            font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
         }
         #auth-screen {
             width: 100vw;
@@ -34,6 +38,7 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
+        /* Splash screen allongé et soigné */
         #splash-screen {
             position: fixed;
             inset: 0;
@@ -42,15 +47,62 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: #064e3b;
-            transition: opacity 0.45s ease, visibility 0.45s ease;
+            background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0f172a 100%);
+            transition: opacity 0.7s ease, visibility 0.7s ease;
         }
         #splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
         @keyframes splashPop {
-            0% { transform: scale(0.6); opacity: 0; }
-            100% { transform: scale(1); opacity: 1; }
+            0% { transform: scale(0.55) rotate(-6deg); opacity: 0; }
+            65% { transform: scale(1.07) rotate(2deg); opacity: 1; }
+            100% { transform: scale(1) rotate(0deg); opacity: 1; }
         }
-        .splash-logo { animation: splashPop 0.6s ease-out forwards; }
+        @keyframes splashBreath {
+            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.45); }
+            50% { transform: scale(1.06); box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
+        }
+        .splash-logo {
+            animation: splashPop 0.9s ease-out forwards, splashBreath 2.2s ease-in-out 0.9s infinite;
+        }
+        .splash-bar {
+            width: 180px;
+            height: 4px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.2);
+            overflow: hidden;
+            margin-top: 22px;
+        }
+        .splash-bar-fill {
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, #009e60, #fcd116, #38bdf8);
+            transform-origin: left;
+            animation: splashLoad 3.1s ease-out forwards;
+        }
+        @keyframes splashLoad {
+            from { transform: scaleX(0); }
+            to { transform: scaleX(1); }
+        }
+
+        /* Vitrine flottante qui défile autour du logo */
+        @keyframes floatVitrine {
+            0%, 100% { transform: translateY(0px); }
+            50% { transform: translateY(-7px); }
+        }
+        @keyframes marqueeVitrine {
+            0% { transform: translateX(0); }
+            100% { transform: translateX(-50%); }
+        }
+        .vitrine-float {
+            animation: floatVitrine 3.6s ease-in-out infinite;
+        }
+        .vitrine-track {
+            display: flex;
+            width: max-content;
+            animation: marqueeVitrine 24s linear infinite;
+        }
+        .vitrine-track:hover {
+            animation-play-state: paused;
+        }
 
         .article-card { position: relative; }
         .sold-banner {
@@ -82,9 +134,9 @@
         #toast-banner.show { transform: translateY(0); }
     </style>
 </head>
-<body class="bg-white text-slate-800 font-sans">
+<body class="bg-white text-slate-800">
 
-    <!-- Bannière notification -->
+    <!-- Bannière toast (jamais déclenchée à l'inscription) -->
     <div id="toast-banner" class="w-[94%] bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-bell"></i>
@@ -96,50 +148,58 @@
         <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <!-- ================= 0. SPLASH ================= -->
+    <!-- ================= 0. SPLASH ANIMÉ ================= -->
     <div id="splash-screen">
         <div class="splash-logo w-24 h-24 rounded-3xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-2xl relative">
             <i class="fa-solid fa-bag-shopping text-slate-900 text-4xl"></i>
-            <span class="absolute -bottom-2 -right-2 w-9 h-9 rounded-2xl bg-slate-900 text-yellow-300 flex items-center justify-center text-sm">
+            <span class="absolute -bottom-2 -right-2 w-9 h-9 rounded-2xl bg-slate-900 text-sky-400 flex items-center justify-center text-sm">
                 <i class="fa-solid fa-star"></i>
             </span>
         </div>
         <h2 class="text-white text-xl font-extrabold mt-5 tracking-wide">GaboMarket</h2>
-        <p class="text-emerald-200 text-xs mt-1">Place de marché universelle • Gabon & Monde</p>
+        <p class="text-emerald-200 text-xs mt-1">Publication & distribution • Gabon & Monde</p>
+        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     </div>
 
-    <!-- ================= 1. INSCRIPTION 100% PLEIN ÉCRAN ================= -->
+    <!-- ================= 1. ACCUEIL / INSCRIPTION / CONNEXION (100% PLEIN ÉCRAN) ================= -->
     <div id="auth-screen" class="flex flex-col justify-between bg-white text-slate-800">
-        <div class="w-full px-4 pt-5 pb-4 space-y-4 flex-1 flex flex-col justify-between">
+        <div class="w-full px-4 pt-4 pb-4 space-y-4 flex-1 flex flex-col justify-between">
             <div class="w-full space-y-4">
-                <div class="text-center pt-1">
-                    <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center relative">
-                        <i class="fa-solid fa-bag-shopping text-slate-900 text-2xl"></i>
-                        <span class="absolute -bottom-1 -right-1 bg-slate-900 text-yellow-300 text-[10px] w-6 h-6 rounded-lg flex items-center justify-center font-bold">
-                            <i class="fa-solid fa-star"></i>
-                        </span>
-                    </div>
 
-                    <div class="flex items-center justify-center gap-1.5 mt-2.5">
-                        <h1 class="text-2xl font-extrabold text-slate-900">GaboMarket</h1>
-                        <i class="fa-solid fa-star text-sky-500 text-base" title="Plateforme certifiée"></i>
+                <!-- Vitrine flottante qui parle autour du logo -->
+                <div class="relative w-full overflow-hidden rounded-2xl bg-gradient-to-b from-emerald-950 via-teal-900 to-slate-900 py-4 text-white">
+                    <div class="relative z-10 flex flex-col items-center justify-center px-3">
+                        <div class="vitrine-float w-16 h-16 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-xl relative">
+                            <i class="fa-solid fa-bag-shopping text-slate-900 text-2xl"></i>
+                            <span class="absolute -bottom-1 -right-1 bg-slate-900 text-sky-400 text-[10px] w-6 h-6 rounded-lg flex items-center justify-center">
+                                <i class="fa-solid fa-star"></i>
+                            </span>
+                        </div>
+                        <div class="flex items-center gap-1.5 mt-2">
+                            <h1 class="text-xl font-extrabold tracking-tight">GaboMarket</h1>
+                            <i class="fa-solid fa-star text-sky-400 text-sm" title="Plateforme certifiée"></i>
+                        </div>
+                        <div id="vitrine-speech" class="mt-2 max-w-full rounded-full bg-white/15 px-3.5 py-1 text-[11px] font-semibold text-yellow-200 border border-white/20 text-center">
+                            « Publiez vos sacs, chaussures et téléphones • Distribution directe »
+                        </div>
                     </div>
-                    <p class="text-xs text-slate-600 mt-1.5 bg-emerald-50 px-3 py-2.5 rounded-xl">
-                        <b>Inscription :</b> créez votre compte directement (85 % vendeur / 15 % plateforme).
-                    </p>
+                    <div class="mt-4 overflow-hidden">
+                        <div id="vitrine-track" class="vitrine-track gap-2.5 px-2"></div>
+                    </div>
                 </div>
 
-                <!-- Choix du rôle -->
-                <div class="space-y-1.5">
-                    <label class="block text-[11px] font-bold text-slate-700">Type d'abonnement</label>
-                    <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
-                            <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
-                        </button>
-                        <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
-                            <i class="fa-solid fa-store mr-1"></i> Vendeur
-                        </button>
-                    </div>
+                <p class="text-xs text-slate-600 bg-emerald-50 px-3 py-2.5 rounded-xl">
+                    <b>GaboMarket :</b> inscrivez-vous ou connectez-vous pour découvrir, publier et commander.
+                </p>
+
+                <!-- Onglets Inscription / Connexion -->
+                <div class="grid grid-cols-2 gap-2">
+                    <button type="button" id="mode-btn-signup" onclick="setAuthMode('signup')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
+                        Inscription
+                    </button>
+                    <button type="button" id="mode-btn-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
+                        Connexion
+                    </button>
                 </div>
 
                 <!-- Notifications -->
@@ -153,10 +213,18 @@
                     </button>
                 </div>
 
-                <!-- Formulaire unique : Inscription -->
+                <!-- Formulaire Inscription -->
                 <form id="signup-form" onsubmit="submitDirectSignup(event)" class="space-y-2.5 text-xs">
-                    <div class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">
-                        Inscription
+                    <div class="space-y-1.5">
+                        <label class="block text-[11px] font-bold text-slate-700">Type d'abonnement</label>
+                        <div class="grid grid-cols-2 gap-2">
+                            <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
+                                <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
+                            </button>
+                            <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
+                                <i class="fa-solid fa-store mr-1"></i> Vendeur
+                            </button>
+                        </div>
                     </div>
 
                     <div class="grid grid-cols-2 gap-2">
@@ -177,15 +245,30 @@
                     </div>
 
                     <input type="text" id="reg-address" required placeholder="Adresse complète / repère" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    <input type="password" id="reg-password" required minlength="4" placeholder="Mot de passe (min. 4 caractères)" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
 
                     <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm">
                         Inscription
                     </button>
                 </form>
 
-                <!-- Comptes enregistrés sur l'appareil -->
+                <!-- Formulaire Connexion -->
+                <form id="login-form" onsubmit="submitDirectLogin(event)" class="hidden space-y-2.5 text-xs">
+                    <input type="text" id="login-identifier" required placeholder="Adresse email ou numéro de téléphone" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    <input type="password" id="login-password" required placeholder="Mot de passe" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    <div class="flex items-center gap-2 pt-0.5">
+                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">
+                            Connexion
+                        </button>
+                        <button type="button" onclick="openForgotPasswordModal()" class="px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs shrink-0">
+                            Mot de passe oublié
+                        </button>
+                    </div>
+                </form>
+
+                <!-- Comptes déjà inscrits sur cet appareil -->
                 <div id="saved-members-box" class="bg-slate-50 rounded-xl p-3 space-y-2 hidden">
-                    <div class="text-[11px] font-bold text-slate-700">Comptes déjà inscrits sur cet appareil</div>
+                    <div class="text-[11px] font-bold text-slate-700">Comptes enregistrés sur cet appareil</div>
                     <div id="saved-members-list" class="space-y-1.5 text-xs"></div>
                 </div>
 
@@ -202,7 +285,23 @@
         </div>
     </div>
 
-    <!-- Modal Propriétaire -->
+    <!-- Modal Mot de passe oublié -->
+    <div id="forgot-password-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 text-xs">
+            <div class="flex justify-between items-center">
+                <h3 class="font-bold text-sm text-slate-900">Mot de passe oublié</h3>
+                <button type="button" onclick="closeModal('forgot-password-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <form onsubmit="submitPasswordReset(event)" class="space-y-2.5">
+                <input type="text" id="reset-identifier" required placeholder="Email ou téléphone inscrit" class="w-full border border-slate-300 rounded-xl p-2.5">
+                <input type="password" id="reset-new-password" required minlength="4" placeholder="Nouveau mot de passe (min. 4)" class="w-full border border-slate-300 rounded-xl p-2.5">
+                <p id="reset-password-error" class="text-[11px] text-red-600 hidden"></p>
+                <button type="submit" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl">Réinitialiser</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Propriétaire (Mot de passe unique uniquement, sans 2FA) -->
     <div id="owner-login-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3">
             <div class="flex justify-between items-center">
@@ -250,7 +349,7 @@
                 </div>
 
                 <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">
-                    Envoyer le paiement & commander (Séquestre)
+                    Envoyer le paiement & commander
                 </button>
             </form>
         </div>
@@ -278,11 +377,11 @@
     <div id="dispute-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-red-700">Signaler un litige (Robot anti-fraude)</h3>
+                <h3 class="font-bold text-sm text-red-700">Signaler un litige</h3>
                 <button type="button" onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <textarea id="dispute-reason" rows="3" placeholder="Ex: Article non envoyé après paiement, description non conforme..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
-            <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer au robot de contrôle</button>
+            <textarea id="dispute-reason" rows="3" placeholder="Décrivez le problème..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer</button>
         </div>
     </div>
 
@@ -290,7 +389,6 @@
     <div id="rating-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 text-center text-xs">
             <h3 class="font-bold text-sm text-slate-900">Notez GaboMarket</h3>
-            <p class="text-slate-500">Votre transaction est validée. Comment évaluez-vous l'application ?</p>
             <div class="flex justify-center gap-2 text-2xl text-amber-400">
                 <button type="button" onclick="saveAppRating(1)">★</button>
                 <button type="button" onclick="saveAppRating(2)">★</button>
@@ -421,7 +519,13 @@
                 </div>
 
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
-                    <h3 class="text-sm font-bold text-slate-900 mb-3">Publier un article</h3>
+                    <h3 class="text-sm font-bold text-slate-900 mb-2">Mettre un article en ligne</h3>
+
+                    <!-- Visible UNIQUEMENT dans la publication vendeur (masqué aux visiteurs) -->
+                    <div id="seller-split-notice" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 mb-3">
+                        <b>Répartition vendeur :</b> 85 % vendeur • 15 % plateforme.
+                    </div>
+
                     <form id="add-product-form" onsubmit="addProduct(event)" class="space-y-3">
                         <input type="text" id="prod-name" oninput="previewCategory()" required placeholder="Nom de l'article" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
                         <p id="auto-cat-preview" class="text-[10px] text-emerald-600 font-semibold hidden"></p>
@@ -460,7 +564,7 @@
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
-                        <span class="text-[11px] text-slate-500 block">Solde vendeur (85 %)</span>
+                        <span class="text-[11px] text-slate-500 block">Solde vendeur</span>
                         <span class="text-lg font-extrabold text-slate-900" id="stat-revenue">0 FCFA</span>
                         <span class="text-[10px] text-emerald-600 block mt-1" id="stat-orders-count">0 vente</span>
                     </div>
@@ -478,7 +582,7 @@
 
             <section id="section-payouts" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-900">Retrait vendeur (85 %)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Retrait vendeur</h3>
                     <select id="payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <option value="Libertis">Libertis</option>
                         <option value="Airtel Money">Airtel Money</option>
@@ -495,7 +599,7 @@
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-amber-200">
-                        <span class="text-[11px] text-slate-500 block">Réserve Proprio (15 %)</span>
+                        <span class="text-[11px] text-slate-500 block">Réserve Proprio</span>
                         <span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span>
                     </div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
@@ -508,7 +612,7 @@
                     <div id="owner-disputes-list" class="space-y-2 text-xs"></div>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                    <h3 class="text-sm font-bold text-slate-900">Retrait commissions (15 %)</h3>
+                    <h3 class="text-sm font-bold text-slate-900">Retrait commissions</h3>
                     <select id="owner-payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <option value="Libertis">Libertis</option>
                         <option value="Airtel Money">Airtel Money</option>
@@ -560,6 +664,16 @@
         let activeChatProductId = null;
         let pendingCheckoutProductId = null;
         let activeDisputeOrderId = null;
+        let vitrineSpeechIdx = 0;
+        let vitrineTimer = null;
+
+        const VITRINE_FALLBACK = [
+            { icon: 'fa-bag-shopping', label: 'Sacs & Mode', tag: 'Libreville', say: '« Sacs tendance prêts à partir »' },
+            { icon: 'fa-shoe-prints', label: 'Chaussures', tag: 'Akanda', say: '« Baskets & ville en vitrine »' },
+            { icon: 'fa-mobile-screen-button', label: 'Téléphones', tag: 'Port-Gentil', say: '« Smartphones & accessoires »' },
+            { icon: 'fa-car', label: 'Véhicules', tag: 'Owendo', say: '« Distribution & annonces locales »' },
+            { icon: 'fa-house', label: 'Terrains', tag: 'Glass', say: '« Parcelles & logements vérifiés »' }
+        ];
 
         function loadState() {
             try {
@@ -576,6 +690,18 @@
 
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
+        }
+
+        function setAuthMode(mode) {
+            const isLogin = mode === 'login';
+            document.getElementById('signup-form').classList.toggle('hidden', isLogin);
+            document.getElementById('login-form').classList.toggle('hidden', !isLogin);
+            document.getElementById('mode-btn-signup').className = !isLogin
+                ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
+                : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+            document.getElementById('mode-btn-login').className = isLogin
+                ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
+                : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
         }
 
         function setSignupRole(role) {
@@ -629,6 +755,42 @@
             }
         }
 
+        function renderVitrineShowcase() {
+            const track = document.getElementById('vitrine-track');
+            const speech = document.getElementById('vitrine-speech');
+            if (!track) return;
+
+            const realItems = (state.products || []).slice(0, 6).map(p => ({
+                icon: 'fa-tag',
+                image: p.image,
+                label: p.name,
+                tag: `${p.city || 'Gabon'} • ${formatFCFA(p.price)}`,
+                say: `« ${p.name} — ${formatFCFA(p.price)} à ${p.city || 'Gabon'} »`
+            }));
+            const items = realItems.length >= 2 ? realItems : VITRINE_FALLBACK;
+            const doubled = [...items, ...items];
+
+            track.innerHTML = doubled.map(it => `
+                <div class="vitrine-float w-36 shrink-0 rounded-xl bg-white/10 border border-white/15 p-2 flex items-center gap-2">
+                    ${it.image
+                        ? `<img src="${it.image}" alt="${it.label}" class="w-10 h-10 rounded-lg object-cover bg-slate-800 shrink-0">`
+                        : `<div class="w-10 h-10 rounded-lg bg-emerald-500/25 text-yellow-300 flex items-center justify-center shrink-0"><i class="fa-solid ${it.icon}"></i></div>`
+                    }
+                    <div class="min-w-0">
+                        <div class="text-[11px] font-bold text-white truncate">${it.label}</div>
+                        <div class="text-[9px] text-emerald-200 truncate">${it.tag}</div>
+                    </div>
+                </div>
+            `).join('');
+
+            if (speech && !vitrineTimer) {
+                vitrineTimer = setInterval(() => {
+                    vitrineSpeechIdx = (vitrineSpeechIdx + 1) % items.length;
+                    speech.textContent = items[vitrineSpeechIdx].say;
+                }, 2800);
+            }
+        }
+
         function renderSavedMembers() {
             const box = document.getElementById('saved-members-box');
             const list = document.getElementById('saved-members-list');
@@ -672,6 +834,7 @@
                 city: document.getElementById('reg-city').value.trim(),
                 quarter: document.getElementById('reg-quarter').value.trim(),
                 address: document.getElementById('reg-address').value.trim(),
+                password: document.getElementById('reg-password').value,
                 role: state.signupRole || 'buyer',
                 createdAt: new Date().toLocaleString('fr-FR')
             };
@@ -689,8 +852,53 @@
             state.isOwnerAuthenticated = false;
             saveState();
 
-            notifyUser('Inscription enregistrée', `Bienvenue ${member.firstname} sur GaboMarket.`);
+            /* Aucune notification de profil affichée à l'inscription */
             enterApp();
+        }
+
+        function submitDirectLogin(e) {
+            e.preventDefault();
+            const id = document.getElementById('login-identifier').value.trim().toLowerCase();
+            const pwd = document.getElementById('login-password').value;
+            const member = (state.members || []).find(
+                m => (m.email.toLowerCase() === id || m.phone === id) && m.password === pwd
+            );
+            if (!member) {
+                return showToast('Connexion refusée', 'Identifiant ou mot de passe incorrect.');
+            }
+            state.currentUser = `${member.firstname} ${member.lastname}`;
+            state.userRole = member.role || 'buyer';
+            state.authMethod = 'Connexion';
+            state.profileDetails = member;
+            state.isOwnerAuthenticated = false;
+            saveState();
+            enterApp();
+        }
+
+        function openForgotPasswordModal() {
+            document.getElementById('reset-identifier').value = document.getElementById('login-identifier').value.trim();
+            document.getElementById('reset-new-password').value = '';
+            document.getElementById('reset-password-error').classList.add('hidden');
+            document.getElementById('forgot-password-modal').classList.remove('hidden');
+        }
+
+        function submitPasswordReset(e) {
+            e.preventDefault();
+            const id = document.getElementById('reset-identifier').value.trim().toLowerCase();
+            const newPwd = document.getElementById('reset-new-password').value;
+            const err = document.getElementById('reset-password-error');
+            const idx = (state.members || []).findIndex(
+                m => m.email.toLowerCase() === id || m.phone === id
+            );
+            if (idx === -1) {
+                err.textContent = 'Aucun compte trouvé avec cet email ou téléphone.';
+                err.classList.remove('hidden');
+                return;
+            }
+            state.members[idx].password = newPwd;
+            saveState();
+            closeModal('forgot-password-modal');
+            showToast('Mot de passe mis à jour', 'Vous pouvez maintenant vous connecter.');
         }
 
         window.addEventListener('load', () => {
@@ -698,15 +906,17 @@
             const dateInput = document.getElementById('prod-date');
             if (dateInput && !dateInput.value) dateInput.value = today;
             setSignupRole(state.signupRole || 'buyer');
+            setAuthMode('signup');
             updateNotifStatus();
             renderSavedMembers();
+            renderVitrineShowcase();
 
             const splash = document.getElementById('splash-screen');
             if (splash) {
                 setTimeout(() => {
                     splash.classList.add('splash-hide');
-                    setTimeout(() => splash.remove(), 450);
-                }, 1200);
+                    setTimeout(() => splash.remove(), 700);
+                }, 3200);
             }
         });
 
@@ -718,7 +928,9 @@
             state.currentUser = null;
             state.isOwnerAuthenticated = false;
             saveState();
+            setAuthMode('login');
             renderSavedMembers();
+            renderVitrineShowcase();
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
         }
@@ -749,11 +961,17 @@
         function applyRolePermissions() {
             const isOwner = !!state.isOwnerAuthenticated;
             const isSeller = !isOwner && state.userRole === 'seller';
+
             document.getElementById('tab-seller').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-payouts').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-owner').classList.toggle('hidden', !isOwner);
             document.getElementById('wallet-balance').classList.toggle('hidden', !isSeller);
             document.getElementById('seller-stats-grid').classList.toggle('hidden', !isSeller);
+
+            const splitNotice = document.getElementById('seller-split-notice');
+            if (splitNotice) {
+                splitNotice.classList.toggle('hidden', !(isSeller || isOwner));
+            }
         }
 
         function enterApp() {
@@ -837,6 +1055,7 @@
                 });
                 saveState();
                 document.getElementById('add-product-form').reset();
+                renderVitrineShowcase();
                 render();
                 switchTab('buyer');
             };
@@ -908,7 +1127,7 @@
         function releaseEscrow(orderId) {
             const o = state.orders.find(x => x.id === orderId);
             if (!o || !o.status.includes('Séquestre')) return;
-            o.status = 'Validée (85/15)';
+            o.status = 'Validée';
             state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
             state.sellerBalance += o.sellerShare; state.commissionBalance += o.commissionShare;
             saveState(); render(); document.getElementById('rating-modal').classList.remove('hidden');
@@ -918,7 +1137,7 @@
             const reason = document.getElementById('dispute-reason').value.trim();
             const o = state.orders.find(x => x.id === activeDisputeOrderId);
             if (!o || !reason) return;
-            o.status = 'Litige (Robot)'; o.dispute = { reason, robotNote: 'Séquestre gelé.' };
+            o.status = 'Litige'; o.dispute = { reason };
             saveState(); closeModal('dispute-modal'); render();
         }
         function ownerRefundOrder(orderId) { const o = state.orders.find(x => x.id === orderId); if (!o) return; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée'; saveState(); render(); }
