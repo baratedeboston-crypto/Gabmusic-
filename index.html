@@ -359,7 +359,7 @@
         </div>
     </div>
 
-    <!-- Vue Messagerie Directe -->
+    <!-- Vue Messagerie Directe (Clients / Vendeurs uniquement) -->
     <div id="chat-direct-view" class="fixed inset-0 z-50 hidden flex flex-col bg-slate-950 text-white">
         <header class="flex items-center justify-between gap-2 px-3 py-2.5 bg-slate-900 border-b border-white/10 shrink-0">
             <div class="flex items-center gap-2.5 min-w-0">
@@ -404,9 +404,9 @@
 
     <!-- 2. APPLICATION PRINCIPALE -->
     <div id="app-screen" class="hidden pb-16 w-full">
-        <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 text-white sticky top-0 z-40 shadow-md px-4 py-2.5 flex items-center justify-between">
-            <div class="flex items-center space-x-2.5">
-                <div class="header-mascot w-10 h-10 rounded-2xl bg-gradient-to-tr from-yellow-300 via-emerald-300 to-sky-300 p-0.5 border border-white/70">
+        <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 text-white sticky top-0 z-40 shadow-md px-3.5 py-2.5 flex items-center justify-between gap-2">
+            <div class="flex items-center space-x-2 min-w-0">
+                <div class="header-mascot w-9 h-9 rounded-2xl bg-gradient-to-tr from-yellow-300 via-emerald-300 to-sky-300 p-0.5 border border-white/70 shrink-0">
                     <svg viewBox="0 0 160 160" class="w-full h-full rounded-xl bg-emerald-950">
                         <path d="M54 44 C54 22, 106 22, 106 44" fill="none" stroke="#facc15" stroke-width="11" stroke-linecap="round"/>
                         <path d="M30 48 L130 48 L140 136 L20 136 Z" fill="#10b981"/>
@@ -414,18 +414,20 @@
                         <g class="mascot-mouth"><path d="M62 103 Q80 128 98 103 Z" fill="#0f172a"/><ellipse cx="80" cy="116" rx="7" ry="4" fill="#fb7185"/></g>
                     </svg>
                 </div>
-                <h1 class="text-base font-extrabold tracking-tight leading-none">GaboMarket</h1>
+                <h1 class="text-sm font-extrabold tracking-tight leading-none truncate">GaboMarket</h1>
             </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="openCartModal()" class="relative bg-black/25 text-[11px] px-2.5 py-1 rounded-full font-semibold">
+            <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="openCartModal()" class="relative bg-black/25 text-[11px] px-2 py-1 rounded-full font-semibold">
                     <i class="fa-solid fa-cart-shopping text-yellow-300"></i><span id="cart-count-badge" class="ml-1">0</span>
                 </button>
-                <span id="wallet-balance" class="bg-black/25 text-[11px] px-2.5 py-1 rounded-full font-semibold">0 FCFA</span>
-                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Retour inscription / Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
+                <span id="wallet-balance" class="bg-black/25 text-[11px] px-2 py-1 rounded-full font-semibold">0 FCFA</span>
+                <button type="button" onclick="logout()" class="bg-white/20 hover:bg-white/30 text-white text-[11px] font-bold px-2.5 py-1 rounded-full flex items-center gap-1" title="Aller au menu d'inscription">
+                    <i class="fa-solid fa-house"></i><span>Menu</span>
+                </button>
             </div>
         </header>
 
-        <nav class="bg-white border-b border-slate-200 flex justify-around text-center sticky top-[60px] z-30 shadow-sm text-[10px] font-bold">
+        <nav class="bg-white border-b border-slate-200 flex justify-around text-center sticky top-[56px] z-30 shadow-sm text-[10px] font-bold">
             <button type="button" onclick="switchTab('buyer')" id="tab-buyer" class="nav-active flex-1 py-2 text-emerald-700 flex flex-col items-center gap-1">
                 <span class="nav-pill-3d"><i class="fa-solid fa-compass text-sm"></i></span><span>Découvrir</span>
             </button>
@@ -557,7 +559,7 @@
             <section id="section-messages" class="hidden space-y-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
                     <h3 class="text-sm font-extrabold text-slate-900">Messagerie directe</h3>
-                    <p class="text-[11px] text-slate-500">Discussions privées entre client et vendeur (le propriétaire n'y a pas accès).</p>
+                    <p class="text-[11px] text-slate-500">Discussions privées entre client et vendeur.</p>
                     <div id="messages-threads-list" class="space-y-2 text-xs"></div>
                 </div>
             </section>
@@ -600,10 +602,21 @@
                     <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio (15 %)</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[11px] text-slate-500 block">Séquestre global</span><span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span></div>
                 </div>
+
+                <!-- Articles vendus côté Propriétaire -->
+                <div class="bg-white rounded-2xl border border-emerald-200 p-4 space-y-2">
+                    <div class="flex items-center justify-between">
+                        <h3 class="text-sm font-bold text-slate-900">Articles vendus (Propriétaire)</h3>
+                        <span id="owner-sold-count" class="sold-pill text-[10px] font-extrabold px-2.5 py-0.5 rounded-full">0</span>
+                    </div>
+                    <div id="owner-sold-list" class="space-y-2 text-xs max-h-64 overflow-y-auto"></div>
+                </div>
+
                 <div class="rounded-xl bg-slate-100 border border-slate-200 px-3 py-2 text-[11px] text-slate-700 flex items-center justify-between gap-2">
-                    <span>Confidentialité : messages clients/vendeurs masqués au Propriétaire.</span>
+                    <span>Messagerie désactivée côté Propriétaire.</span>
                     <button type="button" onclick="purgeDuplicateChatsLocal()" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold shrink-0">Nettoyer doublons</button>
                 </div>
+
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Scores de risque vendeurs</h3><span id="owner-risk-summary" class="text-[11px] font-bold text-slate-500">0</span></div>
                     <div id="owner-risk-list" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
@@ -628,12 +641,13 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'gabomarket_state_v14';
+        const STORAGE_KEY = 'gabomarket_state_v15';
         const OWNER_PASSWORD_STRICT = 'Tessa2003@';
 
         const defaultState = {
             signupRole: 'buyer', members: [], currentUser: null, currentAccountId: null,
             userRole: 'buyer', authMethod: null, profileDetails: null, isOwnerAuthenticated: false,
+            forceAuthScreen: true,
             sellerVerified: false, restrictedSellers: [], selectedCategory: 'Toutes',
             sellerBalance: 0, escrowBalance: 0, commissionBalance: 0,
             products: [], cart: [], orders: [], discovered: [], seenSoldIds: [],
@@ -659,13 +673,25 @@
 
         function loadState() {
             try {
-                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gabomarket_state_v13') || localStorage.getItem('gabomarket_state_v12');
+                const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem('gabomarket_state_v14') || localStorage.getItem('gabomarket_state_v13');
                 return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
             } catch { return { ...defaultState }; }
         }
         function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function formatFCFA(amount) { return `${Number(amount || 0).toLocaleString('fr-FR')} FCFA`; }
+
+        function showAuthMenu() {
+            document.getElementById('chat-direct-view')?.classList.add('hidden');
+            document.getElementById('app-screen')?.classList.add('hidden');
+            const auth = document.getElementById('auth-screen');
+            if (auth) {
+                auth.classList.remove('hidden');
+                auth.style.display = 'flex';
+            }
+            setAuthMode('signup');
+            renderVitrineShowcase();
+        }
 
         function normalizeKey(raw) {
             if (!raw) return 'member';
@@ -691,7 +717,6 @@
             return typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
         }
 
-        // Déduplication stricte des messages (empêche l'accumulation à chaque mise à jour)
         function dedupeMessages(msgs) {
             const seenIds = new Set();
             const seenFingerprints = new Set();
@@ -886,6 +911,7 @@
             state.currentUser = `${member.firstname} ${member.lastname}`.trim();
             state.currentAccountId = member.id; state.userRole = member.role;
             state.authMethod = 'Inscription'; state.profileDetails = member; state.isOwnerAuthenticated = false;
+            state.forceAuthScreen = false;
             migrateLegacyChats(); recalculateFinancialBalances(); saveState(); enterApp();
         }
         function submitDirectLogin(e) {
@@ -897,6 +923,7 @@
             state.currentUser = `${member.firstname} ${member.lastname}`.trim();
             state.currentAccountId = member.id; state.userRole = member.role || 'buyer';
             state.authMethod = 'Connexion'; state.profileDetails = member; state.isOwnerAuthenticated = false;
+            state.forceAuthScreen = false;
             migrateLegacyChats(); recalculateFinancialBalances(); saveState(); enterApp();
         }
         function openForgotPasswordModal() {
@@ -920,10 +947,13 @@
             const today = new Date().toISOString().split('T')[0];
             const dateInput = document.getElementById('prod-date');
             if (dateInput && !dateInput.value) dateInput.value = today;
-            setSignupRole(state.signupRole || 'buyer'); setAuthMode('signup'); updateNotifStatus(); renderVitrineShowcase();
+            setSignupRole(state.signupRole || 'buyer');
+            updateNotifStatus();
+            renderVitrineShowcase();
             const splash = document.getElementById('splash-screen');
             if (splash) setTimeout(() => { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 700); }, 3600);
-            if (state.currentUser) enterApp();
+            if (state.currentUser && !state.forceAuthScreen) enterApp();
+            else showAuthMenu();
         });
 
         function logout() {
@@ -931,14 +961,11 @@
             state.currentAccountId = null;
             state.isOwnerAuthenticated = false;
             state.userRole = 'buyer';
+            state.forceAuthScreen = true;
             activeChatThreadId = null;
             activeChatProductId = null;
             saveState();
-            document.getElementById('chat-direct-view')?.classList.add('hidden');
-            document.getElementById('app-screen')?.classList.add('hidden');
-            document.getElementById('auth-screen')?.classList.remove('hidden');
-            setAuthMode('signup');
-            renderVitrineShowcase();
+            showAuthMenu();
         }
         function openOwnerLogin() {
             document.getElementById('owner-password-input').value = '';
@@ -950,7 +977,7 @@
             const err = document.getElementById('owner-login-error');
             if (pwd === OWNER_PASSWORD_STRICT) {
                 state.currentUser = 'Propriétaire Certifié'; state.currentAccountId = 'OWNER';
-                state.userRole = 'owner'; state.isOwnerAuthenticated = true;
+                state.userRole = 'owner'; state.isOwnerAuthenticated = true; state.forceAuthScreen = false;
                 migrateLegacyChats(); recalculateFinancialBalances(); saveState(); closeModal('owner-login-modal'); enterApp(); switchTab('owner');
             } else { err.textContent = 'Mot de passe propriétaire incorrect.'; err.classList.remove('hidden'); }
         }
@@ -960,7 +987,6 @@
             document.getElementById('tab-seller').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-payouts').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-owner').classList.toggle('hidden', !isOwner);
-            // Confidentialité : le Propriétaire ne voit ni l'onglet Messages ni le badge Messages
             document.getElementById('tab-messages').classList.toggle('hidden', isOwner);
             document.getElementById('wallet-balance').classList.toggle('hidden', !isSeller);
             document.getElementById('seller-stats-grid').classList.toggle('hidden', !isSeller);
@@ -976,7 +1002,8 @@
             recalculateFinancialBalances();
             if (!document.getElementById('section-sold').classList.contains('hidden')) markSoldSeen();
             saveState();
-            document.getElementById('auth-screen').classList.add('hidden');
+            const auth = document.getElementById('auth-screen');
+            if (auth) { auth.classList.add('hidden'); auth.style.display = 'none'; }
             document.getElementById('app-screen').classList.remove('hidden');
             applyRolePermissions(); render();
             if (typeof window.startFirestoreSync === 'function') window.startFirestoreSync();
@@ -1168,7 +1195,7 @@
         function closeDirectChat() { document.getElementById('chat-direct-view')?.classList.add('hidden'); renderMessagesTab(); render(); }
 
         function openChat(productId, forcedThreadId = null) {
-            if (state.isOwnerAuthenticated) return showToast('Accès restreint', 'Les messages privés sont réservés au client et au vendeur.');
+            if (state.isOwnerAuthenticated) return showToast('Accès restreint', 'Messagerie désactivée pour le Propriétaire.');
             migrateLegacyChats();
             const myKey = getCurrentParticipantKey();
             let prod = state.products.find(p => p.id === productId);
@@ -1276,21 +1303,17 @@
             const list = document.getElementById('messages-threads-list');
             const badge = document.getElementById('msg-badge');
             if (!list) return;
-
-            // Confidentialité stricte : aucun message visible pour le Propriétaire
             if (state.isOwnerAuthenticated) {
                 if (badge) { badge.textContent = '0'; badge.classList.add('hidden'); }
                 list.innerHTML = '<p class="text-slate-400">Accès désactivé pour le Propriétaire.</p>';
                 return;
             }
-
             const myKey = getCurrentParticipantKey();
             const entries = Object.entries(state.chats || {}).filter(([tid, msgs]) => {
                 if (!Array.isArray(msgs) || msgs.length === 0) return false;
                 const parts = tid.replace(/^pair__/, '').split('__').map(normalizeKey);
                 return parts.includes(myKey);
             });
-
             const totalUnread = entries.reduce((sum, [tid, msgs]) => {
                 const last = msgs[msgs.length - 1];
                 const prod = state.products.find(p => p.id === last?.productId);
@@ -1429,6 +1452,32 @@
                     </div>
                 </div>`;
             }).join('') || '<p class="text-xs text-slate-400 text-center py-8 bg-white rounded-2xl border border-dashed border-slate-200">Aucun article vendu pour le moment.</p>';
+
+            // Articles vendus dans le bloc Propriétaire (produits épuisés + commandes validées/séquestre)
+            const ownerSoldListEl = document.getElementById('owner-sold-list');
+            const ownerSoldCountEl = document.getElementById('owner-sold-count');
+            if (ownerSoldListEl && ownerSoldCountEl) {
+                if (!isOwner) {
+                    ownerSoldListEl.innerHTML = '';
+                    ownerSoldCountEl.textContent = '0';
+                } else {
+                    const soldOrders = (state.orders || []).filter(o => o.status === 'Validée' || String(o.status || '').includes('Séquestre'));
+                    const combinedItems = [
+                        ...soldProducts.map(p => ({ title: p.name, seller: p.seller, amount: p.price, status: 'Stock épuisé', date: p.publishedDate || '' })),
+                        ...soldOrders.map(o => ({ title: o.productName, seller: o.seller, amount: o.amount, status: o.status, date: o.soldDate || '' }))
+                    ];
+                    ownerSoldCountEl.textContent = String(combinedItems.length);
+                    ownerSoldListEl.innerHTML = combinedItems.map(it => `
+                        <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex items-center justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="font-bold text-slate-900 truncate">${it.title}</div>
+                                <div class="text-[11px] text-slate-600">${it.seller} • ${it.status}${it.date ? ` • ${it.date}` : ''}</div>
+                            </div>
+                            <span class="font-extrabold text-emerald-700 shrink-0">${formatFCFA(it.amount)}</span>
+                        </div>
+                    `).join('') || '<p class="text-slate-400">Aucun article vendu enregistré.</p>';
+                }
+            }
 
             const myProducts = state.products.filter(p => isOwner || (state.currentAccountId && p.sellerId === state.currentAccountId) || p.seller === state.currentUser);
             document.getElementById('seller-products-list').innerHTML = myProducts.map(p => `
@@ -1581,13 +1630,9 @@
             if (!db || syncStarted) return;
             syncStarted = true;
 
-            // 1. Messages : strictement réservés aux participants (jamais au Propriétaire)
             const msgQuery = query(collection(db, 'gabomarket_messages'), orderBy('created_at', 'asc'));
             onSnapshot(msgQuery, (snapshot) => {
-                if (state.isOwnerAuthenticated) {
-                    renderMessagesTab();
-                    return;
-                }
+                if (state.isOwnerAuthenticated) { renderMessagesTab(); return; }
                 const myKey = getCurrentParticipantKey();
                 if (!myKey) return;
 
@@ -1699,7 +1744,7 @@
             });
         };
 
-        if (state.currentUser) window.startFirestoreSync();
+        if (state.currentUser && !state.forceAuthScreen) window.startFirestoreSync();
     </script>
 </body>
 </html>
