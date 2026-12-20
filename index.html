@@ -2,19 +2,34 @@
 <html lang="fr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <title>GaboMarket — Marketplace & Régie</title>
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css">
-    <script src="https://accounts.google.com/gsi/client" async defer></script>
-    <script async defer crossorigin="anonymous" src="https://connect.facebook.net/fr_FR/sdk.js"></script>
     <style>
+        *, *::before, *::after {
+            box-sizing: border-box;
+        }
         html, body {
             width: 100%;
+            min-width: 100%;
             max-width: 100%;
-            overflow-x: hidden;
+            min-height: 100dvh;
             margin: 0;
             padding: 0;
+            border-radius: 0;
+            overflow-x: hidden;
+            background: #ffffff;
+        }
+        #auth-screen {
+            width: 100vw;
+            min-width: 100%;
+            max-width: 100%;
+            min-height: 100dvh;
+            margin: 0;
+            padding: 0;
+            border-radius: 0;
+            background: #ffffff;
         }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
@@ -27,23 +42,15 @@
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            background: linear-gradient(135deg, #064e3b 0%, #0f766e 55%, #0f172a 100%);
-            transition: opacity 0.5s ease, visibility 0.5s ease;
+            background: #064e3b;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
         }
         #splash-screen.splash-hide { opacity: 0; visibility: hidden; pointer-events: none; }
         @keyframes splashPop {
-            0% { transform: scale(0.55) rotate(-8deg); opacity: 0; }
-            65% { transform: scale(1.08) rotate(3deg); opacity: 1; }
-            100% { transform: scale(1) rotate(0deg); opacity: 1; }
+            0% { transform: scale(0.6); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
         }
-        @keyframes splashOrbit {
-            0%, 100% { transform: scale(1); box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.55); }
-            50% { transform: scale(1.05); box-shadow: 0 0 0 18px rgba(250, 204, 21, 0); }
-        }
-        .splash-logo { animation: splashPop 0.75s ease-out forwards, splashOrbit 1.8s ease-in-out 0.75s infinite; }
-        .splash-bar { width: 160px; height: 4px; border-radius: 999px; background: rgba(255,255,255,0.2); overflow: hidden; margin-top: 20px; }
-        .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #009e60, #fcd116, #38bdf8); transform-origin: left; animation: splashLoad 1.8s ease-out forwards; }
-        @keyframes splashLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+        .splash-logo { animation: splashPop 0.6s ease-out forwards; }
 
         .article-card { position: relative; }
         .sold-banner {
@@ -64,19 +71,21 @@
 
         #toast-banner {
             position: fixed;
-            top: 14px;
-            left: 50%;
-            transform: translateX(-50%) translateY(-140%);
+            top: 12px;
+            left: 0;
+            right: 0;
+            margin: 0 auto;
             z-index: 9500;
+            transform: translateY(-160%);
             transition: transform 0.35s ease;
         }
-        #toast-banner.show { transform: translateX(-50%) translateY(0); }
+        #toast-banner.show { transform: translateY(0); }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-dvh w-full">
+<body class="bg-white text-slate-800 font-sans">
 
     <!-- Bannière notification -->
-    <div id="toast-banner" class="w-[92%] max-w-sm bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
+    <div id="toast-banner" class="w-[94%] bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-bell"></i>
         </div>
@@ -84,58 +93,57 @@
             <div class="font-bold text-yellow-300" id="toast-title">GaboMarket</div>
             <div class="text-slate-200 mt-0.5" id="toast-body">Notification</div>
         </div>
-        <button onclick="hideToast()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <!-- ================= 0. SPLASH ANIMÉ ================= -->
+    <!-- ================= 0. SPLASH ================= -->
     <div id="splash-screen">
-        <div class="splash-logo w-24 h-24 rounded-3xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-2xl border-4 border-white/30 relative">
+        <div class="splash-logo w-24 h-24 rounded-3xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-2xl relative">
             <i class="fa-solid fa-bag-shopping text-slate-900 text-4xl"></i>
-            <span class="absolute -bottom-2 -right-2 w-9 h-9 rounded-2xl bg-slate-900 text-yellow-300 flex items-center justify-center border-2 border-white text-sm">
+            <span class="absolute -bottom-2 -right-2 w-9 h-9 rounded-2xl bg-slate-900 text-yellow-300 flex items-center justify-center text-sm">
                 <i class="fa-solid fa-star"></i>
             </span>
         </div>
         <h2 class="text-white text-xl font-extrabold mt-5 tracking-wide">GaboMarket</h2>
         <p class="text-emerald-200 text-xs mt-1">Place de marché universelle • Gabon & Monde</p>
-        <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     </div>
 
-    <!-- ================= 1. ÉCRAN D'ACCUEIL PLEIN ÉCRAN ================= -->
-    <div id="auth-screen" class="min-h-dvh w-full flex flex-col bg-white text-slate-800 rounded-none">
-        <div class="w-full flex-1 min-h-dvh p-5 sm:p-7 flex flex-col justify-between">
-            <div class="w-full space-y-5 text-center">
-                <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-lg border-4 border-emerald-50 relative">
-                    <i class="fa-solid fa-bag-shopping text-slate-900 text-3xl"></i>
-                    <span class="absolute -bottom-1.5 -right-1.5 bg-slate-900 text-yellow-300 text-[10px] w-7 h-7 rounded-xl flex items-center justify-center border-2 border-white font-bold">
-                        <i class="fa-solid fa-star"></i>
-                    </span>
-                </div>
-
-                <div>
-                    <div class="flex items-center justify-center gap-1.5">
-                        <h1 class="text-2xl font-extrabold text-slate-900">GaboMarket</h1>
-                        <i class="fa-solid fa-star text-sky-500 text-lg" title="Plateforme certifiée"></i>
+    <!-- ================= 1. INSCRIPTION 100% PLEIN ÉCRAN ================= -->
+    <div id="auth-screen" class="flex flex-col justify-between bg-white text-slate-800">
+        <div class="w-full px-4 pt-5 pb-4 space-y-4 flex-1 flex flex-col justify-between">
+            <div class="w-full space-y-4">
+                <div class="text-center pt-1">
+                    <div class="mx-auto w-16 h-16 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center relative">
+                        <i class="fa-solid fa-bag-shopping text-slate-900 text-2xl"></i>
+                        <span class="absolute -bottom-1 -right-1 bg-slate-900 text-yellow-300 text-[10px] w-6 h-6 rounded-lg flex items-center justify-center font-bold">
+                            <i class="fa-solid fa-star"></i>
+                        </span>
                     </div>
-                    <p class="text-xs text-slate-600 mt-2 leading-relaxed bg-emerald-50/90 border border-emerald-100 rounded-2xl p-3">
-                        <b>Bienvenue :</b> choisissez votre abonnement à l'inscription (Visiteur/Acheteur ou Vendeur), publiez ou découvrez tous types d'articles, discutez en direct et payez sous séquestre (85 % vendeur / 15 % plateforme).
+
+                    <div class="flex items-center justify-center gap-1.5 mt-2.5">
+                        <h1 class="text-2xl font-extrabold text-slate-900">GaboMarket</h1>
+                        <i class="fa-solid fa-star text-sky-500 text-base" title="Plateforme certifiée"></i>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-1.5 bg-emerald-50 px-3 py-2.5 rounded-xl">
+                        <b>Inscription :</b> créez votre compte directement (85 % vendeur / 15 % plateforme).
                     </p>
                 </div>
 
-                <!-- Choix explicite du rôle à l'inscription -->
-                <div class="text-left space-y-1.5">
-                    <label class="block text-[11px] font-bold text-slate-700">Choisir votre type d'abonnement à l'inscription</label>
+                <!-- Choix du rôle -->
+                <div class="space-y-1.5">
+                    <label class="block text-[11px] font-bold text-slate-700">Type d'abonnement</label>
                     <div class="grid grid-cols-2 gap-2">
-                        <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
+                        <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
                             <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
                         </button>
-                        <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
+                        <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
                             <i class="fa-solid fa-store mr-1"></i> Vendeur
                         </button>
                     </div>
                 </div>
 
-                <!-- Notifications système -->
-                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-left">
+                <!-- Notifications -->
+                <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between gap-2">
                     <div class="text-[11px]">
                         <div class="font-bold text-slate-800">Notifications téléphone</div>
                         <div class="text-slate-500" id="notif-status-text">État : non activées</div>
@@ -145,79 +153,63 @@
                     </button>
                 </div>
 
-                <div class="space-y-2.5 pt-1">
-                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Connexion / Inscription</p>
-
-                    <!-- Abonnement avec vrai compte Google -->
-                    <div class="space-y-1.5">
-                        <div id="google-signin-btn-container" class="flex justify-center min-h-[42px]"></div>
-                        <button id="google-fallback-btn" type="button" onclick="triggerGoogleSignIn()"
-                                class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
-                            <i class="fa-brands fa-google text-[#4285F4]"></i> S'abonner avec Google
-                        </button>
-                        <p id="google-auth-hint" class="text-[10px] text-slate-500 hidden">
-                            Renseignez votre vrai Client ID Google Cloud OAuth 2.0 et autorisez l'origine HTTPS.
-                        </p>
+                <!-- Formulaire unique : Inscription -->
+                <form id="signup-form" onsubmit="submitDirectSignup(event)" class="space-y-2.5 text-xs">
+                    <div class="text-[11px] font-extrabold text-emerald-700 uppercase tracking-wider">
+                        Inscription
                     </div>
 
-                    <!-- Connexion SDK Facebook + Lien officiel Facebook -->
-                    <button type="button" onclick="loginWithFacebookSDK()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-blue-700 text-white text-sm font-semibold transition">
-                        <i class="fa-brands fa-facebook"></i> Continuer avec Facebook
-                    </button>
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="reg-lastname" required placeholder="Nom" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                        <input type="text" id="reg-firstname" required placeholder="Prénom" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    </div>
 
-                    <a id="facebook-official-link" href="https://www.facebook.com/profile.php?id=61597628962447" target="_blank" rel="noopener noreferrer"
-                       class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-[#1877F2]/30 bg-blue-50/70 hover:bg-blue-50 text-[#1877F2] text-xs font-bold transition">
-                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir la page Facebook officielle
-                    </a>
+                    <input type="email" id="reg-email" required placeholder="Adresse email" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
 
-                    <button type="button" onclick="openWhatsAppSignup()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-emerald-600 text-white text-sm font-semibold transition">
-                        <i class="fa-brands fa-whatsapp text-base"></i> S'inscrire avec WhatsApp
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="tel" id="reg-phone" required placeholder="Numéro de téléphone" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                        <input type="date" id="reg-birthdate" required class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    </div>
+
+                    <div class="grid grid-cols-2 gap-2">
+                        <input type="text" id="reg-city" required placeholder="Ville (ex: Libreville)" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                        <input type="text" id="reg-quarter" required placeholder="Quartier (ex: Akanda)" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+                    </div>
+
+                    <input type="text" id="reg-address" required placeholder="Adresse complète / repère" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
+
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm">
+                        Inscription
                     </button>
+                </form>
+
+                <!-- Comptes enregistrés sur l'appareil -->
+                <div id="saved-members-box" class="bg-slate-50 rounded-xl p-3 space-y-2 hidden">
+                    <div class="text-[11px] font-bold text-slate-700">Comptes déjà inscrits sur cet appareil</div>
+                    <div id="saved-members-list" class="space-y-1.5 text-xs"></div>
                 </div>
 
-                <div class="pt-2 border-t border-slate-100">
-                    <button type="button" onclick="openOwnerLogin()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                <div class="pt-1">
+                    <button type="button" onclick="openOwnerLogin()" class="w-full py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2">
                         <i class="fa-solid fa-user-shield text-yellow-400"></i> Accès Propriétaire
                     </button>
                 </div>
             </div>
 
-            <footer class="pt-6 pb-2 text-center text-[11px] font-semibold text-slate-500">
+            <footer class="pt-5 pb-2 text-center text-[11px] font-semibold text-slate-500">
                 Créé par Falaman Star Boy
             </footer>
         </div>
     </div>
 
-    <!-- Modal Inscription WhatsApp -->
-    <div id="wa-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-2.5 max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-slate-900"><i class="fa-brands fa-whatsapp text-[#25D366] mr-1.5"></i> Inscription WhatsApp</h3>
-                <button onclick="closeModal('wa-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
-            <form onsubmit="confirmWhatsAppSignup(event)" class="space-y-2 text-xs">
-                <div class="grid grid-cols-2 gap-2">
-                    <input type="text" id="wa-lastname" required placeholder="Nom" class="border border-slate-300 rounded-xl p-2.5">
-                    <input type="text" id="wa-firstname" required placeholder="Prénom" class="border border-slate-300 rounded-xl p-2.5">
-                </div>
-                <input type="date" id="wa-birthdate" required class="w-full border border-slate-300 rounded-xl p-2.5">
-                <input type="email" id="wa-email" required placeholder="Adresse email" class="w-full border border-slate-300 rounded-xl p-2.5">
-                <input type="tel" id="wa-phone" required placeholder="Numéro WhatsApp (ex: +241...)" class="w-full border border-slate-300 rounded-xl p-2.5">
-                <input type="text" id="wa-address" required placeholder="Adresse complète" class="w-full border border-slate-300 rounded-xl p-2.5">
-                <input type="text" id="wa-quarter" required placeholder="Quartier (ex: Akanda, Glass)" class="w-full border border-slate-300 rounded-xl p-2.5">
-                <button type="submit" class="w-full bg-[#25D366] text-white font-bold py-2.5 rounded-xl">Valider mon inscription</button>
-            </form>
-        </div>
-    </div>
-
-    <!-- Modal Propriétaire (Mot de passe unique uniquement, sans 2FA) -->
+    <!-- Modal Propriétaire -->
     <div id="owner-login-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
                     <i class="fa-solid fa-shield-halved text-emerald-600"></i> Portail Propriétaire
                 </h3>
-                <button onclick="closeModal('owner-login-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('owner-login-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p class="text-[11px] text-slate-500">Saisissez votre mot de passe propriétaire.</p>
             <div>
@@ -225,7 +217,7 @@
                 <input type="password" id="owner-password-input" autocomplete="current-password" placeholder="••••••••" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
             </div>
             <p id="owner-login-error" class="text-[11px] text-red-600 hidden"></p>
-            <button onclick="verifyOwnerLogin()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Valider l'accès</button>
+            <button type="button" onclick="verifyOwnerLogin()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Valider l'accès</button>
         </div>
     </div>
 
@@ -234,7 +226,7 @@
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-sm text-slate-900">Fiche acheteur & Paiement</h3>
-                <button onclick="closeModal('checkout-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('checkout-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <p id="checkout-product-summary" class="text-emerald-700 font-bold bg-emerald-50 p-2.5 rounded-xl"></p>
             <form onsubmit="submitBuyerCheckout(event)" class="space-y-2">
@@ -269,14 +261,14 @@
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                 <h3 class="font-bold text-sm text-slate-900">Mon panier</h3>
-                <button onclick="closeModal('cart-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('cart-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="cart-items-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
             <div class="flex justify-between font-bold text-slate-900 pt-2 border-t border-slate-100">
                 <span>Total</span>
                 <span id="cart-total">0 FCFA</span>
             </div>
-            <button onclick="checkoutCartFirstItem()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">
+            <button type="button" onclick="checkoutCartFirstItem()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">
                 Commander l'article suivant
             </button>
         </div>
@@ -287,10 +279,10 @@
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center">
                 <h3 class="font-bold text-sm text-red-700">Signaler un litige (Robot anti-fraude)</h3>
-                <button onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <textarea id="dispute-reason" rows="3" placeholder="Ex: Article non envoyé après paiement, description non conforme..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
-            <button onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer au robot de contrôle</button>
+            <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer au robot de contrôle</button>
         </div>
     </div>
 
@@ -300,13 +292,13 @@
             <h3 class="font-bold text-sm text-slate-900">Notez GaboMarket</h3>
             <p class="text-slate-500">Votre transaction est validée. Comment évaluez-vous l'application ?</p>
             <div class="flex justify-center gap-2 text-2xl text-amber-400">
-                <button onclick="saveAppRating(1)">★</button>
-                <button onclick="saveAppRating(2)">★</button>
-                <button onclick="saveAppRating(3)">★</button>
-                <button onclick="saveAppRating(4)">★</button>
-                <button onclick="saveAppRating(5)">★</button>
+                <button type="button" onclick="saveAppRating(1)">★</button>
+                <button type="button" onclick="saveAppRating(2)">★</button>
+                <button type="button" onclick="saveAppRating(3)">★</button>
+                <button type="button" onclick="saveAppRating(4)">★</button>
+                <button type="button" onclick="saveAppRating(5)">★</button>
             </div>
-            <button onclick="closeModal('rating-modal')" class="text-slate-400 underline">Plus tard</button>
+            <button type="button" onclick="closeModal('rating-modal')" class="text-slate-400 underline">Plus tard</button>
         </div>
     </div>
 
@@ -315,92 +307,82 @@
         <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2">
                 <h3 class="font-bold text-sm text-slate-900" id="chat-title">Discussion vendeur</h3>
-                <button onclick="closeModal('chat-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeModal('chat-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
             </div>
             <div id="chat-messages" class="space-y-2 max-h-56 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
             <div class="flex gap-2">
                 <input type="text" id="chat-input" placeholder="Écrire un message..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
-                <button onclick="sendChatMessage()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 rounded-xl">Envoyer</button>
+                <button type="button" onclick="sendChatMessage()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 rounded-xl">Envoyer</button>
             </div>
         </div>
     </div>
 
     <!-- ================= 2. APPLICATION PRINCIPALE ================= -->
-    <div id="app-screen" class="hidden pb-16">
+    <div id="app-screen" class="hidden pb-16 w-full">
         <header class="bg-emerald-600 text-white sticky top-0 z-40 shadow-md px-4 py-3 flex items-center justify-between">
             <div class="flex items-center space-x-2.5">
-                <div class="bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-300 text-slate-900 w-9 h-9 rounded-2xl flex items-center justify-center shadow-sm border border-white/60">
+                <div class="bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-300 text-slate-900 w-9 h-9 rounded-2xl flex items-center justify-center border border-white/60">
                     <i class="fa-solid fa-bag-shopping text-base"></i>
                 </div>
                 <h1 class="text-base font-bold leading-none">GaboMarket</h1>
             </div>
             <div class="flex items-center gap-2">
-                <button onclick="openCartModal()" class="relative bg-emerald-700 text-[11px] px-2.5 py-1 rounded-full font-semibold">
+                <button type="button" onclick="openCartModal()" class="relative bg-emerald-700 text-[11px] px-2.5 py-1 rounded-full font-semibold">
                     <i class="fa-solid fa-cart-shopping text-yellow-300"></i>
                     <span id="cart-count-badge" class="ml-1">0</span>
                 </button>
                 <span id="wallet-balance" class="bg-emerald-800 text-[11px] px-2.5 py-1 rounded-full font-semibold">0 FCFA</span>
-                <button onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Déconnexion">
+                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Déconnexion">
                     <i class="fa-solid fa-right-from-bracket"></i>
                 </button>
             </div>
         </header>
 
         <nav class="bg-white border-b border-slate-200 flex justify-around text-center sticky top-[60px] z-30 shadow-sm text-[11px] font-semibold">
-            <button onclick="switchTab('buyer')" id="tab-buyer" class="flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-600">
+            <button type="button" onclick="switchTab('buyer')" id="tab-buyer" class="flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-600">
                 <i class="fa-solid fa-compass block text-sm mb-0.5"></i> Découvrir
             </button>
-            <button onclick="switchTab('seller')" id="tab-seller" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
+            <button type="button" onclick="switchTab('seller')" id="tab-seller" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
                 <i class="fa-solid fa-plus-circle block text-sm mb-0.5"></i> Vendre
             </button>
-            <button onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
+            <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
                 <i class="fa-solid fa-receipt block text-sm mb-0.5"></i> Reçus
             </button>
-            <button onclick="switchTab('payouts')" id="tab-payouts" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
+            <button type="button" onclick="switchTab('payouts')" id="tab-payouts" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
                 <i class="fa-solid fa-credit-card block text-sm mb-0.5"></i> Retraits
             </button>
-            <button onclick="switchTab('owner')" id="tab-owner" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-amber-600">
+            <button type="button" onclick="switchTab('owner')" id="tab-owner" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-amber-600">
                 <i class="fa-solid fa-user-shield block text-sm mb-0.5"></i> Proprio
             </button>
         </nav>
 
-        <main class="max-w-md mx-auto p-4 space-y-4">
-
-            <!-- Bandeau compte abonné actif -->
-            <div id="active-account-banner" class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3 shadow-sm">
-                <img id="active-account-avatar" src="" alt="" class="w-9 h-9 rounded-full object-cover bg-emerald-100 hidden">
-                <div id="active-account-icon" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
-                    <i class="fa-brands fa-google"></i>
+        <main class="w-full p-4 space-y-4">
+            <div id="active-account-banner" class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3">
+                <div class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <i class="fa-solid fa-id-card"></i>
                 </div>
                 <div class="min-w-0 flex-1 text-xs">
-                    <div id="active-account-name" class="font-bold text-slate-900 truncate">Compte abonné</div>
-                    <div id="active-account-meta" class="text-[11px] text-slate-500 truncate">Abonnement actif</div>
+                    <div id="active-account-name" class="font-bold text-slate-900 truncate">Compte inscrit</div>
+                    <div id="active-account-meta" class="text-[11px] text-slate-500 truncate">Profil enregistré</div>
                 </div>
             </div>
 
-            <!-- ========== DÉCOUVRIR ========== -->
             <section id="section-buyer" class="space-y-4">
                 <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar text-[11px] font-semibold">
-                    <button onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
-                    <button onclick="filterCategory('Mode & Vêtements')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Habits</button>
-                    <button onclick="filterCategory('Chaussures')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Chaussures</button>
-                    <button onclick="filterCategory('Véhicules & Autos')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Véhicules</button>
-                    <button onclick="filterCategory('Immobilier')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Immobilier</button>
-                    <button onclick="filterCategory('Téléphones & Tech')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Tech</button>
-                    <button onclick="filterCategory('Restauration')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Restaurants</button>
-                    <button onclick="filterCategory('Services & Autres')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Autres</button>
+                    <button type="button" onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
+                    <button type="button" onclick="filterCategory('Mode & Vêtements')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Habits</button>
+                    <button type="button" onclick="filterCategory('Chaussures')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Chaussures</button>
+                    <button type="button" onclick="filterCategory('Véhicules & Autos')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Véhicules</button>
+                    <button type="button" onclick="filterCategory('Immobilier')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Immobilier</button>
+                    <button type="button" onclick="filterCategory('Téléphones & Tech')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Tech</button>
+                    <button type="button" onclick="filterCategory('Restauration')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Restaurants</button>
+                    <button type="button" onclick="filterCategory('Services & Autres')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Autres</button>
                 </div>
 
-                <div class="bg-white p-3 rounded-2xl shadow-sm border border-slate-100 space-y-2">
+                <div class="bg-white p-3 rounded-2xl border border-slate-200 space-y-2">
                     <div class="relative">
                         <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-                        <input type="text" id="search-input" oninput="render()" placeholder="Rechercher un article, voiture, terrain, mot-clé..." class="w-full text-xs border border-slate-200 rounded-xl pl-9 pr-3 py-2">
-                    </div>
-                    <div class="flex flex-wrap gap-1.5">
-                        <button onclick="setKeyword('toyota')" class="text-[10px] bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full">#toyota</button>
-                        <button onclick="setKeyword('wax')" class="text-[10px] bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full">#wax</button>
-                        <button onclick="setKeyword('tecno')" class="text-[10px] bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full">#tecno</button>
-                        <button onclick="setKeyword('terrain')" class="text-[10px] bg-slate-100 hover:bg-emerald-50 text-slate-700 px-2.5 py-1 rounded-full">#terrain</button>
+                        <input type="text" id="search-input" oninput="render()" placeholder="Rechercher un article, voiture, terrain..." class="w-full text-xs border border-slate-200 rounded-xl pl-9 pr-3 py-2">
                     </div>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="filter-city" oninput="render()" placeholder="Ville..." class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2">
@@ -420,203 +402,126 @@
                     <p class="text-slate-600 text-sm font-medium">Aucun article disponible pour le moment.</p>
                 </div>
 
-                <div class="bg-white rounded-2xl border border-slate-100 p-4 space-y-2">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <h3 class="text-xs font-bold text-slate-800 uppercase tracking-wider">Mes articles découverts</h3>
                     <div id="discovered-history-list" class="space-y-1.5 text-xs text-slate-500"></div>
                 </div>
             </section>
 
-            <!-- ========== VENDEUR ========== -->
             <section id="section-seller" class="hidden space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-2">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-sm text-slate-900">Identité & Étoile Bleue</span>
                         <span id="seller-badge-status" class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">Non confirmé</span>
                     </div>
                     <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
                         <input type="checkbox" id="seller-identity-checkbox" onchange="toggleSellerIdentity()" class="mt-0.5 rounded border-sky-400 text-sky-600">
-                        <span>Je certifie sur l'honneur que c'est bien moi qui vends ces articles et que je peux être contacté en cas de problème.</span>
+                        <span>Je certifie sur l'honneur que c'est bien moi qui vends ces articles.</span>
                     </label>
                 </div>
 
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-plus text-emerald-600"></i> Publier un article
-                    </h3>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3">Publier un article</h3>
                     <form id="add-product-form" onsubmit="addProduct(event)" class="space-y-3">
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Nom de l'article</label>
-                            <input type="text" id="prod-name" oninput="previewCategory()" required placeholder="Ex: Toyota Corolla, Robe Wax, Terrain..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                            <p id="auto-cat-preview" class="text-[10px] text-emerald-600 font-semibold mt-1 hidden"></p>
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Catégorie</label>
-                            <select id="prod-category" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
-                                <option value="Mode & Vêtements">Mode & Vêtements</option>
-                                <option value="Chaussures">Chaussures</option>
-                                <option value="Véhicules & Autos">Véhicules & Autos</option>
-                                <option value="Immobilier">Immobilier</option>
-                                <option value="Téléphones & Tech">Téléphones & Tech</option>
-                                <option value="Restauration">Restauration</option>
-                                <option value="Bijoux & Accessoires">Bijoux & Accessoires</option>
-                                <option value="Services & Autres">Services & Autres</option>
+                        <input type="text" id="prod-name" oninput="previewCategory()" required placeholder="Nom de l'article" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                        <p id="auto-cat-preview" class="text-[10px] text-emerald-600 font-semibold hidden"></p>
+                        <select id="prod-category" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+                            <option value="Mode & Vêtements">Mode & Vêtements</option>
+                            <option value="Chaussures">Chaussures</option>
+                            <option value="Véhicules & Autos">Véhicules & Autos</option>
+                            <option value="Immobilier">Immobilier</option>
+                            <option value="Téléphones & Tech">Téléphones & Tech</option>
+                            <option value="Restauration">Restauration</option>
+                            <option value="Bijoux & Accessoires">Bijoux & Accessoires</option>
+                            <option value="Services & Autres">Services & Autres</option>
+                        </select>
+                        <div class="grid grid-cols-2 gap-2">
+                            <input type="number" id="prod-price" min="100" required placeholder="Prix (FCFA)" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                            <select id="prod-stock-type" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+                                <option value="limited">Quantité limitée</option>
+                                <option value="continuous">Stock en continu</option>
+                                <option value="restocking">En réapprovisionnement</option>
                             </select>
                         </div>
-                        <div class="grid grid-cols-2 gap-2">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Prix (FCFA)</label>
-                                <input type="number" id="prod-price" min="100" required placeholder="10000" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Type de stock</label>
-                                <select id="prod-stock-type" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
-                                    <option value="limited">Quantité limitée</option>
-                                    <option value="continuous">Stock en continu</option>
-                                    <option value="restocking">En réapprovisionnement</option>
-                                </select>
-                            </div>
-                        </div>
                         <div class="grid grid-cols-3 gap-2">
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quantité</label>
-                                <input type="number" id="prod-stock" min="1" required value="1" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Ville</label>
-                                <input type="text" id="prod-city" required placeholder="Libreville" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                            </div>
-                            <div>
-                                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Quartier</label>
-                                <input type="text" id="prod-quarter" required placeholder="Akanda" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                            </div>
+                            <input type="number" id="prod-stock" min="1" required value="1" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                            <input type="text" id="prod-city" required placeholder="Ville" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                            <input type="text" id="prod-quarter" required placeholder="Quartier" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
                         </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Date de publication</label>
-                            <input type="date" id="prod-date" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Photo intégrale (sans découpe)</label>
-                            <input type="file" id="prod-img-file" accept="image/*" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
-                        </div>
-                        <div>
-                            <label class="block text-[11px] font-semibold text-slate-600 mb-1">Description</label>
-                            <textarea id="prod-desc" rows="2" placeholder="État, modèle, détails..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
-                        </div>
-
-                        <div class="bg-amber-50 border border-amber-200 p-3 rounded-xl space-y-2 text-[11px] text-amber-950">
-                            <div class="font-bold">Règles & interdictions obligatoires :</div>
-                            <label class="flex items-start gap-2">
-                                <input type="checkbox" id="rule-no-drugs" required class="mt-0.5">
-                                <span>Aucun produit interdit (drogues, substances illicites, armes).</span>
-                            </label>
-                            <label class="flex items-start gap-2">
-                                <input type="checkbox" id="rule-no-fake" required class="mt-0.5">
-                                <span>Aucune fausse vente, arnaque ou contrefaçon non déclarée.</span>
-                            </label>
-                            <label class="flex items-start gap-2">
-                                <input type="checkbox" id="rule-liability" required class="mt-0.5">
-                                <span>J'assume l'entière responsabilité légale en cas de litige.</span>
-                            </label>
-                        </div>
+                        <input type="date" id="prod-date" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+                        <input type="file" id="prod-img-file" accept="image/*" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
+                        <textarea id="prod-desc" rows="2" placeholder="Description..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Publier</button>
                     </form>
                 </div>
-
-                <h3 class="text-sm font-bold text-slate-900">Mes articles</h3>
                 <div id="seller-products-list" class="space-y-3"></div>
             </section>
 
-            <!-- ========== REÇUS, STATS & LITIGES ========== -->
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                        <span class="text-[11px] text-slate-500 block">Mon solde vendeur (85 %)</span>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">Solde vendeur (85 %)</span>
                         <span class="text-lg font-extrabold text-slate-900" id="stat-revenue">0 FCFA</span>
                         <span class="text-[10px] text-emerald-600 block mt-1" id="stat-orders-count">0 vente</span>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
-                        <span class="text-[11px] text-slate-500 block">Volume de mes ventes</span>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
+                        <span class="text-[11px] text-slate-500 block">Volume ventes</span>
                         <span class="text-lg font-extrabold text-sky-600" id="stat-volume">0 FCFA</span>
                         <span class="text-[10px] text-slate-400 block mt-1" id="stat-rating">Note app : —</span>
                     </div>
                 </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-                    <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-file-invoice text-emerald-600"></i> Mes reçus & commandes
-                    </h3>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4">
+                    <h3 class="text-sm font-bold text-slate-900 mb-3">Mes reçus & commandes</h3>
                     <div id="orders-list" class="space-y-3"></div>
                 </div>
             </section>
 
-            <!-- ========== RETRAITS VENDEUR ========== -->
             <section id="section-payouts" class="hidden space-y-4">
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-building-columns text-emerald-600"></i> Retrait vendeur (85 %)
-                    </h3>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
+                    <h3 class="text-sm font-bold text-slate-900">Retrait vendeur (85 %)</h3>
                     <select id="payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <option value="Libertis">Libertis</option>
                         <option value="Airtel Money">Airtel Money</option>
                         <option value="Mobicash">Mobicash</option>
                         <option value="Banque">Virement Bancaire</option>
                     </select>
-                    <input type="text" id="payout-account" placeholder="Numéro ou RIB du destinataire" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                    <input type="number" id="payout-amount" min="500" placeholder="Montant à retirer (FCFA)" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                    <button onclick="requestSellerPayout()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">
-                        Confirmer et effectuer le retrait
-                    </button>
+                    <input type="text" id="payout-account" placeholder="Numéro ou RIB" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                    <input type="number" id="payout-amount" min="500" placeholder="Montant (FCFA)" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                    <button type="button" onclick="requestSellerPayout()" class="w-full bg-emerald-600 text-white font-bold py-2.5 rounded-xl text-xs">Confirmer le retrait</button>
                 </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-                    <h3 class="text-sm font-bold text-slate-900 mb-2">Confirmations de retrait</h3>
-                    <div id="seller-payouts-list" class="space-y-2 text-xs"></div>
-                </div>
+                <div id="seller-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
-            <!-- ========== PROPRIÉTAIRE (FINANCES GLOBALES UNIQUEMENT) ========== -->
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-amber-200">
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200">
                         <span class="text-[11px] text-slate-500 block">Réserve Proprio (15 %)</span>
                         <span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span>
                     </div>
-                    <div class="bg-white p-4 rounded-2xl shadow-sm border border-slate-100">
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
                         <span class="text-[11px] text-slate-500 block">Séquestre global</span>
                         <span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span>
                     </div>
                 </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-900 flex items-center gap-2">
-                        <i class="fa-solid fa-robot text-sky-600"></i> Mini-robot de résolution des litiges
-                    </h3>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-slate-900">Litiges</h3>
                     <div id="owner-disputes-list" class="space-y-2 text-xs"></div>
                 </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4 space-y-3">
-                    <h3 class="text-sm font-bold text-slate-900">Retrait flexible commissions (15 %)</h3>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-slate-900">Retrait commissions (15 %)</h3>
                     <select id="owner-payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <option value="Libertis">Libertis</option>
                         <option value="Airtel Money">Airtel Money</option>
                         <option value="Mobicash">Mobicash</option>
                         <option value="Banque">Virement Bancaire</option>
-                        <option value="Carte ponctuelle">Carte bancaire (ponctuelle)</option>
                     </select>
-                    <input type="text" id="owner-payout-dest" placeholder="Coordonnées de destination" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                    <input type="number" id="owner-payout-amount" min="500" placeholder="Montant commission (FCFA)" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
-                    <button onclick="requestOwnerPayout()" class="w-full bg-slate-900 hover:bg-slate-800 text-white font-bold py-2.5 rounded-xl text-xs">
-                        Retirer ma réserve (15 %)
-                    </button>
+                    <input type="text" id="owner-payout-dest" placeholder="Destination" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                    <input type="number" id="owner-payout-amount" min="500" placeholder="Montant" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
+                    <button type="button" onclick="requestOwnerPayout()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Retirer ma réserve</button>
                 </div>
-
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-100 p-4">
-                    <h3 class="text-sm font-bold text-slate-900 mb-2">Journal des retraits propriétaire</h3>
-                    <div id="owner-payouts-list" class="space-y-2 text-xs"></div>
-                </div>
+                <div id="owner-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
-            <!-- Pied de page tout en bas sous les articles -->
             <footer class="pt-6 pb-4 text-center text-[11px] font-semibold text-slate-500">
                 Créé par Falaman Star Boy
             </footer>
@@ -624,14 +529,12 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'gabomarket_state_v11';
+        const STORAGE_KEY = 'gabomarket_state_v12';
         const OWNER_PASSWORD_STRICT = 'Tessa2003@';
-        const GOOGLE_CLIENT_ID = 'REMPLACE_PAR_TON_VRAI_CLIENT_ID.apps.googleusercontent.com';
-        const FACEBOOK_APP_ID = 'REMPLACE_PAR_TON_FACEBOOK_APP_ID';
-        const FACEBOOK_PAGE_URL = 'https://www.facebook.com/profile.php?id=61597628962447';
 
         const defaultState = {
             signupRole: 'buyer',
+            members: [],
             currentUser: null,
             userRole: 'buyer',
             authMethod: null,
@@ -658,16 +561,6 @@
         let pendingCheckoutProductId = null;
         let activeDisputeOrderId = null;
 
-        window.fbAsyncInit = function() {
-            if (typeof FB === 'undefined' || FACEBOOK_APP_ID.startsWith('REMPLACE_PAR_')) return;
-            FB.init({
-                appId: FACEBOOK_APP_ID,
-                cookie: true,
-                xfbml: true,
-                version: 'v18.0'
-            });
-        };
-
         function loadState() {
             try {
                 const raw = localStorage.getItem(STORAGE_KEY);
@@ -690,11 +583,11 @@
             const buyerBtn = document.getElementById('role-btn-buyer');
             const sellerBtn = document.getElementById('role-btn-seller');
             if (state.signupRole === 'seller') {
-                sellerBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
-                buyerBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+                sellerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
+                buyerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
             } else {
-                buyerBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
-                sellerBtn.className = 'py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+                buyerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
+                sellerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
             }
             saveState();
         }
@@ -716,27 +609,17 @@
             const el = document.getElementById('notif-status-text');
             if (!el) return;
             if (!('Notification' in window)) {
-                el.textContent = 'État : non supporté sur ce navigateur';
+                el.textContent = 'État : non supporté';
                 return;
             }
             el.textContent = `État : ${Notification.permission}`;
         }
 
         async function requestPushPermission() {
-            if ('serviceWorker' in navigator && location.protocol === 'https:') {
-                try { await navigator.serviceWorker.register('./service-worker.js'); } catch {}
-            }
-            if (!('Notification' in window)) {
-                return showToast('Notifications', 'Activez les alertes dans les réglages Android.');
-            }
+            if (!('Notification' in window)) return showToast('Notifications', 'Non supporté sur ce navigateur.');
             const perm = await Notification.requestPermission();
             updateNotifStatus();
-            if (perm === 'granted') {
-                try { new Notification('GaboMarket', { body: 'Notifications activées pour vos ventes et messages.' }); } catch {}
-                showToast('Notifications activées', 'Vous recevrez les alertes système.');
-            } else {
-                showToast('Notifications', 'Autorisation refusée ou en attente.');
-            }
+            showToast('Notifications', `État : ${perm}`);
         }
 
         function notifyUser(title, body) {
@@ -746,102 +629,84 @@
             }
         }
 
-        function hasRealGoogleClientId() {
-            return typeof GOOGLE_CLIENT_ID === 'string'
-                && GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com')
-                && !GOOGLE_CLIENT_ID.startsWith('REMPLACE_PAR_')
-                && !GOOGLE_CLIENT_ID.startsWith('VOTRE_CLIENT_ID');
+        function renderSavedMembers() {
+            const box = document.getElementById('saved-members-box');
+            const list = document.getElementById('saved-members-list');
+            if (!box || !list) return;
+            if (!Array.isArray(state.members) || state.members.length === 0) {
+                box.classList.add('hidden');
+                return;
+            }
+            box.classList.remove('hidden');
+            list.innerHTML = state.members.map((m, i) => `
+                <button type="button" onclick="resumeMember(${i})" class="w-full text-left bg-white border border-slate-200 hover:border-emerald-500 rounded-xl px-3 py-2 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="font-bold text-slate-800 truncate">${m.firstname} ${m.lastname}</div>
+                        <div class="text-[10px] text-slate-500 truncate">${m.phone} • ${m.city} - ${m.quarter}</div>
+                    </div>
+                    <span class="text-[10px] font-bold text-emerald-700 shrink-0">${m.role === 'seller' ? 'Vendeur' : 'Acheteur'}</span>
+                </button>
+            `).join('');
         }
 
-        function initGoogleSignIn() {
-            const container = document.getElementById('google-signin-btn-container');
-            const fallbackBtn = document.getElementById('google-fallback-btn');
-            const hint = document.getElementById('google-auth-hint');
-            if (!container) return;
-
-            if (!hasRealGoogleClientId()) {
-                container.innerHTML = '';
-                if (hint) hint.classList.remove('hidden');
-                if (fallbackBtn) fallbackBtn.classList.remove('hidden');
-                return;
-            }
-
-            const gsi = window.google && window.google.accounts && window.google.accounts.id;
-            if (!gsi) {
-                if (fallbackBtn) fallbackBtn.classList.remove('hidden');
-                return;
-            }
-
-            try {
-                gsi.initialize({
-                    client_id: GOOGLE_CLIENT_ID,
-                    callback: handleGoogleCredentialResponse,
-                    ux_mode: 'popup',
-                    auto_select: false
-                });
-                container.innerHTML = '';
-                gsi.renderButton(container, {
-                    type: 'standard',
-                    shape: 'pill',
-                    theme: 'outline',
-                    text: 'signup_with',
-                    size: 'large',
-                    logo_alignment: 'left',
-                    width: 320
-                });
-                if (fallbackBtn) fallbackBtn.classList.add('hidden');
-                if (hint) hint.classList.add('hidden');
-            } catch {
-                if (fallbackBtn) fallbackBtn.classList.remove('hidden');
-            }
+        function resumeMember(index) {
+            const member = state.members[index];
+            if (!member) return;
+            state.currentUser = `${member.firstname} ${member.lastname}`;
+            state.userRole = member.role || 'buyer';
+            state.authMethod = 'Inscription';
+            state.profileDetails = member;
+            state.isOwnerAuthenticated = false;
+            saveState();
+            enterApp();
         }
 
-        function triggerGoogleSignIn() {
-            if (!hasRealGoogleClientId()) {
-                showToast('Google Sign-In', 'Ajoutez votre vrai Client ID Google Cloud OAuth 2.0.');
-                return;
-            }
-            const gsi = window.google && window.google.accounts && window.google.accounts.id;
-            if (!gsi) {
-                showToast('Google Sign-In', 'Script Google non chargé. Vérifiez HTTPS et le domaine.');
-                return;
-            }
-            initGoogleSignIn();
-            gsi.prompt();
+        function submitDirectSignup(e) {
+            e.preventDefault();
+            const member = {
+                lastname: document.getElementById('reg-lastname').value.trim(),
+                firstname: document.getElementById('reg-firstname').value.trim(),
+                email: document.getElementById('reg-email').value.trim(),
+                phone: document.getElementById('reg-phone').value.trim(),
+                birthdate: document.getElementById('reg-birthdate').value,
+                city: document.getElementById('reg-city').value.trim(),
+                quarter: document.getElementById('reg-quarter').value.trim(),
+                address: document.getElementById('reg-address').value.trim(),
+                role: state.signupRole || 'buyer',
+                createdAt: new Date().toLocaleString('fr-FR')
+            };
+
+            const existingIdx = state.members.findIndex(
+                m => m.email.toLowerCase() === member.email.toLowerCase() || m.phone === member.phone
+            );
+            if (existingIdx >= 0) state.members[existingIdx] = member;
+            else state.members.unshift(member);
+
+            state.currentUser = `${member.firstname} ${member.lastname}`;
+            state.userRole = member.role;
+            state.authMethod = 'Inscription';
+            state.profileDetails = member;
+            state.isOwnerAuthenticated = false;
+            saveState();
+
+            notifyUser('Inscription enregistrée', `Bienvenue ${member.firstname} sur GaboMarket.`);
+            enterApp();
         }
 
         window.addEventListener('load', () => {
-            const fbLink = document.getElementById('facebook-official-link');
-            if (fbLink) fbLink.href = FACEBOOK_PAGE_URL;
-
             const today = new Date().toISOString().split('T')[0];
             const dateInput = document.getElementById('prod-date');
             if (dateInput && !dateInput.value) dateInput.value = today;
             setSignupRole(state.signupRole || 'buyer');
             updateNotifStatus();
-
-            initGoogleSignIn();
-            let gsiRetries = 0;
-            const gsiTimer = setInterval(() => {
-                gsiRetries += 1;
-                if (window.google?.accounts?.id) {
-                    initGoogleSignIn();
-                    clearInterval(gsiTimer);
-                } else if (gsiRetries >= 20) {
-                    clearInterval(gsiTimer);
-                }
-            }, 300);
-
-            if ('serviceWorker' in navigator && location.protocol === 'https:') {
-                navigator.serviceWorker.register('./service-worker.js').catch(() => {});
-            }
+            renderSavedMembers();
 
             const splash = document.getElementById('splash-screen');
             if (splash) {
                 setTimeout(() => {
                     splash.classList.add('splash-hide');
-                    setTimeout(() => splash.remove(), 500);
-                }, 1800);
+                    setTimeout(() => splash.remove(), 450);
+                }, 1200);
             }
         });
 
@@ -849,92 +714,13 @@
             return `${Number(amount || 0).toLocaleString('fr-FR')} FCFA`;
         }
 
-        function parseJwt(token) {
-            const base64Url = token.split('.')[1];
-            const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/');
-            const jsonPayload = decodeURIComponent(atob(base64).split('').map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2)).join(''));
-            return JSON.parse(jsonPayload);
-        }
-
-        function handleGoogleCredentialResponse(response) {
-            try {
-                if (!response || typeof response.credential !== 'string' || response.credential.split('.').length !== 3) {
-                    throw new Error('invalid_token');
-                }
-                const payload = parseJwt(response.credential);
-                if (!payload || !payload.sub || !payload.email || payload.email_verified === false) {
-                    throw new Error('unverified_account');
-                }
-                state.currentUser = `${payload.name || payload.email} (Google)`;
-                state.userRole = state.signupRole || 'buyer';
-                state.authMethod = 'Google';
-                state.profileDetails = {
-                    googleSub: payload.sub,
-                    email: payload.email,
-                    picture: payload.picture || '',
-                    emailVerified: true
-                };
-                state.isOwnerAuthenticated = false;
-                saveState();
-                enterApp();
-            } catch {
-                showToast('Connexion Google refusée', 'Aucun compte Google vérifié n’a été reçu.');
-            }
-        }
-
-        function loginWithFacebookSDK() {
-            if (typeof FB === 'undefined' || FACEBOOK_APP_ID.startsWith('REMPLACE_PAR_')) {
-                window.open(FACEBOOK_PAGE_URL, '_blank', 'noopener,noreferrer');
-                return showToast('Facebook', 'Page Facebook ouverte. Configurez FACEBOOK_APP_ID pour la connexion directe.');
-            }
-            FB.login(response => {
-                if (response.authResponse) {
-                    FB.api('/me', { fields: 'name,email' }, userInfo => {
-                        state.currentUser = `${userInfo.name} (Facebook)`;
-                        state.userRole = state.signupRole || 'buyer';
-                        state.authMethod = 'Facebook';
-                        state.profileDetails = { facebookId: userInfo.id, email: userInfo.email };
-                        state.isOwnerAuthenticated = false;
-                        saveState();
-                        enterApp();
-                    });
-                }
-            }, { scope: 'public_profile,email' });
-        }
-
-        function openWhatsAppSignup() {
-            setSignupRole(state.signupRole || 'buyer');
-            document.getElementById('wa-modal').classList.remove('hidden');
-        }
-
-        function confirmWhatsAppSignup(e) {
-            e.preventDefault();
-            const details = {
-                lastname: document.getElementById('wa-lastname').value.trim(),
-                firstname: document.getElementById('wa-firstname').value.trim(),
-                birthdate: document.getElementById('wa-birthdate').value,
-                email: document.getElementById('wa-email').value.trim(),
-                phone: document.getElementById('wa-phone').value.trim(),
-                address: document.getElementById('wa-address').value.trim(),
-                quarter: document.getElementById('wa-quarter').value.trim()
-            };
-            state.currentUser = `${details.firstname} ${details.lastname} (WhatsApp)`;
-            state.userRole = state.signupRole || 'buyer';
-            state.authMethod = 'WhatsApp';
-            state.profileDetails = details;
-            state.isOwnerAuthenticated = false;
-            saveState();
-            closeModal('wa-modal');
-            enterApp();
-        }
-
         function logout() {
             state.currentUser = null;
             state.isOwnerAuthenticated = false;
             saveState();
+            renderSavedMembers();
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
-            initGoogleSignIn();
         }
 
         function openOwnerLogin() {
@@ -963,7 +749,6 @@
         function applyRolePermissions() {
             const isOwner = !!state.isOwnerAuthenticated;
             const isSeller = !isOwner && state.userRole === 'seller';
-
             document.getElementById('tab-seller').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-payouts').classList.toggle('hidden', !isSeller);
             document.getElementById('tab-owner').classList.toggle('hidden', !isOwner);
@@ -1003,35 +788,16 @@
 
         function filterCategory(cat) {
             state.selectedCategory = cat;
-            document.querySelectorAll('.cat-btn').forEach(btn => {
-                const label = btn.textContent.trim();
-                const isSelected = label === cat
-                    || (cat === 'Mode & Vêtements' && label === 'Habits')
-                    || (cat === 'Véhicules & Autos' && label === 'Véhicules')
-                    || (cat === 'Téléphones & Tech' && label === 'Tech')
-                    || (cat === 'Restauration' && label === 'Restaurants')
-                    || (cat === 'Services & Autres' && label === 'Autres');
-                btn.className = isSelected
-                    ? 'cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap'
-                    : 'cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap';
-            });
-            render();
-        }
-
-        function setKeyword(kw) {
-            document.getElementById('search-input').value = kw;
             render();
         }
 
         function detectCategory(name) {
             const t = name.toLowerCase();
-            if (t.includes('voiture') || t.includes('auto') || t.includes('toyota') || t.includes('moto')) return 'Véhicules & Autos';
-            if (t.includes('terrain') || t.includes('maison') || t.includes('villa') || t.includes('studio')) return 'Immobilier';
-            if (t.includes('shoe') || t.includes('nike') || t.includes('chauss') || t.includes('basket')) return 'Chaussures';
-            if (t.includes('robe') || t.includes('wax') || t.includes('habit')) return 'Mode & Vêtements';
-            if (t.includes('bijou') || t.includes('montre')) return 'Bijoux & Accessoires';
-            if (t.includes('plat') || t.includes('grill') || t.includes('resto')) return 'Restauration';
-            if (t.includes('phone') || t.includes('tecno') || t.includes('iphone')) return 'Téléphones & Tech';
+            if (t.includes('voiture') || t.includes('toyota')) return 'Véhicules & Autos';
+            if (t.includes('terrain') || t.includes('maison')) return 'Immobilier';
+            if (t.includes('shoe') || t.includes('chauss')) return 'Chaussures';
+            if (t.includes('robe') || t.includes('wax')) return 'Mode & Vêtements';
+            if (t.includes('phone') || t.includes('tecno')) return 'Téléphones & Tech';
             return 'Services & Autres';
         }
 
@@ -1048,16 +814,13 @@
         function addProduct(e) {
             e.preventDefault();
             const sellerKey = state.currentUser || 'Vendeur';
-            if (state.restrictedSellers.includes(sellerKey)) {
-                return showToast('Compte restreint', 'Publication suspendue suite à un litige.');
-            }
+            if (state.restrictedSellers.includes(sellerKey)) return showToast('Compte restreint', 'Publication suspendue.');
             const file = document.getElementById('prod-img-file').files[0];
             if (!file) return;
-
             const reader = new FileReader();
             reader.onload = () => {
                 const name = document.getElementById('prod-name').value.trim();
-                const product = {
+                state.products.unshift({
                     id: 'PRD-' + Date.now(),
                     name,
                     seller: sellerKey,
@@ -1068,85 +831,60 @@
                     stock: Number(document.getElementById('prod-stock').value),
                     city: document.getElementById('prod-city').value.trim(),
                     quarter: document.getElementById('prod-quarter').value.trim(),
-                    publishedDate: document.getElementById('prod-date').value || new Date().toISOString().split('T')[0],
+                    publishedDate: document.getElementById('prod-date').value,
                     desc: document.getElementById('prod-desc').value.trim(),
                     image: reader.result
-                };
-                state.products.unshift(product);
+                });
                 saveState();
                 document.getElementById('add-product-form').reset();
-                document.getElementById('prod-date').value = new Date().toISOString().split('T')[0];
-                document.getElementById('auto-cat-preview').classList.add('hidden');
-                notifyUser('Article publié', `${name} est en ligne.`);
                 render();
                 switchTab('buyer');
             };
             reader.readAsDataURL(file);
         }
 
-        function isSoldOut(prod) {
-            return prod.stockType === 'limited' && Number(prod.stock) <= 0;
-        }
-
-        function addToCart(productId) {
-            const prod = state.products.find(p => p.id === productId);
+        function isSoldOut(prod) { return prod.stockType === 'limited' && Number(prod.stock) <= 0; }
+        function addToCart(id) {
+            const prod = state.products.find(p => p.id === id);
             if (!prod || isSoldOut(prod)) return;
             state.cart.push({ id: prod.id, name: prod.name, price: prod.price });
             saveState();
             render();
-            showToast('Panier', `${prod.name} ajouté au panier.`);
         }
-
         function openCartModal() {
             const total = state.cart.reduce((s, i) => s + i.price, 0);
             document.getElementById('cart-total').textContent = formatFCFA(total);
-            document.getElementById('cart-items-list').innerHTML = state.cart.map((item, idx) => `
-                <div class="flex justify-between items-center bg-slate-50 p-2 rounded-xl">
-                    <span>${item.name} — <b>${formatFCFA(item.price)}</b></span>
-                    <button onclick="removeCartItem(${idx})" class="text-red-500 text-xs">Retirer</button>
-                </div>
-            `).join('') || '<p class="text-slate-400">Panier vide.</p>';
+            document.getElementById('cart-items-list').innerHTML = state.cart.map((item, idx) =>
+                `<div class="flex justify-between bg-slate-50 p-2 rounded-xl"><span>${item.name} — <b>${formatFCFA(item.price)}</b></span><button type="button" onclick="removeCartItem(${idx})" class="text-red-500">Retirer</button></div>`
+            ).join('') || '<p class="text-slate-400">Panier vide.</p>';
             document.getElementById('cart-modal').classList.remove('hidden');
         }
-
-        function removeCartItem(idx) {
-            state.cart.splice(idx, 1);
-            saveState();
-            render();
-            openCartModal();
-        }
-
-        function checkoutCartFirstItem() {
-            if (!state.cart.length) return;
-            const first = state.cart[0];
-            closeModal('cart-modal');
-            openCheckout(first.id);
-        }
-
+        function removeCartItem(idx) { state.cart.splice(idx, 1); saveState(); render(); openCartModal(); }
+        function checkoutCartFirstItem() { if (!state.cart.length) return; const first = state.cart[0]; closeModal('cart-modal'); openCheckout(first.id); }
         function updatePaymentCoordPlaceholder() {
             const method = document.getElementById('buyer-payment-method').value;
-            const input = document.getElementById('buyer-payment-coord');
-            if (method === 'Banque') input.placeholder = 'RIB / IBAN du compte bancaire';
-            else input.placeholder = `Numéro ${method} de l'acheteur`;
+            document.getElementById('buyer-payment-coord').placeholder = method === 'Banque' ? 'RIB / IBAN' : `Numéro ${method}`;
         }
-
-        function openCheckout(productId) {
-            const prod = state.products.find(p => p.id === productId);
+        function openCheckout(id) {
+            const prod = state.products.find(p => p.id === id);
             if (!prod || isSoldOut(prod)) return;
-            pendingCheckoutProductId = productId;
-            if (!state.discovered.some(d => d.id === prod.id)) {
-                state.discovered.unshift({ id: prod.id, name: prod.name, date: new Date().toLocaleString('fr-FR') });
-            }
+            pendingCheckoutProductId = id;
+            if (!state.discovered.some(d => d.id === prod.id)) state.discovered.unshift({ id: prod.id, name: prod.name, date: new Date().toLocaleString('fr-FR') });
             document.getElementById('checkout-product-summary').textContent = `${prod.name} — ${formatFCFA(prod.price)}`;
             updatePaymentCoordPlaceholder();
+            const p = state.profileDetails;
+            if (p) {
+                document.getElementById('buyer-fullname').value = `${p.firstname || ''} ${p.lastname || ''}`.trim();
+                document.getElementById('buyer-city').value = p.city || '';
+                document.getElementById('buyer-address').value = [p.address, p.quarter].filter(Boolean).join(', ');
+                document.getElementById('buyer-phone').value = p.phone || '';
+            }
             document.getElementById('checkout-modal').classList.remove('hidden');
         }
-
         function submitBuyerCheckout(e) {
             e.preventDefault();
             const prod = state.products.find(p => p.id === pendingCheckoutProductId);
             if (!prod || isSoldOut(prod)) return;
-
             const buyer = {
                 fullname: document.getElementById('buyer-fullname').value.trim(),
                 country: document.getElementById('buyer-country').value.trim(),
@@ -1154,334 +892,120 @@
                 address: document.getElementById('buyer-address').value.trim(),
                 phone: document.getElementById('buyer-phone').value.trim()
             };
-            const payment = {
-                method: document.getElementById('buyer-payment-method').value,
-                coord: document.getElementById('buyer-payment-coord').value.trim()
-            };
-
+            const payment = { method: document.getElementById('buyer-payment-method').value, coord: document.getElementById('buyer-payment-coord').value.trim() };
             if (prod.stockType === 'limited') prod.stock -= 1;
             state.escrowBalance += prod.price;
-
-            const cartIdx = state.cart.findIndex(c => c.id === prod.id);
-            if (cartIdx !== -1) state.cart.splice(cartIdx, 1);
-
-            const order = {
-                id: 'REC-' + Date.now(),
-                productId: prod.id,
-                productName: prod.name,
-                seller: prod.seller || 'Vendeur',
-                buyerAccount: state.currentUser || 'Acheteur',
-                amount: prod.price,
-                sellerShare: Math.round(prod.price * 0.85),
-                commissionShare: Math.round(prod.price * 0.15),
-                status: 'Paiement envoyé (Séquestre)',
-                soldDate: new Date().toLocaleString('fr-FR'),
-                buyer,
-                payment,
-                dispute: null
-            };
-            state.orders.unshift(order);
-            saveState();
-            closeModal('checkout-modal');
-            e.target.reset();
-            notifyUser('Paiement validé', `${buyer.fullname} a envoyé ${formatFCFA(prod.price)} via ${payment.method}.`);
-            render();
-            switchTab('dashboard');
+            const idx = state.cart.findIndex(c => c.id === prod.id);
+            if (idx !== -1) state.cart.splice(idx, 1);
+            state.orders.unshift({
+                id: 'REC-' + Date.now(), productId: prod.id, productName: prod.name, seller: prod.seller || 'Vendeur',
+                buyerAccount: state.currentUser || 'Acheteur', amount: prod.price,
+                sellerShare: Math.round(prod.price * 0.85), commissionShare: Math.round(prod.price * 0.15),
+                status: 'Paiement envoyé (Séquestre)', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
+            });
+            saveState(); closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
         }
-
         function releaseEscrow(orderId) {
-            const order = state.orders.find(o => o.id === orderId);
-            if (!order || !order.status.includes('Séquestre')) return;
-            order.status = 'Validée (85/15)';
-            state.escrowBalance = Math.max(0, state.escrowBalance - order.amount);
-            state.sellerBalance += order.sellerShare;
-            state.commissionBalance += order.commissionShare;
-            saveState();
-            notifyUser('Fonds libérés', `${formatFCFA(order.sellerShare)} crédités au vendeur.`);
-            render();
-            document.getElementById('rating-modal').classList.remove('hidden');
+            const o = state.orders.find(x => x.id === orderId);
+            if (!o || !o.status.includes('Séquestre')) return;
+            o.status = 'Validée (85/15)';
+            state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
+            state.sellerBalance += o.sellerShare; state.commissionBalance += o.commissionShare;
+            saveState(); render(); document.getElementById('rating-modal').classList.remove('hidden');
         }
-
-        function openDisputeModal(orderId) {
-            activeDisputeOrderId = orderId;
-            document.getElementById('dispute-reason').value = '';
-            document.getElementById('dispute-modal').classList.remove('hidden');
-        }
-
+        function openDisputeModal(orderId) { activeDisputeOrderId = orderId; document.getElementById('dispute-reason').value = ''; document.getElementById('dispute-modal').classList.remove('hidden'); }
         function submitDispute() {
             const reason = document.getElementById('dispute-reason').value.trim();
-            const order = state.orders.find(o => o.id === activeDisputeOrderId);
-            if (!order || !reason) return;
-            order.status = 'Litige (Robot)';
-            order.dispute = { reason, openedAt: new Date().toLocaleString('fr-FR'), robotNote: 'Séquestre gelé automatiquement en attente d’arbitrage.' };
-            saveState();
-            closeModal('dispute-modal');
-            notifyUser('Robot anti-litige', `Litige ouvert sur ${order.id}.`);
-            render();
+            const o = state.orders.find(x => x.id === activeDisputeOrderId);
+            if (!o || !reason) return;
+            o.status = 'Litige (Robot)'; o.dispute = { reason, robotNote: 'Séquestre gelé.' };
+            saveState(); closeModal('dispute-modal'); render();
         }
-
-        function ownerRefundOrder(orderId) {
-            const order = state.orders.find(o => o.id === orderId);
-            if (!order || order.status === 'Remboursée') return;
-            state.escrowBalance = Math.max(0, state.escrowBalance - order.amount);
-            order.status = 'Remboursée';
-            saveState();
-            render();
-        }
-
-        function ownerRestrictSeller(sellerName) {
-            if (!state.restrictedSellers.includes(sellerName)) {
-                state.restrictedSellers.push(sellerName);
-                saveState();
-                render();
-            }
-        }
-
-        function saveAppRating(stars) {
-            state.appRatings.push({ stars, date: new Date().toLocaleString('fr-FR') });
-            saveState();
-            closeModal('rating-modal');
-            showToast('Merci !', `Note enregistrée : ${stars}/5.`);
-            render();
-        }
-
-        function openChat(productId) {
-            const prod = state.products.find(p => p.id === productId);
-            if (!prod) return;
-            activeChatProductId = productId;
-            document.getElementById('chat-title').textContent = `Discussion — ${prod.name}`;
-            renderChatMessages();
-            document.getElementById('chat-modal').classList.remove('hidden');
-        }
-
+        function ownerRefundOrder(orderId) { const o = state.orders.find(x => x.id === orderId); if (!o) return; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée'; saveState(); render(); }
+        function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
+        function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
+        function openChat(id) { activeChatProductId = id; renderChatMessages(); document.getElementById('chat-modal').classList.remove('hidden'); }
         function renderChatMessages() {
             const msgs = state.chats[activeChatProductId] || [];
-            document.getElementById('chat-messages').innerHTML = msgs.map(m => `
-                <div class="p-2 rounded-lg bg-white border border-slate-200">
-                    <div class="font-bold text-slate-800">${m.author} <span class="text-[10px] text-slate-400 font-normal">${m.time}</span></div>
-                    <div class="text-slate-600">${m.text}</div>
-                </div>
-            `).join('') || '<p class="text-slate-400 text-center">Démarrez la discussion avec le vendeur.</p>';
+            document.getElementById('chat-messages').innerHTML = msgs.map(m => `<div class="p-2 rounded-lg bg-white border"><b>${m.author}</b>: ${m.text}</div>`).join('') || '<p class="text-slate-400">Aucun message.</p>';
         }
-
         function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
             if (!text || !activeChatProductId) return;
             state.chats[activeChatProductId] = state.chats[activeChatProductId] || [];
-            state.chats[activeChatProductId].push({
-                author: state.currentUser || 'Visiteur',
-                text,
-                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-            });
-            input.value = '';
-            saveState();
-            renderChatMessages();
+            state.chats[activeChatProductId].push({ author: state.currentUser || 'Visiteur', text });
+            input.value = ''; saveState(); renderChatMessages();
         }
-
         function requestSellerPayout() {
             const method = document.getElementById('payout-method').value;
             const account = document.getElementById('payout-account').value.trim();
             const amount = Number(document.getElementById('payout-amount').value);
-            if (!account || amount <= 0 || amount > state.sellerBalance) {
-                return showToast('Retrait refusé', 'Vérifiez vos coordonnées ou votre solde (85 %).');
-            }
+            if (!account || amount <= 0 || amount > state.sellerBalance) return showToast('Retrait refusé', 'Solde insuffisant.');
             state.sellerBalance -= amount;
-            const ref = 'CONF-' + Date.now().toString().slice(-6);
-            state.sellerPayouts.unshift({ id: ref, method, account, amount, date: new Date().toLocaleString('fr-FR') });
-            document.getElementById('payout-account').value = '';
-            document.getElementById('payout-amount').value = '';
-            saveState();
-            notifyUser('Retrait confirmé', `${formatFCFA(amount)} envoyés via ${method} (Réf: ${ref}).`);
-            render();
+            state.sellerPayouts.unshift({ id: 'CONF-' + Date.now().toString().slice(-6), method, account, amount, date: new Date().toLocaleString('fr-FR') });
+            saveState(); render();
         }
-
         function requestOwnerPayout() {
             if (!state.isOwnerAuthenticated) return;
             const method = document.getElementById('owner-payout-method').value;
             const dest = document.getElementById('owner-payout-dest').value.trim();
             const amount = Number(document.getElementById('owner-payout-amount').value);
-            if (!dest || amount <= 0 || amount > state.commissionBalance) {
-                return showToast('Retrait refusé', 'Vérifiez la destination ou la réserve (15 %).');
-            }
+            if (!dest || amount <= 0 || amount > state.commissionBalance) return showToast('Retrait refusé', 'Réserve insuffisante.');
             state.commissionBalance -= amount;
-            state.ownerPayouts.unshift({ id: 'PAY-O-' + Date.now(), method, dest, amount, date: new Date().toLocaleString('fr-FR') });
-            document.getElementById('owner-payout-dest').value = '';
-            document.getElementById('owner-payout-amount').value = '';
-            saveState();
-            render();
+            state.ownerPayouts.unshift({ method, dest, amount, date: new Date().toLocaleString('fr-FR') });
+            saveState(); render();
         }
-
-        function stockLabel(prod) {
-            if (isSoldOut(prod)) return 'Vendu';
-            if (prod.stockType === 'continuous') return 'Stock en continu';
-            if (prod.stockType === 'restocking') return 'Réapprovisionnement';
-            return `Stock : ${prod.stock}`;
-        }
-
-        function renderAccountBanner() {
-            const avatar = document.getElementById('active-account-avatar');
-            const icon = document.getElementById('active-account-icon');
-            const nameEl = document.getElementById('active-account-name');
-            const metaEl = document.getElementById('active-account-meta');
-
-            const roleLabel = state.isOwnerAuthenticated
-                ? 'Propriétaire'
-                : (state.userRole === 'seller' ? 'Abonné Vendeur' : 'Abonné Visiteur / Acheteur');
-
-            const email = state.profileDetails?.email ? ` • ${state.profileDetails.email}` : '';
-            const method = state.authMethod ? `Via ${state.authMethod}` : 'Accès direct';
-
-            nameEl.textContent = state.currentUser || 'Compte abonné';
-            metaEl.textContent = `${roleLabel} • ${method}${email}`;
-
-            if (state.profileDetails?.picture) {
-                avatar.src = state.profileDetails.picture;
-                avatar.classList.remove('hidden');
-                icon.classList.add('hidden');
-            } else {
-                avatar.classList.add('hidden');
-                icon.classList.remove('hidden');
-            }
-        }
+        function stockLabel(p) { return isSoldOut(p) ? 'Vendu' : (p.stockType === 'continuous' ? 'Stock continu' : `Stock : ${p.stock}`); }
 
         function render() {
-            renderAccountBanner();
+            const p = state.profileDetails;
+            document.getElementById('active-account-name').textContent = state.currentUser || 'Compte inscrit';
+            document.getElementById('active-account-meta').textContent = p ? `${state.userRole} • ${p.phone} • ${p.city} - ${p.quarter}` : 'Profil enregistré';
             document.getElementById('wallet-balance').textContent = formatFCFA(state.sellerBalance);
             document.getElementById('cart-count-badge').textContent = state.cart.length;
-            document.getElementById('seller-identity-checkbox').checked = !!state.sellerVerified;
-            document.getElementById('seller-badge-status').textContent = state.sellerVerified ? 'Étoile bleue active' : 'Non confirmé';
-            document.getElementById('seller-badge-status').className = state.sellerVerified
-                ? 'text-[10px] bg-sky-50 text-sky-700 font-bold px-2 py-0.5 rounded-full'
-                : 'text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full';
-
-            const myOrders = state.orders.filter(o => o.buyerAccount === state.currentUser || o.seller === state.currentUser);
-            const volume = myOrders.reduce((s, o) => s + o.amount, 0);
-            document.getElementById('stat-revenue').textContent = formatFCFA(state.sellerBalance);
-            document.getElementById('stat-volume').textContent = formatFCFA(volume);
-            document.getElementById('stat-orders-count').textContent = `${myOrders.length} commande(s)`;
-
-            if (state.appRatings.length) {
-                const avg = (state.appRatings.reduce((s, r) => s + r.stars, 0) / state.appRatings.length).toFixed(1);
-                document.getElementById('stat-rating').textContent = `Note app : ${avg}/5 (${state.appRatings.length})`;
-            }
-
             document.getElementById('owner-commission-balance').textContent = formatFCFA(state.commissionBalance);
             document.getElementById('owner-escrow-balance').textContent = formatFCFA(state.escrowBalance);
+
+            const myOrders = state.orders.filter(o => o.buyerAccount === state.currentUser || o.seller === state.currentUser);
+            document.getElementById('stat-revenue').textContent = formatFCFA(state.sellerBalance);
+            document.getElementById('stat-volume').textContent = formatFCFA(myOrders.reduce((s, o) => s + o.amount, 0));
+            document.getElementById('stat-orders-count').textContent = `${myOrders.length} commande(s)`;
 
             const q = (document.getElementById('search-input')?.value || '').toLowerCase();
             const city = (document.getElementById('filter-city')?.value || '').toLowerCase();
             const quarter = (document.getElementById('filter-quarter')?.value || '').toLowerCase();
-
-            const filtered = state.products.filter(p => {
-                const matchCat = state.selectedCategory === 'Toutes' || p.category === state.selectedCategory;
-                const matchQ = !q || p.name.toLowerCase().includes(q) || p.desc.toLowerCase().includes(q);
-                const matchCity = !city || p.city.toLowerCase().includes(city);
-                const matchQuarter = !quarter || p.quarter.toLowerCase().includes(quarter);
-                return matchCat && matchQ && matchCity && matchQuarter;
-            });
-
+            const filtered = state.products.filter(x =>
+                (state.selectedCategory === 'Toutes' || x.category === state.selectedCategory) &&
+                (!q || x.name.toLowerCase().includes(q)) &&
+                (!city || x.city.toLowerCase().includes(city)) &&
+                (!quarter || x.quarter.toLowerCase().includes(quarter))
+            );
             document.getElementById('product-count').textContent = `${filtered.length} article(s)`;
             document.getElementById('empty-catalog-msg').classList.toggle('hidden', filtered.length > 0);
-
-            document.getElementById('buyer-products-list').innerHTML = filtered.map(p => {
-                const sold = isSoldOut(p);
-                const badge = p.sellerBadge ? '<i class="fa-solid fa-star text-sky-500 ml-1" title="Confirmé par l\'algorithme"></i>' : '';
-                return `
-                <div class="article-card bg-white rounded-2xl shadow-sm border border-slate-100 overflow-hidden">
-                    <div class="relative bg-slate-100 flex items-center justify-center max-h-80 overflow-hidden">
-                        <img src="${p.image}" alt="${p.name}" class="w-full h-auto object-contain max-h-80">
-                        ${sold ? '<div class="sold-banner">Vendu</div>' : ''}
+            document.getElementById('buyer-products-list').innerHTML = filtered.map(x => `
+                <div class="article-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="bg-slate-100 flex items-center justify-center max-h-80 overflow-hidden">
+                        <img src="${x.image}" alt="${x.name}" class="w-full h-auto object-contain max-h-80">
+                        ${isSoldOut(x) ? '<div class="sold-banner">Vendu</div>' : ''}
                     </div>
                     <div class="p-3.5 space-y-2">
-                        <div class="flex items-start justify-between gap-2">
-                            <div>
-                                <span class="text-[10px] font-bold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-full">${p.category}</span>
-                                <h3 class="font-bold text-sm text-slate-900 mt-1">${p.name} ${badge}</h3>
-                            </div>
-                            <span class="font-extrabold text-sm text-emerald-700">${formatFCFA(p.price)}</span>
+                        <div class="flex justify-between font-bold text-sm"><span>${x.name}</span><span class="text-emerald-700">${formatFCFA(x.price)}</span></div>
+                        <p class="text-xs text-slate-500">${x.desc || ''}</p>
+                        <div class="text-[11px] text-slate-400 flex justify-between"><span>${x.city} - ${x.quarter}</span><span>${stockLabel(x)}</span></div>
+                        <div class="grid grid-cols-2 gap-2 pt-1">
+                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700">Discuter</button>
+                            <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
-                        <p class="text-xs text-slate-500">${p.desc || 'Article vérifié.'}</p>
-                        <div class="text-[11px] text-slate-400 flex justify-between">
-                            <span><i class="fa-solid fa-location-dot"></i> ${p.city} - ${p.quarter}</span>
-                            <span>${stockLabel(p)}</span>
-                        </div>
-                        <div class="listing-published-date">Publié le ${p.publishedDate} • ${p.seller}</div>
-                        <div class="space-y-1.5 pt-1">
-                            <div class="grid grid-cols-2 gap-2">
-                                <button onclick="openChat('${p.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 hover:bg-emerald-50">
-                                    <i class="fa-regular fa-comments mr-1"></i> Discuter
-                                </button>
-                                <button ${sold ? 'disabled' : ''} onclick="addToCart('${p.id}')" class="py-2 rounded-xl text-xs font-bold ${sold ? 'bg-slate-200 text-slate-400' : 'bg-slate-900 text-white'}">
-                                    ${sold ? 'Vendu' : 'Ajouter au panier'}
-                                </button>
-                            </div>
-                            <button ${sold ? 'disabled' : ''} onclick="openCheckout('${p.id}')" class="w-full py-2 rounded-xl text-xs font-bold ${sold ? 'bg-slate-200 text-slate-400' : 'bg-emerald-600 hover:bg-emerald-700 text-white'}">
-                                ${sold ? 'Vendu' : 'Découvrir & commander'}
-                            </button>
-                        </div>
+                        <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Commander</button>
                     </div>
-                </div>`;
-            }).join('');
+                </div>`).join('');
 
-            document.getElementById('discovered-history-list').innerHTML = state.discovered.map(d => `
-                <div class="flex justify-between bg-slate-50 px-3 py-1.5 rounded-lg">
-                    <span>${d.name}</span>
-                    <span class="text-slate-400">${d.date}</span>
-                </div>
-            `).join('') || '<p class="text-slate-400">Aucun article consulté.</p>';
-
-            const myProducts = state.products.filter(p => p.seller === state.currentUser);
-            document.getElementById('seller-products-list').innerHTML = myProducts.map(p => `
-                <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
-                    <div>
-                        <div class="font-bold text-slate-800">${p.name} ${p.sellerBadge ? '<i class="fa-solid fa-star text-sky-500"></i>' : ''}</div>
-                        <div class="text-slate-500">${formatFCFA(p.price)} • ${stockLabel(p)} • ${p.publishedDate}</div>
-                    </div>
-                    <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-full">${p.category}</span>
-                </div>
-            `).join('') || '<p class="text-xs text-slate-400">Aucun article publié.</p>';
-
-            document.getElementById('orders-list').innerHTML = myOrders.map(o => `
-                <div class="p-3 rounded-xl border border-slate-200 bg-slate-50 space-y-1.5 text-xs">
-                    <div class="flex justify-between font-bold">
-                        <span>${o.id} — ${o.productName}</span>
-                        <span class="${o.status.includes('Litige') ? 'text-red-600' : o.status.includes('Séquestre') ? 'text-amber-600' : 'text-emerald-600'}">${o.status}</span>
-                    </div>
-                    <div class="text-slate-600">Vendu le ${o.soldDate} • ${formatFCFA(o.amount)} • Paiement : ${o.payment.method} (${o.payment.coord})</div>
-                    <div class="text-[11px] text-slate-500">Acheteur : <b>${o.buyer.fullname}</b> — ${o.buyer.city}, ${o.buyer.country} (${o.buyer.address}) • ${o.buyer.phone}</div>
-                    <div class="flex flex-wrap gap-2 pt-1">
-                        ${o.status.includes('Séquestre') ? `<button onclick="releaseEscrow('${o.id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white font-bold text-[11px]">Confirmer réception & libérer</button>` : ''}
-                        ${o.status.includes('Séquestre') ? `<button onclick="openDisputeModal('${o.id}')" class="px-3 py-1.5 rounded-lg bg-red-100 text-red-700 font-bold text-[11px]">Signaler un litige</button>` : ''}
-                    </div>
-                </div>
-            `).join('') || '<p class="text-xs text-slate-400">Aucune commande enregistrée sur votre compte.</p>';
-
-            document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `
-                <div class="p-3 rounded-xl border border-red-200 bg-red-50/60 space-y-1.5">
-                    <div class="font-bold text-red-900">${o.id} — ${o.productName}</div>
-                    <div class="text-slate-700">Motif : ${o.dispute.reason}</div>
-                    <div class="text-[10px] text-slate-500">${o.dispute.robotNote}</div>
-                    <div class="flex gap-2 pt-1">
-                        ${o.status !== 'Remboursée' ? `<button onclick="ownerRefundOrder('${o.id}')" class="px-2.5 py-1 rounded-lg bg-slate-900 text-white font-bold text-[11px]">Rembourser acheteur</button>` : '<span class="text-emerald-700 font-bold">Remboursée</span>'}
-                        <button onclick="ownerRestrictSeller('${o.seller}')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold text-[11px]">Restreindre vendeur</button>
-                    </div>
-                </div>
-            `).join('') || '<p class="text-slate-400">Aucun litige actif surveillé par le robot.</p>';
-
-            document.getElementById('seller-payouts-list').innerHTML = state.sellerPayouts.map(p => `
-                <div class="p-2.5 rounded-xl bg-emerald-50/70 border border-emerald-200 flex justify-between">
-                    <div><b>Confirmé ${p.id}</b> • ${p.method} (${p.account})<div class="text-[10px] text-slate-500">${p.date}</div></div>
-                    <span class="font-bold text-emerald-700">-${formatFCFA(p.amount)}</span>
-                </div>
-            `).join('') || '<p class="text-slate-400">Aucun retrait confirmé.</p>';
-
-            document.getElementById('owner-payouts-list').innerHTML = state.ownerPayouts.map(p => `
-                <div class="p-2.5 rounded-xl bg-amber-50/60 border border-amber-200 flex justify-between">
-                    <div><b>${p.method}</b> • ${p.dest}<div class="text-[10px] text-slate-400">${p.date}</div></div>
-                    <span class="font-bold text-amber-700">-${formatFCFA(p.amount)}</span>
-                </div>
-            `).join('') || '<p class="text-slate-400">Aucun retrait propriétaire.</p>';
+            document.getElementById('discovered-history-list').innerHTML = state.discovered.map(d => `<div class="flex justify-between bg-slate-50 px-3 py-1.5 rounded-lg"><span>${d.name}</span><span>${d.date}</span></div>`).join('') || '<p class="text-slate-400">Aucun article consulté.</p>';
+            document.getElementById('orders-list').innerHTML = myOrders.map(o => `<div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-1"><div class="flex justify-between font-bold"><span>${o.id} — ${o.productName}</span><span>${o.status}</span></div><div>${formatFCFA(o.amount)} • ${o.payment.method}</div>${o.status.includes('Séquestre') ? `<div class="flex gap-2 pt-1"><button type="button" onclick="releaseEscrow('${o.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Confirmer réception</button><button type="button" onclick="openDisputeModal('${o.id}')" class="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Litige</button></div>` : ''}</div>`).join('') || '<p class="text-xs text-slate-400">Aucune commande.</p>';
+            document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `<div class="p-2.5 rounded-xl border border-red-200 bg-red-50 space-y-1"><b>${o.id}</b>: ${o.dispute.reason}<div class="flex gap-2"><button type="button" onclick="ownerRefundOrder('${o.id}')" class="px-2 py-1 rounded bg-slate-900 text-white">Rembourser</button><button type="button" onclick="ownerRestrictSeller('${o.seller}')" class="px-2 py-1 rounded bg-red-600 text-white">Restreindre</button></div></div>`).join('') || '<p class="text-slate-400">Aucun litige.</p>';
+            document.getElementById('seller-payouts-list').innerHTML = state.sellerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-emerald-50 flex justify-between"><span>${x.id} • ${x.method}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
+            document.getElementById('owner-payouts-list').innerHTML = state.ownerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-amber-50 flex justify-between"><span>${x.method} • ${x.dest}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
         }
 
         if (state.currentUser) enterApp();
