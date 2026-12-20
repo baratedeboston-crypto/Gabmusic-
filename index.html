@@ -9,6 +9,13 @@
     <script src="https://accounts.google.com/gsi/client" async defer></script>
     <script async defer crossorigin="anonymous" src="https://connect.facebook.net/fr_FR/sdk.js"></script>
     <style>
+        html, body {
+            width: 100%;
+            max-width: 100%;
+            overflow-x: hidden;
+            margin: 0;
+            padding: 0;
+        }
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
@@ -66,7 +73,7 @@
         #toast-banner.show { transform: translateX(-50%) translateY(0); }
     </style>
 </head>
-<body class="bg-slate-50 text-slate-800 font-sans min-h-screen">
+<body class="bg-slate-50 text-slate-800 font-sans min-h-dvh w-full">
 
     <!-- Bannière notification -->
     <div id="toast-banner" class="w-[92%] max-w-sm bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
@@ -93,79 +100,91 @@
         <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     </div>
 
-    <!-- ================= 1. ÉCRAN D'ACCUEIL ================= -->
-    <div id="auth-screen" class="min-h-screen flex flex-col items-center justify-center p-5 bg-gradient-to-br from-emerald-700 via-teal-700 to-slate-900 text-white">
-        <div class="w-full max-w-sm bg-white text-slate-800 rounded-3xl shadow-2xl p-6 text-center space-y-5">
-            <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-lg border-4 border-emerald-50 relative">
-                <i class="fa-solid fa-bag-shopping text-slate-900 text-3xl"></i>
-                <span class="absolute -bottom-1.5 -right-1.5 bg-slate-900 text-yellow-300 text-[10px] w-7 h-7 rounded-xl flex items-center justify-center border-2 border-white font-bold">
-                    <i class="fa-solid fa-star"></i>
-                </span>
-            </div>
-
-            <div>
-                <div class="flex items-center justify-center gap-1.5">
-                    <h1 class="text-2xl font-extrabold text-slate-900">GaboMarket</h1>
-                    <i class="fa-solid fa-star text-sky-500 text-lg" title="Plateforme certifiée"></i>
+    <!-- ================= 1. ÉCRAN D'ACCUEIL PLEIN ÉCRAN ================= -->
+    <div id="auth-screen" class="min-h-dvh w-full flex flex-col bg-white text-slate-800 rounded-none">
+        <div class="w-full flex-1 min-h-dvh p-5 sm:p-7 flex flex-col justify-between">
+            <div class="w-full space-y-5 text-center">
+                <div class="mx-auto w-20 h-20 rounded-2xl bg-gradient-to-tr from-yellow-400 via-amber-300 to-emerald-400 flex items-center justify-center shadow-lg border-4 border-emerald-50 relative">
+                    <i class="fa-solid fa-bag-shopping text-slate-900 text-3xl"></i>
+                    <span class="absolute -bottom-1.5 -right-1.5 bg-slate-900 text-yellow-300 text-[10px] w-7 h-7 rounded-xl flex items-center justify-center border-2 border-white font-bold">
+                        <i class="fa-solid fa-star"></i>
+                    </span>
                 </div>
-                <p class="text-xs text-slate-600 mt-2 leading-relaxed bg-emerald-50/90 border border-emerald-100 rounded-2xl p-3">
-                    <b>Bienvenue :</b> choisissez votre abonnement à l'inscription (Visiteur/Acheteur ou Vendeur), publiez ou découvrez tous types d'articles, discutez en direct et payez sous séquestre (85 % vendeur / 15 % plateforme).
-                </p>
-            </div>
 
-            <!-- Choix explicite du rôle à l'inscription -->
-            <div class="text-left space-y-1.5">
-                <label class="block text-[11px] font-bold text-slate-700">Choisir votre type d'abonnement à l'inscription</label>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
-                        <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
-                    </button>
-                    <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
-                        <i class="fa-solid fa-store mr-1"></i> Vendeur
-                    </button>
-                </div>
-            </div>
-
-            <!-- Notifications système -->
-            <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-left">
-                <div class="text-[11px]">
-                    <div class="font-bold text-slate-800">Notifications téléphone</div>
-                    <div class="text-slate-500" id="notif-status-text">État : non activées</div>
-                </div>
-                <button type="button" onclick="requestPushPermission()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">
-                    Activer
-                </button>
-            </div>
-
-            <div class="space-y-2.5 pt-1">
-                <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Connexion / Inscription</p>
-
-                <!-- Connexion Google (widget GSI + bouton de secours) -->
-                <div class="space-y-1.5">
-                    <div id="google-signin-btn-container" class="flex justify-center min-h-[42px]"></div>
-                    <button id="google-fallback-btn" type="button" onclick="triggerGoogleSignIn()"
-                            class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
-                        <i class="fa-brands fa-google text-[#4285F4]"></i> Continuer avec Google
-                    </button>
-                    <p id="google-auth-hint" class="text-[10px] text-slate-400 hidden">
-                        Ajoutez votre Client ID Google Cloud et l'origine HTTPS dans la console Google.
+                <div>
+                    <div class="flex items-center justify-center gap-1.5">
+                        <h1 class="text-2xl font-extrabold text-slate-900">GaboMarket</h1>
+                        <i class="fa-solid fa-star text-sky-500 text-lg" title="Plateforme certifiée"></i>
+                    </div>
+                    <p class="text-xs text-slate-600 mt-2 leading-relaxed bg-emerald-50/90 border border-emerald-100 rounded-2xl p-3">
+                        <b>Bienvenue :</b> choisissez votre abonnement à l'inscription (Visiteur/Acheteur ou Vendeur), publiez ou découvrez tous types d'articles, discutez en direct et payez sous séquestre (85 % vendeur / 15 % plateforme).
                     </p>
                 </div>
 
-                <button type="button" onclick="loginWithFacebookSDK()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-blue-700 text-white text-sm font-semibold transition">
-                    <i class="fa-brands fa-facebook"></i> Continuer avec Facebook
-                </button>
+                <!-- Choix explicite du rôle à l'inscription -->
+                <div class="text-left space-y-1.5">
+                    <label class="block text-[11px] font-bold text-slate-700">Choisir votre type d'abonnement à l'inscription</label>
+                    <div class="grid grid-cols-2 gap-2">
+                        <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-3 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
+                            <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
+                        </button>
+                        <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-3 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
+                            <i class="fa-solid fa-store mr-1"></i> Vendeur
+                        </button>
+                    </div>
+                </div>
 
-                <button type="button" onclick="openWhatsAppSignup()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-emerald-600 text-white text-sm font-semibold transition">
-                    <i class="fa-brands fa-whatsapp text-base"></i> S'inscrire avec WhatsApp
-                </button>
+                <!-- Notifications système -->
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-3 flex items-center justify-between gap-2 text-left">
+                    <div class="text-[11px]">
+                        <div class="font-bold text-slate-800">Notifications téléphone</div>
+                        <div class="text-slate-500" id="notif-status-text">État : non activées</div>
+                    </div>
+                    <button type="button" onclick="requestPushPermission()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">
+                        Activer
+                    </button>
+                </div>
+
+                <div class="space-y-2.5 pt-1">
+                    <p class="text-[11px] font-semibold text-slate-400 uppercase tracking-wider">Connexion / Inscription</p>
+
+                    <!-- Abonnement avec vrai compte Google -->
+                    <div class="space-y-1.5">
+                        <div id="google-signin-btn-container" class="flex justify-center min-h-[42px]"></div>
+                        <button id="google-fallback-btn" type="button" onclick="triggerGoogleSignIn()"
+                                class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 text-sm font-semibold transition">
+                            <i class="fa-brands fa-google text-[#4285F4]"></i> S'abonner avec Google
+                        </button>
+                        <p id="google-auth-hint" class="text-[10px] text-slate-500 hidden">
+                            Renseignez votre vrai Client ID Google Cloud OAuth 2.0 et autorisez l'origine HTTPS.
+                        </p>
+                    </div>
+
+                    <!-- Connexion SDK Facebook + Lien officiel Facebook -->
+                    <button type="button" onclick="loginWithFacebookSDK()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#1877F2] hover:bg-blue-700 text-white text-sm font-semibold transition">
+                        <i class="fa-brands fa-facebook"></i> Continuer avec Facebook
+                    </button>
+
+                    <a id="facebook-official-link" href="https://www.facebook.com/profile.php?id=61597628962447" target="_blank" rel="noopener noreferrer"
+                       class="w-full flex items-center justify-center gap-2 py-2 px-4 rounded-xl border border-[#1877F2]/30 bg-blue-50/70 hover:bg-blue-50 text-[#1877F2] text-xs font-bold transition">
+                        <i class="fa-solid fa-arrow-up-right-from-square"></i> Ouvrir la page Facebook officielle
+                    </a>
+
+                    <button type="button" onclick="openWhatsAppSignup()" class="w-full flex items-center justify-center gap-3 py-2.5 px-4 rounded-xl bg-[#25D366] hover:bg-emerald-600 text-white text-sm font-semibold transition">
+                        <i class="fa-brands fa-whatsapp text-base"></i> S'inscrire avec WhatsApp
+                    </button>
+                </div>
+
+                <div class="pt-2 border-t border-slate-100">
+                    <button type="button" onclick="openOwnerLogin()" class="w-full py-2.5 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
+                        <i class="fa-solid fa-user-shield text-yellow-400"></i> Accès Propriétaire
+                    </button>
+                </div>
             </div>
 
-            <div class="pt-2 border-t border-slate-100">
-                <button type="button" onclick="openOwnerLogin()" class="w-full py-2 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition">
-                    <i class="fa-solid fa-user-shield text-yellow-400"></i> Accès Propriétaire
-                </button>
-            </div>
+            <footer class="pt-6 pb-2 text-center text-[11px] font-semibold text-slate-500">
+                Créé par Falaman Star Boy
+            </footer>
         </div>
     </div>
 
@@ -346,6 +365,18 @@
         </nav>
 
         <main class="max-w-md mx-auto p-4 space-y-4">
+
+            <!-- Bandeau compte abonné actif -->
+            <div id="active-account-banner" class="bg-white rounded-2xl border border-slate-200 px-3.5 py-2.5 flex items-center gap-3 shadow-sm">
+                <img id="active-account-avatar" src="" alt="" class="w-9 h-9 rounded-full object-cover bg-emerald-100 hidden">
+                <div id="active-account-icon" class="w-9 h-9 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0">
+                    <i class="fa-brands fa-google"></i>
+                </div>
+                <div class="min-w-0 flex-1 text-xs">
+                    <div id="active-account-name" class="font-bold text-slate-900 truncate">Compte abonné</div>
+                    <div id="active-account-meta" class="text-[11px] text-slate-500 truncate">Abonnement actif</div>
+                </div>
+            </div>
 
             <!-- ========== DÉCOUVRIR ========== -->
             <section id="section-buyer" class="space-y-4">
@@ -593,9 +624,11 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'gabomarket_state_v10';
+        const STORAGE_KEY = 'gabomarket_state_v11';
         const OWNER_PASSWORD_STRICT = 'Tessa2003@';
-        const GOOGLE_CLIENT_ID = 'VOTRE_CLIENT_ID.apps.googleusercontent.com';
+        const GOOGLE_CLIENT_ID = 'REMPLACE_PAR_TON_VRAI_CLIENT_ID.apps.googleusercontent.com';
+        const FACEBOOK_APP_ID = 'REMPLACE_PAR_TON_FACEBOOK_APP_ID';
+        const FACEBOOK_PAGE_URL = 'https://www.facebook.com/profile.php?id=61597628962447';
 
         const defaultState = {
             signupRole: 'buyer',
@@ -626,9 +659,9 @@
         let activeDisputeOrderId = null;
 
         window.fbAsyncInit = function() {
-            if (typeof FB === 'undefined') return;
+            if (typeof FB === 'undefined' || FACEBOOK_APP_ID.startsWith('REMPLACE_PAR_')) return;
             FB.init({
-                appId: 'VOTRE_FACEBOOK_APP_ID',
+                appId: FACEBOOK_APP_ID,
                 cookie: true,
                 xfbml: true,
                 version: 'v18.0'
@@ -713,23 +746,31 @@
             }
         }
 
-        function hasValidGoogleClientId() {
-            return Boolean(GOOGLE_CLIENT_ID) && !GOOGLE_CLIENT_ID.startsWith('VOTRE_CLIENT_ID');
+        function hasRealGoogleClientId() {
+            return typeof GOOGLE_CLIENT_ID === 'string'
+                && GOOGLE_CLIENT_ID.endsWith('.apps.googleusercontent.com')
+                && !GOOGLE_CLIENT_ID.startsWith('REMPLACE_PAR_')
+                && !GOOGLE_CLIENT_ID.startsWith('VOTRE_CLIENT_ID');
         }
 
         function initGoogleSignIn() {
             const container = document.getElementById('google-signin-btn-container');
             const fallbackBtn = document.getElementById('google-fallback-btn');
             const hint = document.getElementById('google-auth-hint');
+            if (!container) return;
 
-            if (!hasValidGoogleClientId()) {
+            if (!hasRealGoogleClientId()) {
+                container.innerHTML = '';
                 if (hint) hint.classList.remove('hidden');
                 if (fallbackBtn) fallbackBtn.classList.remove('hidden');
                 return;
             }
 
             const gsi = window.google && window.google.accounts && window.google.accounts.id;
-            if (!gsi || !container) return;
+            if (!gsi) {
+                if (fallbackBtn) fallbackBtn.classList.remove('hidden');
+                return;
+            }
 
             try {
                 gsi.initialize({
@@ -743,10 +784,10 @@
                     type: 'standard',
                     shape: 'pill',
                     theme: 'outline',
-                    text: 'continue_with',
+                    text: 'signup_with',
                     size: 'large',
                     logo_alignment: 'left',
-                    width: 300
+                    width: 320
                 });
                 if (fallbackBtn) fallbackBtn.classList.add('hidden');
                 if (hint) hint.classList.add('hidden');
@@ -756,20 +797,23 @@
         }
 
         function triggerGoogleSignIn() {
-            if (!hasValidGoogleClientId()) {
-                showToast('Google Sign-In', 'Renseignez votre Client ID Google Cloud dans GOOGLE_CLIENT_ID.');
+            if (!hasRealGoogleClientId()) {
+                showToast('Google Sign-In', 'Ajoutez votre vrai Client ID Google Cloud OAuth 2.0.');
                 return;
             }
             const gsi = window.google && window.google.accounts && window.google.accounts.id;
-            if (gsi) {
-                initGoogleSignIn();
-                gsi.prompt();
-            } else {
-                showToast('Google Sign-In', 'Script Google non chargé. Vérifiez votre connexion ou votre domaine HTTPS.');
+            if (!gsi) {
+                showToast('Google Sign-In', 'Script Google non chargé. Vérifiez HTTPS et le domaine.');
+                return;
             }
+            initGoogleSignIn();
+            gsi.prompt();
         }
 
         window.addEventListener('load', () => {
+            const fbLink = document.getElementById('facebook-official-link');
+            if (fbLink) fbLink.href = FACEBOOK_PAGE_URL;
+
             const today = new Date().toISOString().split('T')[0];
             const dateInput = document.getElementById('prod-date');
             if (dateInput && !dateInput.value) dateInput.value = today;
@@ -797,7 +841,7 @@
                 setTimeout(() => {
                     splash.classList.add('splash-hide');
                     setTimeout(() => splash.remove(), 500);
-                }, 2000);
+                }, 1800);
             }
         });
 
@@ -814,23 +858,34 @@
 
         function handleGoogleCredentialResponse(response) {
             try {
-                if (!response || !response.credential) throw new Error('missing_credential');
+                if (!response || typeof response.credential !== 'string' || response.credential.split('.').length !== 3) {
+                    throw new Error('invalid_token');
+                }
                 const payload = parseJwt(response.credential);
-                state.currentUser = `${payload.name || payload.email || 'Utilisateur'} (Google)`;
+                if (!payload || !payload.sub || !payload.email || payload.email_verified === false) {
+                    throw new Error('unverified_account');
+                }
+                state.currentUser = `${payload.name || payload.email} (Google)`;
                 state.userRole = state.signupRole || 'buyer';
                 state.authMethod = 'Google';
-                state.profileDetails = { email: payload.email || '' };
+                state.profileDetails = {
+                    googleSub: payload.sub,
+                    email: payload.email,
+                    picture: payload.picture || '',
+                    emailVerified: true
+                };
                 state.isOwnerAuthenticated = false;
                 saveState();
                 enterApp();
             } catch {
-                showToast('Authentification Google', 'Impossible de valider la session Google.');
+                showToast('Connexion Google refusée', 'Aucun compte Google vérifié n’a été reçu.');
             }
         }
 
         function loginWithFacebookSDK() {
-            if (typeof FB === 'undefined') {
-                return showToast('Facebook', 'SDK en cours de chargement, réessayez.');
+            if (typeof FB === 'undefined' || FACEBOOK_APP_ID.startsWith('REMPLACE_PAR_')) {
+                window.open(FACEBOOK_PAGE_URL, '_blank', 'noopener,noreferrer');
+                return showToast('Facebook', 'Page Facebook ouverte. Configurez FACEBOOK_APP_ID pour la connexion directe.');
             }
             FB.login(response => {
                 if (response.authResponse) {
@@ -879,6 +934,7 @@
             saveState();
             document.getElementById('app-screen').classList.add('hidden');
             document.getElementById('auth-screen').classList.remove('hidden');
+            initGoogleSignIn();
         }
 
         function openOwnerLogin() {
@@ -1263,7 +1319,34 @@
             return `Stock : ${prod.stock}`;
         }
 
+        function renderAccountBanner() {
+            const avatar = document.getElementById('active-account-avatar');
+            const icon = document.getElementById('active-account-icon');
+            const nameEl = document.getElementById('active-account-name');
+            const metaEl = document.getElementById('active-account-meta');
+
+            const roleLabel = state.isOwnerAuthenticated
+                ? 'Propriétaire'
+                : (state.userRole === 'seller' ? 'Abonné Vendeur' : 'Abonné Visiteur / Acheteur');
+
+            const email = state.profileDetails?.email ? ` • ${state.profileDetails.email}` : '';
+            const method = state.authMethod ? `Via ${state.authMethod}` : 'Accès direct';
+
+            nameEl.textContent = state.currentUser || 'Compte abonné';
+            metaEl.textContent = `${roleLabel} • ${method}${email}`;
+
+            if (state.profileDetails?.picture) {
+                avatar.src = state.profileDetails.picture;
+                avatar.classList.remove('hidden');
+                icon.classList.add('hidden');
+            } else {
+                avatar.classList.add('hidden');
+                icon.classList.remove('hidden');
+            }
+        }
+
         function render() {
+            renderAccountBanner();
             document.getElementById('wallet-balance').textContent = formatFCFA(state.sellerBalance);
             document.getElementById('cart-count-badge').textContent = state.cart.length;
             document.getElementById('seller-identity-checkbox').checked = !!state.sellerVerified;
