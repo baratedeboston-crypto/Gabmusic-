@@ -55,12 +55,11 @@
             45%, 85% { transform: scaleY(1.15); }
             100% { transform: scaleY(0.75); }
         }
-        /* Déplacement vivant de la mascotte dans le header */
         @keyframes headerMascotRoam {
             0%, 100% { transform: translateX(0px) translateY(0px) rotate(0deg); }
-            25% { transform: translateX(5px) translateY(-2px) rotate(5deg); }
+            25% { transform: translateX(6px) translateY(-2px) rotate(6deg); }
             50% { transform: translateX(0px) translateY(1px) rotate(0deg); }
-            75% { transform: translateX(-3px) translateY(-2px) rotate(-5deg); }
+            75% { transform: translateX(-4px) translateY(-2px) rotate(-6deg); }
         }
         .mascot-wrap {
             animation: mascotEnter 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards,
@@ -71,71 +70,74 @@
             animation: headerMascotRoam 3.2s ease-in-out infinite;
             filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.25));
         }
-        .mascot-eye {
-            transform-box: fill-box;
-            transform-origin: center;
-            animation: eyeOpenBlink 3.4s ease-in-out 0.35s infinite;
-        }
-        .mascot-mouth {
-            transform-box: fill-box;
-            transform-origin: center top;
-            animation: mouthLaugh 2.2s ease-in-out 1.05s infinite;
-        }
+        .mascot-eye { transform-box: fill-box; transform-origin: center; animation: eyeOpenBlink 3.4s ease-in-out 0.35s infinite; }
+        .mascot-mouth { transform-box: fill-box; transform-origin: center top; animation: mouthLaugh 2.2s ease-in-out 1.05s infinite; }
 
-        .splash-bar {
-            width: 190px; height: 4px; border-radius: 999px;
-            background: rgba(255, 255, 255, 0.2); overflow: hidden; margin-top: 20px;
-        }
-        .splash-bar-fill {
-            width: 100%; height: 100%;
-            background: linear-gradient(90deg, #009e60, #fcd116, #38bdf8);
-            transform-origin: left; animation: splashLoad 3.5s ease-out forwards;
-        }
+        .splash-bar { width: 190px; height: 4px; border-radius: 999px; background: rgba(255, 255, 255, 0.2); overflow: hidden; margin-top: 20px; }
+        .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #009e60, #fcd116, #38bdf8); transform-origin: left; animation: splashLoad 3.5s ease-out forwards; }
         @keyframes splashLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-        /* Vitrine flottante */
-        @keyframes floatVitrine {
-            0%, 100% { transform: translateY(0px); }
-            50% { transform: translateY(-7px); }
+        /* Badges 3D brillants sur onglets */
+        .nav-pill-3d {
+            position: relative;
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 34px; height: 34px; border-radius: 12px;
+            background: linear-gradient(145deg, #ffffff 0%, #e2e8f0 100%);
+            box-shadow: 0 4px 0 #cbd5e1, 0 6px 12px rgba(15, 23, 42, 0.12), inset 0 2px 3px rgba(255, 255, 255, 0.9);
+            transition: transform 0.18s ease;
         }
-        @keyframes marqueeVitrine {
-            0% { transform: translateX(0); }
-            100% { transform: translateX(-50%); }
+        .nav-active .nav-pill-3d {
+            background: linear-gradient(145deg, #34d399 0%, #059669 100%);
+            color: #ffffff;
+            box-shadow: 0 4px 0 #065f46, 0 8px 16px rgba(5, 150, 105, 0.35), inset 0 2px 4px rgba(255, 255, 255, 0.65);
+            transform: translateY(-1px);
         }
+        .badge-3d-red {
+            background: linear-gradient(145deg, #ff5f6d 0%, #dc2626 100%);
+            box-shadow: 0 2px 0 #991b1b, 0 4px 8px rgba(220, 38, 38, 0.45), inset 0 1px 2px rgba(255, 255, 255, 0.7);
+        }
+        .badge-3d-gold {
+            background: linear-gradient(145deg, #fde047 0%, #d97706 100%);
+            box-shadow: 0 2px 0 #92400e, 0 4px 8px rgba(217, 119, 6, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
+        }
+
+        /* Badge bleu de certification propriété */
+        .owner-verified-badge {
+            display: inline-flex; align-items: center; gap: 3px;
+            padding: 2px 7px; border-radius: 999px;
+            background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
+            color: #ffffff; font-size: 10px; font-weight: 800;
+            box-shadow: 0 2px 6px rgba(2, 132, 199, 0.35);
+            vertical-align: middle; margin-left: 6px;
+        }
+
+        /* Vitrine & cartes vivantes */
+        @keyframes floatVitrine { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
+        @keyframes marqueeVitrine { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
         .vitrine-float { animation: floatVitrine 3.6s ease-in-out infinite; }
         .vitrine-track { display: flex; width: max-content; animation: marqueeVitrine 24s linear infinite; }
         .vitrine-track:hover { animation-play-state: paused; }
 
-        /* Couvertures d'articles : clarté, brillant, couleurs et vivacité */
         .article-card {
             position: relative;
             background: linear-gradient(180deg, #ffffff 0%, #f0fdf4 100%);
-            box-shadow: 0 10px 25px -12px rgba(5, 150, 105, 0.28);
-            transition: transform 0.22s ease, box-shadow 0.22s ease;
+            box-shadow: 0 12px 26px -12px rgba(5, 150, 105, 0.32);
         }
-        .article-card:active { transform: scale(0.99); }
         .cover-stage {
             position: relative;
-            background: radial-gradient(circle at 25% 15%, rgba(250, 204, 21, 0.22), transparent 55%),
+            background: radial-gradient(circle at 22% 15%, rgba(250, 204, 21, 0.28), transparent 55%),
                         linear-gradient(135deg, #ecfdf5 0%, #e0f2fe 55%, #fef9c3 100%);
             overflow: hidden;
         }
         .cover-stage::after {
-            content: "";
-            position: absolute;
-            inset: 0;
-            background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.42) 48%, transparent 72%);
+            content: ""; position: absolute; inset: 0;
+            background: linear-gradient(115deg, transparent 18%, rgba(255, 255, 255, 0.48) 48%, transparent 74%);
             pointer-events: none;
         }
-        .cover-stage img {
-            filter: contrast(1.06) saturate(1.16) brightness(1.03);
-        }
-        .sold-banner {
-            position: absolute; bottom: 10px; left: 10px;
-            background: rgba(15, 23, 42, 0.92); color: #facc15;
-            font-size: 11px; font-weight: 800; letter-spacing: 0.08em;
-            padding: 4px 12px; border-radius: 999px; border: 1px solid rgba(250, 204, 21, 0.65);
-            text-transform: uppercase;
+        .cover-stage img { filter: contrast(1.08) saturate(1.2) brightness(1.04); }
+        .sold-pill {
+            background: linear-gradient(135deg, #0f172a 0%, #1e293b 100%);
+            color: #facc15; border: 1px solid rgba(250, 204, 21, 0.75);
         }
         .listing-published-date { font-size: 10px; color: #64748b; }
 
@@ -148,7 +150,7 @@
 </head>
 <body class="text-slate-800">
 
-    <!-- Bannière toast -->
+    <!-- Toast -->
     <div id="toast-banner" class="w-[94%] bg-slate-900 text-white rounded-2xl shadow-2xl border border-emerald-400/40 p-3.5 flex items-start gap-3">
         <div class="w-8 h-8 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0">
             <i class="fa-solid fa-bell"></i>
@@ -166,17 +168,13 @@
             <svg viewBox="0 0 160 160" class="w-full h-full" aria-label="Mascotte GaboMarket 3D">
                 <defs>
                     <linearGradient id="bagBodyGrad" x1="0" y1="0" x2="1" y2="1">
-                        <stop offset="0%" stop-color="#34d399"/>
-                        <stop offset="55%" stop-color="#059669"/>
-                        <stop offset="100%" stop-color="#064e3b"/>
+                        <stop offset="0%" stop-color="#34d399"/><stop offset="55%" stop-color="#059669"/><stop offset="100%" stop-color="#064e3b"/>
                     </linearGradient>
                     <linearGradient id="goldRimGrad" x1="0" y1="0" x2="1" y2="0">
-                        <stop offset="0%" stop-color="#fde047"/>
-                        <stop offset="100%" stop-color="#f59e0b"/>
+                        <stop offset="0%" stop-color="#fde047"/><stop offset="100%" stop-color="#f59e0b"/>
                     </linearGradient>
                     <linearGradient id="blueAccentGrad" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="0%" stop-color="#38bdf8"/>
-                        <stop offset="100%" stop-color="#0284c7"/>
+                        <stop offset="0%" stop-color="#38bdf8"/><stop offset="100%" stop-color="#0284c7"/>
                     </linearGradient>
                 </defs>
                 <path d="M52 46 C52 20, 108 20, 108 46" fill="none" stroke="url(#goldRimGrad)" stroke-width="10" stroke-linecap="round"/>
@@ -184,19 +182,12 @@
                 <path d="M120 46 L134 48 L144 136 L128 140 Z" fill="url(#blueAccentGrad)" opacity="0.88"/>
                 <path d="M36 56 L50 54 L44 130 L30 128 Z" fill="#ffffff" opacity="0.18"/>
                 <g class="mascot-eye">
-                    <ellipse cx="60" cy="86" rx="11" ry="13" fill="#ffffff"/>
-                    <circle cx="62" cy="87" r="6" fill="#0f172a"/>
-                    <circle cx="64" cy="84" r="2.5" fill="#ffffff"/>
-                    <ellipse cx="98" cy="86" rx="11" ry="13" fill="#ffffff"/>
-                    <circle cx="100" cy="87" r="6" fill="#0f172a"/>
-                    <circle cx="102" cy="84" r="2.5" fill="#ffffff"/>
+                    <ellipse cx="60" cy="86" rx="11" ry="13" fill="#ffffff"/><circle cx="62" cy="87" r="6" fill="#0f172a"/><circle cx="64" cy="84" r="2.5" fill="#ffffff"/>
+                    <ellipse cx="98" cy="86" rx="11" ry="13" fill="#ffffff"/><circle cx="100" cy="87" r="6" fill="#0f172a"/><circle cx="102" cy="84" r="2.5" fill="#ffffff"/>
                 </g>
-                <ellipse cx="44" cy="100" rx="6" ry="3.5" fill="#facc15" opacity="0.65"/>
-                <ellipse cx="114" cy="100" rx="6" ry="3.5" fill="#facc15" opacity="0.65"/>
+                <ellipse cx="44" cy="100" rx="6" ry="3.5" fill="#facc15" opacity="0.65"/><ellipse cx="114" cy="100" rx="6" ry="3.5" fill="#facc15" opacity="0.65"/>
                 <g class="mascot-mouth">
-                    <path d="M62 103 Q79 128 96 103 Z" fill="#0f172a"/>
-                    <path d="M67 104 Q79 112 91 104 Z" fill="#ffffff"/>
-                    <ellipse cx="79" cy="118" rx="8" ry="4.5" fill="#fb7185"/>
+                    <path d="M62 103 Q79 128 96 103 Z" fill="#0f172a"/><path d="M67 104 Q79 112 91 104 Z" fill="#ffffff"/><ellipse cx="79" cy="118" rx="8" ry="4.5" fill="#fb7185"/>
                 </g>
             </svg>
         </div>
@@ -209,8 +200,6 @@
     <div id="auth-screen" class="flex flex-col justify-between bg-white text-slate-800">
         <div class="w-full px-4 pt-4 pb-4 space-y-4 flex-1 flex flex-col justify-between">
             <div class="w-full space-y-4">
-
-                <!-- Vitrine flottante avec logo 3D animé -->
                 <div class="relative w-full overflow-hidden rounded-2xl bg-gradient-to-br from-emerald-600 via-teal-700 to-sky-900 py-4 text-white shadow-lg">
                     <div class="relative z-10 flex flex-col items-center justify-center px-3">
                         <div class="header-mascot w-16 h-16 rounded-2xl bg-gradient-to-tr from-yellow-300 via-emerald-300 to-sky-400 p-1 shadow-xl">
@@ -221,32 +210,23 @@
                                     <circle cx="62" cy="86" r="10" fill="#fff"/><circle cx="63" cy="87" r="5" fill="#0f172a"/>
                                     <circle cx="98" cy="86" r="10" fill="#fff"/><circle cx="99" cy="87" r="5" fill="#0f172a"/>
                                 </g>
-                                <g class="mascot-mouth">
-                                    <path d="M62 103 Q80 128 98 103 Z" fill="#0f172a"/>
-                                    <ellipse cx="80" cy="116" rx="7" ry="4" fill="#fb7185"/>
-                                </g>
+                                <g class="mascot-mouth"><path d="M62 103 Q80 128 98 103 Z" fill="#0f172a"/><ellipse cx="80" cy="116" rx="7" ry="4" fill="#fb7185"/></g>
                             </svg>
                         </div>
                         <div class="flex items-center gap-1.5 mt-2">
                             <h1 class="text-xl font-extrabold tracking-tight">GaboMarket</h1>
-                            <i class="fa-solid fa-star text-yellow-300 text-sm"></i>
+                            <span class="owner-verified-badge"><i class="fa-solid fa-check"></i></span>
                         </div>
                         <div id="vitrine-speech" class="mt-2 max-w-full rounded-full bg-white/15 px-3.5 py-1 text-[11px] font-semibold text-yellow-200 border border-white/25 text-center">
                             « Publiez vos sacs, chaussures et téléphones • Distribution directe »
                         </div>
                     </div>
-                    <div class="mt-4 overflow-hidden">
-                        <div id="vitrine-track" class="vitrine-track gap-2.5 px-2"></div>
-                    </div>
+                    <div class="mt-4 overflow-hidden"><div id="vitrine-track" class="vitrine-track gap-2.5 px-2"></div></div>
                 </div>
 
                 <div class="grid grid-cols-2 gap-2">
-                    <button type="button" id="mode-btn-signup" onclick="setAuthMode('signup')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
-                        Inscription
-                    </button>
-                    <button type="button" id="mode-btn-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
-                        Connexion
-                    </button>
+                    <button type="button" id="mode-btn-signup" onclick="setAuthMode('signup')" class="py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">Inscription</button>
+                    <button type="button" id="mode-btn-login" onclick="setAuthMode('login')" class="py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">Connexion</button>
                 </div>
 
                 <div class="bg-slate-50 rounded-xl p-3 flex items-center justify-between gap-2">
@@ -254,21 +234,15 @@
                         <div class="font-bold text-slate-800">Notifications téléphone</div>
                         <div class="text-slate-500" id="notif-status-text">État : non activées</div>
                     </div>
-                    <button type="button" onclick="requestPushPermission()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">
-                        Activer
-                    </button>
+                    <button type="button" onclick="requestPushPermission()" class="px-3 py-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-[11px] font-bold shrink-0">Activer</button>
                 </div>
 
                 <form id="signup-form" onsubmit="submitDirectSignup(event)" class="space-y-2.5 text-xs">
                     <div class="space-y-1.5">
                         <label class="block text-[11px] font-bold text-slate-700">Type d'abonnement</label>
                         <div class="grid grid-cols-2 gap-2">
-                            <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800">
-                                <i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur
-                            </button>
-                            <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600">
-                                <i class="fa-solid fa-store mr-1"></i> Vendeur
-                            </button>
+                            <button type="button" id="role-btn-buyer" onclick="setSignupRole('buyer')" class="py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800"><i class="fa-solid fa-user mr-1"></i> Visiteur / Acheteur</button>
+                            <button type="button" id="role-btn-seller" onclick="setSignupRole('seller')" class="py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600"><i class="fa-solid fa-store mr-1"></i> Vendeur</button>
                         </div>
                     </div>
                     <div class="grid grid-cols-2 gap-2">
@@ -286,25 +260,17 @@
                     </div>
                     <input type="text" id="reg-address" required placeholder="Adresse complète / repère" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
                     <input type="password" id="reg-password" required minlength="4" placeholder="Mot de passe (min. 4 caractères)" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
-                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm">
-                        Inscription
-                    </button>
+                    <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3.5 rounded-xl text-sm">Inscription</button>
                 </form>
 
                 <form id="login-form" onsubmit="submitDirectLogin(event)" class="hidden space-y-2.5 text-xs">
                     <input type="text" id="login-identifier" required placeholder="Adresse email ou numéro de téléphone" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
                     <input type="password" id="login-password" required placeholder="Mot de passe" class="w-full border border-slate-300 rounded-xl p-3 bg-white">
                     <div class="flex items-center gap-2 pt-0.5">
-                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">
-                            Connexion
-                        </button>
-                        <button type="button" onclick="openForgotPasswordModal()" class="px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs shrink-0">
-                            Mot de passe oublié
-                        </button>
+                        <button type="submit" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-sm">Connexion</button>
+                        <button type="button" onclick="openForgotPasswordModal()" class="px-3 py-3 rounded-xl border border-slate-300 bg-slate-50 text-slate-700 font-bold text-xs shrink-0">Mot de passe oublié</button>
                     </div>
                 </form>
-
-                <div id="saved-members-box" class="hidden"><div id="saved-members-list"></div></div>
 
                 <div class="pt-1">
                     <button type="button" onclick="openOwnerLogin()" class="w-full py-3 px-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2">
@@ -312,20 +278,14 @@
                     </button>
                 </div>
             </div>
-
-            <footer class="pt-5 pb-2 text-center text-[11px] font-semibold text-slate-500">
-                Créé par Falaman Star Boy
-            </footer>
+            <footer class="pt-5 pb-2 text-center text-[11px] font-semibold text-slate-500">Créé par Falaman Star Boy</footer>
         </div>
     </div>
 
     <!-- Modales -->
     <div id="forgot-password-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3 text-xs">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-slate-900">Mot de passe oublié</h3>
-                <button type="button" onclick="closeModal('forgot-password-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-slate-900">Mot de passe oublié</h3><button type="button" onclick="closeModal('forgot-password-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <form onsubmit="submitPasswordReset(event)" class="space-y-2.5">
                 <input type="text" id="reset-identifier" required placeholder="Email ou téléphone inscrit" class="w-full border border-slate-300 rounded-xl p-2.5">
                 <input type="password" id="reset-new-password" required minlength="4" placeholder="Nouveau mot de passe (min. 4)" class="w-full border border-slate-300 rounded-xl p-2.5">
@@ -337,12 +297,7 @@
 
     <div id="owner-login-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-xs rounded-2xl p-5 space-y-3">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-slate-900 flex items-center gap-1.5">
-                    <i class="fa-solid fa-shield-halved text-emerald-600"></i> Portail Propriétaire
-                </h3>
-                <button type="button" onclick="closeModal('owner-login-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-slate-900"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Portail Propriétaire</h3><button type="button" onclick="closeModal('owner-login-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <input type="password" id="owner-password-input" autocomplete="current-password" placeholder="••••••••" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
             <p id="owner-login-error" class="text-[11px] text-red-600 hidden"></p>
             <button type="button" onclick="verifyOwnerLogin()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Valider l'accès</button>
@@ -351,14 +306,9 @@
 
     <div id="checkout-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-slate-900">Fiche acheteur & Paiement manuel</h3>
-                <button type="button" onclick="closeModal('checkout-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-slate-900">Fiche acheteur & Paiement manuel</h3><button type="button" onclick="closeModal('checkout-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <p id="checkout-product-summary" class="text-emerald-700 font-bold bg-emerald-50 p-2.5 rounded-xl"></p>
-            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950">
-                Sans puce marchand : effectuez le dépôt <b>Libertis</b> hors application (ou Crypto manuelle) puis saisissez la référence.
-            </div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950">Sans puce marchand : effectuez le dépôt <b>Libertis</b> hors application (ou Crypto manuelle) puis saisissez la référence.</div>
             <form onsubmit="submitBuyerCheckout(event)" class="space-y-2">
                 <input type="text" id="buyer-fullname" required placeholder="Nom complet de l'acheteur" class="w-full border border-slate-300 rounded-xl p-2.5">
                 <div class="grid grid-cols-2 gap-2">
@@ -367,41 +317,28 @@
                 </div>
                 <input type="text" id="buyer-address" required placeholder="Adresse / Quartier de livraison" class="w-full border border-slate-300 rounded-xl p-2.5">
                 <input type="tel" id="buyer-phone" required placeholder="Numéro de téléphone" class="w-full border border-slate-300 rounded-xl p-2.5">
-                <div class="pt-1 space-y-2">
-                    <label class="block text-[11px] font-bold text-slate-700">Mode de paiement</label>
-                    <select id="buyer-payment-method" onchange="updatePaymentCoordPlaceholder()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white">
-                        <option value="Libertis">Libertis (Dépôt manuel)</option>
-                        <option value="Crypto">Crypto-monnaie (Adresse manuelle)</option>
-                    </select>
-                    <input type="text" id="buyer-payment-coord" required placeholder="Référence SMS Libertis / code dépôt" class="w-full border border-slate-300 rounded-xl p-2.5">
-                </div>
-                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">
-                    Enregistrer la commande
-                </button>
+                <select id="buyer-payment-method" onchange="updatePaymentCoordPlaceholder()" class="w-full border border-slate-300 rounded-xl p-2.5 bg-white">
+                    <option value="Libertis">Libertis (Dépôt manuel)</option>
+                    <option value="Crypto">Crypto-monnaie (Adresse manuelle)</option>
+                </select>
+                <input type="text" id="buyer-payment-coord" required placeholder="Référence SMS Libertis / code dépôt" class="w-full border border-slate-300 rounded-xl p-2.5">
+                <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl">Enregistrer la commande</button>
             </form>
         </div>
     </div>
 
     <div id="cart-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900">Mon panier</h3>
-                <button type="button" onclick="closeModal('cart-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2"><h3 class="font-bold text-sm text-slate-900">Mon panier</h3><button type="button" onclick="closeModal('cart-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <div id="cart-items-list" class="space-y-2 max-h-60 overflow-y-auto"></div>
-            <div class="flex justify-between font-bold text-slate-900 pt-2 border-t border-slate-100">
-                <span>Total</span><span id="cart-total">0 FCFA</span>
-            </div>
+            <div class="flex justify-between font-bold text-slate-900 pt-2 border-t border-slate-100"><span>Total</span><span id="cart-total">0 FCFA</span></div>
             <button type="button" onclick="checkoutCartFirstItem()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl">Commander l'article suivant</button>
         </div>
     </div>
 
     <div id="dispute-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
-            <div class="flex justify-between items-center">
-                <h3 class="font-bold text-sm text-red-700">Signaler un litige</h3>
-                <button type="button" onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
-            </div>
+            <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-red-700">Signaler un litige</h3><button type="button" onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <textarea id="dispute-reason" rows="3" placeholder="Décrivez le problème..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
             <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer</button>
         </div>
@@ -419,25 +356,23 @@
         </div>
     </div>
 
-    <!-- Modal Messagerie unifiée + Négociation -->
+    <!-- Modal Messagerie directe synchronisée -->
     <div id="chat-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
+        <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3 shadow-2xl">
             <div class="flex justify-between items-center border-b border-slate-100 pb-2 gap-2">
                 <div class="min-w-0">
-                    <h3 class="font-bold text-sm text-slate-900 truncate" id="chat-title">Discussion</h3>
-                    <div class="text-[10px] text-slate-500 truncate" id="chat-subtitle">Échanges</div>
+                    <h3 class="font-extrabold text-sm text-slate-900 truncate" id="chat-title">Discussion</h3>
+                    <div class="text-[10px] text-emerald-700 font-semibold truncate" id="chat-subtitle">Échanges directs</div>
                 </div>
                 <button type="button" onclick="closeModal('chat-modal')" class="text-slate-400 shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
-
-            <select id="chat-thread-select" onchange="switchChatThread(this.value)" class="hidden w-full text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-slate-50"></select>
 
             <div id="chat-price-banner" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
                 <span id="chat-current-price">Prix actuel : 0 FCFA</span>
                 <span id="chat-agreed-tag" class="font-bold text-emerald-700"></span>
             </div>
 
-            <div id="chat-messages" class="space-y-2 max-h-56 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
+            <div id="chat-messages" class="space-y-2 max-h-60 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
 
             <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white">
                 <div class="text-[10px] font-bold text-slate-700 uppercase">Accord de prix (FCFA)</div>
@@ -466,56 +401,58 @@
                     <svg viewBox="0 0 160 160" class="w-full h-full rounded-xl bg-emerald-950">
                         <path d="M54 44 C54 22, 106 22, 106 44" fill="none" stroke="#facc15" stroke-width="11" stroke-linecap="round"/>
                         <path d="M30 48 L130 48 L140 136 L20 136 Z" fill="#10b981"/>
-                        <g class="mascot-eye">
-                            <circle cx="62" cy="86" r="10" fill="#fff"/><circle cx="63" cy="87" r="5" fill="#0f172a"/>
-                            <circle cx="98" cy="86" r="10" fill="#fff"/><circle cx="99" cy="87" r="5" fill="#0f172a"/>
-                        </g>
-                        <g class="mascot-mouth">
-                            <path d="M62 103 Q80 128 98 103 Z" fill="#0f172a"/>
-                            <ellipse cx="80" cy="116" rx="7" ry="4" fill="#fb7185"/>
-                        </g>
+                        <g class="mascot-eye"><circle cx="62" cy="86" r="10" fill="#fff"/><circle cx="63" cy="87" r="5" fill="#0f172a"/><circle cx="98" cy="86" r="10" fill="#fff"/><circle cx="99" cy="87" r="5" fill="#0f172a"/></g>
+                        <g class="mascot-mouth"><path d="M62 103 Q80 128 98 103 Z" fill="#0f172a"/><ellipse cx="80" cy="116" rx="7" ry="4" fill="#fb7185"/></g>
                     </svg>
                 </div>
                 <h1 class="text-base font-extrabold tracking-tight leading-none">GaboMarket</h1>
             </div>
             <div class="flex items-center gap-2">
                 <button type="button" onclick="openCartModal()" class="relative bg-black/25 text-[11px] px-2.5 py-1 rounded-full font-semibold">
-                    <i class="fa-solid fa-cart-shopping text-yellow-300"></i>
-                    <span id="cart-count-badge" class="ml-1">0</span>
+                    <i class="fa-solid fa-cart-shopping text-yellow-300"></i><span id="cart-count-badge" class="ml-1">0</span>
                 </button>
                 <span id="wallet-balance" class="bg-black/25 text-[11px] px-2.5 py-1 rounded-full font-semibold">0 FCFA</span>
-                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Déconnexion">
-                    <i class="fa-solid fa-right-from-bracket"></i>
-                </button>
+                <button type="button" onclick="logout()" class="text-emerald-100 hover:text-white text-xs p-1" title="Déconnexion"><i class="fa-solid fa-right-from-bracket"></i></button>
             </div>
         </header>
 
-        <nav class="bg-white border-b border-slate-200 flex justify-around text-center sticky top-[60px] z-30 shadow-sm text-[11px] font-semibold">
-            <button type="button" onclick="switchTab('buyer')" id="tab-buyer" class="flex-1 py-2.5 border-b-2 border-emerald-600 text-emerald-600">
-                <i class="fa-solid fa-compass block text-sm mb-0.5"></i> Découvrir
+        <nav class="bg-white border-b border-slate-200 flex justify-around text-center sticky top-[60px] z-30 shadow-sm text-[10px] font-bold">
+            <button type="button" onclick="switchTab('buyer')" id="tab-buyer" class="nav-active flex-1 py-2 text-emerald-700 flex flex-col items-center gap-1">
+                <span class="nav-pill-3d"><i class="fa-solid fa-compass text-sm"></i></span><span>Découvrir</span>
             </button>
-            <button type="button" onclick="switchTab('seller')" id="tab-seller" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
-                <i class="fa-solid fa-plus-circle block text-sm mb-0.5"></i> Vendre
+            <button type="button" onclick="switchTab('sold')" id="tab-sold" class="flex-1 py-2 text-slate-500 flex flex-col items-center gap-1 relative">
+                <span class="nav-pill-3d"><i class="fa-solid fa-check-double text-sm"></i></span>
+                <span>Vendus</span>
+                <span id="sold-badge" class="hidden absolute top-1 right-2 badge-3d-gold text-slate-950 text-[9px] font-extrabold px-1.5 rounded-full">0</span>
             </button>
-            <button type="button" onclick="switchTab('messages')" id="tab-messages" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500 relative">
-                <i class="fa-solid fa-comments block text-sm mb-0.5"></i> Messages
-                <span id="msg-badge" class="hidden absolute top-1 right-2 bg-red-600 text-white text-[9px] font-bold px-1.5 rounded-full">0</span>
+            <button type="button" onclick="switchTab('seller')" id="tab-seller" class="hidden flex-1 py-2 text-slate-500 flex flex-col items-center gap-1">
+                <span class="nav-pill-3d"><i class="fa-solid fa-plus text-sm"></i></span><span>Vendre</span>
             </button>
-            <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
-                <i class="fa-solid fa-receipt block text-sm mb-0.5"></i> Reçus
+            <button type="button" onclick="switchTab('messages')" id="tab-messages" class="flex-1 py-2 text-slate-500 flex flex-col items-center gap-1 relative">
+                <span class="nav-pill-3d"><i class="fa-solid fa-comments text-sm"></i></span>
+                <span>Messages</span>
+                <span id="msg-badge" class="hidden absolute top-1 right-1.5 badge-3d-red text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
             </button>
-            <button type="button" onclick="switchTab('payouts')" id="tab-payouts" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
-                <i class="fa-solid fa-credit-card block text-sm mb-0.5"></i> Retraits
+            <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2 text-slate-500 flex flex-col items-center gap-1 relative">
+                <span class="nav-pill-3d"><i class="fa-solid fa-receipt text-sm"></i></span>
+                <span>Reçus</span>
+                <span id="receipts-badge" class="hidden absolute top-1 right-1.5 badge-3d-gold text-slate-950 text-[9px] font-extrabold px-1.5 rounded-full">0</span>
             </button>
-            <button type="button" onclick="switchTab('owner')" id="tab-owner" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-amber-600">
-                <i class="fa-solid fa-user-shield block text-sm mb-0.5"></i> Proprio
+            <button type="button" onclick="switchTab('payouts')" id="tab-payouts" class="hidden flex-1 py-2 text-slate-500 flex flex-col items-center gap-1 relative">
+                <span class="nav-pill-3d"><i class="fa-solid fa-credit-card text-sm"></i></span>
+                <span>Retraits</span>
+                <span id="payouts-badge" class="hidden absolute top-1 right-1.5 badge-3d-red text-white text-[9px] font-extrabold px-1.5 rounded-full">0</span>
+            </button>
+            <button type="button" onclick="switchTab('owner')" id="tab-owner" class="hidden flex-1 py-2 text-amber-600 flex flex-col items-center gap-1">
+                <span class="nav-pill-3d"><i class="fa-solid fa-user-shield text-sm"></i></span><span>Proprio</span>
             </button>
         </nav>
 
         <main class="w-full p-4 space-y-4">
+            <!-- DÉCOUVRIR (uniquement articles disponibles) -->
             <section id="section-buyer" class="space-y-4">
                 <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar text-[11px] font-semibold">
-                    <button type="button" onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap shadow-sm">Toutes</button>
+                    <button type="button" onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
                     <button type="button" onclick="filterCategory('Mode & Vêtements')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Habits</button>
                     <button type="button" onclick="filterCategory('Chaussures')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Chaussures</button>
                     <button type="button" onclick="filterCategory('Véhicules & Autos')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Véhicules</button>
@@ -526,10 +463,7 @@
                 </div>
 
                 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
-                    <div class="relative">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i>
-                        <input type="text" id="search-input" oninput="render()" placeholder="Rechercher un article, voiture, terrain..." class="w-full text-xs border border-slate-200 rounded-xl pl-9 pr-3 py-2">
-                    </div>
+                    <div class="relative"><i class="fa-solid fa-magnifying-glass absolute left-3 top-3 text-slate-400 text-xs"></i><input type="text" id="search-input" oninput="render()" placeholder="Rechercher un article, voiture, terrain..." class="w-full text-xs border border-slate-200 rounded-xl pl-9 pr-3 py-2"></div>
                     <div class="grid grid-cols-2 gap-2">
                         <input type="text" id="filter-city" oninput="render()" placeholder="Ville..." class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2">
                         <input type="text" id="filter-quarter" oninput="render()" placeholder="Quartier..." class="w-full text-xs border border-slate-200 rounded-xl px-3 py-2">
@@ -537,7 +471,7 @@
                 </div>
 
                 <div class="flex items-center justify-between">
-                    <h2 class="text-sm font-extrabold text-slate-900">Catalogue Certifié</h2>
+                    <h2 class="text-sm font-extrabold text-slate-900">Articles en vente</h2>
                     <span class="text-xs font-semibold text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full" id="product-count">0 article</span>
                 </div>
 
@@ -554,18 +488,20 @@
                 </div>
             </section>
 
-            <section id="section-seller" class="hidden space-y-4">
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <span class="font-bold text-sm text-slate-900">Identité & Étoile Bleue</span>
-                        <span id="seller-badge-status" class="text-[10px] bg-slate-100 text-slate-600 font-bold px-2 py-0.5 rounded-full">Non confirmé</span>
+            <!-- VENDUS (coin dédié à tous les articles vendus) -->
+            <section id="section-sold" class="hidden space-y-4">
+                <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-2xl p-4 flex items-center justify-between">
+                    <div>
+                        <h2 class="text-sm font-extrabold">Articles vendus</h2>
+                        <p class="text-[11px] text-emerald-200">Historique complet des articles déjà vendus (toutes catégories).</p>
                     </div>
-                    <label class="flex items-start gap-2 text-xs text-slate-700 cursor-pointer">
-                        <input type="checkbox" id="seller-identity-checkbox" onchange="toggleSellerIdentity()" class="mt-0.5 rounded border-sky-400 text-sky-600">
-                        <span>Je certifie sur l'honneur que c'est bien moi qui vends ces articles.</span>
-                    </label>
+                    <span id="sold-count-label" class="sold-pill text-xs font-extrabold px-3 py-1 rounded-full">0</span>
                 </div>
+                <div id="sold-products-list" class="space-y-3"></div>
+            </section>
 
+            <!-- VENDRE -->
+            <section id="section-seller" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-bold text-slate-900 mb-2">Mettre un article en ligne</h3>
                     <div id="seller-split-notice" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 mb-3">
@@ -600,20 +536,28 @@
                         <input type="date" id="prod-date" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <input type="file" id="prod-img-file" accept="image/*" required class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
                         <textarea id="prod-desc" rows="2" placeholder="Description..." class="w-full text-xs border border-slate-300 rounded-xl p-2.5"></textarea>
+
+                        <label class="flex items-center gap-2.5 rounded-xl bg-sky-50 border border-sky-200 p-3 text-xs font-bold text-sky-900 cursor-pointer">
+                            <input type="checkbox" id="prod-owner-badge" class="w-4 h-4 rounded border-sky-500 text-sky-600">
+                            <span>Je certifie être le propriétaire de cet article (badge bleu)</span>
+                        </label>
+
                         <button type="submit" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-2.5 rounded-xl text-xs">Publier</button>
                     </form>
                 </div>
                 <div id="seller-products-list" class="space-y-3"></div>
             </section>
 
+            <!-- MESSAGERIE DIRECTE -->
             <section id="section-messages" class="hidden space-y-3">
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                    <h3 class="text-sm font-bold text-slate-900">Messagerie</h3>
-                    <p class="text-[11px] text-slate-500">Tous les échanges entre deux personnes sont regroupés dans une seule discussion.</p>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
+                    <h3 class="text-sm font-extrabold text-slate-900">Messagerie directe</h3>
+                    <p class="text-[11px] text-slate-500">Discussions synchronisées avec le nom complet inscrit. Touchez une conversation pour ouvrir l'historique et répondre.</p>
                     <div id="messages-threads-list" class="space-y-2 text-xs"></div>
                 </div>
             </section>
 
+            <!-- REÇUS -->
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
@@ -633,6 +577,7 @@
                 </div>
             </section>
 
+            <!-- RETRAITS -->
             <section id="section-payouts" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
                     <h3 class="text-sm font-bold text-slate-900">Journal de retrait vendeur</h3>
@@ -647,37 +592,20 @@
                 <div id="seller-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
+            <!-- PROPRIO -->
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-4 rounded-2xl border border-amber-200">
-                        <span class="text-[11px] text-slate-500 block">Réserve Proprio</span>
-                        <span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span>
-                    </div>
-                    <div class="bg-white p-4 rounded-2xl border border-slate-200">
-                        <span class="text-[11px] text-slate-500 block">Séquestre global</span>
-                        <span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span>
-                    </div>
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
+                    <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[11px] text-slate-500 block">Séquestre global</span><span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span></div>
                 </div>
-
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                    <div class="flex items-center justify-between">
-                        <h3 class="text-sm font-bold text-slate-900">Membres inscrits</h3>
-                        <span id="owner-members-count" class="text-[11px] font-bold text-emerald-700">0</span>
-                    </div>
+                    <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Membres inscrits</h3><span id="owner-members-count" class="text-[11px] font-bold text-emerald-700">0</span></div>
                     <div id="owner-members-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
                 </div>
-
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
-                    <h3 class="text-sm font-bold text-slate-900">Litiges</h3>
-                    <div id="owner-disputes-list" class="space-y-2 text-xs"></div>
-                </div>
-
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2"><h3 class="text-sm font-bold text-slate-900">Litiges</h3><div id="owner-disputes-list" class="space-y-2 text-xs"></div></div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <h3 class="text-sm font-bold text-slate-900">Journal de retrait commissions</h3>
-                    <select id="owner-payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white">
-                        <option value="Libertis">Libertis (Manuel)</option>
-                        <option value="Crypto">Crypto (Manuel)</option>
-                    </select>
+                    <select id="owner-payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white"><option value="Libertis">Libertis (Manuel)</option><option value="Crypto">Crypto (Manuel)</option></select>
                     <input type="text" id="owner-payout-dest" placeholder="Destination" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
                     <input type="number" id="owner-payout-amount" min="500" placeholder="Montant" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
                     <button type="button" onclick="requestOwnerPayout()" class="w-full bg-slate-900 text-white font-bold py-2.5 rounded-xl text-xs">Enregistrer retrait réserve</button>
@@ -685,9 +613,7 @@
                 <div id="owner-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
-            <footer class="pt-6 pb-4 text-center text-[11px] font-semibold text-slate-500">
-                Créé par Falaman Star Boy
-            </footer>
+            <footer class="pt-6 pb-4 text-center text-[11px] font-semibold text-slate-500">Créé par Falaman Star Boy</footer>
         </main>
     </div>
 
@@ -722,27 +648,31 @@
         ];
 
         function loadState() {
-            try {
-                const raw = localStorage.getItem(STORAGE_KEY);
-                return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState };
-            } catch { return { ...defaultState }; }
+            try { const raw = localStorage.getItem(STORAGE_KEY); return raw ? { ...defaultState, ...JSON.parse(raw) } : { ...defaultState }; }
+            catch { return { ...defaultState }; }
         }
         function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
         function closeModal(id) { document.getElementById(id).classList.add('hidden'); }
         function formatFCFA(amount) { return `${Number(amount || 0).toLocaleString('fr-FR')} FCFA`; }
 
+        function normalizeKey(raw) {
+            if (!raw) return 'member';
+            const s = String(raw).trim();
+            const m = (state.members || []).find(x => x.id === s || `${x.firstname} ${x.lastname}`.trim().toLowerCase() === s.toLowerCase());
+            return m ? m.id : s.toLowerCase().replace(/\s+/g, '_');
+        }
         function getCurrentParticipantKey() {
             if (state.isOwnerAuthenticated) return 'owner';
-            return state.currentAccountId || state.currentUser || 'visitor';
+            return normalizeKey(state.currentAccountId || state.currentUser || 'visitor');
         }
         function makePairThreadId(keyA, keyB) {
-            return 'pair__' + [String(keyA || 'visitor'), String(keyB || 'seller')].sort().join('__');
+            return 'pair__' + [normalizeKey(keyA), normalizeKey(keyB)].sort().join('__');
         }
         function getAgreementKey(threadId, productId) { return `${threadId}::${productId}`; }
         function isProductSeller(prod) {
             if (!prod) return false;
             if (state.isOwnerAuthenticated) return true;
-            return (state.currentAccountId && prod.sellerId === state.currentAccountId) || prod.seller === state.currentUser;
+            return normalizeKey(prod.sellerId || prod.seller) === getCurrentParticipantKey();
         }
         function getEffectivePrice(prod, buyerKey = getCurrentParticipantKey()) {
             const threadId = makePairThreadId(prod.sellerId || prod.seller, buyerKey);
@@ -750,11 +680,19 @@
             return typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
         }
 
-        function setAccountPresence(accountKey, isOnline) {
-            if (!accountKey) return;
-            state.onlineAccounts = state.onlineAccounts || {};
-            state.onlineAccounts[accountKey] = { online: !!isOnline, lastSeen: Date.now() };
+        function migrateLegacyChats() {
+            const raw = state.chats || {};
+            const merged = {};
+            for (const [tid, msgs] of Object.entries(raw)) {
+                if (!Array.isArray(msgs) || !msgs.length) continue;
+                const parts = tid.replace(/^pair__/, '').split('__');
+                const canonId = parts.length >= 2 ? makePairThreadId(parts[0], parts[1]) : tid;
+                merged[canonId] = merged[canonId] || [];
+                merged[canonId].push(...msgs);
+            }
+            state.chats = merged;
         }
+
         function getUnreadForPairThread(threadId, isSellerSide) {
             const u = state.unreadByThread?.[threadId];
             if (!u) return 0;
@@ -771,42 +709,30 @@
 
         function resolvePeerName(tid, msgs, prod) {
             const myKey = getCurrentParticipantKey();
-            const isSellerSide = state.userRole === 'seller' || isProductSeller(prod);
             const parts = tid.replace(/^pair__/, '').split('__');
             const peerKey = parts[0] === myKey ? parts[1] : parts[0];
 
-            if (!isSellerSide && !state.isOwnerAuthenticated) {
-                return prod?.seller || 'Vendeur';
-            }
-            const member = (state.members || []).find(m => m.id === peerKey);
+            const member = (state.members || []).find(m => normalizeKey(m.id) === normalizeKey(peerKey));
             if (member) return `${member.firstname} ${member.lastname}`.trim();
-            const buyerMsg = (msgs || []).find(m => m.senderKey === peerKey && m.roleLabel === 'Client');
-            if (buyerMsg?.author) return buyerMsg.author;
-            return 'Client';
+
+            const otherMsg = (msgs || []).slice().reverse().find(m => normalizeKey(m.senderKey) !== myKey && m.author && m.author !== 'Propriétaire Certifié');
+            if (otherMsg?.author) return otherMsg.author;
+
+            if (prod?.seller && normalizeKey(prod.sellerId || prod.seller) !== myKey) return prod.seller;
+            return 'Membre';
         }
 
         function setAuthMode(mode) {
             const isLogin = mode === 'login';
             document.getElementById('signup-form').classList.toggle('hidden', isLogin);
             document.getElementById('login-form').classList.toggle('hidden', !isLogin);
-            document.getElementById('mode-btn-signup').className = !isLogin
-                ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
-                : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
-            document.getElementById('mode-btn-login').className = isLogin
-                ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800'
-                : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+            document.getElementById('mode-btn-signup').className = !isLogin ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+            document.getElementById('mode-btn-login').className = isLogin ? 'py-2.5 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'py-2.5 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
         }
         function setSignupRole(role) {
             state.signupRole = role === 'seller' ? 'seller' : 'buyer';
-            const buyerBtn = document.getElementById('role-btn-buyer');
-            const sellerBtn = document.getElementById('role-btn-seller');
-            if (state.signupRole === 'seller') {
-                sellerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
-                buyerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
-            } else {
-                buyerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800';
-                sellerBtn.className = 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
-            }
+            document.getElementById('role-btn-buyer').className = state.signupRole === 'buyer' ? 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
+            document.getElementById('role-btn-seller').className = state.signupRole === 'seller' ? 'py-2.5 px-2 rounded-xl text-xs font-bold border-2 border-emerald-600 bg-emerald-50 text-emerald-800' : 'py-2.5 px-2 rounded-xl text-xs font-bold border border-slate-200 bg-white text-slate-600';
             saveState();
         }
 
@@ -815,58 +741,35 @@
             document.getElementById('toast-title').textContent = title;
             document.getElementById('toast-body').textContent = body;
             const el = document.getElementById('toast-banner');
-            el.classList.add('show');
-            clearTimeout(toastTimer);
-            toastTimer = setTimeout(hideToast, 4000);
+            el.classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 4000);
         }
         function hideToast() { document.getElementById('toast-banner').classList.remove('show'); }
 
         function updateNotifStatus() {
             const el = document.getElementById('notif-status-text');
-            if (!el) return;
-            el.textContent = ('Notification' in window) ? `État : ${Notification.permission}` : 'État : non supporté';
+            if (el) el.textContent = ('Notification' in window) ? `État : ${Notification.permission}` : 'État : non supporté';
         }
         async function requestPushPermission() {
             if (!('Notification' in window)) return showToast('Notifications', 'Non supporté.');
-            const perm = await Notification.requestPermission();
-            updateNotifStatus();
-            showToast('Notifications', `État : ${perm}`);
+            const perm = await Notification.requestPermission(); updateNotifStatus(); showToast('Notifications', `État : ${perm}`);
         }
 
         function renderVitrineShowcase() {
             const track = document.getElementById('vitrine-track');
             const speech = document.getElementById('vitrine-speech');
             if (!track) return;
-            const realItems = (state.products || []).slice(0, 6).map(p => ({
-                icon: 'fa-tag', image: p.image, label: p.name,
-                tag: `${p.city || 'Gabon'} • ${formatFCFA(p.price)}`,
-                say: `« ${p.name} — ${formatFCFA(p.price)} à ${p.city || 'Gabon'} »`
-            }));
+            const available = (state.products || []).filter(p => !isSoldOut(p)).slice(0, 6);
+            const realItems = available.map(p => ({ icon: 'fa-tag', image: p.image, label: p.name, tag: `${p.city || 'Gabon'} • ${formatFCFA(p.price)}`, say: `« ${p.name} — ${formatFCFA(p.price)} à ${p.city || 'Gabon'} »` }));
             const items = realItems.length >= 2 ? realItems : VITRINE_FALLBACK;
             track.innerHTML = [...items, ...items].map(it => `
                 <div class="vitrine-float w-36 shrink-0 rounded-xl bg-white/15 border border-white/25 p-2 flex items-center gap-2">
-                    ${it.image
-                        ? `<img src="${it.image}" alt="${it.label}" class="w-10 h-10 rounded-lg object-cover bg-slate-800 shrink-0">`
-                        : `<div class="w-10 h-10 rounded-lg bg-yellow-400/20 text-yellow-300 flex items-center justify-center shrink-0"><i class="fa-solid ${it.icon}"></i></div>`
-                    }
-                    <div class="min-w-0">
-                        <div class="text-[11px] font-bold text-white truncate">${it.label}</div>
-                        <div class="text-[9px] text-yellow-100 truncate">${it.tag}</div>
-                    </div>
+                    ${it.image ? `<img src="${it.image}" alt="${it.label}" class="w-10 h-10 rounded-lg object-cover bg-slate-800 shrink-0">` : `<div class="w-10 h-10 rounded-lg bg-yellow-400/20 text-yellow-300 flex items-center justify-center shrink-0"><i class="fa-solid ${it.icon}"></i></div>`}
+                    <div class="min-w-0"><div class="text-[11px] font-bold text-white truncate">${it.label}</div><div class="text-[9px] text-yellow-100 truncate">${it.tag}</div></div>
                 </div>
             `).join('');
             if (speech && !vitrineTimer) {
-                vitrineTimer = setInterval(() => {
-                    vitrineSpeechIdx = (vitrineSpeechIdx + 1) % items.length;
-                    speech.textContent = items[vitrineSpeechIdx].say;
-                }, 2800);
+                vitrineTimer = setInterval(() => { vitrineSpeechIdx = (vitrineSpeechIdx + 1) % items.length; speech.textContent = items[vitrineSpeechIdx].say; }, 2800);
             }
-        }
-
-        function renderSavedMembers() {
-            document.getElementById('saved-members-box')?.classList.add('hidden');
-            const list = document.getElementById('saved-members-list');
-            if (list) list.innerHTML = '';
         }
 
         function submitDirectSignup(e) {
@@ -889,34 +792,22 @@
             };
             const idx = state.members.findIndex(m => m.id === member.id);
             if (idx >= 0) state.members[idx] = member; else state.members.unshift(member);
-            state.currentUser = `${member.firstname} ${member.lastname}`;
-            state.currentAccountId = member.id;
-            state.userRole = member.role;
-            state.authMethod = 'Inscription';
-            state.profileDetails = member;
-            state.isOwnerAuthenticated = false;
-            setAccountPresence(member.id, true);
-            saveState();
-            enterApp();
+            state.currentUser = `${member.firstname} ${member.lastname}`.trim();
+            state.currentAccountId = member.id; state.userRole = member.role;
+            state.authMethod = 'Inscription'; state.profileDetails = member; state.isOwnerAuthenticated = false;
+            migrateLegacyChats(); saveState(); enterApp();
         }
-
         function submitDirectLogin(e) {
             e.preventDefault();
             const id = document.getElementById('login-identifier').value.trim().toLowerCase();
             const pwd = document.getElementById('login-password').value;
             const member = (state.members || []).find(m => (m.email.toLowerCase() === id || m.phone === id) && m.password === pwd);
             if (!member) return showToast('Connexion refusée', 'Identifiant ou mot de passe incorrect.');
-            state.currentUser = `${member.firstname} ${member.lastname}`;
-            state.currentAccountId = member.id;
-            state.userRole = member.role || 'buyer';
-            state.authMethod = 'Connexion';
-            state.profileDetails = member;
-            state.isOwnerAuthenticated = false;
-            setAccountPresence(member.id, true);
-            saveState();
-            enterApp();
+            state.currentUser = `${member.firstname} ${member.lastname}`.trim();
+            state.currentAccountId = member.id; state.userRole = member.role || 'buyer';
+            state.authMethod = 'Connexion'; state.profileDetails = member; state.isOwnerAuthenticated = false;
+            migrateLegacyChats(); saveState(); enterApp();
         }
-
         function openForgotPasswordModal() {
             document.getElementById('reset-identifier').value = document.getElementById('login-identifier').value.trim();
             document.getElementById('reset-new-password').value = '';
@@ -930,42 +821,23 @@
             const err = document.getElementById('reset-password-error');
             const idx = (state.members || []).findIndex(m => m.email.toLowerCase() === id || m.phone === id);
             if (idx === -1) { err.textContent = 'Compte introuvable.'; err.classList.remove('hidden'); return; }
-            state.members[idx].password = newPwd;
-            saveState();
-            closeModal('forgot-password-modal');
-            showToast('Mot de passe mis à jour', 'Vous pouvez vous connecter.');
+            state.members[idx].password = newPwd; saveState(); closeModal('forgot-password-modal'); showToast('Mot de passe mis à jour', 'Vous pouvez vous connecter.');
         }
 
         window.addEventListener('load', () => {
+            migrateLegacyChats();
             const today = new Date().toISOString().split('T')[0];
             const dateInput = document.getElementById('prod-date');
             if (dateInput && !dateInput.value) dateInput.value = today;
-            setSignupRole(state.signupRole || 'buyer');
-            setAuthMode('signup');
-            updateNotifStatus();
-            renderSavedMembers();
-            renderVitrineShowcase();
+            setSignupRole(state.signupRole || 'buyer'); setAuthMode('signup'); updateNotifStatus(); renderVitrineShowcase();
             const splash = document.getElementById('splash-screen');
-            if (splash) {
-                setTimeout(() => { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 700); }, 3600);
-            }
+            if (splash) setTimeout(() => { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 700); }, 3600);
         });
 
-        setInterval(() => {
-            if (state.currentUser && document.visibilityState === 'visible') {
-                setAccountPresence(getCurrentParticipantKey(), true);
-                saveState();
-                renderMessagesTab();
-            }
-        }, 30000);
-
         function logout() {
-            setAccountPresence(getCurrentParticipantKey(), false);
             state.currentUser = null; state.currentAccountId = null; state.isOwnerAuthenticated = false;
-            saveState();
-            setAuthMode('login'); renderSavedMembers(); renderVitrineShowcase();
-            document.getElementById('app-screen').classList.add('hidden');
-            document.getElementById('auth-screen').classList.remove('hidden');
+            saveState(); setAuthMode('login'); renderVitrineShowcase();
+            document.getElementById('app-screen').classList.add('hidden'); document.getElementById('auth-screen').classList.remove('hidden');
         }
         function openOwnerLogin() {
             document.getElementById('owner-password-input').value = '';
@@ -978,11 +850,8 @@
             if (pwd === OWNER_PASSWORD_STRICT) {
                 state.currentUser = 'Propriétaire Certifié'; state.currentAccountId = 'OWNER';
                 state.userRole = 'owner'; state.isOwnerAuthenticated = true;
-                setAccountPresence('owner', true); saveState();
-                closeModal('owner-login-modal'); enterApp(); switchTab('owner');
-            } else {
-                err.textContent = 'Mot de passe propriétaire incorrect.'; err.classList.remove('hidden');
-            }
+                migrateLegacyChats(); saveState(); closeModal('owner-login-modal'); enterApp(); switchTab('owner');
+            } else { err.textContent = 'Mot de passe propriétaire incorrect.'; err.classList.remove('hidden'); }
         }
         function applyRolePermissions() {
             const isOwner = !!state.isOwnerAuthenticated;
@@ -995,7 +864,7 @@
             document.getElementById('seller-split-notice')?.classList.toggle('hidden', !(isSeller || isOwner));
         }
         function enterApp() {
-            setAccountPresence(getCurrentParticipantKey(), true); saveState();
+            migrateLegacyChats(); saveState();
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             applyRolePermissions(); render();
@@ -1003,20 +872,13 @@
         function switchTab(tab) {
             if (tab === 'owner' && !state.isOwnerAuthenticated) return;
             if ((tab === 'seller' || tab === 'payouts') && state.userRole !== 'seller' && !state.isOwnerAuthenticated) return;
-            ['buyer', 'seller', 'messages', 'dashboard', 'payouts', 'owner'].forEach(t => {
+            ['buyer', 'sold', 'seller', 'messages', 'dashboard', 'payouts', 'owner'].forEach(t => {
                 document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
-                if (btn) {
-                    const active = t === tab;
-                    btn.classList.toggle('border-emerald-600', active && t !== 'owner');
-                    btn.classList.toggle('text-emerald-600', active && t !== 'owner');
-                    btn.classList.toggle('border-amber-600', active && t === 'owner');
-                    btn.classList.toggle('border-transparent', !active);
-                }
+                if (btn) btn.classList.toggle('nav-active', t === tab);
             });
             render();
         }
-        function toggleSellerIdentity() { state.sellerVerified = document.getElementById('seller-identity-checkbox').checked; saveState(); render(); }
         function filterCategory(cat) { state.selectedCategory = cat; render(); }
         function detectCategory(name) {
             const t = name.toLowerCase();
@@ -1041,19 +903,19 @@
             if (state.restrictedSellers.includes(sellerKey) || state.restrictedSellers.includes(state.currentUser)) return showToast('Compte restreint', 'Publication suspendue.');
             const file = document.getElementById('prod-img-file').files[0];
             if (!file) return;
+            const ownerBadge = !!document.getElementById('prod-owner-badge').checked;
             const reader = new FileReader();
             reader.onload = () => {
                 state.products.unshift({
                     id: 'PRD-' + Date.now(), name: document.getElementById('prod-name').value.trim(),
-                    seller: state.currentUser || 'Vendeur', sellerId: sellerKey, sellerBadge: state.sellerVerified,
+                    seller: state.currentUser || 'Vendeur', sellerId: sellerKey, sellerBadge: ownerBadge,
                     category: document.getElementById('prod-category').value, price: Number(document.getElementById('prod-price').value),
                     stockType: document.getElementById('prod-stock-type').value, stock: Number(document.getElementById('prod-stock').value),
                     city: document.getElementById('prod-city').value.trim(), quarter: document.getElementById('prod-quarter').value.trim(),
                     publishedDate: document.getElementById('prod-date').value, desc: document.getElementById('prod-desc').value.trim(),
                     image: reader.result
                 });
-                saveState(); document.getElementById('add-product-form').reset();
-                renderVitrineShowcase(); render(); switchTab('buyer');
+                saveState(); document.getElementById('add-product-form').reset(); renderVitrineShowcase(); render(); switchTab('buyer');
             };
             reader.readAsDataURL(file);
         }
@@ -1068,9 +930,7 @@
         function openCartModal() {
             const total = state.cart.reduce((s, i) => s + i.price, 0);
             document.getElementById('cart-total').textContent = formatFCFA(total);
-            document.getElementById('cart-items-list').innerHTML = state.cart.map((item, idx) =>
-                `<div class="flex justify-between bg-slate-50 p-2 rounded-xl"><span>${item.name} — <b>${formatFCFA(item.price)}</b></span><button type="button" onclick="removeCartItem(${idx})" class="text-red-500">Retirer</button></div>`
-            ).join('') || '<p class="text-slate-400">Panier vide.</p>';
+            document.getElementById('cart-items-list').innerHTML = state.cart.map((item, idx) => `<div class="flex justify-between bg-slate-50 p-2 rounded-xl"><span>${item.name} — <b>${formatFCFA(item.price)}</b></span><button type="button" onclick="removeCartItem(${idx})" class="text-red-500">Retirer</button></div>`).join('') || '<p class="text-slate-400">Panier vide.</p>';
             document.getElementById('cart-modal').classList.remove('hidden');
         }
         function removeCartItem(idx) { state.cart.splice(idx, 1); saveState(); render(); openCartModal(); }
@@ -1101,13 +961,7 @@
             const prod = state.products.find(p => p.id === pendingCheckoutProductId);
             if (!prod || isSoldOut(prod)) return;
             const unitPrice = getEffectivePrice(prod);
-            const buyer = {
-                fullname: document.getElementById('buyer-fullname').value.trim(),
-                country: document.getElementById('buyer-country').value.trim(),
-                city: document.getElementById('buyer-city').value.trim(),
-                address: document.getElementById('buyer-address').value.trim(),
-                phone: document.getElementById('buyer-phone').value.trim()
-            };
+            const buyer = { fullname: document.getElementById('buyer-fullname').value.trim(), country: document.getElementById('buyer-country').value.trim(), city: document.getElementById('buyer-city').value.trim(), address: document.getElementById('buyer-address').value.trim(), phone: document.getElementById('buyer-phone').value.trim() };
             const payment = { method: document.getElementById('buyer-payment-method').value, coord: document.getElementById('buyer-payment-coord').value.trim() };
             if (prod.stockType === 'limited') prod.stock -= 1;
             const idx = state.cart.findIndex(c => c.id === prod.id);
@@ -1126,15 +980,13 @@
             if (!state.isOwnerAuthenticated) return;
             const o = state.orders.find(x => x.id === orderId);
             if (!o || o.status !== 'En attente vérification SMS') return;
-            o.status = 'Paiement envoyé (Séquestre)';
-            state.escrowBalance += o.amount;
+            o.status = 'Paiement envoyé (Séquestre)'; state.escrowBalance += o.amount;
             saveState(); render(); showToast('Dépôt vérifié', `${o.id} passé en séquestre.`);
         }
         function releaseEscrow(orderId) {
             const o = state.orders.find(x => x.id === orderId);
             if (!o || !o.status.includes('Séquestre')) return;
-            o.status = 'Validée';
-            state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
+            o.status = 'Validée'; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
             state.sellerBalance += o.sellerShare; state.commissionBalance += o.commissionShare;
             saveState(); render(); document.getElementById('rating-modal').classList.remove('hidden');
         }
@@ -1143,82 +995,44 @@
             const reason = document.getElementById('dispute-reason').value.trim();
             const o = state.orders.find(x => x.id === activeDisputeOrderId);
             if (!o || !reason) return;
-            o.status = 'Litige'; o.dispute = { reason };
-            saveState(); closeModal('dispute-modal'); render();
+            o.status = 'Litige'; o.dispute = { reason }; saveState(); closeModal('dispute-modal'); render();
         }
         function ownerRefundOrder(orderId) { const o = state.orders.find(x => x.id === orderId); if (!o) return; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée'; saveState(); render(); }
         function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
 
         function openChat(productId, forcedThreadId = null) {
+            migrateLegacyChats();
             const myKey = getCurrentParticipantKey();
             let prod = state.products.find(p => p.id === productId);
 
             if (forcedThreadId && forcedThreadId.startsWith('pair__')) {
-                activeChatThreadId = forcedThreadId;
-                const msgs = state.chats?.[forcedThreadId] || [];
-                if (!prod && msgs.length) {
-                    const lastProdId = msgs[msgs.length - 1].productId;
-                    prod = state.products.find(p => p.id === lastProdId) || state.products[0];
-                }
+                const parts = forcedThreadId.replace(/^pair__/, '').split('__');
+                activeChatThreadId = parts.length >= 2 ? makePairThreadId(parts[0], parts[1]) : forcedThreadId;
+                const msgs = state.chats?.[activeChatThreadId] || [];
+                if (!prod && msgs.length) prod = state.products.find(p => p.id === msgs[msgs.length - 1].productId) || state.products[0];
             } else if (prod) {
-                const sellerKey = prod.sellerId || prod.seller || 'seller';
-                activeChatThreadId = makePairThreadId(sellerKey, myKey);
+                activeChatThreadId = makePairThreadId(prod.sellerId || prod.seller || 'seller', myKey);
             }
             if (!activeChatThreadId) return;
             activeChatProductId = prod?.id || activeChatProductId;
 
-            const isSeller = state.userRole === 'seller' || isProductSeller(prod);
-            const allPairs = Object.keys(state.chats || {}).filter(
-                tid => tid.startsWith('pair__') && (state.isOwnerAuthenticated || tid.includes(myKey))
-            );
-            const select = document.getElementById('chat-thread-select');
-            if (isSeller && allPairs.length > 1) {
-                select.classList.remove('hidden');
-                select.innerHTML = allPairs.map(tid => {
-                    const m = state.chats[tid] || [];
-                    const p = state.products.find(x => x.id === m[m.length - 1]?.productId);
-                    return `<option value="${tid}">${resolvePeerName(tid, m, p)} (${m.length} msg)</option>`;
-                }).join('');
-                select.value = activeChatThreadId;
-            } else {
-                select.classList.add('hidden');
-            }
-
-            clearUnreadForPairThread(activeChatThreadId, isSeller);
+            const isSellerSide = state.userRole === 'seller' || isProductSeller(prod);
+            clearUnreadForPairThread(activeChatThreadId, isSellerSide);
             saveState();
 
             const msgs = state.chats?.[activeChatThreadId] || [];
-            const peerName = resolvePeerName(activeChatThreadId, msgs, prod);
-            document.getElementById('chat-title').textContent = peerName;
-            document.getElementById('chat-subtitle').textContent = prod ? `Articles partagés • ${prod.name}` : 'Conversations partagées';
+            document.getElementById('chat-title').textContent = resolvePeerName(activeChatThreadId, msgs, prod);
+            document.getElementById('chat-subtitle').textContent = prod ? `Fil direct • ${prod.name}` : 'Fil direct';
 
-            renderChatHeaderAndMessages();
-            renderMessagesTab();
-            render();
+            renderChatHeaderAndMessages(); renderMessagesTab(); render();
             document.getElementById('chat-modal').classList.remove('hidden');
 
             const chatInput = document.getElementById('chat-input');
             if (chatInput) {
-                chatInput.onkeydown = (ev) => {
-                    if (ev.key === 'Enter') {
-                        ev.preventDefault();
-                        sendChatMessage();
-                    }
-                };
+                chatInput.onkeydown = (ev) => { if (ev.key === 'Enter') { ev.preventDefault(); sendChatMessage(); } };
                 setTimeout(() => chatInput.focus(), 60);
             }
-        }
-        function switchChatThread(threadId) {
-            activeChatThreadId = threadId;
-            const msgs = state.chats?.[threadId] || [];
-            const prod = state.products.find(p => p.id === msgs[msgs.length - 1]?.productId) || state.products.find(p => p.id === activeChatProductId);
-            activeChatProductId = prod?.id || activeChatProductId;
-            const isSeller = state.userRole === 'seller' || isProductSeller(prod);
-            clearUnreadForPairThread(activeChatThreadId, isSeller);
-            saveState();
-            document.getElementById('chat-title').textContent = resolvePeerName(threadId, msgs, prod);
-            renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
         function renderChatHeaderAndMessages() {
             const prod = state.products.find(p => p.id === activeChatProductId);
@@ -1232,11 +1046,10 @@
             const msgs = state.chats?.[activeChatThreadId] || [];
             const myKey = getCurrentParticipantKey();
             document.getElementById('chat-messages').innerHTML = msgs.map(m => {
-                const mine = m.senderKey === myKey;
-                const label = mine ? 'Vous' : (m.author || m.roleLabel || 'Interlocuteur');
+                const mine = normalizeKey(m.senderKey) === myKey;
                 return `
                     <div class="p-2.5 rounded-xl border ${mine ? 'bg-emerald-50 border-emerald-200 ml-5' : 'bg-white border-slate-200 mr-5'}">
-                        <div class="text-[10px] font-bold text-slate-500 mb-0.5">${label} • ${m.productName || 'Article'} • ${m.time || ''}</div>
+                        <div class="text-[10px] font-bold text-slate-500 mb-0.5">${mine ? 'Vous' : (m.author || 'Membre')} • ${m.productName || 'Article'} • ${m.time || ''}</div>
                         <div class="text-slate-800">${m.text}</div>
                     </div>
                 `;
@@ -1253,7 +1066,6 @@
             state.chats[activeChatThreadId].push({
                 productId: prod?.id || null, productName: prod?.name || 'Article', senderKey,
                 author: state.currentUser || 'Membre',
-                roleLabel: state.isOwnerAuthenticated ? 'Propriétaire' : (senderIsSeller ? 'Vendeur' : 'Client'),
                 text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
             });
             state.unreadByThread = state.unreadByThread || {};
@@ -1261,8 +1073,7 @@
             if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
             else state.unreadByThread[activeChatThreadId].seller += 1;
             input.value = '';
-            saveState();
-            renderChatHeaderAndMessages(); renderMessagesTab(); render();
+            saveState(); renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
         function proposeOrAgreePrice() {
             const price = Number(document.getElementById('chat-offer-price').value);
@@ -1277,7 +1088,6 @@
             state.chats[activeChatThreadId].push({
                 productId: prod.id, productName: prod.name, senderKey,
                 author: state.currentUser || 'Membre',
-                roleLabel: state.isOwnerAuthenticated ? 'Propriétaire' : (senderIsSeller ? 'Vendeur' : 'Client'),
                 text: `Accord de prix : ${formatFCFA(price)}.`,
                 time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
             });
@@ -1285,8 +1095,7 @@
             state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
             if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
             else state.unreadByThread[activeChatThreadId].seller += 1;
-            saveState();
-            renderChatHeaderAndMessages(); renderMessagesTab(); render();
+            saveState(); renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
 
         function renderMessagesTab() {
@@ -1302,29 +1111,26 @@
             const totalUnread = entries.reduce((sum, [tid, msgs]) => {
                 const last = msgs[msgs.length - 1];
                 const prod = state.products.find(p => p.id === last?.productId);
-                const isSellerSide = state.userRole === 'seller' || isProductSeller(prod);
-                return sum + getUnreadForPairThread(tid, isSellerSide);
+                return sum + getUnreadForPairThread(tid, state.userRole === 'seller' || isProductSeller(prod));
             }, 0);
             if (badge) { badge.textContent = String(totalUnread); badge.classList.toggle('hidden', totalUnread === 0); }
 
             list.innerHTML = entries.map(([tid, msgs]) => {
                 const last = msgs[msgs.length - 1];
                 const prod = state.products.find(p => p.id === last?.productId);
-                const isSellerSide = state.userRole === 'seller' || isProductSeller(prod);
-                const unread = getUnreadForPairThread(tid, isSellerSide);
+                const unread = getUnreadForPairThread(tid, state.userRole === 'seller' || isProductSeller(prod));
                 const displayName = resolvePeerName(tid, msgs, prod);
-                const productsShared = [...new Set(msgs.map(m => m.productName).filter(Boolean))].join(', ');
+                const previewTail = msgs.slice(-2).map(m => `${normalizeKey(m.senderKey) === myKey ? 'Vous' : (m.author || displayName)} : ${m.text}`).join(' • ');
                 return `
-                    <button type="button" onclick="openChat('${last.productId || ''}', '${tid}')" class="w-full text-left p-3.5 rounded-2xl border border-slate-200 hover:border-emerald-500 bg-gradient-to-r from-white to-emerald-50/40 space-y-1 shadow-sm">
-                        <div class="flex items-center justify-between gap-2 font-bold text-slate-900">
+                    <button type="button" onclick="openChat('${last.productId || ''}', '${tid}')" class="w-full text-left p-3.5 rounded-2xl border border-emerald-200/80 hover:border-emerald-500 bg-gradient-to-r from-white via-emerald-50/40 to-sky-50/40 space-y-1 shadow-sm">
+                        <div class="flex items-center justify-between gap-2 font-extrabold text-slate-900">
                             <span class="truncate">${displayName}</span>
                             <span class="flex items-center gap-1.5 shrink-0">
                                 <span class="text-slate-400 text-[10px]">${msgs.length} msg</span>
-                                ${unread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold">${unread}</span>` : ''}
+                                ${unread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full badge-3d-red text-white text-[10px] font-extrabold">${unread}</span>` : ''}
                             </span>
                         </div>
-                        <div class="text-[10px] text-emerald-700 font-semibold truncate">${productsShared || 'Discussion'}</div>
-                        <div class="text-[11px] text-slate-600 truncate">${last.text}</div>
+                        <div class="text-[11px] text-slate-600 truncate">${previewTail}</div>
                     </button>
                 `;
             }).join('') || '<p class="text-slate-400">Aucune discussion pour le moment.</p>';
@@ -1365,10 +1171,25 @@
             document.getElementById('stat-volume').textContent = formatFCFA(myOrders.reduce((s, o) => s + o.amount, 0));
             document.getElementById('stat-orders-count').textContent = `${myOrders.length} commande(s)`;
 
+            // Badges 3D brillants Reçus & Retraits
+            const receiptsBadge = document.getElementById('receipts-badge');
+            const pendingOrders = myOrders.filter(o => o.status !== 'Validée').length;
+            if (receiptsBadge) { receiptsBadge.textContent = String(pendingOrders); receiptsBadge.classList.toggle('hidden', pendingOrders === 0); }
+            const payoutsBadge = document.getElementById('payouts-badge');
+            if (payoutsBadge) { payoutsBadge.textContent = String(state.sellerPayouts.length); payoutsBadge.classList.toggle('hidden', state.sellerPayouts.length === 0); }
+
+            // Séparation stricte : Disponibles sur Découvrir / Vendus dans l'onglet Vendus
+            const availableProducts = state.products.filter(x => !isSoldOut(x));
+            const soldProducts = state.products.filter(x => isSoldOut(x));
+
+            const soldBadge = document.getElementById('sold-badge');
+            if (soldBadge) { soldBadge.textContent = String(soldProducts.length); soldBadge.classList.toggle('hidden', soldProducts.length === 0); }
+            document.getElementById('sold-count-label').textContent = String(soldProducts.length);
+
             const q = (document.getElementById('search-input')?.value || '').toLowerCase();
             const city = (document.getElementById('filter-city')?.value || '').toLowerCase();
             const quarter = (document.getElementById('filter-quarter')?.value || '').toLowerCase();
-            const filtered = state.products.filter(x =>
+            const filtered = availableProducts.filter(x =>
                 (state.selectedCategory === 'Toutes' || x.category === state.selectedCategory) &&
                 (!q || x.name.toLowerCase().includes(q)) &&
                 (!city || x.city.toLowerCase().includes(city)) &&
@@ -1379,32 +1200,25 @@
 
             const myKey = getCurrentParticipantKey();
             document.getElementById('buyer-products-list').innerHTML = filtered.map(x => {
-                const badge = x.sellerBadge ? '<i class="fa-solid fa-star text-sky-500 ml-1"></i>' : '';
+                const blueBadge = x.sellerBadge ? '<span class="owner-verified-badge" title="Propriétaire certifié"><i class="fa-solid fa-check"></i></span>' : '';
                 const unitPrice = getEffectivePrice(x);
-                const sellerKey = x.sellerId || x.seller || 'seller';
-                const pairId = makePairThreadId(sellerKey, myKey);
+                const pairId = makePairThreadId(x.sellerId || x.seller || 'seller', myKey);
                 const msgs = state.chats?.[pairId] || [];
-                const isSellerSide = state.userRole === 'seller' || isProductSeller(x);
-                const articleUnread = msgs.some(m => m.productId === x.id) ? getUnreadForPairThread(pairId, isSellerSide) : 0;
-                const unreadBadge = articleUnread > 0
-                    ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold ml-1">${articleUnread}</span>`
-                    : '';
+                const articleUnread = msgs.some(m => m.productId === x.id) ? getUnreadForPairThread(pairId, state.userRole === 'seller' || isProductSeller(x)) : 0;
+                const unreadBadge = articleUnread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full badge-3d-red text-white text-[10px] font-extrabold ml-1">${articleUnread}</span>` : '';
                 return `
                 <div class="article-card rounded-2xl border border-emerald-200/80 overflow-hidden">
                     <div class="cover-stage flex items-center justify-center max-h-80">
                         <img src="${x.image}" alt="${x.name}" class="w-full h-auto object-contain max-h-80">
-                        <span class="absolute top-3 right-3 bg-slate-900/85 text-yellow-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">${formatFCFA(unitPrice)}</span>
-                        ${isSoldOut(x) ? '<div class="sold-banner">Vendu</div>' : ''}
+                        <span class="absolute top-3 right-3 bg-slate-900/90 text-yellow-300 text-[11px] font-extrabold px-2.5 py-1 rounded-full shadow">${formatFCFA(unitPrice)}</span>
                     </div>
                     <div class="p-3.5 space-y-2">
-                        <div class="flex justify-between font-bold text-sm"><span>${x.name}${badge}</span><span class="text-emerald-700">${formatFCFA(unitPrice)}</span></div>
+                        <div class="flex justify-between items-center font-bold text-sm"><span>${x.name}${blueBadge}</span><span class="text-emerald-700">${formatFCFA(unitPrice)}</span></div>
                         <p class="text-xs text-slate-600">${x.desc || ''}</p>
                         <div class="text-[11px] text-slate-500 flex justify-between"><span>${x.city} - ${x.quarter}</span><span>${stockLabel(x)}</span></div>
                         <div class="listing-published-date">Publié le ${x.publishedDate}${isOwner ? ` • ${x.seller}` : ''}</div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 bg-white flex items-center justify-center">
-                                <span>Discuter</span>${unreadBadge}
-                            </button>
+                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 bg-white flex items-center justify-center"><span>Discuter</span>${unreadBadge}</button>
                             <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
                         <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-gradient-to-r from-emerald-600 to-teal-600 text-white shadow">Commander</button>
@@ -1412,11 +1226,27 @@
                 </div>`;
             }).join('');
 
+            document.getElementById('sold-products-list').innerHTML = soldProducts.map(x => {
+                const blueBadge = x.sellerBadge ? '<span class="owner-verified-badge"><i class="fa-solid fa-check"></i></span>' : '';
+                return `
+                <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden flex gap-3 p-3 items-center shadow-sm">
+                    <img src="${x.image}" alt="${x.name}" class="w-20 h-20 rounded-xl object-cover bg-slate-100 shrink-0">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="font-bold text-xs text-slate-900 truncate">${x.name}${blueBadge}</span>
+                            <span class="sold-pill text-[10px] font-extrabold px-2 py-0.5 rounded-full shrink-0">Vendu</span>
+                        </div>
+                        <div class="text-[11px] text-slate-500">${x.category} • ${x.city} - ${x.quarter}</div>
+                        <div class="text-xs font-extrabold text-emerald-700">${formatFCFA(x.price)}</div>
+                    </div>
+                </div>`;
+            }).join('') || '<p class="text-xs text-slate-400 text-center py-8 bg-white rounded-2xl border border-dashed border-slate-200">Aucun article vendu pour le moment.</p>';
+
             const myProducts = state.products.filter(p => (state.currentAccountId && p.sellerId === state.currentAccountId) || p.seller === state.currentUser);
             document.getElementById('seller-products-list').innerHTML = myProducts.map(p => `
                 <div class="bg-white p-3 rounded-xl border border-slate-100 flex items-center justify-between text-xs">
                     <div>
-                        <div class="font-bold text-slate-800">${p.name}</div>
+                        <div class="font-bold text-slate-800">${p.name}${p.sellerBadge ? '<span class="owner-verified-badge"><i class="fa-solid fa-check"></i></span>' : ''}</div>
                         <div class="text-slate-500">${formatFCFA(p.price)} • ${stockLabel(p)} • ${p.publishedDate}</div>
                     </div>
                     <span class="text-[10px] bg-slate-100 px-2 py-1 rounded-full">${p.category}</span>
@@ -1442,13 +1272,7 @@
                 else {
                     const members = state.members || [];
                     ownerMembersCountEl.textContent = String(members.length);
-                    ownerMembersEl.innerHTML = members.map(m => `
-                        <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5">
-                            <div class="font-bold text-slate-900">${m.firstname} ${m.lastname} <span class="text-[10px] text-emerald-700">(${m.role})</span></div>
-                            <div class="text-slate-600">${m.email} • ${m.phone}</div>
-                            <div class="text-[11px] text-slate-500">${m.city} - ${m.quarter} • ${m.address}</div>
-                        </div>
-                    `).join('') || '<p class="text-slate-400">Aucun membre inscrit.</p>';
+                    ownerMembersEl.innerHTML = members.map(m => `<div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-0.5"><div class="font-bold text-slate-900">${m.firstname} ${m.lastname} <span class="text-[10px] text-emerald-700">(${m.role})</span></div><div class="text-slate-600">${m.email} • ${m.phone}</div><div class="text-[11px] text-slate-500">${m.city} - ${m.quarter} • ${m.address}</div></div>`).join('') || '<p class="text-slate-400">Aucun membre inscrit.</p>';
                 }
             }
 
