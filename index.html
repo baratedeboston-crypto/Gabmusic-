@@ -23,7 +23,6 @@
         .no-scrollbar::-webkit-scrollbar { display: none; }
         .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
 
-        /* Splash screen 3D animé */
         #splash-screen {
             position: fixed; inset: 0; z-index: 9999;
             display: flex; flex-direction: column; align-items: center; justify-content: center;
@@ -77,7 +76,6 @@
         .splash-bar-fill { width: 100%; height: 100%; background: linear-gradient(90deg, #009e60, #fcd116, #38bdf8); transform-origin: left; animation: splashLoad 3.5s ease-out forwards; }
         @keyframes splashLoad { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 
-        /* Badges 3D brillants sur onglets */
         .nav-pill-3d {
             position: relative;
             display: inline-flex; align-items: center; justify-content: center;
@@ -101,7 +99,6 @@
             box-shadow: 0 2px 0 #92400e, 0 4px 8px rgba(217, 119, 6, 0.35), inset 0 1px 2px rgba(255, 255, 255, 0.8);
         }
 
-        /* Badge bleu de certification propriété */
         .owner-verified-badge {
             display: inline-flex; align-items: center; gap: 3px;
             padding: 2px 7px; border-radius: 999px;
@@ -111,7 +108,6 @@
             vertical-align: middle; margin-left: 6px;
         }
 
-        /* Vitrine & cartes vivantes */
         @keyframes floatVitrine { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
         @keyframes marqueeVitrine { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
         .vitrine-float { animation: floatVitrine 3.6s ease-in-out infinite; }
@@ -162,7 +158,7 @@
         <button type="button" onclick="hideToast()" class="text-slate-400 hover:text-white text-xs"><i class="fa-solid fa-xmark"></i></button>
     </div>
 
-    <!-- ================= 0. SPLASH LOGO 3D ANIMÉ ================= -->
+    <!-- 0. SPLASH LOGO 3D ANIMÉ -->
     <div id="splash-screen">
         <div class="mascot-wrap w-32 h-32">
             <svg viewBox="0 0 160 160" class="w-full h-full" aria-label="Mascotte GaboMarket 3D">
@@ -196,7 +192,7 @@
         <div class="splash-bar"><div class="splash-bar-fill"></div></div>
     </div>
 
-    <!-- ================= 1. ACCUEIL / INSCRIPTION / CONNEXION ================= -->
+    <!-- 1. ACCUEIL / INSCRIPTION / CONNEXION -->
     <div id="auth-screen" class="flex flex-col justify-between bg-white text-slate-800">
         <div class="w-full px-4 pt-4 pb-4 space-y-4 flex-1 flex flex-col justify-between">
             <div class="w-full space-y-4">
@@ -399,7 +395,7 @@
         </div>
     </div>
 
-    <!-- ================= 2. APPLICATION PRINCIPALE ================= -->
+    <!-- 2. APPLICATION PRINCIPALE -->
     <div id="app-screen" class="hidden pb-16 w-full">
         <header class="bg-gradient-to-r from-emerald-600 via-teal-600 to-sky-700 text-white sticky top-0 z-40 shadow-md px-4 py-2.5 flex items-center justify-between">
             <div class="flex items-center space-x-2.5">
@@ -455,7 +451,6 @@
         </nav>
 
         <main class="w-full p-4 space-y-4">
-            <!-- DÉCOUVRIR (uniquement articles disponibles) -->
             <section id="section-buyer" class="space-y-4">
                 <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar text-[11px] font-semibold">
                     <button type="button" onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
@@ -494,7 +489,6 @@
                 </div>
             </section>
 
-            <!-- VENDUS -->
             <section id="section-sold" class="hidden space-y-4">
                 <div class="bg-gradient-to-r from-slate-900 to-emerald-950 text-white rounded-2xl p-4 flex items-center justify-between">
                     <div>
@@ -506,7 +500,6 @@
                 <div id="sold-products-list" class="space-y-3"></div>
             </section>
 
-            <!-- VENDRE -->
             <section id="section-seller" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-bold text-slate-900 mb-2">Mettre un article en ligne</h3>
@@ -554,7 +547,6 @@
                 <div id="seller-products-list" class="space-y-3"></div>
             </section>
 
-            <!-- MESSAGERIE DIRECTE -->
             <section id="section-messages" class="hidden space-y-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
                     <h3 class="text-sm font-extrabold text-slate-900">Messagerie directe</h3>
@@ -563,7 +555,6 @@
                 </div>
             </section>
 
-            <!-- REÇUS -->
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
@@ -583,7 +574,6 @@
                 </div>
             </section>
 
-            <!-- RETRAITS -->
             <section id="section-payouts" class="hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
                     <h3 class="text-sm font-bold text-slate-900">Journal de retrait vendeur</h3>
@@ -598,7 +588,6 @@
                 <div id="seller-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
-            <!-- PROPRIO -->
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
@@ -880,6 +869,7 @@
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             applyRolePermissions(); render();
+            if (typeof window.startFirestoreSync === 'function') window.startFirestoreSync();
         }
         function switchTab(tab) {
             if (tab === 'owner' && !state.isOwnerAuthenticated) return;
@@ -919,7 +909,7 @@
             const ownerBadge = !!document.getElementById('prod-owner-badge').checked;
             const reader = new FileReader();
             reader.onload = () => {
-                state.products.unshift({
+                const newProd = {
                     id: 'PRD-' + Date.now(), name: document.getElementById('prod-name').value.trim(),
                     seller: state.currentUser || 'Vendeur', sellerId: sellerKey, sellerBadge: ownerBadge,
                     category: document.getElementById('prod-category').value, price: Number(document.getElementById('prod-price').value),
@@ -927,8 +917,11 @@
                     city: document.getElementById('prod-city').value.trim(), quarter: document.getElementById('prod-quarter').value.trim(),
                     publishedDate: document.getElementById('prod-date').value, desc: document.getElementById('prod-desc').value.trim(),
                     image: reader.result
-                });
-                saveState(); document.getElementById('add-product-form').reset(); renderVitrineShowcase(); render(); switchTab('buyer');
+                };
+                state.products.unshift(newProd);
+                saveState();
+                if (typeof window.pushProductToFirebase === 'function') window.pushProductToFirebase(newProd);
+                document.getElementById('add-product-form').reset(); renderVitrineShowcase(); render(); switchTab('buyer');
             };
             reader.readAsDataURL(file);
         }
@@ -959,6 +952,7 @@
             if (activeChatProductId === productId) activeChatProductId = null;
 
             saveState();
+            if (typeof window.deleteProductFromFirebase === 'function') window.deleteProductFromFirebase(productId);
             renderVitrineShowcase();
             render();
             showToast('Publication supprimée', `« ${prod.name} » a été retiré.`);
@@ -1010,14 +1004,18 @@
             if (prod.stockType === 'limited') prod.stock -= 1;
             const idx = state.cart.findIndex(c => c.id === prod.id);
             if (idx !== -1) state.cart.splice(idx, 1);
-            state.orders.unshift({
+            const order = {
                 id: 'REC-' + Date.now(), productId: prod.id, productName: prod.name,
                 seller: prod.seller || 'Vendeur', sellerId: prod.sellerId || null,
                 buyerAccount: state.currentUser || 'Acheteur', buyerId: state.currentAccountId || null,
                 amount: unitPrice, sellerShare: Math.round(unitPrice * 0.85), commissionShare: Math.round(unitPrice * 0.15),
                 status: 'En attente vérification SMS', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
-            });
-            saveState(); closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
+            };
+            state.orders.unshift(order);
+            saveState();
+            if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(order);
+            if (typeof window.pushProductToFirebase === 'function') window.pushProductToFirebase(prod);
+            closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
             showToast('Commande enregistrée', 'En attente de validation du dépôt par le Propriétaire.');
         }
         function ownerConfirmManualDeposit(orderId) {
@@ -1025,23 +1023,36 @@
             const o = state.orders.find(x => x.id === orderId);
             if (!o || o.status !== 'En attente vérification SMS') return;
             o.status = 'Paiement envoyé (Séquestre)'; state.escrowBalance += o.amount;
-            saveState(); render(); showToast('Dépôt vérifié', `${o.id} passé en séquestre.`);
+            saveState();
+            if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
+            render(); showToast('Dépôt vérifié', `${o.id} passé en séquestre.`);
         }
         function releaseEscrow(orderId) {
             const o = state.orders.find(x => x.id === orderId);
             if (!o || !o.status.includes('Séquestre')) return;
             o.status = 'Validée'; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
             state.sellerBalance += o.sellerShare; state.commissionBalance += o.commissionShare;
-            saveState(); render(); document.getElementById('rating-modal').classList.remove('hidden');
+            saveState();
+            if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
+            render(); document.getElementById('rating-modal').classList.remove('hidden');
         }
         function openDisputeModal(orderId) { activeDisputeOrderId = orderId; document.getElementById('dispute-reason').value = ''; document.getElementById('dispute-modal').classList.remove('hidden'); }
         function submitDispute() {
             const reason = document.getElementById('dispute-reason').value.trim();
             const o = state.orders.find(x => x.id === activeDisputeOrderId);
             if (!o || !reason) return;
-            o.status = 'Litige'; o.dispute = { reason }; saveState(); closeModal('dispute-modal'); render();
+            o.status = 'Litige'; o.dispute = { reason };
+            saveState();
+            if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
+            closeModal('dispute-modal'); render();
         }
-        function ownerRefundOrder(orderId) { const o = state.orders.find(x => x.id === orderId); if (!o) return; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée'; saveState(); render(); }
+        function ownerRefundOrder(orderId) {
+            const o = state.orders.find(x => x.id === orderId); if (!o) return;
+            state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée';
+            saveState();
+            if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
+            render();
+        }
         function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
 
@@ -1131,41 +1142,60 @@
             const prod = state.products.find(p => p.id === activeChatProductId) || state.products[0];
             if (!text || !activeChatThreadId) return;
             const senderKey = getCurrentParticipantKey();
+            const parts = activeChatThreadId.replace(/^pair__/, '').split('__');
+            const recipientKey = parts[0] === senderKey ? parts[1] : parts[0];
             const senderIsSeller = state.userRole === 'seller' || isProductSeller(prod);
-            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
-            state.chats[activeChatThreadId].push({
-                productId: prod?.id || null, productName: prod?.name || 'Article', senderKey,
+            const msg = {
+                id: 'MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                productId: prod?.id || null, productName: prod?.name || 'Article',
+                senderKey, recipientKey,
                 author: state.currentUser || 'Membre',
                 text, time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-            });
+            };
+            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
+            state.chats[activeChatThreadId].push(msg);
             state.unreadByThread = state.unreadByThread || {};
             state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
             if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
             else state.unreadByThread[activeChatThreadId].seller += 1;
             input.value = '';
-            saveState(); renderChatHeaderAndMessages(); renderMessagesTab(); render();
+            saveState();
+            if (typeof window.pushMessageToFirebase === 'function') window.pushMessageToFirebase(activeChatThreadId, msg);
+            renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
         function proposeOrAgreePrice() {
             const price = Number(document.getElementById('chat-offer-price').value);
             const prod = state.products.find(p => p.id === activeChatProductId);
             if (!prod || !activeChatThreadId || !Number.isFinite(price) || price < 100) return showToast('Prix invalide', 'Montant invalide.');
+            const agreementKey = getAgreementKey(activeChatThreadId, prod.id);
             state.priceAgreements = state.priceAgreements || {};
-            state.priceAgreements[getAgreementKey(activeChatThreadId, prod.id)] = price;
-            if (document.getElementById('chat-apply-catalog').checked) prod.price = price;
+            state.priceAgreements[agreementKey] = price;
+            if (document.getElementById('chat-apply-catalog').checked) {
+                prod.price = price;
+                if (typeof window.pushProductToFirebase === 'function') window.pushProductToFirebase(prod);
+            }
             const senderKey = getCurrentParticipantKey();
+            const parts = activeChatThreadId.replace(/^pair__/, '').split('__');
+            const recipientKey = parts[0] === senderKey ? parts[1] : parts[0];
             const senderIsSeller = state.userRole === 'seller' || isProductSeller(prod);
-            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
-            state.chats[activeChatThreadId].push({
-                productId: prod.id, productName: prod.name, senderKey,
+            const msg = {
+                id: 'MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7),
+                productId: prod.id, productName: prod.name,
+                senderKey, recipientKey,
                 author: state.currentUser || 'Membre',
                 text: `Accord de prix : ${formatFCFA(price)}.`,
                 time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
-            });
+            };
+            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
+            state.chats[activeChatThreadId].push(msg);
             state.unreadByThread = state.unreadByThread || {};
             state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
             if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
             else state.unreadByThread[activeChatThreadId].seller += 1;
-            saveState(); renderChatHeaderAndMessages(); renderMessagesTab(); render();
+            saveState();
+            if (typeof window.pushPriceAgreementToFirebase === 'function') window.pushPriceAgreementToFirebase(agreementKey, activeChatThreadId, prod.id, price);
+            if (typeof window.pushMessageToFirebase === 'function') window.pushMessageToFirebase(activeChatThreadId, msg);
+            renderChatHeaderAndMessages(); renderMessagesTab(); render();
         }
 
         function renderMessagesTab() {
@@ -1361,6 +1391,262 @@
         }
 
         if (state.currentUser) enterApp();
+    </script>
+
+    <!-- Synchronisation Firebase Firestore : Messages, Accords de prix, Commandes/Ventes & Catalogue -->
+    <script type="module">
+        import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+        import {
+            getFirestore,
+            collection,
+            doc,
+            setDoc,
+            deleteDoc,
+            onSnapshot,
+            query,
+            orderBy,
+            serverTimestamp
+        } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js';
+
+        const firebaseConfig = {
+            apiKey: "AIzaSyAbw8aubwY0dygmbbtpxpgKSf2iQjf66IU",
+            authDomain: "gabmusic-13ef1.firebaseapp.com",
+            databaseURL: "https://gabmusic-13ef1-default-rtdb.firebaseio.com",
+            projectId: "gabmusic-13ef1",
+            storageBucket: "gabmusic-13ef1.firebasestorage.app",
+            messagingSenderId: "325768199482",
+            appId: "1:325768199482:web:96fafa50484c324276a403",
+            measurementId: "G-XB7212M67K"
+        };
+
+        const db = getFirestore(initializeApp(firebaseConfig));
+        let syncStarted = false;
+        let lastKnownOrderIds = new Set((state.orders || []).map(o => o.id));
+        let lastKnownMsgIds = new Set();
+
+        function safeKey(v) {
+            return typeof normalizeKey === 'function' ? normalizeKey(v) : String(v || '').trim().toLowerCase();
+        }
+
+        window.pushMessageToFirebase = async function pushMessageToFirebase(threadId, msg) {
+            if (!db || !threadId || !msg) return;
+            const id = msg.id || ('MSG-' + Date.now() + '-' + Math.random().toString(36).slice(2, 7));
+            msg.id = id;
+            lastKnownMsgIds.add(id);
+
+            const parts = threadId.replace(/^pair__/, '').split('__');
+            const senderKey = safeKey(msg.senderKey);
+            const recipientKey = safeKey(msg.recipientKey || (parts[0] === senderKey ? parts[1] : parts[0]));
+            const participants = Array.from(new Set([senderKey, recipientKey].filter(Boolean)));
+
+            await setDoc(doc(db, 'gabomarket_messages', id), {
+                id,
+                thread_id: threadId,
+                participants,
+                product_id: msg.productId || null,
+                product_name: msg.productName || 'Article',
+                sender_key: senderKey,
+                recipient_key: recipientKey,
+                author: msg.author || 'Membre',
+                text: msg.text || '',
+                time: msg.time || new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' }),
+                created_at: serverTimestamp()
+            }, { merge: true });
+        };
+
+        window.pushPriceAgreementToFirebase = async function pushPriceAgreementToFirebase(agreementKey, threadId, productId, price) {
+            if (!db || !agreementKey) return;
+            const docId = encodeURIComponent(agreementKey);
+            await setDoc(doc(db, 'gabomarket_price_agreements', docId), {
+                agreement_key: agreementKey,
+                thread_id: threadId,
+                product_id: productId,
+                price: Number(price),
+                updated_at: serverTimestamp()
+            }, { merge: true });
+        };
+
+        window.pushOrderToFirebase = async function pushOrderToFirebase(order) {
+            if (!db || !order || !order.id) return;
+            lastKnownOrderIds.add(order.id);
+            await setDoc(doc(db, 'gabomarket_orders', order.id), {
+                ...order,
+                seller_key: safeKey(order.sellerId || order.seller),
+                buyer_key: safeKey(order.buyerId || order.buyerAccount),
+                updated_at: serverTimestamp()
+            }, { merge: true });
+        };
+
+        window.pushProductToFirebase = async function pushProductToFirebase(prod) {
+            if (!db || !prod || !prod.id) return;
+            await setDoc(doc(db, 'gabomarket_products', prod.id), {
+                ...prod,
+                seller_key: safeKey(prod.sellerId || prod.seller),
+                updated_at: serverTimestamp()
+            }, { merge: true });
+        };
+
+        window.deleteProductFromFirebase = async function deleteProductFromFirebase(productId) {
+            if (!db || !productId) return;
+            await deleteDoc(doc(db, 'gabomarket_products', productId)).catch(() => {});
+        };
+
+        window.startFirestoreSync = function startFirestoreSync() {
+            if (!db || syncStarted) return;
+            syncStarted = true;
+
+            // 1. Messages en temps réel
+            const msgQuery = query(collection(db, 'gabomarket_messages'), orderBy('created_at', 'asc'));
+            onSnapshot(msgQuery, (snapshot) => {
+                const myKey = getCurrentParticipantKey();
+                if (!myKey) return;
+
+                const grouped = {};
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (!d || !d.thread_id) return;
+                    const parts = Array.from(new Set((Array.isArray(d.participants) ? d.participants : []).map(safeKey)));
+                    const canSee = !!state.isOwnerAuthenticated || parts.includes(myKey) || String(d.thread_id).includes(myKey);
+                    if (!canSee) return;
+
+                    const tid = d.thread_id;
+                    grouped[tid] = grouped[tid] || [];
+                    grouped[tid].push({
+                        id: d.id || docSnap.id,
+                        productId: d.product_id || null,
+                        productName: d.product_name || 'Article',
+                        senderKey: d.sender_key,
+                        recipientKey: d.recipient_key,
+                        author: d.author || 'Membre',
+                        text: d.text || '',
+                        time: d.time || ''
+                    });
+                });
+
+                let changed = false;
+                let notifiedNewMsg = null;
+                state.chats = state.chats || {};
+
+                for (const [tid, cloudMsgs] of Object.entries(grouped)) {
+                    const localMsgs = state.chats[tid] || [];
+                    const localIds = new Set(localMsgs.map(m => m.id).filter(Boolean));
+                    const newIncoming = cloudMsgs.filter(m => m.id && !localIds.has(m.id));
+
+                    if (newIncoming.length > 0 || cloudMsgs.length !== localMsgs.length) {
+                        state.chats[tid] = cloudMsgs;
+                        changed = true;
+
+                        const last = newIncoming[newIncoming.length - 1] || cloudMsgs[cloudMsgs.length - 1];
+                        if (last && last.id && !lastKnownMsgIds.has(last.id) && safeKey(last.senderKey) !== myKey) {
+                            notifiedNewMsg = { author: last.author || 'Nouveau message', text: last.text || '' };
+                            if (tid !== activeChatThreadId) {
+                                state.unreadByThread = state.unreadByThread || {};
+                                state.unreadByThread[tid] = state.unreadByThread[tid] || { seller: 0, buyer: 0 };
+                                const prod = state.products.find(p => p.id === last.productId);
+                                const amSeller = state.userRole === 'seller' || isProductSeller(prod);
+                                if (amSeller) state.unreadByThread[tid].seller += newIncoming.length || 1;
+                                else state.unreadByThread[tid].buyer += newIncoming.length || 1;
+                            }
+                        }
+                    }
+                    cloudMsgs.forEach(m => { if (m.id) lastKnownMsgIds.add(m.id); });
+                }
+
+                if (changed) {
+                    saveState();
+                    renderMessagesTab();
+                    if (!document.getElementById('chat-direct-view')?.classList.contains('hidden')) {
+                        renderChatHeaderAndMessages();
+                    }
+                    render();
+                    if (notifiedNewMsg) showToast(notifiedNewMsg.author, notifiedNewMsg.text);
+                }
+            });
+
+            // 2. Accords de prix en temps réel
+            onSnapshot(collection(db, 'gabomarket_price_agreements'), (snapshot) => {
+                let changed = false;
+                state.priceAgreements = state.priceAgreements || {};
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d?.agreement_key && typeof d.price === 'number' && state.priceAgreements[d.agreement_key] !== d.price) {
+                        state.priceAgreements[d.agreement_key] = d.price;
+                        changed = true;
+                    }
+                });
+                if (changed) {
+                    saveState();
+                    if (!document.getElementById('chat-direct-view')?.classList.contains('hidden')) renderChatHeaderAndMessages();
+                    render();
+                }
+            });
+
+            // 3. Commandes & ventes en temps réel (client, vendeur, propriétaire)
+            onSnapshot(collection(db, 'gabomarket_orders'), (snapshot) => {
+                const cloudOrders = [];
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d && d.id) cloudOrders.push(d);
+                });
+                cloudOrders.sort((a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, '')));
+
+                const prevOrdersMap = new Map((state.orders || []).map(o => [o.id, o]));
+                const mergedMap = new Map();
+                for (const o of (state.orders || [])) mergedMap.set(o.id, o);
+                for (const co of cloudOrders) mergedMap.set(co.id, co);
+
+                const nextOrders = Array.from(mergedMap.values()).sort(
+                    (a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, ''))
+                );
+
+                let statusAlert = null;
+                for (const co of cloudOrders) {
+                    const prev = prevOrdersMap.get(co.id);
+                    if (!lastKnownOrderIds.has(co.id)) {
+                        statusAlert = { title: 'Nouvelle commande', body: `${co.productName} — ${formatFCFA(co.amount)}` };
+                    } else if (prev && prev.status !== co.status) {
+                        statusAlert = { title: `Commande ${co.id}`, body: `Statut : ${co.status}` };
+                    }
+                    lastKnownOrderIds.add(co.id);
+                }
+
+                // Recalcul séquestre & soldes à partir des commandes validées/séquestre si synchronisées
+                const escrowTotal = nextOrders
+                    .filter(o => String(o.status || '').includes('Séquestre'))
+                    .reduce((s, o) => s + Number(o.amount || 0), 0);
+
+                state.orders = nextOrders;
+                state.escrowBalance = escrowTotal;
+                saveState();
+                render();
+                if (statusAlert) showToast(statusAlert.title, statusAlert.body);
+            });
+
+            // 4. Catalogue & stock en temps réel
+            onSnapshot(collection(db, 'gabomarket_products'), (snapshot) => {
+                if (snapshot.empty && (state.products || []).length > 0) return;
+                const cloudProducts = [];
+                snapshot.forEach((docSnap) => {
+                    const d = docSnap.data();
+                    if (d && d.id) cloudProducts.push(d);
+                });
+                if (!cloudProducts.length) return;
+
+                const byId = new Map((state.products || []).map(p => [p.id, p]));
+                for (const cp of cloudProducts) {
+                    const local = byId.get(cp.id);
+                    byId.set(cp.id, { ...local, ...cp, image: cp.image || local?.image || '' });
+                }
+                state.products = Array.from(byId.values()).sort(
+                    (a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, ''))
+                );
+                saveState();
+                renderVitrineShowcase();
+                render();
+            });
+        };
+
+        if (state.currentUser) window.startFirestoreSync();
     </script>
 </body>
 </html>
