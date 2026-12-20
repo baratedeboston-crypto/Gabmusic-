@@ -108,6 +108,14 @@
             vertical-align: middle; margin-left: 6px;
         }
 
+        .risk-pill {
+            display: inline-flex; align-items: center; gap: 4px;
+            padding: 2px 8px; border-radius: 999px; font-size: 10px; font-weight: 800;
+        }
+        .risk-low { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+        .risk-mid { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+        .risk-high { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
         @keyframes floatVitrine { 0%, 100% { transform: translateY(0px); } 50% { transform: translateY(-7px); } }
         @keyframes marqueeVitrine { 0% { transform: translateX(0); } 100% { transform: translateX(-50%); } }
         .vitrine-float { animation: floatVitrine 3.6s ease-in-out infinite; }
@@ -304,7 +312,7 @@
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs max-h-[90vh] overflow-y-auto">
             <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-slate-900">Fiche acheteur & Paiement manuel</h3><button type="button" onclick="closeModal('checkout-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
             <p id="checkout-product-summary" class="text-emerald-700 font-bold bg-emerald-50 p-2.5 rounded-xl"></p>
-            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950">Sans puce marchand : effectuez le dépôt <b>Libertis</b> hors application (ou Crypto manuelle) puis saisissez la référence.</div>
+            <div class="rounded-xl bg-amber-50 border border-amber-200 p-2.5 text-[11px] text-amber-950">Sans puce marchand : effectuez le dépôt <b>Libertis</b> hors application (ou Crypto manuelle) puis saisissez une référence unique. Répartition : <b>85 % vendeur / 15 % plateforme</b>.</div>
             <form onsubmit="submitBuyerCheckout(event)" class="space-y-2">
                 <input type="text" id="buyer-fullname" required placeholder="Nom complet de l'acheteur" class="w-full border border-slate-300 rounded-xl p-2.5">
                 <div class="grid grid-cols-2 gap-2">
@@ -335,8 +343,8 @@
     <div id="dispute-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-5 space-y-3 text-xs">
             <div class="flex justify-between items-center"><h3 class="font-bold text-sm text-red-700">Signaler un litige</h3><button type="button" onclick="closeModal('dispute-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button></div>
-            <textarea id="dispute-reason" rows="3" placeholder="Décrivez le problème..." class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
-            <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer</button>
+            <textarea id="dispute-reason" rows="3" placeholder="Décrivez le problème (produit non conforme, colis absent...)" class="w-full border border-slate-300 rounded-xl p-2.5"></textarea>
+            <button type="button" onclick="submitDispute()" class="w-full bg-red-600 text-white font-bold py-2.5 rounded-xl">Envoyer (Priorité haute)</button>
         </div>
     </div>
 
@@ -504,7 +512,7 @@
                 <div class="bg-white rounded-2xl border border-slate-200 p-4">
                     <h3 class="text-sm font-bold text-slate-900 mb-2">Mettre un article en ligne</h3>
                     <div id="seller-split-notice" class="hidden rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 mb-3">
-                        <b>Répartition vendeur :</b> 85 % vendeur • 15 % plateforme.
+                        <b>Répartition vendeur :</b> 85 % vendeur • 15 % plateforme. Les comptes à risque élevé sont limités automatiquement.
                     </div>
                     <form id="add-product-form" onsubmit="addProduct(event)" class="space-y-3">
                         <input type="text" id="prod-name" oninput="previewCategory()" required placeholder="Nom de l'article" class="w-full text-xs border border-slate-300 rounded-xl p-2.5">
@@ -558,7 +566,7 @@
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
-                        <span class="text-[11px] text-slate-500 block">Solde vendeur</span>
+                        <span class="text-[11px] text-slate-500 block">Solde vendeur (85 %)</span>
                         <span class="text-lg font-extrabold text-slate-900" id="stat-revenue">0 FCFA</span>
                         <span class="text-[10px] text-emerald-600 block mt-1" id="stat-orders-count">0 vente</span>
                     </div>
@@ -590,14 +598,18 @@
 
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
-                    <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
+                    <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio (15 %)</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
                     <div class="bg-white p-4 rounded-2xl border border-slate-200"><span class="text-[11px] text-slate-500 block">Séquestre global</span><span class="text-lg font-extrabold text-slate-900" id="owner-escrow-balance">0 FCFA</span></div>
+                </div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Scores de risque vendeurs</h3><span id="owner-risk-summary" class="text-[11px] font-bold text-slate-500">0</span></div>
+                    <div id="owner-risk-list" class="space-y-2 text-xs max-h-60 overflow-y-auto"></div>
                 </div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <div class="flex items-center justify-between"><h3 class="text-sm font-bold text-slate-900">Membres inscrits</h3><span id="owner-members-count" class="text-[11px] font-bold text-emerald-700">0</span></div>
                     <div id="owner-members-list" class="space-y-2 text-xs max-h-72 overflow-y-auto"></div>
                 </div>
-                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2"><h3 class="text-sm font-bold text-slate-900">Litiges</h3><div id="owner-disputes-list" class="space-y-2 text-xs"></div></div>
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2"><h3 class="text-sm font-bold text-slate-900">Litiges (Priorité haute)</h3><div id="owner-disputes-list" class="space-y-2 text-xs"></div></div>
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
                     <h3 class="text-sm font-bold text-slate-900">Journal de retrait commissions</h3>
                     <select id="owner-payout-method" class="w-full text-xs border border-slate-300 rounded-xl p-2.5 bg-white"><option value="Libertis">Libertis (Manuel)</option><option value="Crypto">Crypto (Manuel)</option></select>
@@ -613,7 +625,7 @@
     </div>
 
     <script>
-        const STORAGE_KEY = 'gabomarket_state_v12';
+        const STORAGE_KEY = 'gabomarket_state_v13';
         const OWNER_PASSWORD_STRICT = 'Tessa2003@';
 
         const defaultState = {
@@ -673,6 +685,84 @@
             const threadId = makePairThreadId(prod.sellerId || prod.seller, buyerKey);
             const agreed = state.priceAgreements?.[getAgreementKey(threadId, prod.id)];
             return typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
+        }
+
+        // --- ALGORITHME DE RISQUE VENDEUR (Faible / Moyen / Élevé) ---
+        function computeSellerRisk(sellerKeyOrName) {
+            const targetKey = normalizeKey(sellerKeyOrName);
+            const orders = (state.orders || []).filter(
+                o => normalizeKey(o.sellerId || o.seller) === targetKey || o.seller === sellerKeyOrName
+            );
+            const total = orders.length;
+            const disputes = orders.filter(o => o.status === 'Litige' || o.dispute).length;
+            const refunded = orders.filter(o => o.status === 'Remboursée').length;
+            const validated = orders.filter(o => o.status === 'Validée').length;
+
+            let score = 70 + validated * 5 - disputes * 25 - refunded * 20;
+            score = Math.max(0, Math.min(100, score));
+
+            const level = score < 40 ? 'Élevé' : score < 70 ? 'Moyen' : 'Faible';
+            return { score, level, total, disputes, refunded, validated };
+        }
+
+        function riskBadgeHtml(sellerKeyOrName) {
+            const r = computeSellerRisk(sellerKeyOrName);
+            const cls = r.level === 'Élevé' ? 'risk-high' : r.level === 'Moyen' ? 'risk-mid' : 'risk-low';
+            return `<span class="risk-pill ${cls}" title="Score confiance ${r.score}/100">Risque ${r.level} (${r.score})</span>`;
+        }
+
+        function enforceRiskAutoGuard() {
+            const sellerKeys = new Set();
+            (state.products || []).forEach(p => sellerKeys.add(p.sellerId || p.seller));
+            (state.orders || []).forEach(o => sellerKeys.add(o.sellerId || o.seller));
+
+            sellerKeys.forEach(key => {
+                if (!key || key === 'OWNER') return;
+                const r = computeSellerRisk(key);
+                if (r.disputes >= 3 || (r.level === 'Élevé' && r.disputes >= 2)) {
+                    if (!state.restrictedSellers.includes(key)) {
+                        state.restrictedSellers.push(key);
+                    }
+                }
+            });
+        }
+
+        function recalculateFinancialBalances() {
+            const orders = state.orders || [];
+            const escrowTotal = orders
+                .filter(o => String(o.status || '').includes('Séquestre'))
+                .reduce((s, o) => s + Number(o.amount || 0), 0);
+
+            const validatedOrders = orders.filter(o => o.status === 'Validée');
+            const totalCommission = validatedOrders.reduce(
+                (s, o) => s + Number(o.commissionShare ?? Math.round(Number(o.amount || 0) * 0.15)),
+                0
+            );
+            const ownerWithdrawn = (state.ownerPayouts || []).reduce((s, p) => s + Number(p.amount || 0), 0);
+
+            const myKey = getCurrentParticipantKey();
+            const myValidatedSellerOrders = validatedOrders.filter(
+                o => normalizeKey(o.sellerId || o.seller) === myKey || o.seller === state.currentUser
+            );
+            const sellerEarned = myValidatedSellerOrders.reduce(
+                (s, o) => s + Number(o.sellerShare ?? Math.round(Number(o.amount || 0) * 0.85)),
+                0
+            );
+            const sellerWithdrawn = (state.sellerPayouts || []).reduce((s, p) => s + Number(p.amount || 0), 0);
+
+            state.escrowBalance = escrowTotal;
+            state.commissionBalance = Math.max(0, totalCommission - ownerWithdrawn);
+            state.sellerBalance = Math.max(0, sellerEarned - sellerWithdrawn);
+        }
+
+        function isDuplicatePaymentRef(method, coord) {
+            const clean = String(coord || '').trim().toLowerCase();
+            if (!clean) return false;
+            return (state.orders || []).some(o =>
+                o.status !== 'Remboursée' &&
+                String(o.payment?.method || '').toLowerCase() === String(method || '').toLowerCase() &&
+                String(o.payment?.coord || '').trim().toLowerCase() === clean
+            );
         }
 
         function migrateLegacyChats() {
@@ -790,7 +880,7 @@
             state.currentUser = `${member.firstname} ${member.lastname}`.trim();
             state.currentAccountId = member.id; state.userRole = member.role;
             state.authMethod = 'Inscription'; state.profileDetails = member; state.isOwnerAuthenticated = false;
-            migrateLegacyChats(); saveState(); enterApp();
+            migrateLegacyChats(); recalculateFinancialBalances(); saveState(); enterApp();
         }
         function submitDirectLogin(e) {
             e.preventDefault();
@@ -801,7 +891,7 @@
             state.currentUser = `${member.firstname} ${member.lastname}`.trim();
             state.currentAccountId = member.id; state.userRole = member.role || 'buyer';
             state.authMethod = 'Connexion'; state.profileDetails = member; state.isOwnerAuthenticated = false;
-            migrateLegacyChats(); saveState(); enterApp();
+            migrateLegacyChats(); recalculateFinancialBalances(); saveState(); enterApp();
         }
         function openForgotPasswordModal() {
             document.getElementById('reset-identifier').value = document.getElementById('login-identifier').value.trim();
@@ -845,7 +935,7 @@
             if (pwd === OWNER_PASSWORD_STRICT) {
                 state.currentUser = 'Propriétaire Certifié'; state.currentAccountId = 'OWNER';
                 state.userRole = 'owner'; state.isOwnerAuthenticated = true;
-                migrateLegacyChats(); saveState(); closeModal('owner-login-modal'); enterApp(); switchTab('owner');
+                migrateLegacyChats(); recalculateFinancialBalances(); saveState(); closeModal('owner-login-modal'); enterApp(); switchTab('owner');
             } else { err.textContent = 'Mot de passe propriétaire incorrect.'; err.classList.remove('hidden'); }
         }
         function applyRolePermissions() {
@@ -864,6 +954,8 @@
         }
         function enterApp() {
             migrateLegacyChats();
+            enforceRiskAutoGuard();
+            recalculateFinancialBalances();
             if (!document.getElementById('section-sold').classList.contains('hidden')) markSoldSeen();
             saveState();
             document.getElementById('auth-screen').classList.add('hidden');
@@ -903,7 +995,10 @@
         function addProduct(e) {
             e.preventDefault();
             const sellerKey = state.currentAccountId || 'Vendeur';
-            if (state.restrictedSellers.includes(sellerKey) || state.restrictedSellers.includes(state.currentUser)) return showToast('Compte restreint', 'Publication suspendue.');
+            const risk = computeSellerRisk(sellerKey);
+            if (state.restrictedSellers.includes(sellerKey) || state.restrictedSellers.includes(state.currentUser) || risk.level === 'Élevé') {
+                return showToast('Compte restreint', 'Publication suspendue suite au niveau de risque élevé.');
+            }
             const file = document.getElementById('prod-img-file').files[0];
             if (!file) return;
             const ownerBadge = !!document.getElementById('prod-owner-badge').checked;
@@ -998,9 +1093,14 @@
             e.preventDefault();
             const prod = state.products.find(p => p.id === pendingCheckoutProductId);
             if (!prod || isSoldOut(prod)) return;
+            const method = document.getElementById('buyer-payment-method').value;
+            const coord = document.getElementById('buyer-payment-coord').value.trim();
+            if (isDuplicatePaymentRef(method, coord)) {
+                return showToast('Référence déjà utilisée', 'Cette référence SMS / TxID a déjà été enregistrée sur une commande.');
+            }
             const unitPrice = getEffectivePrice(prod);
             const buyer = { fullname: document.getElementById('buyer-fullname').value.trim(), country: document.getElementById('buyer-country').value.trim(), city: document.getElementById('buyer-city').value.trim(), address: document.getElementById('buyer-address').value.trim(), phone: document.getElementById('buyer-phone').value.trim() };
-            const payment = { method: document.getElementById('buyer-payment-method').value, coord: document.getElementById('buyer-payment-coord').value.trim() };
+            const payment = { method, coord };
             if (prod.stockType === 'limited') prod.stock -= 1;
             const idx = state.cart.findIndex(c => c.id === prod.id);
             if (idx !== -1) state.cart.splice(idx, 1);
@@ -1012,6 +1112,7 @@
                 status: 'En attente vérification SMS', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
             };
             state.orders.unshift(order);
+            recalculateFinancialBalances();
             saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(order);
             if (typeof window.pushProductToFirebase === 'function') window.pushProductToFirebase(prod);
@@ -1022,7 +1123,8 @@
             if (!state.isOwnerAuthenticated) return;
             const o = state.orders.find(x => x.id === orderId);
             if (!o || o.status !== 'En attente vérification SMS') return;
-            o.status = 'Paiement envoyé (Séquestre)'; state.escrowBalance += o.amount;
+            o.status = 'Paiement envoyé (Séquestre)';
+            recalculateFinancialBalances();
             saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render(); showToast('Dépôt vérifié', `${o.id} passé en séquestre.`);
@@ -1030,8 +1132,8 @@
         function releaseEscrow(orderId) {
             const o = state.orders.find(x => x.id === orderId);
             if (!o || !o.status.includes('Séquestre')) return;
-            o.status = 'Validée'; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount);
-            state.sellerBalance += o.sellerShare; state.commissionBalance += o.commissionShare;
+            o.status = 'Validée';
+            recalculateFinancialBalances();
             saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render(); document.getElementById('rating-modal').classList.remove('hidden');
@@ -1042,18 +1144,31 @@
             const o = state.orders.find(x => x.id === activeDisputeOrderId);
             if (!o || !reason) return;
             o.status = 'Litige'; o.dispute = { reason };
+            enforceRiskAutoGuard();
             saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             closeModal('dispute-modal'); render();
         }
         function ownerRefundOrder(orderId) {
             const o = state.orders.find(x => x.id === orderId); if (!o) return;
-            state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée';
+            o.status = 'Remboursée';
+            enforceRiskAutoGuard();
+            recalculateFinancialBalances();
             saveState();
             if (typeof window.pushOrderToFirebase === 'function') window.pushOrderToFirebase(o);
             render();
         }
-        function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
+        function ownerRestrictSeller(seller) {
+            if (!state.restrictedSellers.includes(seller)) {
+                state.restrictedSellers.push(seller); saveState(); render();
+                showToast('Vendeur restreint', `${seller} est suspendu de publication.`);
+            }
+        }
+        function ownerUnrestrictSeller(seller) {
+            state.restrictedSellers = (state.restrictedSellers || []).filter(s => s !== seller);
+            saveState(); render();
+            showToast('Restriction levée', `${seller} peut à nouveau publier.`);
+        }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
 
         function togglePriceDrawer() { document.getElementById('chat-price-drawer')?.classList.toggle('hidden'); }
@@ -1241,9 +1356,10 @@
             const account = document.getElementById('payout-account').value.trim();
             const amount = Number(document.getElementById('payout-amount').value);
             if (!account || amount <= 0 || amount > state.sellerBalance) return showToast('Retrait refusé', 'Solde insuffisant.');
-            state.sellerBalance -= amount;
             state.sellerPayouts.unshift({ id: 'CONF-' + Date.now().toString().slice(-6), method, account, amount, date: new Date().toLocaleString('fr-FR') });
+            recalculateFinancialBalances();
             saveState(); render();
+            showToast('Retrait enregistré', 'Exécutez le virement hors app et conservez la preuve.');
         }
         function requestOwnerPayout() {
             if (!state.isOwnerAuthenticated) return;
@@ -1251,13 +1367,15 @@
             const dest = document.getElementById('owner-payout-dest').value.trim();
             const amount = Number(document.getElementById('owner-payout-amount').value);
             if (!dest || amount <= 0 || amount > state.commissionBalance) return showToast('Retrait refusé', 'Réserve insuffisante.');
-            state.commissionBalance -= amount;
             state.ownerPayouts.unshift({ method, dest, amount, date: new Date().toLocaleString('fr-FR') });
+            recalculateFinancialBalances();
             saveState(); render();
+            showToast('Retrait réserve enregistré', 'Exécutez le transfert hors app vers votre destination.');
         }
         function stockLabel(p) { return isSoldOut(p) ? 'Vendu' : (p.stockType === 'continuous' ? 'Stock continu' : `Stock : ${p.stock}`); }
 
         function render() {
+            recalculateFinancialBalances();
             const isOwner = !!state.isOwnerAuthenticated;
             document.getElementById('wallet-balance').textContent = formatFCFA(state.sellerBalance);
             document.getElementById('cart-count-badge').textContent = state.cart.length;
@@ -1315,8 +1433,9 @@
                     </div>
                     <div class="p-3.5 space-y-2">
                         <div class="flex justify-between items-center font-bold text-sm"><span>${x.name}${blueBadge}</span><span class="text-emerald-700">${formatFCFA(unitPrice)}</span></div>
+                        <div class="flex items-center justify-between gap-2">${riskBadgeHtml(x.sellerId || x.seller)}<span class="text-[11px] text-slate-500">${x.city} - ${x.quarter}</span></div>
                         <p class="text-xs text-slate-600">${x.desc || ''}</p>
-                        <div class="text-[11px] text-slate-500 flex justify-between"><span>${x.city} - ${x.quarter}</span><span>${stockLabel(x)}</span></div>
+                        <div class="text-[11px] text-slate-500 flex justify-between"><span>${stockLabel(x)}</span><span>85/15 séquestre</span></div>
                         <div class="listing-published-date">Publié le ${x.publishedDate}${isOwner ? ` • ${x.seller}` : ''}</div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
                             <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 bg-white flex items-center justify-center"><span>Discuter</span>${unreadBadge}</button>
@@ -1365,12 +1484,44 @@
             document.getElementById('orders-list').innerHTML = myOrders.map(o => `
                 <div class="p-3 rounded-xl border bg-slate-50 text-xs space-y-1">
                     <div class="flex justify-between font-bold"><span>${o.id} — ${o.productName}</span><span>${o.status}</span></div>
-                    <div>${formatFCFA(o.amount)} • ${o.payment.method}${isOwner ? ` (Réf: ${o.payment.coord})` : ''}</div>
-                    ${isOwner ? `<div class="text-[11px] text-slate-600">Acheteur : <b>${o.buyer.fullname}</b> • ${o.buyer.phone} • ${o.buyer.city} - ${o.buyer.address}</div>` : ''}
+                    <div>${formatFCFA(o.amount)} (Vendeur: ${formatFCFA(o.sellerShare)} • Réserve: ${formatFCFA(o.commissionShare)}) • ${o.payment.method}${isOwner ? ` (Réf: ${o.payment.coord})` : ''}</div>
+                    ${isOwner ? `<div class="text-[11px] text-slate-600">Acheteur : <b>${o.buyer.fullname}</b> • ${o.buyer.phone} • ${o.buyer.city} - ${o.buyer.address} • Vendeur : ${o.seller} ${riskBadgeHtml(o.sellerId || o.seller)}</div>` : ''}
                     ${isOwner && o.status === 'En attente vérification SMS' ? `<button type="button" onclick="ownerConfirmManualDeposit('${o.id}')" class="px-3 py-1 rounded-lg bg-amber-600 text-white font-bold mt-1">Valider le dépôt SMS</button>` : ''}
                     ${o.status.includes('Séquestre') ? `<div class="flex gap-2 pt-1"><button type="button" onclick="releaseEscrow('${o.id}')" class="px-3 py-1 rounded-lg bg-emerald-600 text-white font-bold">Confirmer réception</button><button type="button" onclick="openDisputeModal('${o.id}')" class="px-3 py-1 rounded-lg bg-red-100 text-red-700 font-bold">Litige</button></div>` : ''}
                 </div>
             `).join('') || '<p class="text-xs text-slate-400">Aucune commande.</p>';
+
+            // Scores de risque vendeurs (Portail Proprio)
+            const riskListEl = document.getElementById('owner-risk-list');
+            const riskSummaryEl = document.getElementById('owner-risk-summary');
+            if (riskListEl && riskSummaryEl) {
+                if (!isOwner) {
+                    riskListEl.innerHTML = '';
+                    riskSummaryEl.textContent = '0';
+                } else {
+                    const sellersMap = new Map();
+                    (state.products || []).forEach(p => sellersMap.set(p.sellerId || p.seller, p.seller || p.sellerId));
+                    (state.orders || []).forEach(o => sellersMap.set(o.sellerId || o.seller, o.seller || o.sellerId));
+                    const entries = Array.from(sellersMap.entries()).filter(([k]) => k && k !== 'OWNER');
+                    riskSummaryEl.textContent = `${entries.length} vendeur(s)`;
+                    riskListEl.innerHTML = entries.map(([key, label]) => {
+                        const r = computeSellerRisk(key);
+                        const isRestricted = (state.restrictedSellers || []).includes(key) || (state.restrictedSellers || []).includes(label);
+                        return `
+                            <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+                                <div class="min-w-0">
+                                    <div class="font-bold text-slate-900 truncate">${label} ${riskBadgeHtml(key)}</div>
+                                    <div class="text-[11px] text-slate-500">${r.validated} validée(s) • ${r.disputes} litige(s) • ${r.refunded} remboursée(s)</div>
+                                </div>
+                                ${isRestricted
+                                    ? `<button type="button" onclick="ownerUnrestrictSeller('${key}')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold shrink-0">Lever</button>`
+                                    : `<button type="button" onclick="ownerRestrictSeller('${key}')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold shrink-0">Restreindre</button>`
+                                }
+                            </div>
+                        `;
+                    }).join('') || '<p class="text-slate-400">Aucun vendeur à évaluer.</p>';
+                }
+            }
 
             const ownerMembersEl = document.getElementById('owner-members-list');
             const ownerMembersCountEl = document.getElementById('owner-members-count');
@@ -1383,7 +1534,7 @@
                 }
             }
 
-            document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `<div class="p-2.5 rounded-xl border border-red-200 bg-red-50 space-y-1"><b>${o.id}</b>: ${o.dispute.reason}<div class="flex gap-2"><button type="button" onclick="ownerRefundOrder('${o.id}')" class="px-2 py-1 rounded bg-slate-900 text-white">Rembourser</button><button type="button" onclick="ownerRestrictSeller('${o.seller}')" class="px-2 py-1 rounded bg-red-600 text-white">Restreindre</button></div></div>`).join('') || '<p class="text-slate-400">Aucun litige.</p>';
+            document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `<div class="p-2.5 rounded-xl border border-red-200 bg-red-50 space-y-1"><div class="flex items-center justify-between gap-2"><b>${o.id} • ${o.seller}</b>${riskBadgeHtml(o.sellerId || o.seller)}</div><div>${o.dispute.reason}</div><div class="flex gap-2"><button type="button" onclick="ownerRefundOrder('${o.id}')" class="px-2 py-1 rounded bg-slate-900 text-white">Rembourser</button><button type="button" onclick="ownerRestrictSeller('${o.sellerId || o.seller}')" class="px-2 py-1 rounded bg-red-600 text-white">Restreindre</button></div></div>`).join('') || '<p class="text-slate-400">Aucun litige.</p>';
             document.getElementById('seller-payouts-list').innerHTML = state.sellerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-emerald-50 flex justify-between"><span>${x.id} • ${x.method}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
             document.getElementById('owner-payouts-list').innerHTML = state.ownerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-amber-50 flex justify-between"><span>${x.method} • ${x.dest}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
 
@@ -1495,7 +1646,6 @@
             if (!db || syncStarted) return;
             syncStarted = true;
 
-            // 1. Messages en temps réel
             const msgQuery = query(collection(db, 'gabomarket_messages'), orderBy('created_at', 'asc'));
             onSnapshot(msgQuery, (snapshot) => {
                 const myKey = getCurrentParticipantKey();
@@ -1563,7 +1713,6 @@
                 }
             });
 
-            // 2. Accords de prix en temps réel
             onSnapshot(collection(db, 'gabomarket_price_agreements'), (snapshot) => {
                 let changed = false;
                 state.priceAgreements = state.priceAgreements || {};
@@ -1581,7 +1730,6 @@
                 }
             });
 
-            // 3. Commandes & ventes en temps réel (client, vendeur, propriétaire)
             onSnapshot(collection(db, 'gabomarket_orders'), (snapshot) => {
                 const cloudOrders = [];
                 snapshot.forEach((docSnap) => {
@@ -1610,19 +1758,14 @@
                     lastKnownOrderIds.add(co.id);
                 }
 
-                // Recalcul séquestre & soldes à partir des commandes validées/séquestre si synchronisées
-                const escrowTotal = nextOrders
-                    .filter(o => String(o.status || '').includes('Séquestre'))
-                    .reduce((s, o) => s + Number(o.amount || 0), 0);
-
                 state.orders = nextOrders;
-                state.escrowBalance = escrowTotal;
+                enforceRiskAutoGuard();
+                recalculateFinancialBalances();
                 saveState();
                 render();
                 if (statusAlert) showToast(statusAlert.title, statusAlert.body);
             });
 
-            // 4. Catalogue & stock en temps réel
             onSnapshot(collection(db, 'gabomarket_products'), (snapshot) => {
                 if (snapshot.empty && (state.products || []).length > 0) return;
                 const cloudProducts = [];
@@ -1640,6 +1783,7 @@
                 state.products = Array.from(byId.values()).sort(
                     (a, b) => Number(String(b.id).replace(/\D/g, '')) - Number(String(a.id).replace(/\D/g, ''))
                 );
+                enforceRiskAutoGuard();
                 saveState();
                 renderVitrineShowcase();
                 render();
