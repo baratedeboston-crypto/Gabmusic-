@@ -266,7 +266,7 @@
                     </div>
                 </form>
 
-                <!-- Boîte réservée/masquée en permanence côté public (confidentialité des inscrits) -->
+                <!-- Boîte masquée en permanence côté public (confidentialité des inscrits) -->
                 <div id="saved-members-box" class="hidden">
                     <div id="saved-members-list"></div>
                 </div>
@@ -399,16 +399,46 @@
         </div>
     </div>
 
-    <!-- Modal Discussion Vendeur -->
+    <!-- Modal Discussion dédiée + Négociation de prix -->
     <div id="chat-modal" class="fixed inset-0 bg-black/60 z-50 hidden flex items-center justify-center p-4">
         <div class="bg-white w-full max-w-sm rounded-2xl p-4 space-y-3">
-            <div class="flex justify-between items-center border-b border-slate-100 pb-2">
-                <h3 class="font-bold text-sm text-slate-900" id="chat-title">Discussion vendeur</h3>
-                <button type="button" onclick="closeModal('chat-modal')" class="text-slate-400"><i class="fa-solid fa-xmark"></i></button>
+            <div class="flex justify-between items-center border-b border-slate-100 pb-2 gap-2">
+                <div class="min-w-0">
+                    <div class="flex items-center gap-1.5">
+                        <h3 class="font-bold text-sm text-slate-900 truncate" id="chat-title">Discussion</h3>
+                        <span id="chat-peer-presence"></span>
+                    </div>
+                    <div class="text-[10px] text-slate-500 truncate" id="chat-subtitle">Article</div>
+                </div>
+                <button type="button" onclick="closeModal('chat-modal')" class="text-slate-400 shrink-0"><i class="fa-solid fa-xmark"></i></button>
             </div>
+
+            <select id="chat-thread-select" onchange="switchChatThread(this.value)" class="hidden w-full text-xs border border-slate-300 rounded-xl px-2.5 py-2 bg-slate-50"></select>
+
+            <div id="chat-price-banner" class="rounded-xl bg-emerald-50 border border-emerald-200 px-3 py-2 text-[11px] text-emerald-900 flex items-center justify-between gap-2">
+                <span id="chat-current-price">Prix actuel : 0 FCFA</span>
+                <span id="chat-agreed-tag" class="font-bold text-emerald-700"></span>
+            </div>
+
             <div id="chat-messages" class="space-y-2 max-h-56 overflow-y-auto text-xs bg-slate-50 p-3 rounded-xl"></div>
+
+            <!-- Accord de prix -->
+            <div class="border border-slate-200 rounded-xl p-2.5 space-y-2 bg-white">
+                <div class="text-[10px] font-bold text-slate-700 uppercase">Accord de prix (FCFA)</div>
+                <div class="flex gap-2">
+                    <input type="number" id="chat-offer-price" min="100" placeholder="Ex: 25000" class="flex-1 text-xs border border-slate-300 rounded-xl px-2.5 py-1.5">
+                    <button type="button" onclick="proposeOrAgreePrice()" class="bg-slate-900 text-white text-[11px] font-bold px-3 rounded-xl shrink-0">
+                        Valider l'accord
+                    </button>
+                </div>
+                <label class="flex items-center gap-1.5 text-[10px] text-slate-600 cursor-pointer">
+                    <input type="checkbox" id="chat-apply-catalog" class="rounded border-slate-300">
+                    <span>Appliquer aussi ce prix sur la fiche de l'article</span>
+                </label>
+            </div>
+
             <div class="flex gap-2">
-                <input type="text" id="chat-input" placeholder="Demander le prix, la disponibilité..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
+                <input type="text" id="chat-input" placeholder="Écrire un message..." class="flex-1 text-xs border border-slate-300 rounded-xl px-3 py-2">
                 <button type="button" onclick="sendChatMessage()" class="bg-emerald-600 text-white text-xs font-bold px-3.5 rounded-xl">Envoyer</button>
             </div>
         </div>
@@ -441,6 +471,10 @@
             </button>
             <button type="button" onclick="switchTab('seller')" id="tab-seller" class="hidden flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
                 <i class="fa-solid fa-plus-circle block text-sm mb-0.5"></i> Vendre
+            </button>
+            <button type="button" onclick="switchTab('messages')" id="tab-messages" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500 relative">
+                <i class="fa-solid fa-comments block text-sm mb-0.5"></i> Messages
+                <span id="msg-badge" class="hidden absolute top-1 right-2 bg-red-600 text-white text-[9px] font-bold px-1.5 rounded-full">0</span>
             </button>
             <button type="button" onclick="switchTab('dashboard')" id="tab-dashboard" class="flex-1 py-2.5 border-b-2 border-transparent text-slate-500">
                 <i class="fa-solid fa-receipt block text-sm mb-0.5"></i> Reçus
@@ -561,6 +595,14 @@
                 <div id="seller-products-list" class="space-y-3"></div>
             </section>
 
+            <section id="section-messages" class="hidden space-y-3">
+                <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
+                    <h3 class="text-sm font-bold text-slate-900">Discussions actives</h3>
+                    <p class="text-[11px] text-slate-500">Les messages reçus restent signalés même après reconnexion. Un point vert indique une session active.</p>
+                    <div id="messages-threads-list" class="space-y-2 text-xs"></div>
+                </div>
+            </section>
+
             <section id="section-dashboard" class="hidden space-y-4">
                 <div id="seller-stats-grid" class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-slate-200">
@@ -666,6 +708,9 @@
             orders: [],
             discovered: [],
             chats: {},
+            priceAgreements: {},
+            unreadByThread: {},
+            onlineAccounts: {},
             sellerPayouts: [],
             ownerPayouts: [],
             appRatings: []
@@ -673,6 +718,7 @@
 
         let state = loadState();
         let activeChatProductId = null;
+        let activeChatThreadId = null;
         let pendingCheckoutProductId = null;
         let activeDisputeOrderId = null;
         let vitrineSpeechIdx = 0;
@@ -701,6 +747,66 @@
 
         function closeModal(id) {
             document.getElementById(id).classList.add('hidden');
+        }
+
+        function getCurrentParticipantKey() {
+            if (state.isOwnerAuthenticated) return 'owner';
+            return state.currentAccountId || state.currentUser || 'visitor';
+        }
+
+        function makeThreadId(productId, buyerKey) {
+            return `${productId}__${buyerKey}`;
+        }
+
+        function isProductSeller(prod) {
+            if (!prod) return false;
+            if (state.isOwnerAuthenticated) return true;
+            return (state.currentAccountId && prod.sellerId === state.currentAccountId) || prod.seller === state.currentUser;
+        }
+
+        function getEffectivePrice(prod, buyerKey = getCurrentParticipantKey()) {
+            const threadId = makeThreadId(prod.id, buyerKey);
+            const agreed = state.priceAgreements?.[threadId];
+            return typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
+        }
+
+        function setAccountPresence(accountKey, isOnline) {
+            if (!accountKey) return;
+            state.onlineAccounts = state.onlineAccounts || {};
+            state.onlineAccounts[accountKey] = {
+                online: !!isOnline,
+                lastSeen: Date.now()
+            };
+        }
+
+        function isAccountOnline(accountKey) {
+            if (!accountKey) return false;
+            const entry = state.onlineAccounts?.[accountKey];
+            if (!entry || !entry.online) return false;
+            return (Date.now() - (entry.lastSeen || 0)) < 120000;
+        }
+
+        function renderPresenceDot(accountKey) {
+            if (!isAccountOnline(accountKey)) return '';
+            return '<span class="inline-block w-2.5 h-2.5 rounded-full bg-emerald-500 ring-2 ring-emerald-200 shrink-0" title="En ligne"></span>';
+        }
+
+        function getUnreadCountForThread(threadId, prod) {
+            const u = state.unreadByThread?.[threadId];
+            if (!u) return 0;
+            if (state.isOwnerAuthenticated) return (u.seller || 0) + (u.buyer || 0);
+            return (prod && isProductSeller(prod)) ? (u.seller || 0) : (u.buyer || 0);
+        }
+
+        function clearUnreadForThread(threadId, prod) {
+            if (!state.unreadByThread?.[threadId]) return;
+            if (state.isOwnerAuthenticated) {
+                state.unreadByThread[threadId] = { seller: 0, buyer: 0 };
+            } else if (prod && isProductSeller(prod)) {
+                state.unreadByThread[threadId].seller = 0;
+            } else {
+                state.unreadByThread[threadId].buyer = 0;
+            }
         }
 
         function setAuthMode(mode) {
@@ -795,7 +901,6 @@
             }
         }
 
-        /* Toujours masqué côté public pour protéger la confidentialité des inscrits */
         function renderSavedMembers() {
             const box = document.getElementById('saved-members-box');
             const list = document.getElementById('saved-members-list');
@@ -835,9 +940,9 @@
             state.authMethod = 'Inscription';
             state.profileDetails = member;
             state.isOwnerAuthenticated = false;
+            setAccountPresence(member.id, true);
             saveState();
 
-            /* Aucune notification de profil affichée à l'inscription */
             enterApp();
         }
 
@@ -857,6 +962,7 @@
             state.authMethod = 'Connexion';
             state.profileDetails = member;
             state.isOwnerAuthenticated = false;
+            setAccountPresence(member.id, true);
             saveState();
             enterApp();
         }
@@ -906,11 +1012,21 @@
             }
         });
 
+        setInterval(() => {
+            if (state.currentUser && document.visibilityState === 'visible') {
+                setAccountPresence(getCurrentParticipantKey(), true);
+                saveState();
+                renderMessagesTab();
+            }
+        }, 30000);
+
         function formatFCFA(amount) {
             return `${Number(amount || 0).toLocaleString('fr-FR')} FCFA`;
         }
 
         function logout() {
+            const prevKey = getCurrentParticipantKey();
+            setAccountPresence(prevKey, false);
             state.currentUser = null;
             state.currentAccountId = null;
             state.isOwnerAuthenticated = false;
@@ -936,6 +1052,7 @@
                 state.currentAccountId = 'OWNER';
                 state.userRole = 'owner';
                 state.isOwnerAuthenticated = true;
+                setAccountPresence('owner', true);
                 saveState();
                 closeModal('owner-login-modal');
                 enterApp();
@@ -963,6 +1080,8 @@
         }
 
         function enterApp() {
+            setAccountPresence(getCurrentParticipantKey(), true);
+            saveState();
             document.getElementById('auth-screen').classList.add('hidden');
             document.getElementById('app-screen').classList.remove('hidden');
             applyRolePermissions();
@@ -972,7 +1091,7 @@
         function switchTab(tab) {
             if (tab === 'owner' && !state.isOwnerAuthenticated) return;
             if ((tab === 'seller' || tab === 'payouts') && state.userRole !== 'seller' && !state.isOwnerAuthenticated) return;
-            ['buyer', 'seller', 'dashboard', 'payouts', 'owner'].forEach(t => {
+            ['buyer', 'seller', 'messages', 'dashboard', 'payouts', 'owner'].forEach(t => {
                 document.getElementById(`section-${t}`).classList.toggle('hidden', t !== tab);
                 const btn = document.getElementById(`tab-${t}`);
                 if (btn) {
@@ -1057,7 +1176,7 @@
         function addToCart(id) {
             const prod = state.products.find(p => p.id === id);
             if (!prod || isSoldOut(prod)) return;
-            state.cart.push({ id: prod.id, name: prod.name, price: prod.price });
+            state.cart.push({ id: prod.id, name: prod.name, price: getEffectivePrice(prod) });
             saveState();
             render();
         }
@@ -1079,8 +1198,9 @@
             const prod = state.products.find(p => p.id === id);
             if (!prod || isSoldOut(prod)) return;
             pendingCheckoutProductId = id;
+            const unitPrice = getEffectivePrice(prod);
             if (!state.discovered.some(d => d.id === prod.id)) state.discovered.unshift({ id: prod.id, name: prod.name, date: new Date().toLocaleString('fr-FR') });
-            document.getElementById('checkout-product-summary').textContent = `${prod.name} — ${formatFCFA(prod.price)}`;
+            document.getElementById('checkout-product-summary').textContent = `${prod.name} — ${formatFCFA(unitPrice)}`;
             updatePaymentCoordPlaceholder();
             const p = state.profileDetails;
             if (p) {
@@ -1095,6 +1215,7 @@
             e.preventDefault();
             const prod = state.products.find(p => p.id === pendingCheckoutProductId);
             if (!prod || isSoldOut(prod)) return;
+            const unitPrice = getEffectivePrice(prod);
             const buyer = {
                 fullname: document.getElementById('buyer-fullname').value.trim(),
                 country: document.getElementById('buyer-country').value.trim(),
@@ -1104,14 +1225,14 @@
             };
             const payment = { method: document.getElementById('buyer-payment-method').value, coord: document.getElementById('buyer-payment-coord').value.trim() };
             if (prod.stockType === 'limited') prod.stock -= 1;
-            state.escrowBalance += prod.price;
+            state.escrowBalance += unitPrice;
             const idx = state.cart.findIndex(c => c.id === prod.id);
             if (idx !== -1) state.cart.splice(idx, 1);
             state.orders.unshift({
                 id: 'REC-' + Date.now(), productId: prod.id, productName: prod.name,
                 seller: prod.seller || 'Vendeur', sellerId: prod.sellerId || null,
                 buyerAccount: state.currentUser || 'Acheteur', buyerId: state.currentAccountId || null,
-                amount: prod.price, sellerShare: Math.round(prod.price * 0.85), commissionShare: Math.round(prod.price * 0.15),
+                amount: unitPrice, sellerShare: Math.round(unitPrice * 0.85), commissionShare: Math.round(unitPrice * 0.15),
                 status: 'Paiement envoyé (Séquestre)', soldDate: new Date().toLocaleString('fr-FR'), buyer, payment, dispute: null
             });
             saveState(); closeModal('checkout-modal'); e.target.reset(); render(); switchTab('dashboard');
@@ -1135,22 +1256,203 @@
         function ownerRefundOrder(orderId) { const o = state.orders.find(x => x.id === orderId); if (!o) return; state.escrowBalance = Math.max(0, state.escrowBalance - o.amount); o.status = 'Remboursée'; saveState(); render(); }
         function ownerRestrictSeller(seller) { if (!state.restrictedSellers.includes(seller)) { state.restrictedSellers.push(seller); saveState(); render(); } }
         function saveAppRating(stars) { state.appRatings.push({ stars }); saveState(); closeModal('rating-modal'); render(); }
-        function openChat(id) { activeChatProductId = id; renderChatMessages(); document.getElementById('chat-modal').classList.remove('hidden'); }
-        function renderChatMessages() {
-            const msgs = state.chats[activeChatProductId] || [];
-            document.getElementById('chat-messages').innerHTML = msgs.map(m => {
-                const label = state.isOwnerAuthenticated ? m.author : (m.mine ? 'Vous' : 'Vendeur');
-                return `<div class="p-2 rounded-lg bg-white border"><b>${label}</b>: ${m.text}</div>`;
-            }).join('') || '<p class="text-slate-400">Aucun message.</p>';
+
+        function openChat(productId, forcedThreadId = null) {
+            const prod = state.products.find(p => p.id === productId);
+            if (!prod) return;
+            activeChatProductId = productId;
+
+            const select = document.getElementById('chat-thread-select');
+            const allThreads = Object.keys(state.chats || {}).filter(tid => tid.startsWith(productId + '__'));
+            const viewerKey = getCurrentParticipantKey();
+            const defaultThread = makeThreadId(productId, viewerKey);
+
+            if (isProductSeller(prod) && allThreads.length > 0) {
+                select.classList.remove('hidden');
+                select.innerHTML = allThreads.map((tid, i) => {
+                    const count = (state.chats[tid] || []).length;
+                    const u = getUnreadCountForThread(tid, prod);
+                    return `<option value="${tid}">Discussion client #${i + 1} (${count} msg${u > 0 ? ', ' + u + ' non lu' : ''})</option>`;
+                }).join('');
+                activeChatThreadId = forcedThreadId && allThreads.includes(forcedThreadId) ? forcedThreadId : allThreads[0];
+                select.value = activeChatThreadId;
+            } else {
+                select.classList.add('hidden');
+                activeChatThreadId = forcedThreadId || defaultThread;
+            }
+
+            clearUnreadForThread(activeChatThreadId, prod);
+            saveState();
+
+            document.getElementById('chat-title').textContent = `Discussion — ${prod.name}`;
+            document.getElementById('chat-subtitle').textContent = `${prod.city || ''} ${prod.quarter ? '- ' + prod.quarter : ''}`;
+            renderChatHeaderAndMessages();
+            renderMessagesTab();
+            render();
+            document.getElementById('chat-modal').classList.remove('hidden');
         }
+
+        function switchChatThread(threadId) {
+            activeChatThreadId = threadId;
+            const prod = state.products.find(p => p.id === activeChatProductId);
+            clearUnreadForThread(activeChatThreadId, prod);
+            saveState();
+            renderChatHeaderAndMessages();
+            renderMessagesTab();
+            render();
+        }
+
+        function renderChatHeaderAndMessages() {
+            const prod = state.products.find(p => p.id === activeChatProductId);
+            if (!prod || !activeChatThreadId) return;
+
+            const [, buyerKey] = activeChatThreadId.split('__');
+            const peerKey = isProductSeller(prod) ? buyerKey : prod.sellerId;
+            document.getElementById('chat-peer-presence').innerHTML = renderPresenceDot(peerKey);
+
+            const agreed = state.priceAgreements?.[activeChatThreadId];
+            const effective = typeof agreed === 'number' && agreed > 0 ? agreed : Number(prod.price);
+            document.getElementById('chat-current-price').textContent = `Prix actuel : ${formatFCFA(effective)}`;
+            document.getElementById('chat-agreed-tag').textContent = agreed ? 'Accord validé' : 'Prix catalogue';
+            document.getElementById('chat-offer-price').value = effective;
+
+            const msgs = state.chats?.[activeChatThreadId] || [];
+            const myKey = getCurrentParticipantKey();
+            document.getElementById('chat-messages').innerHTML = msgs.map(m => {
+                const mine = m.senderKey === myKey;
+                const label = state.isOwnerAuthenticated ? (m.author || m.roleLabel) : (mine ? 'Vous' : (m.roleLabel || 'Interlocuteur'));
+                return `
+                    <div class="p-2.5 rounded-xl border ${mine ? 'bg-emerald-50 border-emerald-200 ml-5' : 'bg-white border-slate-200 mr-5'}">
+                        <div class="text-[10px] font-bold text-slate-500 mb-0.5">${label} • ${m.time || ''}</div>
+                        <div class="text-slate-800">${m.text}</div>
+                    </div>
+                `;
+            }).join('') || '<p class="text-slate-400">Aucun message pour l’instant. Démarrez la négociation.</p>';
+        }
+
         function sendChatMessage() {
             const input = document.getElementById('chat-input');
             const text = input.value.trim();
-            if (!text || !activeChatProductId) return;
-            state.chats[activeChatProductId] = state.chats[activeChatProductId] || [];
-            state.chats[activeChatProductId].push({ author: state.currentUser || 'Visiteur', mine: true, text });
-            input.value = ''; saveState(); renderChatMessages();
+            if (!text || !activeChatProductId || !activeChatThreadId) return;
+
+            const prod = state.products.find(p => p.id === activeChatProductId);
+            const senderKey = getCurrentParticipantKey();
+            const senderIsSeller = prod && isProductSeller(prod);
+            const roleLabel = state.isOwnerAuthenticated ? 'Propriétaire' : (senderIsSeller ? 'Vendeur' : 'Client');
+
+            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
+            state.chats[activeChatThreadId].push({
+                senderKey,
+                author: state.currentUser || 'Membre',
+                roleLabel,
+                text,
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            state.unreadByThread = state.unreadByThread || {};
+            state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
+            if (senderIsSeller) {
+                state.unreadByThread[activeChatThreadId].buyer += 1;
+            } else {
+                state.unreadByThread[activeChatThreadId].seller += 1;
+            }
+
+            input.value = '';
+            saveState();
+            renderChatHeaderAndMessages();
+            renderMessagesTab();
+            render();
         }
+
+        function proposeOrAgreePrice() {
+            const price = Number(document.getElementById('chat-offer-price').value);
+            const prod = state.products.find(p => p.id === activeChatProductId);
+            if (!prod || !activeChatThreadId || !Number.isFinite(price) || price < 100) {
+                return showToast('Prix invalide', 'Entrez un montant valide en FCFA.');
+            }
+
+            state.priceAgreements = state.priceAgreements || {};
+            state.priceAgreements[activeChatThreadId] = price;
+
+            const applyCatalog = document.getElementById('chat-apply-catalog').checked;
+            if (applyCatalog) {
+                prod.price = price;
+            }
+
+            const senderKey = getCurrentParticipantKey();
+            const senderIsSeller = isProductSeller(prod);
+            const roleLabel = state.isOwnerAuthenticated ? 'Propriétaire' : (senderIsSeller ? 'Vendeur' : 'Client');
+            state.chats[activeChatThreadId] = state.chats[activeChatThreadId] || [];
+            state.chats[activeChatThreadId].push({
+                senderKey,
+                author: state.currentUser || 'Membre',
+                roleLabel,
+                text: `Accord de prix défini à ${formatFCFA(price)}${applyCatalog ? ' (mis à jour sur l’article)' : ' (pour cette commande)'}.`,
+                time: new Date().toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' })
+            });
+
+            state.unreadByThread = state.unreadByThread || {};
+            state.unreadByThread[activeChatThreadId] = state.unreadByThread[activeChatThreadId] || { seller: 0, buyer: 0 };
+            if (senderIsSeller) state.unreadByThread[activeChatThreadId].buyer += 1;
+            else state.unreadByThread[activeChatThreadId].seller += 1;
+
+            saveState();
+            renderChatHeaderAndMessages();
+            renderMessagesTab();
+            render();
+            showToast('Prix mis à jour', `Nouvel accord : ${formatFCFA(price)}.`);
+        }
+
+        function renderMessagesTab() {
+            const list = document.getElementById('messages-threads-list');
+            const badge = document.getElementById('msg-badge');
+            if (!list) return;
+
+            const myKey = getCurrentParticipantKey();
+            const entries = Object.entries(state.chats || {}).filter(([tid, msgs]) => {
+                if (!Array.isArray(msgs) || msgs.length === 0) return false;
+                if (state.isOwnerAuthenticated) return true;
+                const [prodId, buyerKey] = tid.split('__');
+                const prod = state.products.find(p => p.id === prodId);
+                return buyerKey === myKey || (prod && isProductSeller(prod));
+            });
+
+            const totalUnread = entries.reduce((sum, [tid]) => {
+                const [prodId] = tid.split('__');
+                const prod = state.products.find(p => p.id === prodId);
+                return sum + getUnreadCountForThread(tid, prod);
+            }, 0);
+
+            if (badge) {
+                badge.textContent = String(totalUnread);
+                badge.classList.toggle('hidden', totalUnread === 0);
+            }
+
+            list.innerHTML = entries.map(([tid, msgs]) => {
+                const [prodId, buyerKey] = tid.split('__');
+                const prod = state.products.find(p => p.id === prodId);
+                const last = msgs[msgs.length - 1];
+                const agreed = state.priceAgreements?.[tid];
+                const unread = getUnreadCountForThread(tid, prod);
+                const peerKey = (prod && isProductSeller(prod)) ? buyerKey : prod?.sellerId;
+                return `
+                    <button type="button" onclick="openChat('${prodId}', '${tid}')" class="w-full text-left p-3 rounded-xl border border-slate-200 hover:border-emerald-500 bg-slate-50 space-y-1">
+                        <div class="flex items-center justify-between gap-2 font-bold text-slate-900">
+                            <span class="flex items-center gap-1.5 min-w-0 truncate">
+                                ${renderPresenceDot(peerKey)}
+                                <span class="truncate">${prod ? prod.name : 'Article'}</span>
+                            </span>
+                            <span class="flex items-center gap-1.5 shrink-0">
+                                <span class="text-emerald-700">${formatFCFA(agreed || prod?.price || 0)}</span>
+                                ${unread > 0 ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold">${unread}</span>` : ''}
+                            </span>
+                        </div>
+                        <div class="text-[11px] text-slate-600 truncate"><b>${last.roleLabel} :</b> ${last.text}</div>
+                    </button>
+                `;
+            }).join('') || '<p class="text-slate-400">Aucune discussion pour le moment.</p>';
+        }
+
         function requestSellerPayout() {
             const method = document.getElementById('payout-method').value;
             const account = document.getElementById('payout-account').value.trim();
@@ -1204,6 +1506,13 @@
 
             document.getElementById('buyer-products-list').innerHTML = filtered.map(x => {
                 const badge = x.sellerBadge ? '<i class="fa-solid fa-star text-sky-500 ml-1" title="Vendeur certifié"></i>' : '';
+                const unitPrice = getEffectivePrice(x);
+                const articleUnread = Object.keys(state.chats || {})
+                    .filter(tid => tid.startsWith(x.id + '__'))
+                    .reduce((sum, tid) => sum + getUnreadCountForThread(tid, x), 0);
+                const unreadBadge = articleUnread > 0
+                    ? `<span class="inline-flex items-center justify-center min-w-[18px] h-[18px] px-1 rounded-full bg-red-600 text-white text-[10px] font-extrabold ml-1">${articleUnread}</span>`
+                    : '';
                 return `
                 <div class="article-card bg-white rounded-2xl border border-slate-200 overflow-hidden">
                     <div class="bg-slate-100 flex items-center justify-center max-h-80 overflow-hidden">
@@ -1211,12 +1520,14 @@
                         ${isSoldOut(x) ? '<div class="sold-banner">Vendu</div>' : ''}
                     </div>
                     <div class="p-3.5 space-y-2">
-                        <div class="flex justify-between font-bold text-sm"><span>${x.name}${badge}</span><span class="text-emerald-700">${formatFCFA(x.price)}</span></div>
+                        <div class="flex justify-between font-bold text-sm"><span>${x.name}${badge}</span><span class="text-emerald-700">${formatFCFA(unitPrice)}</span></div>
                         <p class="text-xs text-slate-500">${x.desc || ''}</p>
                         <div class="text-[11px] text-slate-400 flex justify-between"><span>${x.city} - ${x.quarter}</span><span>${stockLabel(x)}</span></div>
                         <div class="listing-published-date">Publié le ${x.publishedDate}${isOwner ? ` • ${x.seller}` : ''}</div>
                         <div class="grid grid-cols-2 gap-2 pt-1">
-                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700">Discuter</button>
+                            <button type="button" onclick="openChat('${x.id}')" class="py-2 rounded-xl text-xs font-bold border border-emerald-600 text-emerald-700 flex items-center justify-center">
+                                <span>Discuter</span>${unreadBadge}
+                            </button>
                             <button type="button" onclick="addToCart('${x.id}')" class="py-2 rounded-xl text-xs font-bold bg-slate-900 text-white">Panier</button>
                         </div>
                         <button type="button" onclick="openCheckout('${x.id}')" class="w-full py-2 rounded-xl text-xs font-bold bg-emerald-600 text-white">Commander</button>
@@ -1268,6 +1579,8 @@
             document.getElementById('owner-disputes-list').innerHTML = state.orders.filter(o => o.dispute).map(o => `<div class="p-2.5 rounded-xl border border-red-200 bg-red-50 space-y-1"><b>${o.id}</b>: ${o.dispute.reason}<div class="flex gap-2"><button type="button" onclick="ownerRefundOrder('${o.id}')" class="px-2 py-1 rounded bg-slate-900 text-white">Rembourser</button><button type="button" onclick="ownerRestrictSeller('${o.seller}')" class="px-2 py-1 rounded bg-red-600 text-white">Restreindre</button></div></div>`).join('') || '<p class="text-slate-400">Aucun litige.</p>';
             document.getElementById('seller-payouts-list').innerHTML = state.sellerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-emerald-50 flex justify-between"><span>${x.id} • ${x.method}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
             document.getElementById('owner-payouts-list').innerHTML = state.ownerPayouts.map(x => `<div class="p-2.5 rounded-xl bg-amber-50 flex justify-between"><span>${x.method} • ${x.dest}</span><b>-${formatFCFA(x.amount)}</b></div>`).join('') || '<p class="text-slate-400">Aucun retrait.</p>';
+
+            renderMessagesTab();
         }
 
         if (state.currentUser) enterApp();
