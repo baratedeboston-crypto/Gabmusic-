@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head><meta charset="utf-8"><title>Icônes GaboMarket</title></head>
+<body>
+<p>Téléchargement des icônes en cours...</p>
+<script>
+function draw(size) {
+  const cv = document.createElement('canvas');
+  cv.width = cv.height = size;
+  const x = cv.getContext('2d'), s = size / 160;
+  x.fillStyle = '#064e3b';
+  x.beginPath(); x.roundRect(0, 0, size, size, size * 0.22); x.fill();
+  x.strokeStyle = 'rgba(250,204,21,0.75)'; x.lineWidth = Math.max(2, 3 * s); x.stroke();
+  x.strokeStyle = '#facc15'; x.lineWidth = Math.max(6, 10 * s);
+  x.beginPath(); x.arc(80*s, 68*s, 28*s, Math.PI, 0); x.stroke();
+  x.fillStyle = '#10b981';
+  x.beginPath();
+  x.moveTo(30*s,48*s); x.lineTo(130*s,48*s); x.lineTo(142*s,138*s); x.lineTo(80*s,148*s); x.lineTo(18*s,138*s);
+  x.closePath(); x.fill();
+  x.fillStyle = 'rgba(2,132,199,0.9)';
+  x.beginPath();
+  x.moveTo(118*s,48*s); x.lineTo(130*s,48*s); x.lineTo(142*s,138*s); x.lineTo(124*s,142*s);
+  x.closePath(); x.fill();
+  x.fillStyle = '#fff';
+  for (const cx of [60, 98]) { x.beginPath(); x.ellipse(cx*s, 86*s, 11*s, 13*s, 0, 0, Math.PI*2); x.fill(); }
+  x.fillStyle = '#0f172a';
+  for (const px of [62, 100]) { x.beginPath(); x.arc(px*s, 87*s, 6*s, 0, Math.PI*2); x.fill(); }
+  x.beginPath(); x.moveTo(62*s,103*s); x.quadraticCurveTo(79*s,138*s,96*s,103*s); x.closePath(); x.fill();
+  x.fillStyle = '#fb7185';
+  x.beginPath(); x.ellipse(79*s, 118*s, 8*s, 5*s, 0, 0, Math.PI*2); x.fill();
+  const a = document.createElement('a');
+  a.download = `icon-${size}.png`; a.href = cv.toDataURL('image/png'); a.click();
+}
+draw(192);
+setTimeout(() => draw(512), 500);
+</script>
+</body>
+</html>
