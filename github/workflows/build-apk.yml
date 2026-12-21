@@ -24,18 +24,18 @@ jobs:
       - name: Créer le projet Android WebView
         run: |
           rm -rf android_build
-          mkdir -p android_build/app/src/main/java/com/gabmusic/app
+          mkdir -p android_build/app/src/main/java/com/Gabomarket/app
           mkdir -p android_build/app/src/main/res/values
           mkdir -p android_build/app/src/main/assets
 
           if [ -f "index.html" ]; then
             cp index.html android_build/app/src/main/assets/index.html
           else
-            echo "<h1>GabMusic</h1><p>index.html introuvable à la racine.</p>" > android_build/app/src/main/assets/index.html
+            echo "<h1>Gabomarket</h1><p>index.html introuvable à la racine.</p>" > android_build/app/src/main/assets/index.html
           fi
 
           cat << 'EOF' > android_build/settings.gradle
-          rootProject.name = "GabMusic"
+          rootProject.name = "Gabomarket"
           include ':app'
           EOF
 
@@ -63,11 +63,11 @@ jobs:
           }
 
           android {
-              namespace "com.gabmusic.app"
+              namespace "com.gabomaket.app"
               compileSdk 34
 
               defaultConfig {
-                  applicationId "com.gabmusic.app"
+                  applicationId "com.gabomaket.app"
                   minSdk 23
                   targetSdk 34
                   versionCode 1
@@ -96,7 +96,7 @@ jobs:
 
           cat << 'EOF' > android_build/app/src/main/res/values/strings.xml
           <resources>
-              <string name="app_name">GabMusic</string>
+              <string name="app_name">Gabomarket</string>
           </resources>
           EOF
 
@@ -134,8 +134,8 @@ jobs:
           </manifest>
           EOF
 
-          cat << 'EOF' > android_build/app/src/main/java/com/gabmusic/app/MainActivity.java
-          package com.gabmusic.app;
+          cat << 'EOF' > android_build/app/src/main/java/com/Gabomarket/app/MainActivity.java
+          package com.gabomaket.app;
 
           import android.os.Bundle;
           import android.webkit.WebSettings;
@@ -181,5 +181,5 @@ jobs:
       - name: Publier l'APK téléchargeable
         uses: actions/upload-artifact@v4
         with:
-          name: GabMusic-APK
+          name: Gabomaket-APK
           path: android_build/app/build/outputs/apk/debug/app-debug.apk
