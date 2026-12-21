@@ -4,6 +4,10 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, viewport-fit=cover">
     <title>GaboMarket — Marketplace & Régie</title>
+    <meta name="theme-color" content="#059669">
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+    <link rel="apple-touch-icon" href="./icon-512.png">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -146,6 +150,19 @@
             transform: translateY(-160%); transition: transform 0.35s ease;
         }
         #toast-banner.show { transform: translateY(0); }
+
+        /* Bouton flottant Son ON/OFF */
+        .gm-sound-toggle {
+            position: fixed; right: 14px; bottom: 14px; z-index: 9600;
+            display: inline-flex; align-items: center; gap: 6px;
+            padding: 9px 13px; border-radius: 999px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: #020617; color: #f8fafc;
+            font-size: 12px; font-weight: 700; line-height: 1;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+            -webkit-tap-highlight-color: transparent;
+        }
+        .gm-sound-toggle[data-muted="true"] { opacity: 0.72; }
     </style>
 </head>
 <body class="text-slate-800">
@@ -455,17 +472,17 @@
         </nav>
 
         <main class="w-full p-4 space-y-4">
-            <!-- DÉCOUVRIR (uniquement articles disponibles) -->
+            <!-- DÉCOUVRIR -->
             <section id="section-buyer" class="space-y-4">
                 <div class="flex gap-2 overflow-x-auto pb-1 no-scrollbar text-[11px] font-semibold">
-                    <button type="button" onclick="filterCategory('Toutes')" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
-                    <button type="button" onclick="filterCategory('Mode & Vêtements')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Habits</button>
-                    <button type="button" onclick="filterCategory('Chaussures')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Chaussures</button>
-                    <button type="button" onclick="filterCategory('Véhicules & Autos')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Véhicules</button>
-                    <button type="button" onclick="filterCategory('Immobilier')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Immobilier</button>
-                    <button type="button" onclick="filterCategory('Téléphones & Tech')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Tech</button>
-                    <button type="button" onclick="filterCategory('Restauration')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Restaurants</button>
-                    <button type="button" onclick="filterCategory('Services & Autres')" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Autres</button>
+                    <button type="button" onclick="filterCategory('Toutes')" data-sound="category" class="cat-btn bg-emerald-600 text-white px-3 py-1.5 rounded-full whitespace-nowrap">Toutes</button>
+                    <button type="button" onclick="filterCategory('Mode & Vêtements')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Habits</button>
+                    <button type="button" onclick="filterCategory('Chaussures')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Chaussures</button>
+                    <button type="button" onclick="filterCategory('Véhicules & Autos')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Véhicules</button>
+                    <button type="button" onclick="filterCategory('Immobilier')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Immobilier</button>
+                    <button type="button" onclick="filterCategory('Téléphones & Tech')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Tech</button>
+                    <button type="button" onclick="filterCategory('Restauration')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Restaurants</button>
+                    <button type="button" onclick="filterCategory('Services & Autres')" data-sound="category" class="cat-btn bg-white border border-slate-200 text-slate-600 px-3 py-1.5 rounded-full whitespace-nowrap">Autres</button>
                 </div>
 
                 <div class="bg-white p-3 rounded-2xl border border-slate-200 shadow-sm space-y-2">
@@ -554,7 +571,7 @@
                 <div id="seller-products-list" class="space-y-3"></div>
             </section>
 
-            <!-- MESSAGERIE DIRECTE (Client <-> Vendeur) -->
+            <!-- MESSAGERIE DIRECTE -->
             <section id="section-messages" class="hidden space-y-3">
                 <div class="bg-white rounded-2xl border border-slate-200 p-4 space-y-2 shadow-sm">
                     <h3 class="text-sm font-extrabold text-slate-900">Messagerie directe</h3>
@@ -598,7 +615,7 @@
                 <div id="seller-payouts-list" class="space-y-2 text-xs"></div>
             </section>
 
-            <!-- PROPRIO (sans messagerie) -->
+            <!-- PROPRIO -->
             <section id="section-owner" class="hidden space-y-4">
                 <div class="grid grid-cols-2 gap-3">
                     <div class="bg-white p-4 rounded-2xl border border-amber-200"><span class="text-[11px] text-slate-500 block">Réserve Proprio</span><span class="text-lg font-extrabold text-amber-600" id="owner-commission-balance">0 FCFA</span></div>
@@ -622,6 +639,12 @@
             <footer class="pt-6 pb-4 text-center text-[11px] font-semibold text-slate-500">Créé par Falaman Star Boy</footer>
         </main>
     </div>
+
+    <!-- Bouton Son ON/OFF -->
+    <button type="button" id="gmSoundToggle" class="gm-sound-toggle" data-sound="mute" data-muted="false" aria-label="Activer ou couper le son des touches">
+        <span id="gmSoundIcon">🔊</span>
+        <span id="gmSoundLabel">Son ON</span>
+    </button>
 
     <script>
         const STORAGE_KEY = 'gabomarket_state_v12';
@@ -836,6 +859,9 @@
             setSignupRole(state.signupRole || 'buyer'); setAuthMode('signup'); updateNotifStatus(); renderVitrineShowcase();
             const splash = document.getElementById('splash-screen');
             if (splash) setTimeout(() => { splash.classList.add('splash-hide'); setTimeout(() => splash.remove(), 700); }, 3600);
+            if ('serviceWorker' in navigator) {
+                navigator.serviceWorker.register('./sw.js').catch(() => {});
+            }
         });
 
         function logout() {
@@ -1404,6 +1430,135 @@
         }
 
         if (state.currentUser) enterApp();
+    </script>
+
+    <!-- Retour sonore & haptique sur les touches -->
+    <script>
+    (() => {
+        const STORAGE_KEY_SOUND = 'gabomarket_ui_sound_enabled';
+        let soundEnabled = true;
+        try {
+            const saved = localStorage.getItem(STORAGE_KEY_SOUND);
+            if (saved !== null) soundEnabled = saved === 'true';
+        } catch (_) {}
+
+        let audioCtx = null;
+        let lastTapTime = 0;
+
+        const toggleBtn = document.getElementById('gmSoundToggle');
+        const iconEl = document.getElementById('gmSoundIcon');
+        const labelEl = document.getElementById('gmSoundLabel');
+
+        function syncToggleUI() {
+            if (!toggleBtn || !iconEl || !labelEl) return;
+            toggleBtn.dataset.muted = String(!soundEnabled);
+            iconEl.textContent = soundEnabled ? '🔊' : '🔇';
+            labelEl.textContent = soundEnabled ? 'Son ON' : 'Son OFF';
+        }
+
+        function unlockAudio() {
+            try {
+                const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+                if (!AudioContextClass) return null;
+                if (!audioCtx) audioCtx = new AudioContextClass();
+                if (audioCtx.state === 'suspended') audioCtx.resume().catch(() => {});
+                return audioCtx;
+            } catch (_) {
+                return null;
+            }
+        }
+
+        function vibrateLight(type) {
+            try {
+                if (!navigator.vibrate) return;
+                if (type === 'search') navigator.vibrate(14);
+                else if (type === 'category') navigator.vibrate(10);
+                else navigator.vibrate(8);
+            } catch (_) {}
+        }
+
+        function playUiSound(type = 'tap') {
+            const nowMs = performance.now();
+            if (nowMs - lastTapTime < 45) return;
+            lastTapTime = nowMs;
+            if (!soundEnabled) return;
+            const ctx = unlockAudio();
+            if (!ctx) return;
+
+            try {
+                const now = ctx.currentTime;
+                const osc = ctx.createOscillator();
+                const gain = ctx.createGain();
+
+                if (type === 'search') {
+                    osc.type = 'triangle';
+                    osc.frequency.setValueAtTime(620, now);
+                    osc.frequency.exponentialRampToValueAtTime(920, now + 0.055);
+                    gain.gain.setValueAtTime(0.06, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.07);
+                } else if (type === 'category') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(500, now);
+                    osc.frequency.exponentialRampToValueAtTime(680, now + 0.045);
+                    gain.gain.setValueAtTime(0.05, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.055);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.06);
+                } else if (type === 'mute') {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(420, now);
+                    osc.frequency.exponentialRampToValueAtTime(260, now + 0.04);
+                    gain.gain.setValueAtTime(0.04, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.05);
+                } else {
+                    osc.type = 'sine';
+                    osc.frequency.setValueAtTime(760, now);
+                    osc.frequency.exponentialRampToValueAtTime(340, now + 0.03);
+                    gain.gain.setValueAtTime(0.045, now);
+                    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.035);
+                    osc.connect(gain).connect(ctx.destination);
+                    osc.start(now);
+                    osc.stop(now + 0.04);
+                }
+                vibrateLight(type);
+            } catch (_) {}
+        }
+
+        if (toggleBtn) {
+            toggleBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                soundEnabled = !soundEnabled;
+                try { localStorage.setItem(STORAGE_KEY_SOUND, String(soundEnabled)); } catch (_) {}
+                syncToggleUI();
+                if (soundEnabled) playUiSound('mute');
+            });
+        }
+
+        document.addEventListener('pointerdown', (e) => {
+            const target = e.target.closest(
+                'button, [role="button"], a, .category, .cat-btn, .tab, [data-category], [data-sound]'
+            );
+            if (!target || target.id === 'gmSoundToggle') return;
+            const explicitType = target.dataset.sound;
+            const labelText = (target.getAttribute('aria-label') || target.textContent || '').toLowerCase();
+
+            let soundType = 'tap';
+            if (explicitType) soundType = explicitType;
+            else if (target.closest('form') || target.type === 'search' || labelText.includes('recherch') || labelText.includes('search')) soundType = 'search';
+            else if (target.matches('.category, .cat-btn, .tab, [data-category]') || labelText.includes('catégor')) soundType = 'category';
+
+            playUiSound(soundType);
+        }, { passive: true });
+
+        syncToggleUI();
+    })();
     </script>
 
     <!-- Synchronisation Firebase Firestore (Client <-> Vendeur) -->
