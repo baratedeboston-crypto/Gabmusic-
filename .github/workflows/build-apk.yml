@@ -1,4 +1,4 @@
-name: Build GabMusic Android APK
+name: Build Gabomarket Android APK & AAB
 
 on:
   workflow_dispatch:
